@@ -37,6 +37,36 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .card.warn{border-color:#d1a52c}.card.bad{border-color:#c9462e;box-shadow:0 0 0 1px #c9462e}
 @media (max-width:760px){#ros{width:180px}#alr{max-width:92%}}
 </style>
+<style>
+/* ---------- the title page ---------- */
+#title{position:fixed;inset:0;z-index:50;overflow:hidden;background:#16232b;color:#ece4cf;font-family:"Libre Franklin",system-ui,sans-serif}
+#title[hidden]{display:none}
+#title .tmap{position:absolute;inset:0;background:linear-gradient(90deg,#16232b calc(68vw - 73.6vh),rgba(22,35,43,0) calc(68vw - 40vh)) 0 0/100% 100% no-repeat,#16232b url(game_base.jpg) calc(68vw - 73.6vh) 0/auto 150vh no-repeat;filter:saturate(.85) contrast(1.02);transform-origin:68% 45%;animation:tdrift 90s ease-in-out infinite alternate}
+@keyframes tdrift{from{transform:scale(1.02)}to{transform:translate(-2.5%,-1.5%) scale(1.09)}}
+#title .tshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,35,43,.97) 0%,rgba(22,35,43,.93) 34%,rgba(22,35,43,.55) 52%,rgba(22,35,43,0) 72%),linear-gradient(0deg,rgba(22,35,43,.55),rgba(22,35,43,0) 30%)}
+#title .tcol{position:relative;height:100%;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:clamp(24px,5vh,56px) clamp(22px,6vw,88px);max-width:600px;box-sizing:border-box}
+#title .tcol>*{flex-shrink:0}
+#title h1{font:400 clamp(46px,min(7.4vw,10vh),92px)/.94 "IM Fell English",Georgia,serif;margin:0;letter-spacing:-.01em;color:#f3ecd8;animation:tin 1.4s ease-out both}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#title .trule{display:flex;height:5px;width:min(320px,70%);margin:22px 0 14px;border-radius:1px;overflow:hidden}
+#title .trule i:first-child{flex:1;background:#b5232b}#title .trule i:last-child{flex:1;background:#2f5a96}#title .trule b{width:3px;background:#c9a24a}
+#title .tlede{font:italic 400 clamp(17px,1.6vw,20px)/1.45 "IM Fell English",Georgia,serif;color:#d9cfb5;margin:0 0 clamp(18px,3.5vh,34px);max-width:30em}
+#title .tmenu{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+#title .tmenu button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:inherit;padding:9px 14px 9px 16px;margin-left:-19px;cursor:pointer;border-radius:0 6px 6px 0;font:inherit}
+#title .tmenu button .n{display:block;font:400 clamp(23px,2.3vw,29px)/1.15 "IM Fell English",Georgia,serif;color:#f3ecd8}
+#title .tmenu button .d{display:block;font-size:14px;line-height:1.4;color:#b9b19a;margin-top:2px}
+#title .tmenu button:hover,#title .tmenu button:focus-visible{border-left-color:#c9a24a;background:rgba(201,162,74,.09);outline:none}
+#title .tmenu button:hover .n,#title .tmenu button:focus-visible .n{color:#e9c98a}
+#title .tmenu button.first .n{color:#e9c98a}
+#title .tfoot{display:flex;gap:18px;align-items:center;margin-top:clamp(18px,4vh,40px);font-size:14px;color:#a39c88}
+#title .tfoot button{background:none;border:0;color:#d9cfb5;font:inherit;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(217,207,181,.4)}
+#title .tfoot button:hover,#title .tfoot button:focus-visible{color:#e9c98a;outline:none;text-decoration-color:#c9a24a}
+#title .tback{background:none;border:0;color:#d9cfb5;font:inherit;font-size:14px;padding:6px 0;margin-top:18px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+#title .tabout{font-size:15px;line-height:1.6;color:#d9cfb5;max-width:34em}#title .tabout p{margin:0 0 12px}
+#title h2{font:400 32px/1.1 "IM Fell English",Georgia,serif;margin:0 0 12px;color:#f3ecd8}
+@media (max-width:760px){#title .tshade{background:rgba(22,35,43,.9)}#title .tcol{justify-content:flex-start;padding-top:28px;overflow:auto}}
+@media (prefers-reduced-motion:reduce){#title .tmap,#title h1{animation:none}}
+</style>
 </head>
 <body>
 <style>
@@ -390,7 +420,35 @@ function tutTick(){if(!tut)return;const s=TUT[tut.i];if(!s){tipsEl.hidden=true;r
 /* ---------- menus ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cond=s=>s.type==='naval'?'sailing battle':s.light==='night'?'night':s.weather==='rain'?'rain':s.season==='winter'?'winter dawn':'daylight';
-function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;cardsEl.innerHTML='';sel.clear();
+/* ---------- the title page ---------- */
+let titleEl=null;
+function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():null,cs=camp&&SCL.filter(s=>camp.list.includes(s.id)),snd=AU.pref?AU.pref():0;
+ const item=(k,n,d,first)=>`<li><button data-t="${k}"${first?' class="first"':''}><span class="n">${n}</span><span class="d">${d}</span></button></li>`;
+ let body;
+ if(view==='learn')body=`<h2>Learn to play</h2><ul class="tmenu">${item('tutc','Your first campaign','Command Brock on the Niagara in 1812: a town, an army, a siege and a treaty, step by step. About fifteen minutes.',true)}${item('tutb','Battle drill at the Thames','Learn to give orders in a 3D battle, commanding the British with tips as you go.')}</ul><button class="tback" data-t="home">Back</button>`;
+ else if(view==='about')body=`<h2>About the game</h2><div class="tabout"><p>Battle for the Great Lakes is a strategy game of the Great Lakes country from 1800 to 1900, with battles fought in 3D on ground built from the real terrain.</p><p>The battles and the campaign are loosely based on history: numbers are scaled down and units are simplified. The map is drawn from Natural Earth data, which is in the public domain. The music is original fife-and-drum tunes in the style of the period.</p><p>Saved games stay in this browser.</p></div><button class="tback" data-t="home">Back</button>`;
+ else body=`<h1>Battle for the Great Lakes</h1><div class="trule" aria-hidden="true"><i></i><b></b><i></i></div>
+  <p class="tlede">A century of war and rivalry from Lake Superior to Cape Breton, 1800 to 1900.</p>
+  <ul class="tmenu">${ci?item('cont','Continue',`${esc(ci.name)}, ${esc(ci.when)}, turn ${ci.turn}${ci.two?', two players':''}.`,true):''}
+  ${item('gc','Grand campaign','Lead a state, a colony or a nation through the century, starting in 1800, 1812, 1837, 1861 or 1866.',!ci)}
+  ${item('camp','The War of 1812 in battles',camp?`Continue as the ${camp.side==='gb'?'British':'Americans'}, battle ${Math.min(camp.res.length+1,cs.length)} of ${cs.length}.`:'Fight the war in order as one side, in five battles or all ten.')}
+  ${item('single','Single battle','Any of twelve battles, from Detroit in 1812 to Ridgeway in 1866.')}
+  ${item('learn','Learn to play','A guided first campaign, or a battle drill.')}
+  ${hasSave()?item('load','Load saved battle','Pick up the battle you saved.'):''}</ul>
+  <div class="tfoot"><button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="about">About</button></div>`;
+ return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div><div class="tcol">${body}</div>`}
+function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titleEl.id='title';document.body.appendChild(titleEl);
+  titleEl.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
+   if(k==='home'||k==='learn'||k==='about'){showTitle(k);return}
+   if(k==='snd'){AU.setPref((AU.pref()+1)%3);if(AU.on&&AU.tune)AU.tune(0);showTitle();return}
+   hideTitle();
+   if(k==='cont')CAMP.continueSaved();else if(k==='gc')CAMP.open();else if(k==='tutc')CAMP.startTutorial();
+   else if(k==='tutb')launch(SCL.find(s=>s.id==='thames'),'gb',{tut:1});else if(k==='load')loadGame();
+   else{ov.hidden=false;if(k==='single')showSingle();else if(k==='camp'){if(camp)showCamp();else showCampSide()}}})}
+ titleEl.innerHTML=titleHTML(view||'home');titleEl.hidden=false;document.body.style.overflow='hidden';if(!view&&AU.on&&AU.tune&&!titleEl._tune){titleEl._tune=1;setTimeout(()=>AU.tune(Math.floor(Math.random()*AU.TUNES.length)),400)}
+ const f=titleEl.querySelector('.tmenu button');if(f&&view)f.focus({preventScroll:true})}
+function hideTitle(){if(titleEl)titleEl.hidden=true;document.body.style.overflow=''}
+function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;ov.innerHTML='';cardsEl.innerHTML='';sel.clear();if(window.CAMP&&CAMP.close)CAMP.close();showTitle();return;
  const cs=camp&&SCL.filter(s=>camp.list.includes(s.id));
  ov.innerHTML=`<div class="pan"><h2>Battle for the Great Lakes</h2><p>A century of war and rivalry from Lake Superior to Cape Breton: a grand campaign from 1800 to 1900, and twelve real-time battles from 1812 to 1866 with formations, fog of war, fieldworks, weather and morale.</p>
  <div class="pick"><button class="opt" data-a="camp"><span>The War of 1812 in battles</span><small>${camp?'Continue as the '+(camp.side==='gb'?'British':'Americans')+', battle '+Math.min(camp.res.length+1,cs.length)+' of '+cs.length:'Fight the war in order as one side, in a short campaign of 5 battles or the full one with all 10.'}</small></button>
