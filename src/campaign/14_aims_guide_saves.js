@@ -123,7 +123,7 @@ function ptReport(){const p=st.pt||{ev:[]},E=p.ev,pl=st.player,cnt=k=>E.filter(e
  return lines.filter(x=>x!==undefined).join('\n')}
 function ptDownload(){const blob=new Blob([ptReport()],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`playtest-${st.player}-${st.year}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 /* ---------- saved games: named slots in the browser, and save files to keep anywhere ---------- */
-const NSLOT=6,slotKey=i=>'gl_slot_'+i;
+const NSLOT=10,slotKey=i=>'gl_slot_'+i;
 function slotInfo(i){try{const s=JSON.parse(localStorage.getItem(slotKey(i))||'null');return s&&s.st?s:null}catch(e){return null}}
 const GONE={queenston:'ftgeorge',lewiston:'ftniagara'};/* towns folded into a neighbour when the Niagara regions were enlarged */
 function regone(o){if(typeof o==='string')return GONE[o]||o;if(Array.isArray(o))return o.map(regone);if(o&&typeof o==='object'){for(const k of Object.keys(o)){if(GONE[k]){delete o[k];continue}o[k]=regone(o[k])}}return o}
