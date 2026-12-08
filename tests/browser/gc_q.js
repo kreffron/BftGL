@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[],logs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(1500);
+await p.evaluate(()=>{const T=CAMP._test;T.newGame('ny','1800');const st=CAMP._st();st.year=1863;const site='harrisburg';const mk=l=>l.map(([t,s],i)=>({t,n:t+' '+i,s,v:0}));
+ const a={id:'x',f:'ny',n:'B',at:site,from:null,u:mk([['reg',1],['reg',1],['art',1]])};const sc=T.genScenario(a,[{f:'gb',n:'X',u:mk([['line',1],['line',1]])}],[],site,null,false,[],[]);(document.getElementById('gc')||{}).hidden=true;GL.brief(sc,'us',{mode:'cbat',diff:1})});
+await p.waitForTimeout(800);await (await p.$('[data-go]')).click();await p.waitForTimeout(1500);
+await p.evaluate(()=>TH.begin());await p.waitForTimeout(16000);
+const r=await p.evaluate(()=>({q:document.getElementById('gq').textContent,trees:document.getElementById('tr').textContent,log:[...document.querySelectorAll('#log div')].map(d=>d.textContent).join(' | ')}));console.log(JSON.stringify(r));
+await p.click('#gq');await p.waitForTimeout(500);console.log('after click',await p.evaluate(()=>document.getElementById('gq').textContent));
+await p.screenshot({path:'/tmp/q.png'});console.log('errors',errs.join(' | '));await b.close()})();

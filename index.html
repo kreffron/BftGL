@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battle for the Great Lakes</title>
+<meta name="claude:search" content="A 3D real-time tactics game in the style of Total War about the War of 1812 on the Great Lakes, drawn like painted miniatures on a tabletop. A grand campaign map from Lake Superior to Cape Breton with provinces, roads, fleets, sieges and playable British, American and Indigenous factions. Ten battles, from Detroit and Queenston Heights to Beaver Dams, Crysler's Farm, Chippawa and Lundy's Lane, plus a sailing battle on Lake Erie with wind and broadsides. Includes fog of war and ambushes, garrisoned houses, earthworks and forts, weather, campaigns, replays, a tutorial and an AI-versus-AI watch mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Franklin:wght@400;600&display=swap">
+<style>
+/* VOICE: a field commander's war table, 1812-1814: dry, period, legible
+   IDEA: painted miniatures on a tabletop battlefield that come alive under your orders
+   PICTURE: the 3D battlefield itself, full width, low sun, rain or moonlight, smoke hanging over the lines
+   COLOUR+TYPE: spruce frame, redcoat red, federal blue, ochre allies; IM Fell English + Libre Franklin
+   LAYOUT: modest title, command bar, battlefield with minimap and tips, unit cards beneath; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e8ebe4,#101712);--ink:light-dark(#16201a,#e3e8e0);--mute:light-dark(#55615a,#98a49b);--card:light-dark(#f6f7f3,#1a231d);--line:light-dark(#c6cdc3,#2c3830);--gb:#b5232b;--us:#2f5a96}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;text-wrap:balance}
+button,select{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#alr{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%;pointer-events:none}
+#alr button{pointer-events:auto;background:rgba(18,22,16,.88);color:#f2eee2;border:1px solid rgba(255,255,255,.2);border-left:4px solid var(--c);border-radius:5px;padding:4px 10px;font:600 13px "Libre Franklin",sans-serif;cursor:pointer;min-height:30px}
+#alr button:hover{background:rgba(40,46,34,.95)}
+#ros{position:absolute;left:10px;top:10px;width:236px;max-height:calc(100% - 170px);display:flex;flex-direction:column;background:rgba(18,22,16,.84);border-radius:6px;color:#f2eee2;font:12px "Libre Franklin",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#rosh{background:none;border:0;color:#f2eee2;text-align:left;font:600 13px "Libre Franklin",sans-serif;padding:7px 10px;cursor:pointer;min-height:32px}
+#rosl{overflow-y:auto;padding:0 4px 6px}
+#rosl .r{display:grid;grid-template-columns:12px minmax(0,1fr) 38px 44px;gap:6px;align-items:center;padding:3px 6px;border-radius:4px;cursor:pointer;border:1px solid transparent}
+#rosl .r:hover{background:rgba(255,255,255,.08)}#rosl .r.sel{border-color:#f2eee2;background:rgba(255,255,255,.1)}
+#rosl .r.gone{display:none}#rosl .r i{width:9px;height:9px;border-radius:50%;background:var(--d)}
+#rosl .r .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rosl .r .m{text-align:right;color:#cfc8b6}
+#rosl .r .b{display:grid;gap:2px}#rosl .r .b span{height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}#rosl .r .b b{display:block;height:100%}
+#rosl .r.warn .n{color:#f0c860}#rosl .r.bad .n{color:#ff8a70}
+.card.warn{border-color:#d1a52c}.card.bad{border-color:#c9462e;box-shadow:0 0 0 1px #c9462e}
+@media (max-width:760px){#ros{width:180px}#alr{max-width:92%}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1240px;margin:0 auto;padding:22px max(3vw,12px) 12px}
+.top h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0}
+.top p{margin:4px 0 0;color:var(--mute)}
+</style>
+<header class="top">
+<h1>Battle for the Great Lakes</h1>
+<p id="sub">The Great Lakes, 1800–1900: a grand campaign across a century and twelve historic battles from 1812 to 1866, fought with painted miniatures in 3D</p>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px) 40px}
+.tools,.bar{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center;padding:8px 10px;background:var(--card);border:1px solid var(--line)}
+.tools{border-bottom:0;border-radius:10px 10px 0 0}
+.bar{border-top:0;border-radius:0 0 10px 10px;min-height:58px}
+.tools button,.bar button{min-height:40px;padding:0 11px;border:1px solid var(--line);background:transparent;border-radius:6px}
+.tools button.on,#bwd{border-color:#a0412d!important;color:#a0412d;margin-left:auto}
+.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar button[hidden],.tools button[hidden]{display:none}
+#go{background:var(--gb);color:#fff;border-color:transparent;font-weight:600}
+#clk{font-variant-numeric:tabular-nums;font-weight:600;min-width:3.4em}
+.grp{display:flex;gap:4px}
+.str{display:flex;gap:14px;flex-wrap:wrap;margin-inline-start:auto;font-size:13px}
+.str div{display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:center}
+.str b{text-align:right;font-variant-numeric:tabular-nums}
+.str i{grid-column:1/-1;display:block;width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.str em{display:block;height:100%;width:100%}
+#bgb{background:var(--gb)}#bus{background:var(--us)}
+.field{position:relative;background:#cdd3c4;border-inline:1px solid var(--line);overflow:hidden}
+#cv,#hud{display:block;width:100%}
+#cv{touch-action:none;cursor:crosshair}
+#hud{position:absolute;left:0;top:0;pointer-events:none}
+#mm{position:absolute;right:10px;bottom:10px;width:200px;height:138px;border:2px solid rgba(245,240,225,.85);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;touch-action:none}
+#log{position:absolute;left:10px;bottom:10px;display:grid;gap:4px;pointer-events:none;max-width:min(58%,520px)}
+#log div{background:rgba(18,22,16,.84);color:#f2eee2;padding:4px 10px;border-radius:4px;font-size:13px;border-left:4px solid var(--c)}
+#tip{position:absolute;pointer-events:none;background:rgba(18,22,16,.92);color:#f2eee2;border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.35;max-width:260px;z-index:3}
+#tip[hidden]{display:none}#tip b{display:block;font-size:14px}#tip .w{color:#e9c98a}
+#tips{position:absolute;left:10px;top:10px;max-width:min(380px,70%);background:rgba(246,244,236,.96);color:#1b211c;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:2}
+#tips[hidden]{display:none}#tips b{display:block;font-size:12px;color:#7a5a20;font-weight:600}#tips button{margin-top:6px;min-height:34px;border:1px solid #bbb;background:#fff;border-radius:5px;padding:0 10px;color:#1b211c}
+#rp{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:8px;align-items:center;background:rgba(18,22,16,.9);color:#f2eee2;padding:8px 12px;border-radius:8px;z-index:3;width:min(620px,92%)}
+#rp[hidden]{display:none}#rp button{min-height:36px;border:1px solid #556;background:transparent;color:inherit;border-radius:5px;padding:0 10px}#rp input{flex:1}#rp span{font-variant-numeric:tabular-nums;min-width:3.2em}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,18,13,.5);padding:16px;overflow:auto;z-index:4}
+.ov[hidden]{display:none}
+.pan{width:min(640px,100%);background:var(--card);border-radius:10px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.pan.wide{width:min(920px,100%)}
+.pan h2{font-size:34px;line-height:1.05;margin:0 0 8px}
+.pan p{margin:0 0 8px}.pan .note{font-size:13px;color:var(--mute)}
+.pick{display:grid;gap:8px;margin-top:12px}
+.pick button,.opt{min-height:52px;border-radius:8px;border:1px solid var(--line);background:transparent;font-weight:600;text-align:left;padding:10px 14px}
+.pick small,.opt small{display:block;font-weight:400;opacity:.85}
+.pick .gb,.btn.gb{background:var(--gb);color:#fff;border-color:transparent}.pick .us,.btn.us{background:var(--us);color:#fff;border-color:transparent}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.btn{min-height:40px;border-radius:6px;border:1px solid var(--line);background:transparent;padding:0 12px;font-weight:600}
+.bat{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
+.bat>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.bat h3{margin:0;font-size:21px;line-height:1.1}.bat .d{font-size:13px;color:var(--mute)}
+.camp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.camp svg{width:100%;height:auto;border-radius:8px;background:#e9e2cf}
+.camp ol{margin:0;padding-left:1.4em;font-size:14px}.camp li{margin:3px 0}
+.optrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0;font-size:14px}.optrow select{min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 6px}
+.chart{width:100%;height:auto;background:light-dark(#f0eee6,#141b16);border-radius:6px;margin:6px 0}
+.ev{font-size:13px;max-height:140px;overflow:auto;margin:6px 0;padding-left:1.1em}
+@media(max-width:700px){.camp{grid-template-columns:1fr}}
+#sl{font-weight:600;margin-inline-end:auto}
+#sl small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+@media(max-width:600px){.ov{position:static;background:none;padding:12px 0}.pan{box-shadow:none;border:1px solid var(--line)}.str{margin:0}.str i{width:110px}#mm{width:120px;height:83px}#log{max-width:58%}#log div{font-size:12px}#tips{max-width:85%;font-size:13px}}
+</style>
+<main class="wrap">
+<div class="tools">
+ <button id="mn">Menu</button>
+ <button id="pz">Pause</button>
+ <span class="grp" aria-label="Game speed"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></span>
+ <span id="clk">0:00</span>
+ <span class="grp" aria-label="Camera"><button id="rl" aria-label="Rotate left">⟲</button><button id="rrb" aria-label="Rotate right">⟳</button><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></span>
+ <button id="gq" title="Graphics quality: lower it if battles stutter">Quality: high</button>
+ <button id="tr">Trees: full</button>
+ <button id="shb">Shadows on</button>
+ <button id="ap">Auto-pause off</button>
+ <button id="snd">Sound off</button>
+ <button id="sv" hidden>Save</button>
+ <button id="ld" hidden>Load</button>
+ <button id="go" hidden>Begin battle</button>
+ <div class="str"><div><span>British &amp; allies</span><b id="sgb">0</b><i><em id="bgb"></em></i></div><div><span>Americans</span><b id="sus">0</b><i><em id="bus"></em></i></div></div>
+</div>
+<div class="field" id="field">
+ <canvas id="cv"></canvas>
+ <canvas id="hud"></canvas>
+ <canvas id="mm" width="400" height="276" aria-label="Minimap: click to move the camera"></canvas>
+ <div id="log"></div>
+ <div id="alr" aria-live="polite"></div>
+ <div id="ros" hidden><button id="rosh" aria-expanded="true">Your army ▾</button><div id="rosl"></div></div>
+ <div id="tips" hidden></div>
+ <div id="tip" hidden></div>
+ <div id="rp" hidden><button id="rpp">Pause</button><button id="rps">4×</button><input id="rpr" type="range" min="0" max="1000" value="0" aria-label="Replay time"><span id="rpt">0:00</span><button id="rpx">Exit replay</button></div>
+ <div class="ov" id="ov"></div>
+</div>
+<div class="bar">
+ <span id="sl">Choose a battle to begin</span>
+ <button id="we" hidden>Earthwork (E)</button>
+ <button id="wb" hidden>Abatis (B)</button><button id="wp" hidden>Pontoon bridge (P)</button>
+ <button id="wu" hidden>Remove last work</button>
+ <button id="bc" disabled>Charge (C)</button>
+ <button id="br" disabled>Run (R)</button>
+ <button id="bq" disabled>Square (Q)</button>
+ <button id="bk" disabled>Skirmish (K)</button>
+ <button id="bf" disabled>Face enemy (F)</button>
+ <button id="bdg" hidden>Dig in (D)</button>
+ <button id="bh" disabled>Halt (H)</button>
+ <button id="bd" disabled>Deselect (Esc)</button>
+ <button id="bwd" hidden title="Withdraw your whole army off its own edge of the field">Sound the retreat</button>
+</div>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.card{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:8px 10px;border:2px solid var(--line);background:var(--card);border-radius:8px;min-height:70px}
+.card svg{grid-row:span 4;width:40px;height:28px}
+.cn{font-weight:600;font-size:13px;line-height:1.2}
+.cm,.cs{font-size:13px;color:var(--mute);line-height:1.3}
+.mb{display:flex;height:5px;gap:2px}.mb i,.mb s{display:block;height:100%;border-radius:3px;background:var(--line);overflow:hidden;flex:3}.mb s{flex:1}
+.mb i b,.mb s b{display:block;height:100%;width:100%;background:#5f9b4b}.mb s b{background:#c9a24a}
+.card.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.card.rout{opacity:.7}.card.gone{opacity:.38}
+.help{margin-top:16px;max-width:80ch}
+.help summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.help ul{margin:6px 0;padding-left:1.2em}.help li{margin:3px 0}
+#nogl{padding:24px;color:#222}
+</style>
+<div class="cards" id="cards"></div>
+<details class="help">
+<summary>How to command</summary>
+<ul>
+ <li><b>Camera:</b> pan with WASD, the arrow keys or alt-drag. Middle-drag rotates and tilts the view, and Z and X also rotate it. Scroll to zoom. On a touchscreen, use two fingers. <b>T</b> cycles the trees between full, thinned and hidden.</li>
+ <li><b>Deploy:</b> place units inside your dashed zone, or right-drag a line to spread them along it. If you have fieldworks, press <b>E</b> for an earthwork or <b>B</b> for an abatis (a barricade of felled trees), then drag where it should go. Click a house with infantry selected to garrison it.</li>
+ <li><b>Fog of war:</b> you only see enemies your units have spotted. Troops in woods, swamps, houses or behind works are hard to see until they move or fire. Firing from hiding is an ambush and badly shakes the target. Night, rain and fog all shorten sight lines.</li>
+ <li><b>Orders:</b> click the ground to move. Double-click, or press <b>R</b>, to run. <b>Shift-click</b> queues waypoints. Click an enemy to attack, and click a house to occupy it. <b>Ctrl+1–9</b> saves a group and its formation, <b>1–9</b> recalls the group, and <b>G</b> puts it back into the saved formation.</li>
+ <li><b>Formations:</b> lines fire only to their front, so press <b>F</b> to face the enemy. <b>Q</b> forms square against cavalry. <b>K</b> switches to skirmish order. Garrisoned houses, earthworks and fort walls give strong cover and break charges.</li>
+ <li><b>On the lake:</b> ships need the wind. They can't sail within about 45° of the wind and are fastest with it on the beam. Long guns hit at range, and carronades smash at close range. Fire into an enemy's bow or stern to rake her. <b>R</b> sets full or battle sail, <b>H</b> heaves to, and <b>C</b> closes to board.</li>
+ <li><b>Forts</b>: select your guns and click a stretch of the enemy wall to batter it. Once it is breached, or the gate is forced, storm through the gap. Infantry can climb a wooden or earth wall, slowly and under fire; a stone wall needs a breach. Reinforcements from neighbouring armies march on part-way through.</li>
+ <li><b>Space</b> pauses, and you can still give orders while paused. <b>Save</b> and <b>Load</b> keep one battle in this browser. After a battle you can watch a replay.</li>
+</ul>
+</details>
+</main>
+
+<script src="scenarios.js"></script>
+<script src="sim.js"></script>
+<script src="gfx.js"></script>
+<script src="campdata.js"></script>
+<script src="camppieces.js"></script>
+<script src="campaign.js"></script>
+<script>
+{
+const TH=window.TH,G=window.GFX,{PI,S,SIDE,clamp}=TH,SCL=SCEN.list;let W=TH.W,H=TH.H;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),hc=$('hud'),hx=hc.getContext('2d'),field=$('field'),mm=$('mm'),mctx=mm.getContext('2d'),logEl=$('log'),cardsEl=$('cards'),ov=$('ov'),tipEl=$('tip'),tipsEl=$('tips');
+if(!G.init(cv)){field.innerHTML='<p id="nogl">This game needs WebGL 2, which this browser does not provide.</p>'}
+else{
+let GQ=(()=>{try{return localStorage.getItem('gl_q')||'high'}catch(e){return'high'}})(),fpsLog=[],fpsChecked=false;let sel=new Set(),paused=false,spd=1,hov=null,CW=800,CH=500,dpr=1,treeMode=0,shadows=true,autoPause=false,mode='menu',curSc=SCL.find(s=>s.id==='thames'),flo=[],groups={},lastKey={k:null,t:0},mouse=[0,0],tut=null,placing=null,RP=null;
+const cam=G.cam;let camp=null;try{camp=JSON.parse(localStorage.getItem('gl1812_campaign2')||'null')}catch(e){}
+const saveCamp=()=>{try{localStorage.setItem('gl1812_campaign2',JSON.stringify(camp))}catch(e){}};
+const hasSave=()=>{try{return!!localStorage.getItem('gl1812_save')}catch(e){return false}};
+const keys=new Set(),naval=()=>TH.sc&&TH.sc.type==='naval',baseY=u=>u.s.ship?0:G.HT(u.x,u.y),seen=u=>!S.PS||TH.vis(u,S.PS);
+
+/* ---------- sound ---------- */
+const AU={c:null,on:false,m:null,nz:null,amb:null,drumT:0,
+ init(){if(this.c)return;const C=window.AudioContext||window.webkitAudioContext;this.c=new C();this.m=this.c.createGain();this.m.gain.value=.8;this.m.connect(this.c.destination);
+  const b=this.c.createBuffer(1,this.c.sampleRate*2,this.c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nz=b;
+  const src=this.c.createBufferSource();src.buffer=b;src.loop=true;const f=this.c.createBiquadFilter();f.type='lowpass';f.frequency.value=330;const g=this.c.createGain();g.gain.value=.035;
+  const lfo=this.c.createOscillator(),lg=this.c.createGain();lfo.frequency.value=.09;lg.gain.value=.025;lfo.connect(lg).connect(g.gain);lfo.start();src.connect(f).connect(g).connect(this.m);src.start();this.amb=g},
+ burst(len,freq,type,gain,t){if(!this.on)return;const c=this.c;t=t||c.currentTime;const s=c.createBufferSource();s.buffer=this.nz;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(f).connect(g).connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+len+.05)},
+ tone(fr,t,dur,type,gain,fr2){if(!this.on)return;const c=this.c,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(fr2)o.frequency.exponentialRampToValueAtTime(fr2,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.015);g.gain.setValueAtTime(gain,t+dur*.75);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(this.m);o.start(t);o.stop(t+dur+.03)},
+ att(x,y){return clamp(1-Math.hypot(x-cam.tx,y-cam.tz)/(2200+cam.dist),.06,1)*clamp(1.4-cam.dist/2600,.35,1)},
+ shot(u,big){if(!this.on)return;const a=this.att(u.x,u.y),t=this.c.currentTime;if(big===2){this.burst(1.2,260,'lowpass',.9*a);this.tone(55,t,.5,'sine',.5*a,35)}else if(big){this.burst(.9,380,'lowpass',.9*a);this.tone(60,t,.4,'sine',.35*a,40)}else{for(let i=0;i<4;i++)this.burst(.3,1300+Math.random()*600,'lowpass',.18*a,t+Math.random()*.25)}},
+ cheer(x,y){if(!this.on)return;const a=this.att(x,y),t=this.c.currentTime;for(let i=0;i<3;i++)this.burst(.7,600+i*250,'bandpass',.22*a,t+i*.06)},
+ tick(dt){if(!this.on||!this.c)return;const day=TH.sc&&TH.sc.light!=='night',win=TH.sc&&TH.sc.season==='winter';
+  if(day&&!win&&!naval()&&Math.random()<dt*.35){const t=this.c.currentTime,f=2400+Math.random()*1500;for(let i=0;i<2+Math.random()*3;i++)this.tone(f,t+i*.11,.08,'sine',.035,f*1.35)}
+  if(!day&&Math.random()<dt*2){const t=this.c.currentTime;for(let i=0;i<3;i++)this.tone(4300,t+i*.05,.025,'square',.008)}
+  if(naval()&&Math.random()<dt*.5)this.burst(1.6,500,'lowpass',.04);
+  if(S.phase==='battle'&&!paused&&!RP){this.drumT-=dt;if(this.drumT<=0){this.drumT=.42;const mv=S.units.filter(u=>u.side===S.PS&&u.state==='move'&&u.s.inf);if(mv.length){const a=this.att(mv[0].x,mv[0].y)*.8,t=this.c.currentTime;this.burst(.07,1900,'bandpass',.14*a,t);this.burst(.05,1900,'bandpass',.08*a,t+.12)}}}},
+ play(which){if(!this.on)return;const N={D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25};
+  const YD=[['G4',1],['G4',1],['A4',1],['B4',1],['G4',1],['B4',1],['A4',1],['D4',1],['G4',1],['G4',1],['A4',1],['B4',1],['G4',2],['F#4',2],['G4',1],['G4',1],['A4',1],['B4',1],['C5',1],['B4',1],['A4',1],['G4',1],['F#4',1],['D4',1],['E4',1],['F#4',1],['G4',2],['G4',2]];
+  const GS=[['G4',2],['G4',2],['A4',2],['F#4',3],['G4',1],['A4',2],['B4',2],['B4',2],['C5',2],['B4',3],['A4',1],['G4',2],['A4',2],['G4',2],['F#4',2],['G4',6],['D5',2],['D5',2],['D5',2],['D5',3],['C5',1],['B4',2],['C5',2],['C5',2],['C5',2],['C5',3],['B4',1],['A4',2],['B4',2],['C5',1],['B4',1],['A4',1],['G4',1],['B4',3],['C5',1],['D5',2],['E5',1],['C5',1],['B4',2],['A4',2],['G4',6]];
+  const tune=which==='gb'?GS:YD,beat=which==='gb'?.27:.17;let t=this.c.currentTime+.1;
+  for(const[n,b]of tune){const f=N[n]*2;this.tone(f,t,b*beat*.92,'triangle',.07);this.tone(f*1.003,t,b*beat*.92,'sine',.03);t+=b*beat}
+  for(let k=0,tt=this.c.currentTime+.1;tt<t;k++,tt+=beat*2)this.burst(.06,1800,'bandpass',k%2?.05:.09,tt)},
+ /* ---- the campaign map: little sounds for what happens, the seasons around you, and fife-and-drum tunes between ---- */
+ mus:false,nextTune:0,campT:0,
+ sfx(n){if(!this.on||!this.c)return;const c=this.c,t=c.currentTime;
+  if(n==='click')this.tone(1800,t,.03,'sine',.03);
+  else if(n==='march'){this.burst(.07,1900,'bandpass',.12,t);this.burst(.06,1900,'bandpass',.08,t+.14);this.burst(.07,1900,'bandpass',.12,t+.28)}
+  else if(n==='battle'){for(let i=0;i<14;i++)this.burst(.05,1700+Math.random()*300,'bandpass',.05+.007*i,t+i*.045);this.burst(1.1,300,'lowpass',.5,t+.7);this.tone(58,t+.7,.45,'sine',.3,38)}
+  else if(n==='capture'){[392,493.88,587.33,783.99].forEach((f,i)=>{this.tone(f,t+i*.12,i===3?.5:.13,'triangle',.08);this.tone(f*2,t+i*.12,i===3?.5:.13,'sine',.025)})}
+  else if(n==='loss'){[392,349.23,311.13,293.66].forEach((f,i)=>this.tone(f,t+i*.22,.3,'triangle',.07))}
+  else if(n==='season'){for(const[f,g]of[[523,.07],[1046,.035],[1568,.015]])this.tone(f,t,1.6,'sine',g);this.tone(392,t+.5,1.4,'sine',.05)}
+  else if(n==='build'){for(let i=0;i<3;i++){this.burst(.09,900,'bandpass',.18,t+i*.22);this.tone(240,t+i*.22,.06,'square',.02)}}
+  else if(n==='ship'){this.burst(1.4,500,'lowpass',.15,t);this.tone(880,t+.3,1,'sine',.05);this.tone(1320,t+.3,1,'sine',.02)}
+  else if(n==='research'){[659.25,783.99,987.77,1318.5].forEach((f,i)=>this.tone(f,t+i*.08,.5,'sine',.04))}},
+ campTick(dt,season,visible){if(!this.on||!this.c)return;if(this.amb)this.amb.gain.value=visible?(season===3?.05:.025):.035;if(!visible)return;const t=this.c.currentTime;
+  if(season<=1&&Math.random()<dt*.25){const f=2600+Math.random()*1400;for(let i=0;i<2+Math.random()*3;i++)this.tone(f,t+i*.1,.07,'sine',.025,f*1.3)}
+  if(season>=2&&Math.random()<dt*.12)this.burst(2.5,season===3?260:380,'lowpass',.06,t);
+  if(this.mus&&t>this.nextTune){const end=this.tune(Math.floor(Math.random()*this.TUNES.length));this.nextTune=end+45+Math.random()*45}},
+ /* original tunes in the fife-and-drum style */
+ TUNES:[{n:'The Lakeshore March',beat:.24,dr:1,m:'G4 B4 D5 D5 E5 D5 B4 G4 A4 B4 C5 A4 B4 A4 G4 D4 G4 B4 D5 D5 E5 D5 B4 G4 A4 C5 B4 A4 G4:4 D5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 B4 C5 D5 B4 G4 D5 D5 E5 F#5 G5 F#5 E5 D5 C5 A4 B4 A4 G4:4'},
+  {n:'Winter Quarters',beat:.42,dr:0,m:'E4 G4 A4 B4 B4 A4 G4 E4 D4 E4 G4 A4 B4:3 B4 D5 E5 D5 B4 A4 G4 A4 B4 A4 G4 E4 E4:4'},
+  {n:'The Voyageurs',beat:.3,dr:1,m:'D4 F#4 A4 A4 B4 A4 F#4 D4 E4 F#4 G4 E4 F#4:2 D4:2 A4 A4 B4 C#5 D5 C#5 B4 A4 G4 E4 F#4 E4 D4:4'}],
+ tune(i){const N={D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,'C#5':554.37,D5:587.33,E5:659.25,'F#5':739.99,G5:783.99},T=this.TUNES[i],c=this.c;let t=c.currentTime+.2;const t0=t;
+  for(const w of T.m.split(' ')){const[n,b]=w.split(':'),d=(+b||1)*T.beat,f=N[n]*2;this.tone(f,t,d*.9,'triangle',.045);this.tone(f*1.003,t,d*.9,'sine',.018);t+=d}
+  if(T.dr)for(let k=0,tt=t0;tt<t;k++,tt+=T.beat)this.burst(.05,1800,'bandpass',k%4===0?.06:.03,tt);return t}};
+window.AU=AU;
+/* sound is remembered between visits: 0 off, 1 sound, 2 sound and music */
+AU.pref=()=>{try{return+(localStorage.getItem('gl_snd')||0)}catch(e){return 0}};
+AU.setPref=v=>{try{localStorage.setItem('gl_snd',String(v))}catch(e){}if(v>0){try{AU.init();AU.c.resume&&AU.c.resume()}catch(e){return}}AU.on=v>0;AU.mus=v>1;if(AU.m)AU.m.gain.value=AU.on?.8:0;try{dispatchEvent(new Event('gl-snd'))}catch(e){}};
+addEventListener('pointerdown',function first(){removeEventListener('pointerdown',first);if(AU.pref()>0)AU.setPref(AU.pref())});
+
+/* ---------- engine hooks ---------- */
+TH.hk.msg=(t,side)=>{const d=document.createElement('div');d.textContent=t;d.style.setProperty('--c',SIDE[side]?SIDE[side].c:'#888');logEl.appendChild(d);while(logEl.children.length>(innerWidth<600?2:4))logEl.firstChild.remove();setTimeout(()=>d.remove(),7000)};
+TH.hk.float=(x,y,t,c)=>{if(flo.length<40)flo.push({x,y,t,c,l:2});if(t==='Charge!')AU.cheer(x,y)};
+TH.hk.decal=(x,y,u)=>G.decal(x,y,u);
+TH.hk.fire=(u,t,big)=>{if(!RP&&(seen(u)||seen(t)))G.fire(u,t,big);AU.shot(u,big)};
+TH.hk.end=w=>setTimeout(()=>showEnd(w),1600);
+TH.hk.event=(k,u)=>{if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
+const verb=(n,a,b)=>n+(/(s|men|staff|militia|volunteers|troops)$/i.test(n)?a:b);
+
+/* ---------- sizing and camera ---------- */
+function size(){CW=field.clientWidth;CH=Math.round(clamp(Math.min(innerHeight*.74,CW*.66),340,820));dpr=Math.min(devicePixelRatio||1,2)*(GQ==='low'?.6:GQ==='medium'?.8:1);
+ for(const c of[cv,hc]){c.style.height=CH+'px';c.width=CW*dpr|0;c.height=CH*dpr|0}G.size(CW,CH,dpr)}
+new ResizeObserver(size).observe(field);
+const clampCam=()=>{cam.tx=clamp(cam.tx,-150,W+150);cam.tz=clamp(cam.tz,-150,H+150);cam.dist=clamp(cam.dist,70,3600);cam.pitch=clamp(cam.pitch,.25,1.45)};
+const YAW={n:PI,s:0,w:-PI/2,e:PI/2};
+function focusArmy(side){const us=S.units.filter(u=>u.side===side&&!u.gone);if(!us.length)return;cam.tx=us.reduce((a,u)=>a+u.x,0)/us.length;cam.tz=us.reduce((a,u)=>a+u.y,0)/us.length;cam.yaw=naval()?(side==='us'?.6:PI):YAW[TH.sc.edge[side]];cam.pitch=naval()?.55:.68;cam.dist=naval()?1100:900;clampCam()}
+const HT=G.HT;
+
+/* ---------- overlay drawing ---------- */
+function overlay(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,CW,CH);const k=G.fk();
+ hx.textAlign='center';hx.font='italic 17px "IM Fell English",Georgia,serif';
+ for(const[t,x,y]of TH.sc.labels){const p=G.proj(x,Math.max(0,HT(x,y))+30,y);if(!p)continue;const a=clamp(1.6-p[2]/2600,0,.9);if(a<.05)continue;hx.globalAlpha=a;hx.lineWidth=3.5;hx.strokeStyle='rgba(25,22,14,.75)';hx.strokeText(t,p[0],p[1]);hx.fillStyle='#fff6e0';hx.fillText(t,p[0],p[1])}
+ hx.globalAlpha=1;
+ if(S.phase==='deploy'&&S.PS){const z=TH.sc.zones[S.PS],e=[[z[0]+10,z[1]+10],[z[2]-10,z[1]+10],[z[2]-10,z[3]-10],[z[0]+10,z[3]-10],[z[0]+10,z[1]+10]];
+  hx.strokeStyle=SIDE[S.PS].c;hx.lineWidth=3;hx.setLineDash([12,8]);hx.beginPath();let on=false;
+  for(let i=0;i<4;i++){const[a0,b0]=e[i],[a1,b1]=e[i+1];for(let t=0;t<=1.0001;t+=.02){const x=a0+(a1-a0)*t,y=b0+(b1-b0)*t,p=G.proj(x,Math.max(0,HT(x,y))+2,y);if(p){on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}else on=false}}hx.stroke();hx.setLineDash([])}
+ if(naval()){const c=G.proj(cam.tx,0,cam.tz),d=G.proj(cam.tx+Math.cos(S.wind)*100,0,cam.tz+Math.sin(S.wind)*100);if(c&&d){const a=Math.atan2(d[1]-c[1],d[0]-c[0]),cx=CW-48,cy=48;
+  hx.fillStyle='rgba(18,22,16,.8)';hx.beginPath();hx.arc(cx,cy,34,0,2*PI);hx.fill();hx.strokeStyle='#f2eee2';hx.lineWidth=3;hx.beginPath();hx.moveTo(cx-Math.cos(a)*22,cy-Math.sin(a)*22);hx.lineTo(cx+Math.cos(a)*22,cy+Math.sin(a)*22);hx.stroke();
+  hx.beginPath();hx.moveTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24);hx.lineTo(cx+Math.cos(a+2.5)*12,cy+Math.sin(a+2.5)*12);hx.lineTo(cx+Math.cos(a-2.5)*12,cy+Math.sin(a-2.5)*12);hx.closePath();hx.fillStyle='#f2eee2';hx.fill();
+  hx.font='600 11px "Libre Franklin",sans-serif';hx.fillText('WIND',cx,cy+30)}}
+ hx.lineWidth=1.5;hx.setLineDash([6,5]);
+ for(const u of S.units)if(!u.gone&&sel.has(u.id)&&u.tx!=null&&u.state!=='rout'){const pts=[[u.x,u.y],...(u.path||[]),[u.tx,u.ty],...(u.q||[])].map(([x,y])=>G.proj(x,Math.max(0,HT(x,y))+2,y));hx.strokeStyle=u.chg?'rgba(255,120,90,.9)':u.run?'rgba(255,214,120,.95)':'rgba(255,250,225,.9)';hx.beginPath();let on=false;for(const p of pts){if(!p){on=false;continue}on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}hx.stroke()}
+ hx.setLineDash([]);
+ for(const u of S.units){if(u.gone||!seen(u))continue;const p=G.proj(u.x,baseY(u)+(u.s.ship?62:(u.s.gen?31:25)*k),u.y);if(!p||p[0]<-40||p[0]>CW+40||p[1]<-40||p[1]>CH+40)continue;
+  const m=clamp(u.mo/80,0,1);hx.globalAlpha=u.state==='rout'?.5:1;hx.fillStyle='rgba(20,20,15,.78)';hx.fillRect(p[0]-15,p[1]-7,30,7);hx.fillStyle=u.mo>45?'#7cc05a':u.mo>25?'#e1b83a':'#e2553a';hx.fillRect(p[0]-14,p[1]-6,28*m,3);
+  hx.fillStyle='#e8c36a';hx.fillRect(p[0]-14,p[1]-2.5,28*(1-u.fat),1.6);
+  {const tr=(u.side===S.PS||!S.PS)?trouble(u):(u.state==='rout'?'rout':null);if(tr&&tr!=='bad'){const cx=p[0]+21,cy=p[1]-4,c=TRB[tr][1];hx.globalAlpha=1;hx.fillStyle='rgba(20,20,15,.85)';hx.beginPath();hx.arc(cx,cy,8,0,2*PI);hx.fill();hx.strokeStyle=c;hx.lineWidth=2;hx.stroke();hx.fillStyle=c;
+    if(tr==='rout'){hx.fillRect(cx-3.5,cy-5,1.6,10);hx.fillStyle='#f4f0e4';hx.fillRect(cx-2,cy-5,6,4)}else if(tr==='waver'){hx.font='700 12px "Libre Franklin",sans-serif';hx.fillText('!',cx,cy+4.5)}else if(tr==='noammo'||tr==='lowammo'){hx.fillRect(cx-1.6,cy-4,3.2,7);hx.beginPath();hx.arc(cx,cy-4,1.6,PI,0);hx.fill()}else if(tr==='fire'){for(let q=0;q<6;q++){const a=q*PI/3;hx.fillRect(cx+Math.cos(a)*3.5-1,cy+Math.sin(a)*3.5-1,2,2)}}
+    hx.globalAlpha=u.state==='rout'?.5:1}}
+  if((sel.has(u.id)&&sel.size<=2)||hov===u.id||u.s.ship){hx.font='600 12px "Libre Franklin",sans-serif';hx.lineWidth=3;hx.strokeStyle='rgba(15,18,12,.85)';hx.strokeText(u.n,p[0],p[1]-11);hx.fillStyle='#fbf6e8';hx.fillText(u.n,p[0],p[1]-11)}}
+ hx.globalAlpha=1;hx.font='700 14px "Libre Franklin",sans-serif';
+ for(const f of flo){const p=G.proj(f.x,Math.max(0,HT(f.x,f.y))+12,f.y);if(!p)continue;const y=p[1]-30-(2-f.l)*16;hx.globalAlpha=Math.min(1,f.l);hx.lineWidth=3.5;hx.strokeStyle='rgba(15,15,10,.85)';hx.strokeText(f.t,p[0],y);hx.fillStyle=f.c;hx.fillText(f.t,p[0],y)}
+ hx.globalAlpha=1;
+ if(drag&&drag.box&&drag.b===0&&!placing){hx.strokeStyle='rgba(255,250,225,.95)';hx.fillStyle='rgba(255,250,225,.12)';hx.lineWidth=1.2;const x=Math.min(drag.sx,drag.cx),y=Math.min(drag.sy,drag.cy),w=Math.abs(drag.cx-drag.sx),h=Math.abs(drag.cy-drag.sy);hx.fillRect(x,y,w,h);hx.strokeRect(x,y,w,h)}
+ if(drag&&drag.box&&(drag.b===2||placing)&&drag.g){const g=G.ground(drag.cx,drag.cy);if(g){const n=24,pts=[];for(let i=0;i<=n;i++){const x=drag.g[0]+(g[0]-drag.g[0])*i/n,y=drag.g[1]+(g[1]-drag.g[1])*i/n;pts.push(G.proj(x,Math.max(0,HT(x,y))+2,y))}
+  hx.strokeStyle=placing?'#c9a24a':'rgba(255,250,225,.95)';hx.lineWidth=placing?7:4;hx.beginPath();pts.forEach((p,i)=>p&&(i?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1])));hx.stroke()}}}
+
+/* ---------- minimap ---------- */
+function drawMM(){const sx=400/W,sy=276/H;mctx.drawImage(G.mmBg,0,0);
+ for(const u of S.units){if(u.gone||!seen(u))continue;mctx.fillStyle=u.state==='rout'?'#ddd':u.s.woods?'#e09a3a':SIDE[u.side].c;const r=sel.has(u.id)?8:u.s.ship?7:5;mctx.fillRect(u.x*sx-r/2,u.y*sy-r/2,r,r)}
+ const c=[[0,0],[CW,0],[CW,CH],[0,CH]].map(([a,b])=>G.ground(a,b));mctx.strokeStyle='#fff8e0';mctx.lineWidth=2;
+ if(c.every(Boolean)){mctx.beginPath();c.forEach((p,i)=>{i?mctx.lineTo(p[0]*sx,p[1]*sy):mctx.moveTo(p[0]*sx,p[1]*sy)});mctx.closePath();mctx.stroke()}else{mctx.beginPath();mctx.arc(cam.tx*sx,cam.tz*sy,8,0,2*PI);mctx.stroke()}}
+
+/* ---------- cards, HUD and tooltip ---------- */
+function icon(u){const s=u.s,coat=u.coat||s.coat;
+ if(s.ship)return`<path d="M3 18 L37 18 L33 25 L7 25Z" fill="#3b2a1c"/><path d="M14 3 V18 M26 5 V18" stroke="#3b2a1c" stroke-width="1.6"/><rect x="9" y="5" width="10" height="9" fill="#ece6d6"/><rect x="21" y="7" width="10" height="8" fill="#ece6d6"/><rect x="26" y="1" width="6" height="4" fill="${SIDE[u.side].c}"/>`;
+ if(s.gun)return`<circle cx="13" cy="18" r="6" fill="none" stroke="#5b4632" stroke-width="2.5"/><rect x="13" y="9" width="24" height="5" rx="2" fill="#2a2a2a"/>`;
+ if(s.gen)return`<path d="M10 26 V3" stroke="#3a2a1a" stroke-width="2"/><rect x="11" y="3" width="22" height="13" fill="${SIDE[u.side].c}"/><circle cx="22" cy="9.5" r="3.5" fill="#e8c35a"/>`;
+ if(s.horse)return`<path d="M5 22 L12 13 L25 13 L32 5 L36 8 L33 14 L31 22 L27 22 L26 17 L14 17 L10 22Z" fill="${s.horseC}"/><circle cx="20" cy="9" r="3.2" fill="${coat}"/>`;
+ if(s.woods)return`<path d="M20 2 C29 9 29 19 20 26 C11 19 11 9 20 2Z" fill="${coat}"/><path d="M20 4 V26" stroke="${s.trim}" stroke-width="1.5"/>`;
+ if(s.light)return[[8,8],[20,16],[30,7],[14,21],[33,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${coat}"/>`).join('');
+ return`<rect x="3" y="7" width="34" height="6" rx="1" fill="${coat}"/><rect x="3" y="16" width="34" height="6" rx="1" fill="${coat}" opacity=".7"/>`}
+function buildCards(){buildRoster();cardsEl.innerHTML=S.PS?S.units.filter(u=>u.side===S.PS).map(u=>`<button class="card" data-id="${u.id}"><svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg><span class="cn"></span><span class="cm"></span><span class="mb"><i><b></b></i><s><b></b></s></span><span class="cs"></span></button>`).join(''):''}
+
+/* ---------- the roster and alerts: who is wavering, routing, short of cartridges ---------- */
+const rosEl=$('ros'),roslEl=$('rosl'),alrEl=$('alr');let rosOpen=true,alrKey='',lossLog={};
+function buildRoster(){lossLog={};alrKey='';alrEl.innerHTML='';if(!S.PS){rosEl.hidden=true;roslEl.innerHTML='';return}
+ rosEl.hidden=!S.PS;roslEl.innerHTML=S.units.filter(u=>u.side===S.PS&&!u.s.gen).map(u=>`<div class="r" data-id="${u.id}" role="button" tabindex="0"><i></i><span class="n"></span><span class="m"></span><span class="b"><span><b class="mo"></b></span><span><b class="am"></b></span></span></div>`).join('')}
+function trouble(u){/* the worst thing wrong with a unit, if anything */if(u.gone||u.s.gen)return null;if(u.state==='rout')return'rout';if(u.s.ship)return u.hull/u.hmax<.3?'bad':null;
+ if(u.s.ammo&&u.ammo<1)return'noammo';if(u.mo<35)return'waver';const L=lossLog[u.id];if(L&&L.rate>=.08*u.max/10)return'fire';if(u.s.ammo&&u.ammo<u.s.ammo*.2)return'lowammo';return null}
+const TRB={rout:['Routing','#e2553a'],waver:['Wavering','#e1b83a'],noammo:['Out of cartridges','#e2553a'],lowammo:['Low on cartridges','#d9b56a'],fire:['Under heavy fire','#e08a6a'],bad:['Badly damaged','#e2553a']};
+function rosterTick(){if(!S.PS)return;const now=S.clock;
+ for(const u of S.units){if(u.side!==S.PS)continue;const L=lossLog[u.id]||(lossLog[u.id]={t:now,m:u.men,rate:0});if(now-L.t>=10){L.rate=Math.max(0,(L.m-u.men)/(now-L.t)*10);L.t=now;L.m=u.men}}
+ for(const el of roslEl.children){const u=S.units[+el.dataset.id];if(!u)continue;const tr=trouble(u);el.classList.toggle('gone',!!u.gone);el.classList.toggle('sel',sel.has(u.id));el.classList.toggle('warn',tr==='waver'||tr==='lowammo'||tr==='fire');el.classList.toggle('bad',tr==='rout'||tr==='noammo'||tr==='bad');
+  el.querySelector('.n').textContent=u.n;el.querySelector('.m').textContent=u.s.ship?Math.round(u.hull/u.hmax*100)+'%':Math.ceil(u.men);el.style.setProperty('--d',tr?TRB[tr][1]:'#7cc05a');el.title=u.n+' · '+(tr?TRB[tr][0]+' · ':'')+TH.status(u);
+  const mo=el.querySelector('.mo'),am=el.querySelector('.am');mo.style.width=clamp(u.mo/80,0,1)*100+'%';mo.style.background=u.mo>45?'#7cc05a':u.mo>25?'#e1b83a':'#e2553a';
+  const ar=u.s.ship?u.hull/u.hmax:u.s.ammo?clamp(u.ammo/u.s.ammo,0,1):1;am.style.width=ar*100+'%';am.style.background=u.s.ship?'#a8c4e0':ar>.2?'#c9b07a':'#e2553a'}
+ for(const el of cardsEl.children){const u=S.units[+el.dataset.id];if(!u)continue;const tr=trouble(u);el.classList.toggle('warn',tr==='waver'||tr==='lowammo'||tr==='fire');el.classList.toggle('bad',tr==='rout'||tr==='noammo'||tr==='bad')}
+ /* alerts across the top of the field */
+ const grp={};if(S.phase==='battle'&&!RP)for(const u of S.units)if(u.side===S.PS){const tr=trouble(u);if(tr)(grp[tr]=grp[tr]||[]).push(u.id)}
+ const key=Object.entries(grp).map(([k,v])=>k+v.join('.')).join('|');if(key===alrKey)return;alrKey=key;
+ alrEl.innerHTML=['rout','noammo','waver','fire','lowammo','bad'].filter(k=>grp[k]).map(k=>`<button data-k="${k}" style="--c:${TRB[k][1]}" title="Select ${grp[k].length===1?'it':'them'}">${grp[k].length} ${esc(TRB[k][0].toLowerCase())}${grp[k].length===1?': '+esc(S.units[grp[k][0]].n):''}</button>`).join('');
+ alrEl._g=grp}
+alrEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ids=(alrEl._g||{})[b.dataset.k]||[];if(!ids.length)return;sel.clear();for(const i of ids)if(!S.units[i].gone)sel.add(i);const u=S.units[ids[0]];cam.tx=u.x;cam.tz=u.y;clampCam();hud()});
+roslEl.addEventListener('click',e=>{const r=e.target.closest('.r');if(!r)return;const id=+r.dataset.id,u=S.units[id];if(!u||u.gone)return;if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else{if(sel.size===1&&sel.has(id)){cam.tx=u.x;cam.tz=u.y;clampCam()}sel.clear();sel.add(id)}hud()});
+roslEl.addEventListener('dblclick',e=>{const r=e.target.closest('.r');if(!r)return;const u=S.units[+r.dataset.id];if(u){cam.tx=u.x;cam.tz=u.y;clampCam()}});
+$('rosh').addEventListener('click',()=>{rosOpen=!rosOpen;roslEl.hidden=!rosOpen;$('rosh').textContent=rosOpen?'Your army ▾':'Your army ▸';$('rosh').setAttribute('aria-expanded',rosOpen)});
+const selU=()=>[...sel].map(i=>S.units[i]).filter(u=>u&&!u.gone);
+const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
+function hud(){
+ $('clk').textContent=fmt(S.clock);rosterTick();
+ for(const sd of['gb','us']){const m=S.units.filter(u=>TH.live(u)&&u.side===sd).reduce((a,u)=>a+Math.ceil(u.men),0);$('s'+sd).textContent=m;$('b'+sd).style.width=(S.tot[sd]?m/S.tot[sd]*100:0)+'%'}
+ for(const el of cardsEl.children){const u=S.units[+el.dataset.id];el.querySelector('.cn').textContent=u.n;
+  el.querySelector('.cm').textContent=u.s.ship?'Hull '+Math.round(u.hull/u.hmax*100)+'% · crew '+Math.ceil(u.men):u.gone?'0 men':Math.ceil(u.men)+' men'+(u.s.ammo?' · '+Math.floor(u.ammo)+' rounds':'');
+  const[mi,fi]=el.querySelectorAll('.mb b');mi.style.width=(u.gone?0:clamp(u.mo/80,0,1)*100)+'%';mi.style.background=u.mo>45?'#5f9b4b':u.mo>25?'#d1a52c':'#c9462e';fi.style.width=((1-u.fat)*100)+'%';
+  el.querySelector('.cs').textContent=TH.status(u);el.classList.toggle('sel',sel.has(u.id));el.classList.toggle('rout',u.state==='rout');el.classList.toggle('gone',!!u.gone)}
+ const ms=selU().filter(TH.live),sl=$('sl'),dep=S.phase==='deploy',nv=naval(),wl=S.PS?TH.workLeft(S.PS):0;
+ const line=(a,b)=>{sl.textContent=a;const sm=document.createElement('small');sm.textContent=b;sl.appendChild(sm)};
+ if(RP)line('Replay','Watching the battle again. Use the controls at the bottom of the field.');
+ else if(!S.PS)line('Watching the AI fight','Both sides are under computer command. Use the camera to follow the action.');
+ else if(placing==='bridge')line('Laying a pontoon bridge','Drag from one bank across the water to the other. During the battle, start it near your own troops; it takes a while to lay.');else if(placing)line(placing==='earth'?'Placing an earthwork':'Placing an abatis','Drag inside your zone to draw it, or click to place one facing the enemy. '+wl+' left.');
+ else if(!sel.size)line(dep?'Deployment':'No unit selected',dep?(nv?'Select ships and click inside your zone to place them':'Place units in your zone, right-drag a line, or click a house to garrison it')+(wl?' · '+wl+' fieldworks to place':''):'Click a unit, its flag or its card');
+ else if(sel.size===1){const u=S.units[[...sel][0]];line(u.n,u.s.lbl+' · '+TH.status(u))}
+ else line(sel.size+(nv?' ships':' units')+' selected',dep?'Click inside your zone, or right-drag a line':'Click to move them together, right-drag a line, or shift-click to add waypoints');
+ const bat=S.phase==='battle'&&!RP;
+ $('bc').textContent=nv?'Board (C)':'Charge (C)';$('br').textContent=nv?'Full sail (R)':'Run (R)';$('bh').textContent=nv?'Heave to (H)':'Halt (H)';$('bq').hidden=$('bk').hidden=$('bf').hidden=nv;
+ {const can=bat&&S.PS&&!(S.wd&&S.wd[S.PS]);$('bwd').hidden=!can;if(!wdArm)$('bwd').textContent=nv?'Break off the action':'Sound the retreat';}
+ {const dg=!!(TH.sc&&TH.sc.dig)&&!nv;$('bdg').hidden=!dg||!bat;$('bdg').disabled=!ms.some(u=>TH.canDig(u)||u.dig);$('bdg').textContent=ms.length&&ms.every(u=>u.dig)?'Stop digging (D)':'Dig in (D)'}
+ $('bc').disabled=$('bq').disabled=$('bh').disabled=$('br').disabled=!ms.length||!bat;$('bk').disabled=!ms.some(u=>u.s.inf);$('bf').disabled=!ms.length;$('bd').disabled=!sel.size;
+ $('go').hidden=!dep||!S.PS||RP;$('we').hidden=$('wb').hidden=!(dep&&wl&&S.PS);$('wu').hidden=!(dep&&S.PS&&S.works.some(w=>w.side===S.PS));
+ $('we').textContent='Earthwork (E) · '+wl;$('wb').textContent='Abatis (B) · '+wl;$('we').classList.toggle('on',placing==='earth');{const bl=S.PS?TH.workLeft(S.PS,'bridge'):0;$('wp').hidden=!(bl&&(dep||S.phase==='battle')&&S.PS&&!RP);$('wp').textContent='Pontoon bridge (P) · '+bl;$('wp').classList.toggle('on',placing==='bridge')}$('wb').classList.toggle('on',placing==='abatis');
+ $('sv').hidden=!(S.PS&&(S.phase==='battle'||dep)&&!RP);$('ld').hidden=!hasSave();
+ if(hov!=null)showTip();tutTick()}
+function showTip(){const u=S.units[hov];if(!u||u.gone||!seen(u)){tipEl.hidden=true;return}
+ const w=TH.why(u),en=u.side!==S.PS&&S.PS;tipEl.hidden=false;tipEl.innerHTML='';const b=document.createElement('b');b.textContent=u.n;tipEl.appendChild(b);
+ const add=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;tipEl.appendChild(d)};
+ add(u.s.lbl+(u.vet?', veterans':'')+' · '+SIDE[u.side].n);
+ if(!u.s.ship){add(Math.ceil(u.men)+' of '+u.max+' men · morale '+Math.max(0,Math.round(u.mo))+'%'+(en?'':' · fatigue '+Math.round(u.fat*100)+'%'));if(u.s.rg&&!en)add('Range '+Math.round(TH.rngOf(u))+' · '+Math.floor(u.ammo)+' rounds')}
+ add(TH.status(u));for(const t of w)add(t,'w');if(!en&&u.kills>.5)add('Enemy casualties caused: '+Math.round(u.kills));
+ const x=clamp(mouse[0]+16,4,CW-270),y=clamp(mouse[1]+16,4,CH-160);tipEl.style.left=x+'px';tipEl.style.top=y+'px'}
+
+/* ---------- tutorial ---------- */
+const TUT=[
+ {t:'Welcome to the Thames. This is the deployment phase, and the clock has not started. Click one of your red units, or its card below, to select it.',ok:()=>sel.size>0},
+ {t:'Click the ground inside the dashed zone to place it, or right-drag a line to spread it along. You also have two fieldworks: press E, then drag in front of your line to throw up an earthwork.',ok:()=>tut.moved},
+ {t:"Tecumseh's warriors hold the great swamp. Hidden in cover, they can ambush anyone who comes close, because the enemy only sees what his units have spotted. When you're ready, press Begin battle.",ok:()=>S.phase==='battle'},
+ {t:'Press Space to pause at any time. You can still give orders while paused. Use 2× or 4× to speed up while the Americans march.',ok:()=>tut.paused||S.clock>40},
+ {t:'Lines only fire to their front. Select a line and press F to face the nearest enemy, or click an enemy to engage it. Hover over any unit to see why its morale is changing.',ok:()=>tut.faced||S.clock>140},
+ {t:"Watch for Johnson's mounted riflemen. When horsemen come at one of your lines, select it and press Q to form square. A square shrugs off the charge but makes a fat target for guns.",ok:()=>S.units.some(u=>u.side==='gb'&&u.sq)||S.clock>320},
+ {t:'Keep Procter close behind shaky units, because he steadies them. Tired units fight worse, so rest them when you can. After the battle you can watch a replay. Good luck!',ok:null}];
+function tutTick(){if(!tut)return;const s=TUT[tut.i];if(!s){tipsEl.hidden=true;return}
+ if(s.ok&&s.ok()){tut.i++;return tutTick()}tipsEl.hidden=false;tipsEl.innerHTML=`<b>Tutorial ${tut.i+1} of ${TUT.length}</b>`;const p=document.createElement('div');p.textContent=s.t;tipsEl.appendChild(p);
+ const b=document.createElement('button');b.textContent=s.ok?'Skip tutorial':'Got it';b.onclick=()=>{tut=null;tipsEl.hidden=true};tipsEl.appendChild(b)}
+
+/* ---------- menus ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cond=s=>s.type==='naval'?'sailing battle':s.light==='night'?'night':s.weather==='rain'?'rain':s.season==='winter'?'winter dawn':'daylight';
+function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;cardsEl.innerHTML='';sel.clear();
+ const cs=camp&&SCL.filter(s=>camp.list.includes(s.id));
+ ov.innerHTML=`<div class="pan"><h2>Battle for the Great Lakes</h2><p>A century of war and rivalry from Lake Superior to Cape Breton: a grand campaign from 1800 to 1900, and twelve real-time battles from 1812 to 1866 with formations, fog of war, fieldworks, weather and morale.</p>
+ <div class="pick"><button class="opt" data-a="camp"><span>The War of 1812 in battles</span><small>${camp?'Continue as the '+(camp.side==='gb'?'British':'Americans')+', battle '+Math.min(camp.res.length+1,cs.length)+' of '+cs.length:'Fight the war in order as one side, in a short campaign of 5 battles or the full one with all 10.'}</small></button>
+ <button class="opt" data-a="gc" style="border-color:#c9a24a"><span>Grand campaign</span><small>Command a whole side on the map of the Great Lakes, a season at a time: march armies, take towns, build fleets and fight the battles yourself.</small></button>
+ <button class="opt" data-a="single"><span>Single battle</span><small>Pick any of the twelve battles, from Detroit in 1812 to Ridgeway in 1866, and either side, or watch the AI fight it out.</small></button>
+ <button class="opt" data-a="tut"><span>Tutorial</span><small>Learn the drill at the Thames, commanding the British with step-by-step tips.</small></button>
+ ${hasSave()?'<button class="opt" data-a="load"><span>Load saved battle</span><small>Pick up where you left off.</small></button>':''}</div>
+ <p class="note" style="margin-top:12px">The battles are loosely based on history. Numbers are scaled down and the units are simplified.</p></div>`;AU.play(Math.random()<.5?'gb':'us')}
+function showSingle(){ov.innerHTML=`<div class="pan wide"><h2>Single battle</h2><div class="bat">${SCL.map(s=>`<div><h3>${esc(s.name)}</h3><div class="d">${esc(s.date)} · ${cond(s)}</div><p class="note" style="margin:6px 0">${esc(s.place)}</p>
+ <div class="btns"><button class="btn gb" data-b="${s.id}" data-side="gb">${esc(s.sides?s.sides.gb.n:'British')}</button><button class="btn us" data-b="${s.id}" data-side="us">${esc(s.sides?s.sides.us.n:'American')}</button><button class="btn" data-b="${s.id}" data-side="ai">Watch</button></div></div>`).join('')}</div>
+ <div class="btns" style="margin-top:14px"><button class="btn" data-a="menu">Back</button></div></div>`}
+const LAKES=`<svg viewBox="0 0 640 340" role="img" aria-label="Stylized map of the Great Lakes border with the battles numbered">
+ <path d="M20 0 L190 0 C186 30 170 70 150 110 C138 135 126 158 113 175 C96 160 76 132 58 100 C40 70 24 36 20 0Z" fill="#8fb3c4"/>
+ <ellipse cx="121" cy="193" rx="15" ry="11" fill="#8fb3c4"/><path d="M113 175 L118 183 M112 203 C108 222 102 240 97 256" stroke="#8fb3c4" stroke-width="4" fill="none"/>
+ <path d="M92 262 C130 250 200 215 280 195 C340 180 400 160 432 158 C442 163 420 178 380 192 C320 214 240 242 170 264 C130 276 96 278 92 262Z" fill="#8fb3c4"/>
+ <path d="M440 122 C470 100 530 86 590 80 C612 80 614 92 594 100 C540 116 488 128 450 132 C438 132 434 128 440 122Z" fill="#8fb3c4"/><path d="M604 84 C615 78 626 70 640 62" stroke="#8fb3c4" stroke-width="5" fill="none"/>
+ <path d="M432 158 C436 148 440 140 445 131" stroke="#8fb3c4" stroke-width="4" fill="none"/><path d="M136 190 C160 180 190 172 240 150" stroke="#9fbccb" stroke-width="2" fill="none"/>
+ <g font-family="IM Fell English,Georgia,serif" font-style="italic" fill="#4a5a52" font-size="15"><text x="250" y="232">Lake Erie</text><text x="505" y="112">Lake Ontario</text><text x="60" y="60">Lake Huron</text></g>
+ <g font-family="IM Fell English,Georgia,serif" fill="#6b5a40" font-size="17"><text x="300" y="70">Upper Canada</text><text x="230" y="310">United States</text></g>`;
+const MARK={detroit:[104,214],queenston:[452,124],frenchtown:[94,272],stoney:[424,106],beaver:[460,142],lakeerie:[150,250],thames:[190,166],crysler:[620,68],chippawa:[430,164],lundy:[452,160],ridgeway:[428,178],stdenis:[632,46]};
+function campList(){return SCL.filter(s=>camp.list.includes(s.id))}
+function showCamp(){const c=camp,L=campList();let mk='';L.forEach((s,i)=>{const[x,y]=MARK[s.id],r=c.res[i],col=!r?(i===c.res.length?'#c9a24a':'#7d7a6e'):r.w===c.side?SIDE[c.side].c:r.w?SIDE[r.w].c:'#7d7a6e';
+  mk+=`<circle cx="${x}" cy="${y}" r="${i===c.res.length?9:7.5}" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-size="10" font-weight="700" fill="#fff">${i+1}</text>`});
+ const wins=c.res.filter(r=>r.w===c.side).length,done=c.res.length>=L.length,next=L[c.res.length];
+ ov.innerHTML=`<div class="pan wide"><h2>Campaign: ${c.side==='gb'?'British and allies':'the United States'}</h2><div class="camp">${LAKES}${mk}</svg><div>
+ <ol>${L.map((s,i)=>{const r=c.res[i];return`<li><b>${esc(s.name)}</b>, ${esc(s.date)}<br><span class="note">${r?(r.w===c.side?'Victory':r.w?'Defeat':'Drawn')+`: you lost ${r.ml}% of your men, the enemy ${r.el}%`:i===c.res.length?'Next battle':'To come'}</span></li>`}).join('')}</ol>
+ <p class="note" style="margin-top:8px">Victories so far: ${wins} of ${c.res.length}. ${c.vet?'Your army is veteran (level '+c.vet+'), with steadier morale and better shooting.':''}</p>
+ ${done?`<p><b>The war is over.</b> You won ${wins} of ${L.length} battles. ${wins>=L.length*.7?'Your side controls the lakes frontier.':wins>=L.length*.4?'The frontier ends much as it began.':'Your side has been pushed back from the lakes.'}</p><p class="note">Historically, the war on the lakes ended in stalemate, and the Treaty of Ghent in December 1814 restored the pre-war border.</p>`:''}
+ <div class="btns">${done?'':`<button class="btn ${c.side}" data-c="next">Fight ${esc(next.name)}</button>`}<button class="btn" data-c="reset">${done?'New campaign':'Abandon campaign'}</button><button class="btn" data-a="menu">Menu</button></div></div></div><p class="note">Stylized map, not to scale. Numbers follow the order of the battles.</p></div>`}
+function showCampSide(){ov.innerHTML=`<div class="pan"><h2>Choose your side</h2><p>Each victory makes your army more veteran. Each defeat leaves your regiments understrength for the next fight.</p>
+ <div class="pick"><button class="gb" data-cs="gb" data-len="short">The British and their allies: short campaign<small>Queenston Heights, Frenchtown, Lake Erie, the Thames and Lundy's Lane.</small></button>
+ <button class="gb" data-cs="gb" data-len="full">The British and their allies: full campaign<small>All ten battles, from Detroit in 1812 to Lundy's Lane in 1814.</small></button>
+ <button class="us" data-cs="us" data-len="short">The United States: short campaign<small>Queenston Heights, Frenchtown, Lake Erie, the Thames and Lundy's Lane.</small></button>
+ <button class="us" data-cs="us" data-len="full">The United States: full campaign<small>All ten battles, from Detroit in 1812 to Lundy's Lane in 1814.</small></button></div>
+ <div class="btns"><button class="btn" data-a="menu">Back</button></div></div>`}
+function brief(sc,side,opts){const mine=sc.units.filter(u=>u[0]===side),theirs=sc.units.filter(u=>u[0]!==side);const cnt=a=>{const m={};for(const u of a){const l=TH.T[u[1]].lbl;m[l]=(m[l]||0)+1}return Object.entries(m).map(([k,v])=>v+' × '+k.toLowerCase()).join(', ')};
+ const camp_=opts.mode==='camp'||opts.mode==='cbat',nv=sc.type==='naval';
+ ov.innerHTML=`<div class="pan"><h2>${esc(sc.name)}</h2><p class="note">${esc(sc.date)} · ${esc(sc.place)}</p><p>${esc(sc.blurb)}</p>
+ <p><b>You command ${opts.mode==='cbat'?'the '+esc(SIDE[side].n):sc.sides?'the '+esc(sc.sides[side].n):side==='gb'?'the British and allies':'the Americans'}${nv?'.':sc.attacker===side?', and you must attack.':', and you must hold.'}</b><br><span class="note">Your force: ${cnt(mine)}.<br>Enemy: ${cnt(theirs)}.${(sc.works&&sc.works[side])?'<br>You may build '+sc.works[side]+' fieldworks before the battle.':''}</span></p>
+ ${opts.note?`<p class="note">${esc(opts.note)}</p>`:''}
+ <div class="optrow"><label>Difficulty <select id="o-diff">${["Easy","Normal","Hard"].map((n,i)=>`<option value="${i}" ${(opts.diff!=null?opts.diff:1)===i?"selected":""}>${n}</option>`).join("")}</select></label>
+ ${camp_||nv?'':`<label>Weather <select id="o-wx"><option value="hist">As it was (${esc(sc.weather||'clear')})</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label><label><input type="checkbox" id="o-fog" checked> Fog of war</label>`}</div>
+ <div class="btns"><button class="btn ${side}" data-go="1">To the field</button>${opts.mode==='cbat'?'<button class="btn" data-c="gcauto">Auto-resolve instead</button>':'<button class="btn" data-a="menu">Back</button>'}</div></div>`;
+ ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;launch(sc,side,o)}}
+function launch(sc,side,opts={}){curSc=sc;if(opts.mode!=='cbat'&&window.CAMP)CAMP.resetSides();if(sc.sides&&opts.mode!=='cbat')for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
+ if(side==='ai'){TH.begin();focusArmy(sc.attacker);cam.dist=1500;cam.pitch=.8}else{focusArmy(side);TH.hk.msg(sc.type==='naval'?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',side)}
+ tut=opts.tut?{i:0,moved:false,paused:false,faced:false}:null;$('sub').textContent=sc.name+', '+sc.date;hud()}
+function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t||1,w=560,h=150,px=t=>t/T*(w-40)+30,py=(v,sd)=>h-20-(v/S.tot[sd])*(h-34);
+ const pl=sd=>tl.map(p=>px(p.t).toFixed(1)+','+py(p[sd],sd).toFixed(1)).join(' ');
+ return`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Fighting strength of both armies over time"><line x1="30" y1="${h-20}" x2="${w-10}" y2="${h-20}" stroke="#999"/><line x1="30" y1="14" x2="30" y2="${h-20}" stroke="#999"/>
+ <polyline points="${pl('gb')}" fill="none" stroke="${SIDE.gb.c}" stroke-width="2.5"/><polyline points="${pl('us')}" fill="none" stroke="${SIDE.us.c}" stroke-width="2.5"/>
+ <text x="34" y="12" font-size="11" fill="currentColor">Fighting strength</text><text x="${w-10}" y="${h-6}" font-size="11" text-anchor="end" fill="currentColor">${fmt(T)}</text><text x="30" y="${h-6}" font-size="11" fill="currentColor">0:00</text></svg>`}
+function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,me=w===side;
+ const gl_=Math.round(S.loss.gb/S.tot.gb*100),ul=Math.round(S.loss.us/S.tot.us*100);
+ if(mode==='cbat'&&!S.cbatDone){S.cbatDone=1;CAMP.battleResult(w)}
+ if(mode==='camp'&&camp&&side&&!camp.counted){camp.res.push({id:sc.id,w,ml:side==='gb'?gl_:ul,el:side==='gb'?ul:gl_});if(me)camp.vet=Math.min(2,(camp.vet||0)+1);camp.str=me?1:.9;camp.counted=1;saveCamp()}
+ const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison/i.test(e.txt)).slice(0,14).map(e=>`<li>${fmt(e.t)}: ${esc(e.txt)}</li>`).join('');
+ const best=side?S.units.filter(u=>u.side===side&&u.kills>1).sort((a,b)=>b.kills-a.kills).slice(0,3).map(u=>`${esc(u.n)} (${Math.round(u.kills)})`).join(', '):'';
+ ov.hidden=false;ov.innerHTML=`<div class="pan"><h2>${!side?(w?SIDE[w].n+' win':'A drawn fight'):w?(me?'Victory':'Defeat'):'A drawn fight'}</h2>
+ <p>${esc(SIDE.gb.n)} lost ${gl_}% of their ${sc.type==='naval'?'crews':'men'}, and ${esc(SIDE.us.n)} lost ${ul}%. The battle lasted ${fmt(S.clock)}.</p>${chart()}
+ ${best?`<p class="note">Most effective: ${best}.</p>`:''}${ev?`<ol class="ev">${ev}</ol>`:''}<p class="note">${esc(sc.hist)}</p>
+ <div class="btns"><button class="btn" data-rp="1">Watch replay</button>${mode==='cbat'?`<button class="btn ${side}" data-c="gcmap">Back to the campaign map</button>`:mode==='camp'?`<button class="btn ${side}" data-c="map">Back to the campaign</button>`:`<button class="btn" data-again="1">Fight again</button>${side?`<button class="btn" data-swap="1">Switch sides</button>`:''}`}<button class="btn" data-a="menu">Menu</button></div></div>`;
+ AU.play(w||'us')}
+ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.a==='menu')showMenu();else if(d.a==='gc'){CAMP.open()}else if(d.c==='gcmap'){CAMP.resume()}else if(d.c==='gcauto'){CAMP.autoPending();CAMP.resume()}else if(d.a==='single')showSingle();else if(d.a==='tut'){launch(SCL.find(s=>s.id==='thames'),'gb',{tut:1})}else if(d.a==='load')loadGame();
+ else if(d.a==='camp'){if(camp)showCamp();else showCampSide()}
+ else if(d.cs){camp={side:d.cs,list:d.len==='full'?SCL.filter(s=>!s.sides).map(s=>s.id):SCEN.short,res:[],vet:0,str:1};saveCamp();showCamp()}
+ else if(d.c==='next'){const sc=campList()[camp.res.length],v={},s={};v[camp.side]=camp.vet||0;s[camp.side]=camp.str||1;camp.counted=0;saveCamp();brief(sc,camp.side,{mode:'camp',vet:v,str:s,note:(camp.vet?'Your regiments are veterans. ':'')+(camp.str<1?'Losses in the last battle leave your regiments understrength.':'')})}
+ else if(d.c==='reset'){camp=null;saveCamp();showCampSide()}else if(d.c==='map')showCamp()
+ else if(d.b){const sc=SCL.find(s=>s.id===d.b);if(d.side==='ai')launch(sc,'ai',{diff:1});else brief(sc,d.side,{})}
+ else if(d.again)brief(curSc,S.PS||'gb',{});else if(d.swap)brief(curSc,S.AI.gb?'gb':'us',{});else if(d.rp)startReplay()});
+
+window.GL={launch,brief,menu:showMenu};
+/* ---------- save, load, replay ---------- */
+function saveGame(){try{localStorage.setItem('gl1812_save',JSON.stringify({mode,camp:mode==='camp',data:TH.save()}));TH.hk.msg('Battle saved in this browser.',S.PS)}catch(e){TH.hk.msg('Could not save in this browser.',S.PS)}hud()}
+function loadGame(){let o=null;try{o=JSON.parse(localStorage.getItem('gl1812_save'))}catch(e){}if(!o)return;const sc=TH.restore(o.data);W=TH.W;H=TH.H;if(!sc)return;curSc=sc;G.scene(sc);sel.clear();flo=[];placing=null;ov.hidden=true;mode=o.mode==='camp'&&camp?'camp':'single';tut=null;buildCards();focusArmy(S.PS||'gb');setPause(true);
+ $('sub').textContent=sc.name+', '+sc.date;TH.hk.msg('Saved battle loaded. Paused, so press Space to resume.',S.PS||'gb');hud()}
+function startReplay(){if(S.rf.length<2)return;const real=S.units,ghosts=real.map(u=>Object.assign({},u,{tx:null,path:null,chg:null,tgt:null,q:[],lastFire:-99,cont:[]}));
+ RP={t:S.rf[0].t,play:true,spd:4,real,ghosts,ps:S.PS,ph:S.phase};S.units=ghosts;S.PS=null;ov.hidden=true;$('rp').hidden=false;$('rpp').textContent='Pause';sel.clear();hud()}
+function endReplay(quiet){if(!RP)return;S.units=RP.real;S.PS=RP.ps;RP=null;$('rp').hidden=true;if(!quiet)showEnd(S.winner)}
+function replayTick(dt){if(!RP)return;const f=S.rf,T0=f[0].t,T1=f[f.length-1].t;if(RP.play)RP.t=Math.min(T1,RP.t+dt*RP.spd);if(RP.t>=T1)RP.play=false;
+ let i=0;while(i<f.length-2&&f[i+1].t<RP.t)i++;const a=f[i],b=f[i+1]||a,k=b.t>a.t?clamp((RP.t-a.t)/(b.t-a.t),0,1):0,ST=['idle','move','melee','rout'];
+ RP.ghosts.forEach((u,j)=>{const o=j*12,A=a.f,B=b.f;u.x=A[o]+(B[o]-A[o])*k;u.y=A[o+1]+(B[o+1]-A[o+1])*k;u.a=A[o+2]+TH.adiff(B[o+2],A[o+2])*k;u.men=A[o+3];u.state=ST[A[o+4]];u.sq=A[o+5];u.sk=A[o+6];u.gone=A[o+7];u.garIn=A[o+8];u.mo=A[o+9];u.hw=A[o+10];u.hd=A[o+11];if(u.s.ship){u.struck=u.state==='rout'?1:0}});
+ $('rpr').value=Math.round((RP.t-T0)/(T1-T0||1)*1000);$('rpt').textContent=fmt(RP.t)}
+$('rpp').addEventListener('click',()=>{if(!RP)return;RP.play=!RP.play;if(RP.play&&RP.t>=S.rf[S.rf.length-1].t)RP.t=S.rf[0].t;$('rpp').textContent=RP.play?'Pause':'Play'});
+$('rps').addEventListener('click',()=>{if(!RP)return;RP.spd=RP.spd===4?16:RP.spd===16?1:4;$('rps').textContent=RP.spd+'×'});
+$('rpr').addEventListener('input',e=>{if(!RP)return;const f=S.rf;RP.t=f[0].t+(+e.target.value/1000)*(f[f.length-1].t-f[0].t)});
+$('rpx').addEventListener('click',()=>endReplay(false));
+$('sv').addEventListener('click',saveGame);$('ld').addEventListener('click',loadGame);
+
+/* ---------- input ---------- */
+const ptrs=new Map();let drag=null,gest=null,lastClick={t:0,x:0,y:0};
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function pickUnit(sx,sy){const k=G.fk();let b=null,bd=24;
+ for(const u of S.units){if(u.gone||!seen(u))continue;const h=baseY(u);for(const yy of u.s.ship?[4,30]:[3,(u.s.gen?31:25)*k-4]){const p=G.proj(u.x,h+yy,u.y);if(!p)continue;const d=Math.hypot(p[0]-sx,p[1]-sy);if(d<bd){bd=d;b=u}}}
+ if(b)return b;const g=G.ground(sx,sy);return g?TH.unitAt(g[0],g[1],Math.max(10,cam.dist*.012),S.PS):null}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist*=Math.exp(e.deltaY*.0012);clampCam()},{passive:false});
+cv.addEventListener('pointerdown',e=>{const p=pos(e);ptrs.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ if(ptrs.size===2){drag=null;const[a,b]=[...ptrs.values()];gest={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,an:Math.atan2(b[1]-a[1],b[0]-a[0])};return}
+ if(e.button===1){e.preventDefault();drag={rot:1,sx:p[0],sy:p[1],yaw:cam.yaw,pitch:cam.pitch};return}
+ if(e.altKey||S.phase==='menu'||!S.PS||RP){drag={pan:1,sx:p[0],sy:p[1],g:G.ground(p[0],p[1])};return}
+ drag={b:e.button,sx:p[0],sy:p[1],cx:p[0],cy:p[1],g:G.ground(p[0],p[1]),box:0,sh:e.shiftKey}});
+cv.addEventListener('pointermove',e=>{const p=pos(e);mouse=p;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,p);
+ if(gest&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,an=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  cam.dist*=gest.d/d;cam.yaw-=TH.adiff(an,gest.an);const s=cam.dist/CH*1.1,dx=mx-gest.mx,dy=my-gest.my;cam.tx+=(-Math.cos(cam.yaw)*dx-Math.sin(cam.yaw)*dy*1.3)*s;cam.tz+=(Math.sin(cam.yaw)*dx-Math.cos(cam.yaw)*dy*1.3)*s;clampCam();Object.assign(gest,{d,mx,my,an});return}
+ if(drag&&drag.rot){cam.yaw=drag.yaw-(p[0]-drag.sx)*.006;cam.pitch=drag.pitch+(p[1]-drag.sy)*.004;clampCam();return}
+ if(drag&&drag.pan){const g=G.ground(p[0],p[1]);if(g&&drag.g){cam.tx-=g[0]-drag.g[0];cam.tz-=g[1]-drag.g[1];clampCam()}return}
+ if(drag){drag.cx=p[0];drag.cy=p[1];if(Math.hypot(p[0]-drag.sx,p[1]-drag.sy)>8)drag.box=1}
+ else{const h=S.phase==='menu'?null:pickUnit(p[0],p[1]);const nh=h?h.id:null;if(nh!==hov){hov=nh;if(hov==null)tipEl.hidden=true;else showTip()}else if(hov!=null)showTip();cv.style.cursor=h?'pointer':placing?'copy':'crosshair'}});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(gest){if(ptrs.size<2)gest=null;drag=null;return true}return false};
+cv.addEventListener('pointercancel',e=>{endPtr(e);drag=null});
+cv.addEventListener('pointerleave',()=>{hov=null;tipEl.hidden=true});
+cv.addEventListener('pointerup',e=>{if(endPtr(e))return;if(!drag)return;const d=drag;drag=null;if(d.pan||d.rot)return;
+ const p=pos(e),O=TH.orders,su=selU().filter(u=>u.side===S.PS);
+ if(placing&&d.b===0){const g=G.ground(p[0],p[1]);if(d.g&&g){const ok=d.box?TH.addWork(S.PS,placing,d.g[0],d.g[1],g[0],g[1]):TH.addWork(S.PS,placing,g[0],g[1],g[0],g[1]);if(!ok)TH.hk.msg(placing==='bridge'?'A bridge must cross water, from a bank near your own troops.':'Fieldworks must go inside your zone.',S.PS);else if(tut)tut.moved=true;if(!TH.workLeft(S.PS,placing))placing=null}hud();return}
+ if(d.b===2){if(!su.length)return;const g=G.ground(p[0],p[1]);
+  if(d.box&&d.g&&g&&Math.hypot(g[0]-d.g[0],g[1]-d.g[1])>25){O.line(su,d.g[0],d.g[1],g[0],g[1]);if(tut)tut.moved=true}
+  else{const h=pickUnit(p[0],p[1]);if(h&&h.side!==S.PS){O.attack(su,h);if(tut)tut.faced=true}else if(g&&O.bombard(su,g[0],g[1])){}else if(g){O.move(su,g[0],g[1],{});if(tut)tut.moved=true}}hud();return}
+ if(d.box){if(!d.sh)sel.clear();const x0=Math.min(d.sx,p[0]),x1=Math.max(d.sx,p[0]),y0=Math.min(d.sy,p[1]),y1=Math.max(d.sy,p[1]);
+  for(const u of S.units){if(u.gone||u.side!==S.PS)continue;const q=G.proj(u.x,baseY(u)+3,u.y);if(q&&q[0]>=x0&&q[0]<=x1&&q[1]>=y0&&q[1]<=y1)sel.add(u.id)}hud();return}
+ const now=performance.now(),dbl=now-lastClick.t<380&&Math.hypot(p[0]-lastClick.x,p[1]-lastClick.y)<20;lastClick={t:now,x:p[0],y:p[1]};
+ const h=pickUnit(p[0],p[1]);
+ if(h&&h.side===S.PS){if(d.sh){sel.has(h.id)?sel.delete(h.id):sel.add(h.id)}else{sel.clear();sel.add(h.id)}}
+ else if(h&&su.length){if(S.phase==='battle'){O.attack(su,h,{run:dbl});if(tut)tut.faced=true}}
+ else if(su.length&&d.g&&!naval()&&O.bombard(su,d.g[0],d.g[1])){}else if(su.length&&d.g){const hi=naval()?-1:TH.houseAt(d.g[0],d.g[1]);if(hi>=0&&O.garrison(su,hi)){}else{O.move(su,d.g[0],d.g[1],{run:dbl&&S.phase==='battle',queue:d.sh&&S.phase==='battle'});if(tut)tut.moved=true}}
+ hud()});
+const mmGo=e=>{const r=mm.getBoundingClientRect();cam.tx=(e.clientX-r.left)/r.width*W;cam.tz=(e.clientY-r.top)/r.height*H;clampCam()};
+let mmDown=false;mm.addEventListener('pointerdown',e=>{mmDown=true;try{mm.setPointerCapture(e.pointerId)}catch(_){}mmGo(e)});mm.addEventListener('pointermove',e=>{if(mmDown)mmGo(e)});mm.addEventListener('pointerup',()=>{mmDown=false});
+cardsEl.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id,u=S.units[id];if(u.gone)return;
+ if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else{if(sel.size===1&&sel.has(id)){cam.tx=u.x;cam.tz=u.y;clampCam()}sel.clear();sel.add(id)}hud()});
+$('mn').addEventListener('click',showMenu);
+$('pz').addEventListener('click',()=>setPause(!paused));
+$('go').addEventListener('click',()=>{placing=null;TH.begin();hud()});
+$('zi').addEventListener('click',()=>{cam.dist/=1.3;clampCam()});$('zo').addEventListener('click',()=>{cam.dist*=1.3;clampCam()});
+$('rl').addEventListener('click',()=>{cam.yaw+=PI/8});$('rrb').addEventListener('click',()=>{cam.yaw-=PI/8});
+/* ---------- graphics quality ---------- */
+const QN={high:'Quality: high',medium:'Quality: medium',low:'Quality: low'},QO=['high','medium','low'];
+function setGQ(q,manual){GQ=q;try{localStorage.setItem('gl_q',q);if(manual)localStorage.setItem('gl_q_manual','1')}catch(e){}G.setQ(q);treeMode=q==='low'?2:q==='medium'?1:0;shadows=q==='high';$('gq').textContent=QN[q];$('tr').textContent=TRN[treeMode];$('shb').textContent=shadows?'Shadows on':'Shadows off';size()}
+$('gq').addEventListener('click',()=>setGQ(QO[(QO.indexOf(GQ)+1)%3],true));
+const TRN=['Trees: full','Trees: thinned','Trees: hidden'];const cycTrees=()=>{treeMode=(treeMode+1)%3;$('tr').textContent=TRN[treeMode]};$('tr').addEventListener('click',cycTrees);
+$('shb').addEventListener('click',()=>{shadows=!shadows;$('shb').textContent=shadows?'Shadows on':'Shadows off'});
+$('ap').addEventListener('click',()=>{autoPause=!autoPause;$('ap').textContent=autoPause?'Auto-pause on':'Auto-pause off';$('ap').classList.toggle('on',autoPause)});
+const setPlace=t=>{if(!S.PS||!TH.workLeft(S.PS,t))return;if(t!=='bridge'&&S.phase!=='deploy')return;if(t==='bridge'&&S.phase!=='deploy'&&S.phase!=='battle')return;placing=placing===t?null:t;hud()};
+$('we').addEventListener('click',()=>setPlace('earth'));$('wb').addEventListener('click',()=>setPlace('abatis'));$('wp').addEventListener('click',()=>setPlace('bridge'));let wdArm=0;$('bwd').addEventListener('click',()=>{if(!S.PS)return;if(!wdArm){wdArm=1;$('bwd').textContent='Click again to retreat';setTimeout(()=>{wdArm=0;hud()},4000);return}wdArm=0;TH.orders.retreat(S.PS);hud()});
+$('bdg').addEventListener('click',()=>{TH.orders.dig(selU());hud()});$('wu').addEventListener('click',()=>{TH.removeWork(S.PS);hud()});
+function saveGroup(k){const us=selU();if(!us.length)return;const cx=us.reduce((a,u)=>a+u.x,0)/us.length,cy=us.reduce((a,u)=>a+u.y,0)/us.length;groups[k]={ids:us.map(u=>u.id),form:us.map(u=>({id:u.id,dx:u.x-cx,dy:u.y-cy,a:u.a,ranks:u.ranks}))};TH.hk.msg('Saved group '+k+' and its formation',S.PS)}
+function reform(){const ids=[...sel].sort().join();const g=Object.values(groups).find(g=>g.ids.slice().sort().join()===ids)||Object.values(groups).find(g=>g.ids.some(i=>sel.has(i)));if(!g)return;
+ const us=g.form.map(f=>S.units[f.id]).filter(u=>TH.live(u));if(!us.length)return;const cx=us.reduce((a,u)=>a+u.x,0)/us.length,cy=us.reduce((a,u)=>a+u.y,0)/us.length;
+ TH.orders.place(g.form.filter(f=>TH.live(S.units[f.id])).map(f=>({u:S.units[f.id],x:cx+f.dx,y:cy+f.dy,a:f.a,ranks:f.ranks})))}
+const act=k=>{const su=selU().filter(u=>u.side===S.PS),O=TH.orders;if(k==='c')O.charge(su);else if(k==='h')O.halt(su);else if(k==='q')O.square(su);else if(k==='k')O.skirm(su);else if(k==='r')O.run(su);else if(k==='g')reform();else if(k==='f'){O.face(su);if(tut)tut.faced=true}else if(k==='esc'){if(placing)placing=null;else sel.clear()}hud()};
+for(const[id,k]of[['bc','c'],['bh','h'],['bq','q'],['bk','k'],['br','r'],['bf','f'],['bd','esc']])$(id).addEventListener('click',()=>act(k));
+for(const b of document.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{spd=+b.dataset.s;for(const o of document.querySelectorAll('[data-s]'))o.classList.toggle('on',o===b)});
+$('snd').addEventListener('click',()=>{try{AU.setPref(AU.on?0:Math.max(1,AU.pref()))}catch(_){AU.on=false}$('snd').textContent=AU.on?'Sound on':'Sound off';if(AU.on&&S.phase==='menu')AU.play('us')});
+$('snd').textContent=AU.pref()>0?'Sound on':'Sound off';window.addEventListener('gl-snd',()=>{$('snd').textContent=AU.on?'Sound on':'Sound off'});
+const PK={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;const k=e.key.toLowerCase();
+ if((PK[k]||k==='z'||k==='x')&&!e.ctrlKey&&!e.metaKey){keys.add(k);e.preventDefault();return}
+ if(S.phase==='menu')return;
+ if(/^[1-9]$/.test(k)&&S.PS){if(e.ctrlKey||e.metaKey){e.preventDefault();saveGroup(k)}else if(groups[k]){sel=new Set(groups[k].ids.filter(i=>!S.units[i].gone));const now=performance.now();
+  if(lastKey.k===k&&now-lastKey.t<400){const us=selU();if(us.length){cam.tx=us.reduce((a,u)=>a+u.x,0)/us.length;cam.tz=us.reduce((a,u)=>a+u.y,0)/us.length;clampCam()}}lastKey={k,t:now};hud()}return}
+ if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrg'.includes(k)&&k.length===1)act(k)});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+function setPause(p){paused=p;$('pz').textContent=p?'Resume':'Pause';if(p&&tut)tut.paused=true}
+
+/* ---------- loop ---------- */
+size();TH.start(curSc,'gb');W=TH.W;H=TH.H;G.scene(curSc);S.phase='menu';cam.tx=1500;cam.tz=900;cam.dist=1500;cam.pitch=.55;cam.yaw=.3;showMenu();
+let last=performance.now(),hudT=0,fr=0;
+function loop(t){const rdt0=(t-last)/1000,rdt=Math.min(.05,rdt0);last=t;
+ if(S.phase==='battle'&&!paused&&!fpsChecked&&rdt0>0&&rdt0<1){fpsLog.push(rdt0);if(fpsLog.length>=30&&fpsLog.reduce((a,b)=>a+b,0)>=6){const avg=fpsLog.reduce((a,b)=>a+b,0)/fpsLog.length;fpsChecked=true;let man=false;try{man=localStorage.getItem('gl_q_manual')==='1'}catch(e){}if(avg>1/22&&GQ!=='low'&&!man){const nq=GQ==='high'?'medium':'low';setGQ(nq,false);TH.hk.msg(`The battle was running slowly (${Math.round(1/avg)} frames a second), so graphics are now set to ${nq}. Change it with the Quality button.`,S.PS||'us')}}}
+ if(keys.size){let f=0,r=0;for(const k of keys){const v=PK[k];if(v){r+=v[0];f+=v[1]}}const sp=cam.dist*1.1*rdt;cam.tx+=(-Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*r)*sp;cam.tz+=(-Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*r)*sp;
+  if(keys.has('z'))cam.yaw+=1.4*rdt;if(keys.has('x'))cam.yaw-=1.4*rdt;clampCam()}
+ if(S.phase==='menu')cam.yaw+=rdt*.04;
+ const run=!paused&&!RP&&(S.phase==='battle'||S.phase==='over');const dt=run?rdt*spd:0;
+ if(run)TH.update(dt);if(RP&&!paused)replayTick(rdt);G.fx(dt||(S.phase==='menu'||S.phase==='deploy'||RP?rdt:0));for(const f of flo)f.l-=dt;flo=flo.filter(f=>f.l>0);AU.tick(rdt);
+ try{G.render({dt:rdt,sel,hov,tree:treeMode,shadows});overlay()}catch(err){console.error(err)}
+ if(++fr%4===0)drawMM();hudT-=rdt;if(hudT<=0&&S.phase!=='menu'){hudT=.2;hud()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);setTimeout(()=>setGQ(GQ,false),0);
+}
+}
+</script>
+</body>
+</html>

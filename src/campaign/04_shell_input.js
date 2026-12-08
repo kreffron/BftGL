@@ -1,0 +1,103 @@
+
+/* ---------------- UI shell ---------------- */
+function css(){if(document.getElementById('gc-css'))return;const s=document.createElement('style');s.id='gc-css';s.textContent=`
+#gc{position:fixed;inset:0;z-index:60;background:#17201a;color:#efe9da;font:14px/1.4 "Libre Franklin",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto}
+#gc[hidden]{display:none}#gc button{font:inherit;color:inherit;cursor:pointer}
+#gc header{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#121915;border-bottom:1px solid #2e3a31;flex-wrap:wrap}
+#gc header h1{margin:0;font:400 26px/1 "IM Fell English",Georgia,serif}#gc header .s{font-size:12px;color:#a9b3a8}
+#gc .res{display:flex;gap:14px;margin-inline-start:auto;flex-wrap:wrap}
+.hbs{display:flex;gap:6px;flex-wrap:nowrap}#gc .res div{display:flex;flex-direction:column}#gc .res span{font-size:12px;color:#a9b3a8}#gc .res b{font-size:16px;font-variant-numeric:tabular-nums}
+#gc .hb{min-height:38px;padding:0 11px;border-radius:6px;border:1px solid #3a4a3e;background:transparent}
+#gc .gold{background:#c9a24a;color:#1b1a14;border-color:#c9a24a;font-weight:700}
+#gc .mapw{position:relative;overflow:hidden}#gc canvas{display:block;width:100%;height:100%;touch-action:none}
+#gc aside{position:absolute;top:12px;width:300px;max-height:calc(100% - 24px);overflow:auto;background:rgba(18,25,21,.95);border:1px solid #2e3a31;border-radius:10px;padding:14px}
+#gc aside[hidden]{display:none}
+#gc #gcmm{position:absolute;right:12px;bottom:10px;width:240px;height:147px;border:2px solid rgba(245,240,225,.8);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;z-index:4;background:#93adb4}
+#gc .rp{max-height:calc(100% - 185px)!important}
+@media(max-width:760px){#gc #gcmm{width:150px;height:92px}}#gc .lp{left:12px}#gc .rp{right:12px}
+#gc aside h2{margin:0;font:400 23px/1.1 "IM Fell English",Georgia,serif}#gc aside h3{margin:12px 0 4px;font:400 18px/1.1 "IM Fell English",Georgia,serif}
+#gc .mut{color:#a9b3a8;font-size:12px}#gc .grow{display:grid;grid-template-columns:minmax(0,1fr) 54px 64px;gap:8px;align-items:center;margin:4px 0;font-size:13px}.bld{margin:4px 0;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.08)}.bld .ab{width:100%;margin-top:4px;font-size:12px;text-align:left}
+#gc .gbar{display:block;height:6px;background:#2e3a31;border-radius:3px;overflow:hidden;padding:0;border:0;min-height:0}#gc .gbar i{display:block;height:100%}
+#gc .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#gc .ab{min-height:38px;border-radius:6px;border:1px solid #3a4a3e;background:transparent;padding:0 8px;font-size:13px}#gc .ab:disabled{opacity:.4;cursor:default}
+#gc .lake{margin:6px 0}
+.views{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(18,22,16,.86);border:1px solid #3a4a3e;border-radius:8px;padding:5px 6px;z-index:3;text-align:center;max-width:min(560px,60%)}
+.views .vb{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}.views .vb button{min-height:30px;padding:0 10px;border-radius:5px;border:1px solid transparent;background:transparent;color:#d8d2c0;cursor:pointer;font-size:13px}.views .vb button.on{background:#e9c98a;color:#1a1a14}
+.views .vl{font-size:12px;color:#b9b2a0;margin-top:3px}.views .vl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}
+.slot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #33302a}.slot .sb{display:flex;gap:6px;flex-wrap:wrap}.slot .ab{min-height:34px;padding:2px 10px}
+.guide{background:rgba(233,201,138,.08);border:1px solid rgba(233,201,138,.35);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.gstep{font-size:13px;padding:1px 0;color:#cfc6b0}.gstep.ok{color:#8fae7a;text-decoration:line-through}.gstep.nx{color:#f2e3b8;font-weight:600}
+.lk{background:none;border:0;color:#b9ad92;text-decoration:underline;cursor:pointer;font-size:12px;padding:2px}
+.adv{display:block;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-left:3px solid #e9c98a;color:#f2eee2;border-radius:6px;padding:6px 8px;margin:4px 0;font-size:13px;cursor:pointer;line-height:1.35}
+.adv:hover{background:rgba(255,255,255,.1)}#gc .lake .gbar{height:8px;display:flex;margin-top:3px}#gc .lake .gbar i{height:100%}
+#gc footer{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#121915;border-top:1px solid #2e3a31;flex-wrap:wrap}
+#gc #gclog{flex:1;font-size:13px;color:#c9c2b0;min-width:200px}
+#gc .modal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,9,.55);z-index:5;padding:16px}#gc .modal[hidden]{display:none}
+#gc .mbox{width:min(560px,100%);background:#1d2620;border:1px solid #c9a24a;border-radius:10px;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#gc .mbox h2{margin:0 0 6px;font:400 30px/1.05 "IM Fell English",Georgia,serif}#gc .mbox p{margin:0 0 8px}
+#gc .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;margin:10px 0}#gc .vs .c{font:700 18px/1 sans-serif;color:#c9a24a;align-self:center}
+#gc .pick{display:grid;gap:8px;margin-top:10px}#gc .pick button{min-height:52px;border-radius:8px;border:1px solid #3a4a3e;background:transparent;text-align:left;padding:10px 14px;font-weight:600}
+#gc .pick small{display:block;font-weight:400;color:#c9c2b0}
+#gc .tag{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:760px){#gc aside{width:min(300px,calc(100% - 24px))}#gc aside.lp{width:min(340px,calc(100% - 24px))}#gc .rp{display:none}}`;document.head.appendChild(s)}
+function shell(){css();root=document.createElement('div');root.id='gc';root.hidden=true;root.innerHTML=`
+<header><div><h1 id="gct">Autumn 1812</h1><div class="s" id="gcs"></div></div>
+<div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb" id="gcmenu">Menu</button></div></header>
+<div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
+<footer><div id="gclog"></div><button class="hb" id="gcrep" title="What happened last turn">Report</button><button class="hb" id="gcnext">Next army</button><button class="hb gold" id="gcend">End season</button></footer>`;
+ document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');
+ overCv=document.createElement('canvas');
+ baseImg=new Image();baseImg.onload=()=>{need=true};baseImg.src=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})()?'game_base.jpg':'game_base_hi.jpg';baseImg.onerror=()=>{if(!/game_base\.jpg$/.test(baseImg.src))baseImg.src='game_base.jpg'};
+ provImg=new Image();provImg.onload=()=>{overCv.width=provImg.width;overCv.height=provImg.height;const t=document.createElement('canvas');t.width=provImg.width;t.height=provImg.height;const c=t.getContext('2d');c.drawImage(provImg,0,0);provData=c.getImageData(0,0,t.width,t.height);dirtyOver=true;need=true};provImg.src='provmap.png';
+ root.querySelector('#gcend').onclick=()=>{if(!busy)endTurn()};
+ root.querySelector('#gcnext').onclick=nextArmy;root.querySelector('#gcrep').onclick=()=>{if(st&&!busy&&st.rep)showReport()};root.querySelector('#gcsnd').onclick=sndCycle;root.querySelector('#gcsnd').textContent=sndLabel();
+ root.querySelector('#gcmenu').onclick=()=>{close();window.GL&&window.GL.menu()};
+ root.querySelector('#gcres').onclick=()=>{if(st&&!busy)showResearch()};root.querySelector('#gcnat').onclick=()=>{if(st&&!busy)showNation()};root.querySelector('#gcsave').onclick=()=>{if(st&&!busy)showSaves(false)};root.querySelector('#gcdip').onclick=()=>{if(st&&!busy)showDiplomacy()};
+ input()}
+
+/* ---------------- camera and input ---------------- */
+let drag=null,pinch=null;
+function toMap(px,py){const r=cv.getBoundingClientRect();return[(px-r.left)/cam.z+cam.x-r.width/2/cam.z,(py-r.top)/cam.z+cam.y-r.height/2/cam.z]}
+const zMin=()=>{const r=cv.getBoundingClientRect();return clamp(r.width/(D.W*.6),.3,1.1)},ZMAX=2.4;
+function clampCam(){cam.z=clamp(cam.z,zMin(),ZMAX);const r=cv.getBoundingClientRect(),hw=r.width/2/cam.z,hh=r.height/2/cam.z;cam.x=clamp(cam.x,Math.min(hw,D.W/2),Math.max(D.W-hw,D.W/2));cam.y=clamp(cam.y,Math.min(hh,D.H/2),Math.max(D.H-hh,D.H/2))}
+function input(){
+ for(const ev of['pointerdown','pointermove','pointerup','wheel','touchmove'])cv.addEventListener(ev,()=>{need=true},{passive:true});
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button}});
+ cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam()}}
+  else{const[mx,my]=toMap(e.clientX,e.clientY);const n=nodeAt(mx,my),ha=armyHit(mx,my);if(ha!==hoverA){hoverA=ha;need=true}if(n!==hoverN){hoverN=n;preview=null;if(sel&&n&&sel.f===st.player&&!busy){const r=route(sel,n);if(r)preview=r}}cv.style.cursor=n||armyHit(mx,my)?'pointer':'grab'}});
+ cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved||busy)return;const[mx,my]=toMap(e.clientX,e.clientY);click(mx,my,d.btn===2)});
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('wheel',e=>{e.preventDefault();const[mx,my]=toMap(e.clientX,e.clientY),k=Math.exp(-e.deltaY*.0015),z=clamp(cam.z*k,zMin(),ZMAX);cam.x=mx-(mx-cam.x)*cam.z/z;cam.y=my-(my-cam.y)*cam.z/z;cam.z=z;clampCam()},{passive:false});
+ const tp={};cv.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:cam.z};drag=null}},{passive:true});
+ cv.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const[a,b]=e.touches;cam.z=clamp(pinch.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.d,zMin(),ZMAX);clampCam()}},{passive:true});
+ cv.addEventListener('touchend',()=>{pinch=null},{passive:true});
+ addEventListener('keydown',e=>{if(root.hidden||busy||!ov.hidden)return;if(e.key==='Enter'&&e.shiftKey)endTurn();else if(e.key==='Tab'){e.preventDefault();nextArmy()}else if(e.key==='Escape'){sel=null;selS=null;preview=null;panel()}})}
+function nodeAt(x,y){let b=null,bd=Math.max(16,30/cam.z);for(const s of D.S){const d=Math.hypot(POS[s.id][0]-x,POS[s.id][1]-y-8*ks());if(d<bd){bd=d;b=s.id}}return b}
+function armyPos(a){const here=armyAt(a.at),i=here.indexOf(a),p=POS[a.at];const k=ks();return[p[0]+(24+i*24)*k,p[1]+8*k]}
+function armyHit(x,y){const k=ks();for(const a of st.armies){const[ax,ay]=armyPos(a);if(Math.abs(x-ax)<14*k&&y<ay+6*k&&y>ay-46*k)return a}return null}
+function click(x,y,right){const a=armyHit(x,y);
+ if(!right&&a){sel=a;selS=null;preview=null;panel();return}
+ const n=nodeAt(x,y);
+ if(n&&sel&&sel.f===st.player){if(n===sel.at){selS=n;panel();return}order(sel,n);return}
+ if(n){selS=n;sel=null;preview=null;panel();return}
+ sel=null;selS=null;preview=null;panel()}
+function nextArmy(){const mine=st.armies.filter(a=>a.f===st.player);if(!mine.length)return;const i=(mine.indexOf(sel)+1)%mine.length;sel=mine[i];selS=null;const s=SI[sel.at];cam.x=s.x;cam.y=s.y;cam.z=Math.max(cam.z,1);clampCam();panel()}
+
+/* ---------------- orders ---------------- */
+async function order(a,to){if(busy)return;const r=route(a,to);if(!r){say(`${a.n} cannot find a way to ${SI[to].n}.`,a.f);return}if(a.f===st.player)sfx('march');
+ a.path=r.steps;busy=true;await march(a);busy=false;preview=null;panel();save()}
+async function march(a){/* follow a.path as far as movement allows; stops at anything hostile */tutHold(a);if(a.f===st.player&&a.path&&a.path.length){st.guide=st.guide||{};st.guide.march=1}
+ while(a.path&&a.path.length){const s=a.path[0];if(s.lake&&lakeIce(s.lake)){if(a.f===st.player)say(`${theL(s.lake)} has frozen. ${a.n} waits at ${SI[a.at].n} for the thaw.`,a.f);a.path=[];break}if(a.mp<s.c-1){if(a.f===st.player&&a.mp>=0)say(`${a.n} halts for the season ${Math.round(a.mp)} miles short of ${SI[s.to].n}.`,a.f);break}
+  const foe=armyAt(s.to).filter(b=>hostile(a.f,b.f)),enemyTown=hostile(a.f,st.own[s.to]);
+  a.mp-=s.c;a.path.shift();await walk(a,a.at,s);a.from=a.at;a.at=s.to;
+  if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f),en=rk;
+   if(window.AISTAT&&en>0)AISTAT.exposed=(AISTAT.exposed||0)+1;if(window.AISTAT)AISTAT.cross=(AISTAT.cross||0)+1;
+   if(rk>0&&Math.random()<rk){if(window.AISTAT)AISTAT.caught=(AISTAT.caught||0)+1;const m0=menA(a);for(const u of a.u)u.s*=1-rnd(.08,.22);a.u=a.u.filter(u=>u.s>.12);const lost=m0-menA(a);say(`Enemy warships fall on ${a.n}'s transports crossing ${theL(s.lake)}: ${lost} men lost.`,a.f);if(!a.u.length){st.armies=st.armies.filter(x=>x!==a);a.path=[];break}}}
+  if(foe.length||enemyTown){a.path=[];a.land=s.lake||null;if(window.AISTAT&&s.lake)AISTAT.land=(AISTAT.land||0)+1;try{await arrive(a,s.to)}finally{delete a.land}break}}
+ if(a.path&&!a.path.length)a.path=[]}
+function walk(a,from,s){/* animate the piece along the road */
+ return new Promise(res=>{const p0=SI[from],p1=SI[s.to];let pts;if(s.r!=null){const rp=D.R[s.r].p;pts=D.R[s.r].a===from?rp:rp.slice().reverse()}else pts=[[p0.x,p0.y],[p1.x,p1.y]];
+  const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(600,120+pts.length*22):Math.min(320,90+pts.length*12)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
+function onScreen(s){if(!cv)return false;const r=cv.getBoundingClientRect(),hw=r.width/2/cam.z,hh=r.height/2/cam.z;return Math.abs(s.x-cam.x)<hw&&Math.abs(s.y-cam.y)<hh}
+function visible(a){if(a.f===st.player||allied(a.f,st.player)||has(st.player,'telegraph'))return true;/* the player sees what is near their own pieces */
+ const s=SI[a.at];return D.S.some(t=>allied(st.own[t.id],st.player)&&Math.hypot(t.x-s.x,t.y-s.y)<230)||st.armies.some(b=>allied(b.f,st.player)&&Math.hypot(SI[b.at].x-s.x,SI[b.at].y-s.y)<300)}

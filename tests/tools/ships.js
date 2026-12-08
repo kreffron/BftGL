@@ -1,0 +1,11 @@
+const G=process.env.GAME||require('path').join(__dirname,'..','..');
+global.window=global;global.localStorage={getItem:()=>null,setItem:()=>{}};global.Image=class{set src(v){this.complete=true}};
+global.document={getElementById:()=>null,createElement:()=>({getContext:()=>({}),style:{}}),head:{appendChild(){}},body:{appendChild(){},style:{}}};
+global.addEventListener=()=>{};global.requestAnimationFrame=()=>0;global.performance={now:()=>Date.now()};window.CAMP_AUTO=1;
+require(G+'/campdata.js');global.CPIECES={};require(G+'/campaign.js');
+const T=CAMP._test;T.newGame('free',process.argv[2]||'1812');const st=CAMP._st();
+console.log('start ships',st.ships.length,JSON.stringify(st.fleet.erie||st.fleet[Object.keys(st.fleet)[0]]));
+(async()=>{for(let t=0;t<(+process.argv[3]||11)&&!st.done;t++)await T.endTurn();
+ const alive=st.ships.filter(s=>s.hp>0),prizes=alive.filter(s=>s.prize).length,dmg=alive.filter(s=>s.hp<1).length,vet=alive.filter(s=>s.v>0).length;
+ console.log(st.year,'ships afloat',alive.length,'start',19,'prizes',prizes,'damaged',dmg,'veteran crews',vet);
+ console.log(st.log.map(l=>l.t).filter(t=>/Battle on|launched/.test(t)).slice(0,6).join('\n'))})();

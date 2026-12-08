@@ -1,0 +1,149 @@
+
+/* ---------- great aims: what victory means for each nation ---------- */
+const AIMS={
+ us:{k:'take',ally:1,n:'A Continental Union',d:'With your Union partners, hold Washington, Richmond, Baltimore, Pittsburgh, Detroit and St. Louis.',t:['washington','richmond','baltimore','pittsburgh','detroit','stlouis']},
+ ny:{k:'take',n:'The Empire State',d:'Hold New York, Albany, Buffalo, Oswego and Sackets Harbor, and take Kingston across the lake.',t:['newyork','albany','buffalo','oswego','sackets','kingston']},
+ pa:{k:'take',n:'Lake Erie and the Forks',d:'Hold Philadelphia, Pittsburgh and Presque Isle, and take Cleveland and Detroit.',t:['philadelphia','pittsburgh','presqueisle','cleveland','detroit']},
+ ne:{k:'take',n:'New England Triumphant',d:'Hold Boston, Portland, Castine and Eastport, and take Saint John.',t:['boston','portland','castine','eastport','saintjohn']},
+ car:{k:'take',n:'The Western Lands',d:'Hold Raleigh, Columbia and Athens, and take Huntsville and Chota.',t:['raleigh','columbia','athens','huntsville','chota']},
+ oh:{k:'take',n:'The Old Northwest',d:'Hold Cincinnati and Vincennes, and take Detroit, Fort Wayne and Prophetstown.',t:['cincinnati','vincennes','detroit','ftwayne','prophetstown']},
+ ky:{k:'take',n:'Masters of the Rivers',d:'Hold Louisville, Lexington and Nashville, and take St. Louis and Fort Pickering.',t:['louisville','lexington','nashville','stlouis','memphis']},
+ mo:{k:'take',n:'Gateway of the West',d:'Hold St. Louis, and take Peoria, Saukenuk and Prairie du Chien.',t:['stlouis','peoria','saukenuk','prairie']},
+ gb:{k:'take',ally:1,n:'Command of the Lakes',d:'With the Crown, hold York, Kingston, Detroit, Mackinac and Fort Niagara.',t:['york','kingston','detroit','mackinac','ftniagara']},
+ lc:{k:'take',n:'The Champlain Gateway',d:'Hold Montreal and Quebec, and take Plattsburgh, Burlington and Ogdensburg.',t:['montreal','quebec','plattsburgh','burlingtonvt','ogdensburg']},
+ mar:{k:'take',n:'The Atlantic Shore',d:'Hold Halifax and take Castine, Portland and Eastport in Maine.',t:['halifax','castine','portland','eastport']},
+ conf:{k:'take',ally:1,n:'A Homeland North of the Ohio',d:'With your allies, hold Prophetstown, Fort Wayne, Vincennes, Greenville and Detroit.',t:['prophetstown','ftwayne','vincennes','greenville','detroit']},
+ miami:{k:'take',n:'The Wabash and the Maumee',d:'Hold Kekionga, Fort Wayne, Prophetstown, Vincennes and Fort Harrison.',t:['kekionga','ftwayne','prophetstown','vincennes','ftharrison']},
+ lenape:{k:'keep',n:'A Home That Lasts',d:'Still hold Moraviantown, Anderson\'s Town, Muncie Town, White River and Goshen in 1900.',t:['moraviantown','andersontown','muncietown','whiteriver','goshen']},
+ wyandot:{k:'take',n:'The Council Fire Rekindled',d:'Hold Brownstown, Upper Sandusky, Lower Sandusky, Detroit and Frenchtown.',t:['brownstown','uppersandusky','ftstephenson','detroit','frenchtown']},
+ odawa:{k:'take',n:'The Straits',d:'Hold L\'Arbre Croche, Grand Traverse, Manistee and Mackinac.',t:['arbrecroche','grandtraverse','manistee','mackinac']},
+ ojibwe:{k:'keep',n:'The Upper Lakes',d:'Still hold Saginaw, La Pointe, L\'Anse and Michipicoten, and take Sault Ste. Marie, by 1900.',t:['saginaw','lapointe','lanse','michipicoten','sault']},
+ miss:{k:'keep',n:'The North Shore',d:'Still hold the Credit, Saugeen, Rice Lake, Lake Simcoe and the Huron Tract in 1900.',t:['credit','saugeen','ricelake','simcoe','huron_tract']},
+ pota:{k:'take',n:'Between the Lakes and the Prairie',d:'Hold Chicagou, St. Joseph, Milwaukee, the Kankakee and Peoria.',t:['fortdearborn','stjoseph','milwaukee','kankakee','peoria']},
+ sauk:{k:'take',n:'The Rock River Forever',d:'Hold Saukenuk, the Rock River, Prairie du Chien and St. Louis.',t:['saukenuk','rockriver','prairie','stlouis']},
+ six:{k:'keep',n:'The Longhouse Endures',d:'Still hold the Grand River, Onondaga, Oneida, Buffalo Creek, Allegany and Tyendinaga in 1900.',t:['grandriver','onondaga','oneida','buffalocreek','allegany','tyendinaga']},
+ cherokee:{k:'keep',n:'The Cherokee Nation',d:'Still hold Chota, Oostanaula, Wills Town, Etowah and Qualla Town in 1900.',t:['chota','oostanaula','willstown','etowah','quallatown']},
+ chickasaw:{k:'keep',n:'The Chickasaw Bluffs',d:'Still hold the Chickasaw towns, Colbert\'s, Fort Pickering, Tombigbee and the Hatchie in 1900.',t:['chickasaw','colbert','memphis','tombigbee','hatchie']},
+ spain:{k:'keep',n:'Hold Louisiana',d:'Still hold St. Louis, New Madrid, Ste. Genevieve and Arkansas Post in 1900.',t:['stlouis','newmadrid','stegenevieve','arkpost']},
+ csa:{k:'take',n:'Southern Independence',d:'Hold Richmond, Washington and Baltimore, or win recognition abroad by surviving four years of war with most of your towns.',t:['richmond','washington','baltimore'],recog:1},
+ pat:{k:'take',n:'A Canadian Republic',d:'Hold Montreal, Quebec and Trois-Rivières.',t:['montreal','quebec','troisrivieres']},
+ fen:{k:'any',n:'Canada Held Hostage',d:'Take and hold any one Canadian city: York, Kingston, Fort George, Prescott, Montreal or Quebec.',t:['york','kingston','ftgeorge','prescott','montreal','quebec']}};
+const ordN=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const WAR12={
+ us:{k:'take',ally:1,n:'Conquer Upper Canada',d:'With your Union partners, hold York, Kingston and Amherstburg.',t:['york','kingston','amherstburg']},
+ ny:{k:'take',n:'Kingston and the St. Lawrence',d:'Take Kingston and Prescott and cut the Canadas in two.',t:['kingston','prescott']},
+ pa:{k:'take',n:'Command of Lake Erie',d:'Take Amherstburg and Detroit.',t:['amherstburg','detroit']},
+ ne:{k:'keep',n:'Keep New England Out of It',d:'Lose none of your towns before the peace.',t:'home'},
+ car:{k:'keep',n:'Hold the South',d:'Lose none of your towns before the peace.',t:'home'},
+ oh:{k:'take',n:'Retake Detroit',d:'Hold Detroit, Frenchtown and Amherstburg.',t:['detroit','frenchtown','amherstburg']},
+ ky:{k:'take',n:'Remember the Raisin',d:'Take Amherstburg and Moraviantown on the Thames.',t:['amherstburg','moraviantown']},
+ mo:{k:'take',n:'The Upper Mississippi',d:'Take Prairie du Chien and Saukenuk.',t:['prairie','saukenuk']},
+ gb:{k:'keep',ally:1,n:'Keep Canada',d:'At the peace, the Crown still holds York, Kingston, Fort George, Montreal and Quebec.',t:['york','kingston','ftgeorge','montreal','quebec']},
+ lc:{k:'keep',n:'Hold the St. Lawrence',d:'At the peace you still hold Montreal, Quebec and Châteauguay.',t:['montreal','quebec','chateauguay']},
+ mar:{k:'take',n:'Occupy Maine',d:'Take Castine and Eastport, as the British did in 1814.',t:['castine','eastport']},
+ conf:{k:'take',ally:1,n:'Push Back to the Ohio',d:'With your allies, hold Vincennes, Fort Wayne and Prophetstown.',t:['vincennes','ftwayne','prophetstown']}};
+const aimOf=f=>st&&st.mode==='war'?(WAR12[f]||(F[f]&&F[f].troops==='ind'?{k:'keep',n:'Hold Your Homeland',d:'At the peace you still hold every town you held when the war began.',t:'home'}:null)):AIMS[f];
+const MILES=[[1840,.4,'Well begun'],[1870,.6,'The aim within reach']];
+function aimProg(f){const A=aimOf(f);if(!A)return null;const ok=id=>SI[id]&&(A.ally?allied(st.own[id],f):st.own[id]===f);const t=(A.t==='home'?Object.keys(st.home||{}).filter(id=>st.home[id]===f):A.t).filter(id=>SI[id]);const have=t.filter(ok);return{A,t,have,done:t.length>0&&(A.k==='any'?have.length>0:have.length===t.length)}}
+function checkAims(){st.aims=st.aims||{};st.ms=st.ms||{};
+ if(st.mode==='century'){/* the Confederacy: recognition by surviving */if(alive('csa')&&D.S.some(s=>st.own[s.id]==='csa')){const n=D.S.filter(s=>st.own[s.id]==='csa').length;if(!st.csa0)st.csa0={y:st.year,n};else if(!st.aims.csa&&st.year-st.csa0.y>=4&&n>=st.csa0.n*.8){st.aims.csa=st.year;say('Britain and France recognise the Confederate States.','csa');if(st.player==='csa'&&!st.done){st.done={win:true,msg:`Recognised abroad in ${st.year}: the Confederate States have won their independence.`};save();const dn=st.done;setTimeout(()=>ask('Decisive victory',`<p>${esc(dn.msg)}</p>`,[['ok','Carry on','']]).then(()=>{dn.ack=1;save()}),400)}}}
+  /* milestones along the way */for(const[yr,fr,nm]of MILES){if(st.year<yr||st.ms[yr])continue;st.ms[yr]={};for(const f in F){if(!alive(f)||f==='free'||!AIMS[f])continue;const p=aimProg(f),ok=p.A.k==='keep'?p.done:p.A.k==='any'?p.done:p.have.length>=Math.ceil(p.t.length*fr);st.ms[yr][f]=ok?1:0;if(ok)st.fac[f].gold+=400;
+    if(f===st.player)say(ok?`Milestone ${yr}, ${nm}: met. Your standing rises and the treasury gains 400 gold.`:`Milestone ${yr}, ${nm}: missed. ${p.have.length} of ${p.t.length} towns of your aim held.`,f)}}}
+ for(const f in F){if(!alive(f)||st.aims[f]||(st.mode==='century'&&st.year<1803))continue;const p=aimProg(f);if(!p||!(p.A.k==='take'||p.A.k==='any')||!p.done)continue;st.aims[f]=st.year;
+  say(`The ${F[f].short} achieve their great aim: ${p.A.n}.`,f);
+  if(f===st.player&&!st.done){st.done={win:true,msg:`${p.A.n}, achieved in ${st.year}. A decisive victory for ${F[f].name}.`};save();const dn=st.done;setTimeout(()=>ask('Decisive victory',`<p>${esc(dn.msg)}</p><p class="mut">You can carry on the century from here: the rest of the world goes on.</p>`,[['ok','Carry on','']]).then(()=>{dn.ack=1;save()}),400)}}}
+const aimBonus=f=>{if(!aimOf(f))return 0;const ms=Object.values(st.ms||{}).reduce((t,m)=>t+(m[f]?25:0),0);if(st.aims&&st.aims[f])return 80+ms;const p=aimProg(f);return ms+(p.A.k==='keep'&&p.done?60:Math.round(30*p.have.length/Math.max(1,p.t.length)))};
+function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');const f=st.player,N=NAT[f],p=aimProg(f),rank=Object.keys(F).filter(x=>alive(x)&&x!=='free').map(x=>[x,score(x)]).sort((a,b)=>b[1]-a[1]).slice(0,10),me=rank.findIndex(r=>r[0]===f);
+ ov.hidden=false;ov.innerHTML=`<div class="mbox" style="width:min(720px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>${esc(F[f].name)}</h2>
+ ${N?`<h3>${esc(N.n)}</h3><p>${esc(N.d)}</p><p><b>Signature troops: ${esc(N.sig.n)}.</b> ${esc(N.sig.d)} They replace your ${esc(U[N.sig.t]?U[N.sig.t].n.toLowerCase():N.sig.t)} and fight ${Math.round((N.sig.p-1)*100)}% better.</p>`:''}
+ ${politicsHTML(f)}
+ ${p?`<h3>Great aim: ${esc(p.A.n)}</h3><p>${esc(p.A.d)} ${p.A.k==='take'||p.A.k==='any'?'Hold them at the end of a season and the war is won outright.':st.mode==='war'?'Hold them all when peace is signed to win.':'Hold them all when the century ends to win, whatever your rank.'}</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">${p.t.length>12?`<span class="mut">${p.have.length} of ${p.t.length} held:</span>`:''}${p.t.slice(0,12).map(id=>`<span style="padding:3px 9px;border-radius:12px;border:1px solid #5a5040;background:${p.have.includes(id)?'#2f4a2a':'#3a2d24'}">${p.have.includes(id)?'✓':'○'} ${esc(SI[id].n)}${!p.have.includes(id)&&st.own[id]?` <span class="mut">(${esc(F[st.own[id]].short)})</span>`:''}</span>`).join('')}</div>
+  ${st.aims&&st.aims[f]?`<p style="color:#9cc48a">Achieved in ${st.aims[f]}.</p>`:''}${st.mode==='century'?`<p class="mut" style="margin-top:8px">Milestones: ${MILES.map(([yr,fr,nm])=>`${yr}, ${nm.toLowerCase()} (${p.A.k==='take'?Math.ceil(p.t.length*fr)+' of '+p.t.length+' towns':'all towns held'})${st.ms&&st.ms[yr]?(st.ms[yr][f]?' ✓ met':' ✗ missed'):''}`).join('; ')}. Each one met brings 400 gold and raises your standing.</p>`:''}`:''}
+ <h3>How the century is won</h3><p class="mut">Achieve your great aim for a decisive victory. Otherwise the century ends in 1900, and you win if you have met your aim or stand first in the standings. Standings count regions, research, treasury and armies, with a bonus for progress towards each nation's aim, so a small nation that holds its ground can rank above a large one that does not.</p>
+ ${st.mode==='century'?`<h3>Standings</h3><ol style="margin:0;padding-left:20px">${rank.map(([x,s])=>`<li${x===f?' style="font-weight:700"':''}>${esc(F[x].name)} · ${s}${st.aims&&st.aims[x]?' · aim achieved':''}</li>`).join('')}</ol>${me<0?'':`<p class="mut">You stand ${ordN(me+1)}.</p>`}`:`<h3>This war</h3><p class="mut">The war ends with peace at Ghent in 1815: you win if your side holds more regions than when it began, or sooner by taking or holding the key cities.</p>`}
+ <div class="pick" style="margin-top:12px">${(st.hist||[]).length>1?'<button data-k="hist">How it unfolded: replay the map so far</button>':''}<button data-k="close">Close</button></div></div>`;
+ ov.querySelector('[data-k="close"]').onclick=()=>{ov.hidden=true;ov.innerHTML='';panel()};{const h=ov.querySelector('[data-k="hist"]');if(h)h.onclick=showHistory}}
+/* ---------- the guide: a first-turns checklist, then an advisor who points at the next decision ---------- */
+const GUIDE=[['res','Choose something to research','Research makes your troops, towns and ships better. Open Research and pick one.'],
+ ['build','Build or upgrade in a town','Click one of your towns: farms add recruits, markets add gold, military buildings unlock better troops.'],
+ ['train','Train a unit','In the same town panel, train troops. They join an army there in a season or two.'],
+ ['march','March an army','Click an army, then click where it should go. Keep it within reach of friendly towns, or it will go hungry.'],
+ ['nation','Look at your great aim','The Nation button shows what victory means for you and how close you are.'],
+ ['end','End the season','When you are ready, end the season. Everyone else moves, battles are fought, and the year turns.']];
+const guideOff=()=>{try{return localStorage.getItem('gl_guide_off')==='1'}catch(e){return false}};
+function guideDone(k){const pl=st.player,g=st.guide||{};if(g[k])return true;
+ if(k==='res')return!!st.fac[pl].res||st.fac[pl].tech.length>(st.tech0||0);if(k==='build')return st.bq.some(q=>q.f===pl);if(k==='train')return st.train.some(q=>q.f===pl);if(k==='end')return st.turn>1;return false}
+function advice(){fogUpdate();const prevV=AIV;AIV=fogOn()?fogVis:null;try{return advice0()}finally{AIV=prevV}}
+function advice0(){const pl=st.player,g=st.fac[pl],out=[],mine=D.S.filter(s=>st.own[s.id]===pl),add=(p,t,act)=>out.push({p,t,act});
+ if(!g.res&&D.TECH.some(t=>techOpen(pl,t)))add(9,'Nothing is being researched. Choose a technology.',()=>showResearch());
+ for(const s of mine){if(st.siege[s.id])add(10,`${s.n} is under siege. Relieve it or it will starve.`,()=>selectS(s.id))}
+ {const thr=[];for(const s of mine){const th=threatTo(pl,s.id);if(!th||st.siege[s.id])continue;const have=garPow(s.id)+st.armies.filter(b=>b.f===pl&&b.at===s.id).reduce((t,b)=>t+powerA(b),0);if(have<th*.8)thr.push(s)}thr.sort((a,b)=>(b.t||0)-(a.t||0));
+  if(thr.length)add(8,thr.length===1?`An enemy army is close to ${thr[0].n}, and its defenders are outnumbered.`:`Enemy armies outnumber the defenders of ${thr.slice(0,3).map(s=>s.n).join(', ')}${thr.length>3?` and ${thr.length-3} more`:''}.`,()=>selectS(thr[0].id))}
+ for(const a of st.armies.filter(a=>a.f===pl)){const sp=supplyOf(a);if(sp.k==='cut')add(st.season>=2?8:6,`${a.n}'s army is out of supply at ${SI[a.at].n}${st.season===2?' and winter is coming':''}. Pull it back toward a friendly town.`,()=>selectA(a));if(gen(a).w)continue}
+ for(const s of mine){const u=unr(s.id);if(u>=65&&!st.armies.some(a=>a.f===pl&&a.at===s.id))add(7,`${s.n} is close to revolt (unrest ${u}). Station an army there.`,()=>selectS(s.id))}
+ for(const s of mine){const b=blockBy(s.id);if(b){add(4,`The ${F[b.by].short} squadron is blockading your ports on ${theL(b.l)}. Warships would break it.`,()=>selectS(s.id));break}}
+ /* new troops unlocked */st.seenU=st.seenU||{};
+ const shown=new Set();for(const s of mine){for(const o of trainable(pl,s)){if(o.why)continue;if(st.seenU[o.t]==null)st.seenU[o.t]=st.turn<=1?1:st.turn+3;const v=st.seenU[o.t];if(v===1||st.turn>=v||shown.has(o.t))continue;shown.add(o.t);const sg=sigOf(pl),nm=sg&&sg.t===o.t?sg.n:U[o.t].n;add(6,`${s.n} can train ${nm} now.`,()=>{st.seenU[o.t]=1;selectS(s.id)})}}
+ /* money in the bank and nothing building */
+ if(g.gold>=350&&!st.bq.some(q=>q.f===pl)){let best=null,bv=0;for(const s of mine)for(const b of['mkt','farm','bar','wks']){if(canBuild(pl,s.id,b))continue;const v=(b==='mkt'?3:b==='farm'?2.2:b==='bar'?1.6:1.4)*(1+(s.t||0)*.4)-(growNeed(s.id)&&growNeed(s.id).miss.length===1&&growNeed(s.id).miss[0].startsWith(BLD[b].n.toLowerCase())?-2:0);if(v>bv){bv=v;best=[s,b]}}
+  if(best)add(5,`You have ${g.gold} gold. ${bName(pl,best[1],bl(best[0].id,best[1])+1)} at ${best[0].n} would pay for itself.`,()=>selectS(best[0].id))}
+ if(g.gold>=500&&!st.train.some(q=>q.f===pl)&&atWar(pl)){const s=mine.find(s=>trainable(pl,s).some(o=>!o.why));if(s)add(5,`At war with ${g.gold} gold and no one in training. ${s.n} can raise troops.`,()=>selectS(s.id))}
+ if(ww(pl)>=60&&atWar(pl))add(6,`Your people are weary of war (${ww(pl)}): income is down and the towns are restless. Peace would let them recover.`,()=>showNation());
+ if(!worksOf(pl).length){const cn=CANALS.find(c=>!whyNoCanal(pl,c)&&g.gold>=c.c+150);if(cn)add(4,`You hold the whole route of the ${cn.n}. Digging it would bring trade to ${cn.p.length} towns.`,()=>selectS(cn.p.find(id=>st.own[id]===pl)));
+  else if(has(pl,'railways')){let best=null,bv=0;for(let r=0;r<D.R.length;r++){const R=D.R[r];if(st.own[R.a]!==pl||st.own[R.b]!==pl||whyNoRail(pl,r)||g.gold<railCost(r)+200)continue;const v=SI[R.a].t+SI[R.b].t-R.mi/200;if(v>bv){bv=v;best=r}}if(best!=null)add(4,`A railway from ${SI[D.R[best].a].n} to ${SI[D.R[best].b].n} would speed your armies and bring trade (${railCost(best)} gold).`,()=>selectS(D.R[best].a))}}
+ for(const s of mine){const gn=growNeed(s.id);if(gn&&gn.miss.length===1&&g.gold>=150){add(3,`${s.n} would grow into a ${gn.g.to} with ${gn.miss[0]}.`,()=>selectS(s.id));break}}
+ const ap=aimProg(pl);if(ap&&ap.A.k!=='keep'&&!ap.done&&st.mode==='century'){const miss=ap.t.filter(id=>!ap.have.includes(id));if(miss.length)add(2,`Great aim, ${ap.A.n}: ${ap.have.length} of ${ap.t.length} held. Still needed: ${miss.slice(0,3).map(id=>SI[id].n).join(', ')}${miss.length>3?'…':''}.`,()=>showNation())}
+ return out.sort((a,b)=>b.p-a.p).slice(0,5)}
+let advActs=[];
+function advisorHTML(){if(!st)return'';const pl=st.player;advActs=[];let h='';
+ if(!tutOn()&&!guideOff()&&!(st.guide&&st.guide.off)){const steps=GUIDE.map(([k,t,d])=>({k,t,d,ok:guideDone(k)}));if(steps.some(s=>!s.ok)){const nx=steps.find(s=>!s.ok);
+  h+=`<div class="guide"><div style="display:flex;justify-content:space-between;align-items:center"><b>Getting started</b><button class="lk" data-gd="off">Hide</button></div>${steps.map(s=>`<div class="gstep${s.ok?' ok':''}${s===nx?' nx':''}">${s.ok?'✓':'○'} ${esc(s.t)}</div>`).join('')}<p class="mut" style="font-size:12px;margin:4px 0 0">${esc(nx.d)}</p></div>`}}
+ const adv=advice();if(adv.length){h+=`<h3 style="margin-top:6px">Advisor</h3>${adv.map((a,i)=>{advActs[i]=a.act;return`<button class="adv" data-adv="${i}">${esc(a.t)}</button>`}).join('')}`}
+ return h}
+function wireAdvisor(RP){RP.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{const f=advActs[+b.dataset.adv];if(f)f();panel()});const off=RP.querySelector('[data-gd="off"]');if(off)off.onclick=()=>{st.guide=st.guide||{};st.guide.off=1;save();panel()}}
+const selectS=id=>{selS=id;sel=null;cam.x=POS[id][0];cam.y=POS[id][1];need=true;panel()},selectA=a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];need=true;panel()};
+/* ---------- playtest notes: what a tester did, so balance can be judged from real play ---------- */
+function ptLog(k,o){if(!st)return;const p=st.pt=st.pt||{ev:[],t0:Date.now(),play:0,last:Date.now()};p.ev.push({turn:st.turn,y:st.year,k,...o});if(p.ev.length>500)p.ev.splice(0,p.ev.length-500)}
+function ptTick(){if(!st)return;const p=st.pt=st.pt||{ev:[],t0:Date.now(),play:0,last:Date.now()},now=Date.now();p.play+=Math.min(600000,now-(p.last||now));p.last=now}
+addEventListener('error',e=>{try{if(st)ptLog('error',{m:String(e.message||e).slice(0,200),src:String(e.filename||'').split('/').pop()+':'+e.lineno})}catch(_){}});
+function ptReport(){const p=st.pt||{ev:[]},E=p.ev,pl=st.player,cnt=k=>E.filter(e=>e.k===k);const bat=cnt('battle'),res=cnt('result');
+ const by=ch=>bat.filter(b=>b.choice===ch).length,rw=f=>{const r=res.filter(f);return r.length?`${r.filter(x=>x.win).length} of ${r.length} won`:'none'};
+ const ap=aimProg(pl),c=countProv();const lines=[`GREAT LAKES 1800-1900: PLAYTEST NOTES`,`Saved ${new Date().toLocaleString()}`,``,
+  `Faction: ${F[pl].name} (${pl}) · ${st.mode==='war'?'War of 1812':'Century campaign'} · difficulty ${['easy','normal','hard'][dif()]}`,
+  `Reached: ${st.mode==='war'?SEAS[st.season]+' ':''}${st.year}, turn ${st.turn} · about ${Math.round((p.play||0)/60000)} minutes of play`,
+  `Regions: ${c[pl]||0} now, ${st.start[pl]||0} at the start · treasury ${st.fac[pl].gold} · ${st.fac[pl].tech.length} technologies`,
+  ap?`Aim: ${ap.A.n}, ${ap.have.length} of ${ap.t.length}${st.aims&&st.aims[pl]?', achieved in '+st.aims[pl]:''}`:'',
+  ``,`BATTLES`,`Choices: fought in 3D ${by('field')}, auto-resolved ${by('auto')}, called off ${by('withdraw')}, fell back ${by('fallback')}`,
+  `Results: fought ${rw(r=>r.how==='field')}; auto-resolved ${rw(r=>r.how==='auto')}; attacking ${rw(r=>r.att)}; defending ${rw(r=>!r.att)}`,
+  `Odds taken when attacking (your strength ÷ theirs): ${bat.filter(b=>b.att).map(b=>b.odds).join(', ')||'none'}`,
+  `Naval: ${cnt('naval').map(n=>n.choice).join(', ')||'none'}`,
+  ``,`ERRORS`,...(cnt('error').length?cnt('error').map(e=>`turn ${e.turn}: ${e.m} (${e.src})`):['none recorded']),
+  ``,`TIMELINE (last 60 events)`,...E.slice(-60).map(e=>`t${e.turn} ${e.y} ${e.k} ${Object.entries(e).filter(([k])=>!['turn','y','k'].includes(k)).map(([k,v])=>k+'='+v).join(' ')}`)];
+ return lines.filter(x=>x!==undefined).join('\n')}
+function ptDownload(){const blob=new Blob([ptReport()],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`playtest-${st.player}-${st.year}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* ---------- saved games: named slots in the browser, and save files to keep anywhere ---------- */
+const NSLOT=6,slotKey=i=>'gl_slot_'+i;
+function slotInfo(i){try{const s=JSON.parse(localStorage.getItem(slotKey(i))||'null');return s&&s.st?s:null}catch(e){return null}}
+const GONE={queenston:'ftgeorge',lewiston:'ftniagara'};/* towns folded into a neighbour when the Niagara regions were enlarged */
+function regone(o){if(typeof o==='string')return GONE[o]||o;if(Array.isArray(o))return o.map(regone);if(o&&typeof o==='object'){for(const k of Object.keys(o)){if(GONE[k]){delete o[k];continue}o[k]=regone(o[k])}}return o}
+function migrate(s){/* bring an older save up to date */s=regone(s);st=s;refresh();seedRails();if(!st.hist){st.hist=[];histRec()}if(!st.fog){st.fog={exp:{},mem:{}}}fogKey='';if(!st.ships)initShips();if(!st.home){st.home={...st.own};st.unrest={};st.hy={}}markSig();return st}
+function sumOf(s){const f=s.player;return`${(s.fn&&s.fn[f]&&s.fn[f].name)||(F[f]&&F[f].name0)||f} · ${s.mode==='war'?SEAS[s.season]+' '+s.year:s.year} · turn ${s.turn}`}
+function loadState(s,from){if(!s||s.v!==3||!s.own||!s.fac){alert0('That file is not a saved game from this campaign.');return false}migrate(JSON.parse(JSON.stringify(s)));save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;sel=null;selS=null;focusStart();panel();say(`Game loaded${from?' from '+from:''}.`,st.player);return true}
+function alert0(t){const p=ov.querySelector('#svmsg');if(p){p.textContent=t;p.style.color='#e08a6a'}}
+function showSaves(fromStart){ov.hidden=false;const rows=[];for(let i=1;i<=NSLOT;i++){const s=slotInfo(i);rows.push(`<div class="slot"><div><b>${s?esc(s.name):'Empty slot '+i}</b><div class="mut" style="font-size:12px">${s?esc(sumOf(s.st))+' · saved '+esc(new Date(s.when).toLocaleString()):''}</div></div><div class="sb">
+  ${st&&!fromStart?`<button class="ab" data-sv="${i}">Save here</button>`:''}${s?`<button class="ab" data-ld="${i}">Load</button><button class="ab" data-del="${i}">Delete</button>`:''}</div></div>`)}
+ ov.innerHTML=`<div class="mbox" style="width:min(640px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>Saved games</h2>
+ <p class="mut">The game also saves itself at the end of every season. Slots are kept in this browser; a save file keeps your campaign safe anywhere, and lets you carry it to another computer.</p>
+ ${st&&!fromStart?`<label style="display:block;margin:8px 0 4px;font-size:13px">Name for a new save <input id="svname" maxlength="40" style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid #5a5040;background:#1d211c;color:#f2eee2" value="${esc(sumOf(st))}"></label>`:''}
+ ${rows.join('')}
+ <div class="grid2" style="margin-top:10px">${st&&!fromStart?'<button class="ab" data-k="dl">Download a save file</button><button class="ab" data-k="pt">Download playtest notes</button>':''}<button class="ab" data-k="ul">Load a save file…</button></div><input type="file" id="svfile" accept=".json,application/json" hidden>
+ <p id="svmsg" class="mut" style="min-height:1.2em"></p><div class="pick"><button data-k="close">Close</button></div></div>`;
+ const msg=t=>{const p=ov.querySelector('#svmsg');p.textContent=t;p.style.color=''};
+ ov.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sv,nm=(ov.querySelector('#svname').value||sumOf(st)).slice(0,40);try{localStorage.setItem(slotKey(i),JSON.stringify({name:nm,when:Date.now(),st}));showSaves(fromStart);msg(`Saved to slot ${i}.`)}catch(e){msg('The browser has no room for another save. Download a save file instead.')}});
+ ov.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{const s=slotInfo(+b.dataset.ld);if(s)loadState(s.st,s.name)});
+ ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){localStorage.removeItem(slotKey(+b.dataset.del));showSaves(fromStart)}else{b.dataset.ok=1;b.textContent='Click again to delete'}});
+ const dl=ov.querySelector('[data-k="dl"]');if(dl)dl.onclick=()=>{const blob=new Blob([JSON.stringify({game:'great-lakes',saved:new Date().toISOString(),st})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`great-lakes-${st.player}-${st.year}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('Save file downloaded.')};
+ const ptb=ov.querySelector('[data-k="pt"]');if(ptb)ptb.onclick=()=>{ptDownload();msg('Playtest notes downloaded: a short text file of your battles, choices and any errors, to send to the game\'s maker.')};
+ const fi=ov.querySelector('#svfile');ov.querySelector('[data-k="ul"]').onclick=()=>fi.click();fi.onchange=()=>{const f=fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);loadState(o.st||o,f.name)}catch(e){alert0('That file could not be read as a saved game.')}};r.readAsText(f)};
+ ov.querySelector('[data-k="close"]').onclick=()=>{if(fromStart){startScreen();return}ov.hidden=true;ov.innerHTML='';panel()}}

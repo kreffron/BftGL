@@ -1,0 +1,61 @@
+/* ---------------- the tutorial: Brock's first seasons on the Niagara ----------------
+A short guided start. The player is Upper Canada in autumn 1812, on Easy. A coach card walks through the map, a town,
+recruiting, building, research, marching, a siege, diplomacy and ending the season. Each step waits for the player to
+do the thing it asks; steps that only explain have a Next button. For the first five seasons nobody attacks the player. */
+const TUT_TRUCE=6;
+function tutOn(){return!!(st&&st.tut&&!st.tut.done)}
+function tutTruce(){return tutOn()&&st.turn<TUT_TRUCE}
+function tutMark(k){if(st&&st.tut){st.tut.seen=st.tut.seen||{};st.tut.seen[k]=1}}
+function tutBrock(){return st.armies.find(a=>a.f===st.player&&a.tutB)||null}
+function tutSetup(){/* clear the far bank so the first siege is a fair test, and mark Brock's army */
+ const b=st.armies.find(a=>a.f==='gb'&&a.at==='ftgeorge'&&/Brock/.test(a.n+' '+(a.g&&a.g.n||'')))||st.armies.find(a=>a.f==='gb'&&a.at==='ftgeorge');if(b)b.tutB=1;
+ for(const a of st.armies)if(a.at==='ftniagara'&&hostile(a.f,'gb'))a.at='batavia';
+ st.tut={i:0,t0:st.turn,seen:{}}}
+const TUT=[
+ {t:'Welcome to the Niagara',d:()=>`It is autumn 1812. You command ${esc(F[st.player].name0)}, and General Brock holds Fort George at the mouth of the Niagara River. Across the water the Americans hold Fort Niagara.<br><br>Drag the map to move it, and scroll or pinch to zoom. The small map in the corner jumps anywhere you click.`,next:1,at:{sid:'ftgeorge'}},
+ {t:'Your town',d:()=>`Click <b>Fort George</b>, the town marked on the map.`,at:{sid:'ftgeorge'},ok:()=>selS==='ftgeorge'},
+ {t:'Train a unit',d:()=>`The panel on the left shows what Fort George earns and holds. Gold pays for everything; recruits (men) come from the land around your towns.<br><br>Under <b>Train troops</b>, choose a unit. It will join your army here in a season or two.`,at:{el:'#gcl'},ok:()=>st.train.some(q=>q.f===st.player),keep:()=>{if(selS!=='ftgeorge'&&!sel){selS='ftgeorge'}}},
+ {t:'Build',d:()=>`Towns grow with buildings. Farms add recruits, markets add gold, barracks and workshops unlock better troops.<br><br>Queue one building in Fort George.`,at:{el:'#gcl'},ok:()=>st.bq.some(q=>q.f===st.player),keep:()=>{if(selS!=='ftgeorge'&&!sel){selS='ftgeorge'}}},
+ {t:'Research',d:()=>`Research makes troops, towns and ships better over time. Open <b>Research</b> at the top and choose something.`,at:{el:'#gcres'},ok:()=>!!st.fac[st.player].res},
+ {t:'Your army',d:()=>`Now the army. Click <b>Brock's army</b>, the figure standing beside Fort George.`,at:{army:1},ok:()=>sel&&sel===tutBrock()},
+ {t:'Reading an army',d:()=>`The panel lists each unit and its strength, the general and his traits, and how far the army can march this season.<br><br><b>Supply</b> matters: an army far from friendly towns goes hungry, and winter is harder still.`,at:{el:'#gcl'},next:1},
+ {t:'March on Fort Niagara',d:()=>`With the army selected, click <b>Fort Niagara</b> across the river. Your men cross at once.<br><br>When they arrive you will be asked whether to <b>lay siege</b> or <b>storm</b> the fort. Storming stone walls is costly, so lay siege.`,at:{sid:'ftniagara'},ok:()=>{const b=tutBrock();return st.own.ftniagara===st.player||(b&&st.siege.ftniagara&&st.siege.ftniagara.by===b.id)}},
+ {t:'The siege',d:()=>st.own.ftniagara===st.player?`Fort Niagara is yours already. Taking a town gives you its income and recruits, but its people may resent you at first: watch its unrest.`:`Fort Niagara is besieged. Each season the defenders weaken, and a stone fort falls in ${HOLD.fort_stone} seasons unless an army comes to relieve it.<br><br>The army panel now has <b>Storm the walls</b>: the longer the siege, the more breached the walls.`,next:1},
+ {t:'Diplomacy',d:()=>`War is only half of it. Open <b>Diplomacy</b> at the top.`,at:{el:'#gcdip'},ok:()=>st.tut.seen.dip},
+ {t:'Friends and enemies',d:()=>`Each row is another nation. From here you can sign <b>trade agreements</b> (more income for both sides), offer <b>peace on terms</b> (gold, a town, or peace as things stand), and propose <b>alliances</b>.<br><br>Close the window when you are done.`,next:1},
+ {t:'End the season',d:()=>`When you have given your orders, click <b>End season</b>. Everyone else moves, battles are fought, and the year turns.`,at:{el:'#gcend'},ok:()=>st.turn>st.tut.t0},
+ {t:'A new season',d:()=>`From now on a <b>report</b> of each season appears when it ends; the <b>Report</b> button at the bottom brings it back. The <b>advisor</b> on the right points at the next thing that needs you: click any of its notes to jump there.`,at:{el:'#gcrp'},next:1},
+ {t:'Finish the siege',d:()=>st.own.ftniagara===st.player?`Fort Niagara has fallen. Well done.`:`Take Fort Niagara: keep ending seasons until it starves, or select Brock's army and <b>Storm the walls</b>.<br><br>When you storm, or whenever armies meet, you choose to fight the battle yourself in 3D or to let it be decided for you.`,at:{sid:'ftniagara'},ok:()=>st.own.ftniagara===st.player,skipOk:()=>st.turn>=st.tut.t0+4},
+ {t:'Your great aim',d:()=>`Every nation has a goal. Open <b>Nation</b> to see yours, how the war is won, and how you stand.`,at:{el:'#gcnat'},ok:()=>st.tut.seen.nat},
+ {t:'Over to you',d:()=>`That is the whole of it: towns, armies, sieges, diplomacy and seasons. For the next few seasons the enemy will hold back while you find your feet.<br><br>The <b>Guide</b> in the main menu explains everything in more depth. Good luck, General.`,next:1,last:1}];
+let tutCard=null,tutTimer=0,tutLast=-1;
+function tutStep(){return tutOn()?TUT[st.tut.i]:null}
+function tutAdvance(){if(!tutOn())return;st.tut.i++;if(st.tut.i>=TUT.length){st.tut.done=1;tutClose()}else tutFocus();save();tutRender()}
+function tutFocus(){const s=tutStep();if(!s||!s.at)return;if(s.at.sid){const p=POS[s.at.sid];cam.x=p[0];cam.y=p[1];cam.z=Math.max(cam.z,1.6);clampCam();need=true}else if(s.at.army){const a=tutBrock();if(a){const p=POS[a.at];cam.x=p[0];cam.y=p[1];cam.z=Math.max(cam.z,1.6);clampCam();need=true}}}
+function tutClose(){if(tutCard){tutCard.remove();tutCard=null}clearInterval(tutTimer);tutTimer=0;root&&root.querySelectorAll('.tutglow').forEach(e=>e.classList.remove('tutglow'))}
+function tutStart(){if(!root||!tutOn())return;if(!document.getElementById('tutcss')){const c=document.createElement('style');c.id='tutcss';c.textContent=`
+#tutc{position:absolute;left:12px;bottom:12px;width:min(380px,calc(100% - 24px));z-index:8;background:#1d2620;border:1px solid #e9c98a;border-radius:10px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.55);color:#f2eee2;font-size:14px;line-height:1.45}
+#tutc h4{margin:0 0 6px;font:400 22px/1.1 "IM Fell English",Georgia,serif;color:#f2e3b8}#tutc .tn{font-size:12px;color:#b9ad92;margin-bottom:4px}
+#tutc .tb{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}#tutc .tb button.go{min-height:36px;padding:0 16px;border-radius:6px;border:0;background:#e9c98a;color:#1a1a14;font-weight:700;cursor:pointer}
+#tutc .wait{font-size:12px;color:#e9c98a}
+.tutglow{box-shadow:0 0 0 3px #f2c94c,0 0 18px 4px rgba(242,201,76,.75)!important;animation:tutp 1.2s ease-in-out infinite;position:relative;z-index:6}
+@keyframes tutp{50%{box-shadow:0 0 0 3px #f2c94c,0 0 6px 1px rgba(242,201,76,.35)}}
+@media(max-width:760px){#tutc{bottom:auto;top:8px}}`;document.head.appendChild(c)}
+ if(!tutCard){tutCard=document.createElement('div');tutCard.id='tutc';root.querySelector('.mapw').appendChild(tutCard)}
+ if(!tutTimer)tutTimer=setInterval(tutTick,400);tutLast=-1;tutFocus();tutRender()}
+function tutTick(){if(!tutOn()||!root||root.hidden){if(!tutOn())tutClose();return}const s=tutStep();if(!s)return;tutPlace();
+ if(s.keep&&!busy)s.keep();
+ if(s.ok&&!busy&&(s.ok()||(s.skipOk&&s.skipOk()))){tutAdvance();panel();return}
+ if(s.at&&(s.at.sid||s.at.army))need=true;
+ if(tutLast!==st.tut.i)tutRender()}
+function tutPlace(){/* keep the card clear of the left panel */if(!tutCard)return;const L=root.querySelector('#gcl'),wide=innerWidth>760;const sh=wide&&L&&!L.hidden;tutCard.style.left=sh?(L.getBoundingClientRect().right-root.querySelector('.mapw').getBoundingClientRect().left+12)+'px':'12px';tutCard.style.bottom=sh&&wide?'84px':''}
+function tutRender(){if(!tutCard)return;tutPlace();const s=tutStep();if(!s){tutClose();return}tutLast=st.tut.i;
+ tutCard.innerHTML=`<div class="tn">Tutorial · step ${st.tut.i+1} of ${TUT.length}</div><h4>${esc(s.t)}</h4><div>${s.d()}</div><div class="tb"><button class="lk" data-t="skip">${s.last?'':'Leave the tutorial'}</button>${s.next?`<button class="go" data-t="next">${s.last?'Finish':'Next'}</button>`:`<span class="wait">Waiting for you…</span>`}</div>`;
+ const n=tutCard.querySelector('[data-t="next"]');if(n)n.onclick=()=>tutAdvance();
+ const k=tutCard.querySelector('[data-t="skip"]');if(k&&!s.last)k.onclick=()=>{st.tut.done=1;tutClose();save();panel()};
+ root.querySelectorAll('.tutglow').forEach(e=>e.classList.remove('tutglow'));if(s.at&&s.at.el){const e=root.querySelector(s.at.el);if(e)e.classList.add('tutglow')}}
+function tutDraw(){/* a pulsing ring on the map target */const s=tutStep();if(!s||!s.at)return;let p=null;
+ if(s.at.sid)p=POS[s.at.sid];else if(s.at.army){const a=tutBrock();if(a){const q=armyPos(a);p=[q[0],q[1]-18*ks()]}}if(!p)return;
+ const k=ks(),ph=(performance.now()%1200)/1200,r=(22+10*Math.sin(ph*Math.PI*2))*k;cx.save();cx.lineWidth=4*k;cx.strokeStyle=`rgba(242,201,76,${.55+.4*Math.sin(ph*Math.PI*2)})`;cx.beginPath();cx.arc(p[0],p[1],r,0,Math.PI*2);cx.stroke();cx.lineWidth=2*k;cx.strokeStyle='rgba(29,26,22,.8)';cx.beginPath();cx.arc(p[0],p[1],r+3*k,0,Math.PI*2);cx.stroke();cx.restore()}
+function tutHold(a){/* during the truce, enemy armies stop short of anything of the player's */if(!tutTruce()||a.f===st.player||!hostile(a.f,st.player)||!a.path)return;
+ const i=a.path.findIndex(s=>st.own[s.to]===st.player||armyAt(s.to).some(b=>b.f===st.player)||(st.siege[s.to]&&st.armies.some(b=>b.id===st.siege[s.to].by&&b.f===st.player)));if(i>=0)a.path=a.path.slice(0,i)}

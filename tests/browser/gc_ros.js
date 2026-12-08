@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);
+await p.evaluate(()=>{const T=CAMP._test;T.newGame('ny','1800');const st=CAMP._st();st.year=1863;const site='harrisburg';const mk=l=>l.map(([t,s],i)=>({t,n:t+' '+i,s,v:0}));
+ const a={id:'x',f:'ny',n:'Burnside',at:site,from:null,u:mk([['zou',1],['shp',1],['mi',1],['reg',1],['reg',1],['reg',.6],['art',1],['gat',1],['cav',1]])};
+ const sc=T.genScenario(a,[{f:'gb',n:'X',u:mk([['line',1],['line',1],['line',1],['can',1],['art',1],['art',1]])}],[],site,null,false,[],[]);GL.brief(sc,'us',{mode:'cbat',diff:1})});
+await p.waitForTimeout(800);await (await p.$('[data-go]')).click();await p.waitForTimeout(2000);
+await p.evaluate(()=>{TH.begin();const S=TH.S;const us=S.units.filter(u=>u.side==='us'&&!u.s.gen);us[0].mo=28;us[1].ammo=2;us[2].state='rout';us[3].ammo=0;for(let i=0;i<20;i++)TH.update(.5)});
+await p.waitForTimeout(1500);await p.screenshot({path:'/tmp/roster.png'});
+const t=await p.evaluate(()=>document.getElementById('alr').innerText);console.log('alerts:',t.replace(/\n/g,' | '));
+await p.click('#alr button');await p.waitForTimeout(500);console.log('selected after alert click',await p.evaluate(()=>document.querySelectorAll('#rosl .r.sel').length));
+console.log('errors',errs.join(' | '));await b.close()})();

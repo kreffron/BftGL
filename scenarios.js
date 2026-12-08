@@ -1,0 +1,262 @@
+/* Great Lakes 1812-1866: battle scenarios. Each one defines its own ground, light and armies. */
+window.SCEN=(()=>{
+const PI=Math.PI,W=3200,H=2200;
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const roll=(x,y)=>8*Math.sin(x/520+1)*Math.cos(y/610)+4*Math.sin(x/230+.7)*Math.sin(y/190)+2.5*Math.sin((x-y)/410);
+const swR=(s,q)=>1+.09*Math.sin(q*s.k+s.p)+.05*Math.sin(q*11+2+s.p);
+const inSw=(s,x,y)=>{const dx=(x-s.x)/s.rx,dy=(y-s.y)/s.ry;return Math.hypot(dx,dy)<swR(s,Math.atan2(dy,dx))};
+let seed=1;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const line=(f,a,b,st,vert)=>{const p=[];for(let t=a;t<=b;t+=st)p.push(vert?[f(t),t]:[t,f(t)]);return p};
+const cluster=(n,x0,y0,x1,y1,s)=>{seed=s;const o=[];for(let i=0;i<n;i++)o.push([x0+R()*(x1-x0),y0+R()*(y1-y0),R()*.5-.25]);return o};
+
+/* ---------------- The Thames, 5 October 1813 ---------------- */
+const tRiver=y=>170+70*Math.sin(y/380)+28*Math.sin(y/131+1),tRoad=y=>tRiver(y)+130+14*Math.sin(y/170);
+const tSw=[{x:2380,y:820,rx:430,ry:520,k:5,p:0},{x:1560,y:880,rx:150,ry:200,k:4,p:2}];
+seed=7;const tHouses=[];for(let i=0;i<9;i++){const y=90+i*42+R()*14;tHouses.push([tRoad(y)+(i%2?60:-45)+R()*14,y,R()*.4-.2])}
+const thames={id:'thames',name:'The Thames',date:'5 October 1813',place:'Upper Canada, near Moraviantown',
+ blurb:"Procter's redcoats stand in open woods across the road to Moraviantown, with the river on their left. Tecumseh's warriors hold the great swamp on their right. Harrison's Kentuckians are coming up from the south, with mounted riflemen ready to charge.",
+ hist:'Historically an American victory. Kentucky mounted riflemen broke the British line in minutes, and Tecumseh was killed in the fighting at the swamp.',
+ win:'us',attacker:'us',defendUntil:420,works:{gb:2,us:0},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'autumn',light:'afternoon',
+ water:(x,y)=>x<tRiver(y),
+ height:(x,y)=>{const d=x-tRiver(y);if(d<0)return -10;let h=Math.max(.5,roll(x,y)+9);if(d<90)h=.5+(h-.5)*d/90;for(const s of tSw)if(inSw(s,x,y))h=Math.min(h,-1);return h},
+ swamps:tSw,
+ woods:[[520,700,190],[820,640,200],[1120,700,190],[680,930,150],[1000,980,140],[1320,560,150],[420,480,130],[1750,560,160],[2900,380,200],[2950,1500,200],[1900,1350,120],[1150,1450,110],[500,1650,150],[2600,1850,170],[1500,2080,100],[2100,250,170],[700,250,150]],
+ fences:[],fields:[{x:1150,y:180,w:300,h:190,a:.08},{x:1850,y:1700,w:380,h:220,a:-.05},{x:1000,y:1750,w:300,h:200,a:.04}],
+ roads:[line(tRoad,-20,H+20,40,true)],houses:tHouses,
+ labels:[['River Thames',90,1250],['The great swamp',2400,1420],['Small swamp',1560,1110],['Moraviantown',tRoad(150)+230,150],["Harrison's approach",1500,2150]],
+ zones:{gb:[0,0,W,1150],us:[0,1600,W,H]},
+ units:[
+ ['gb','line','41st Foot, left wing',700,800],['gb','line','41st Foot, right wing',1060,800],['gb','line','41st Foot, second line',880,610],
+ ['gb','art','Royal Artillery 6-pounder',380,800],['gb','gen','Procter and staff',870,430,'all'],
+ ['gb','war',"Tecumseh's band",2250,720,'war'],['gb','war','Warriors of the small swamp',1560,860],['gb','war','Confederacy warriors',2050,940],['gb','war','Confederacy warriors',2480,1000],
+ ['us','reg','U.S. Regulars',600,1850],['us','mil','Kentucky Volunteers',950,1880],['us','mil','Kentucky Volunteers',1300,1880],['us','mil','Kentucky Volunteers',1700,1900],['us','mil','Kentucky Volunteers',2150,1900],
+ ['us','cav',"Johnson's Mounted Riflemen",950,2060],['us','cav',"Johnson's Mounted Riflemen",1950,2060],['us','gen','Harrison and staff',1350,2090,'all']]};
+
+/* ---------------- Queenston Heights, 13 October 1812 ---------------- */
+const qRiver=y=>2860+40*Math.sin(y/300)+20*Math.sin(y/97),qEsc=x=>1000+70*Math.sin(x/420)+25*Math.sin(x/130);
+const qEscWoods=[];for(let x=260;x<2650;x+=230)if(Math.abs(x-1750)>160)qEscWoods.push([x,qEsc(x)-20,85]);
+const qPortage=[[2560,760],[2400,840],[2200,930],[2000,1030],[1850,1150],[1780,1300],[1740,1600],[1720,1900],[1700,2240]];
+const queenston={id:'queenston',name:'Queenston Heights',date:'13 October 1812',place:'Upper Canada, on the Niagara River',
+ blurb:'American regulars have crossed the Niagara and seized the heights above Queenston. General Brock has fallen leading a counterattack up the slope. Now General Sheaffe brings up regulars and militia from the west, with Haudenosaunee warriors under John Norton, to retake the heights.',
+ hist:'Historically a British victory. Many New York militia refused to cross the river, and the Americans on the heights were pushed back to the cliffs and surrendered, Winfield Scott among them.',
+ win:'gb',attacker:'gb',defendUntil:1e9,vet:{us:2},works:{us:2},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'autumn',light:'afternoon',
+ water:(x,y)=>x>qRiver(y),
+ height:(x,y)=>{const d=qRiver(y)-x;if(d<0)return -12;const p=sm(qEsc(x)-120,qEsc(x)+90,y);let h=6+roll(x,y)*.55+64*p;if(d<170)h=-3+(h+3)*sm(0,170,d);return h},
+ swamps:[],
+ woods:[[600,1420,200],[330,1820,180],[1000,1780,170],[1480,1980,160],[2150,2080,150],[820,1180,110],[500,430,180],[1300,330,170],[2000,240,150],...qEscWoods],
+ fences:[],fields:[{x:1000,y:640,w:420,h:220,a:.05},{x:1650,y:560,w:380,h:200,a:-.08},{x:2150,y:380,w:300,h:220,a:0},{x:1330,y:1450,w:400,h:260,a:.1},{x:2080,y:1580,w:360,h:260,a:-.05}],
+ roads:[qPortage,line(y=>qRiver(y)-150,-20,900,40,true)],houses:cluster(12,2440,470,2700,820,21),
+ labels:[['Niagara River',3000,1300],['Queenston',2570,400],['Queenston Heights',1500,1300],['Road to Fort George',2650,70],['The escarpment',1100,930]],
+ zones:{gb:[0,500,1150,W],us:[1650,1150,2780,2150]},
+ units:[
+ ['gb','line','49th Foot',700,1500],['gb','line','41st Foot, detachment',800,1780],['gb','can','Lincoln militia',560,1250],['gb','can','York militia',1000,780],
+ ['gb','war',"Norton's warriors",950,1300,'war'],['gb','war','Haudenosaunee warriors',1050,2000],['gb','art','Royal Artillery 3-pounders',450,1650],['gb','gen','Sheaffe and staff',300,1550,'all'],
+ ['us','reg','U.S. 13th Infantry',2000,1400],['us','reg','U.S. 6th and 23rd Infantry',2150,1700],['us','lt','U.S. light troops',1850,1250],['us','mil','New York militia',2400,1450],['us','reg',"Wool's regulars",1950,1650],
+ ['us','art','Redan battery gun',2450,1220],['us','gen','Scott and staff',2350,1700,'all']]};
+
+/* ---------------- Frenchtown (River Raisin), 22 January 1813 ---------------- */
+const fRiver=x=>1900+50*Math.sin(x/350)+20*Math.sin(x/120+1);
+const fFence=[[[1320,1440],[1880,1440]],[[1320,1440],[1300,1760]],[[1880,1440],[1900,1760]]];
+const frenchtown={id:'frenchtown',name:'Frenchtown',date:'22 January 1813',place:'Michigan Territory, on the River Raisin',
+ blurb:"At dawn in deep snow, Procter's regulars, Canadian militia and guns come down the road toward Frenchtown, with Roundhead's warriors sweeping round the flanks. Kentucky riflemen hold the town behind a stout picket fence. The 17th Infantry is camped in the open beside it.",
+ hist:'Historically a British victory. The Kentuckians behind the fence held firm, but the regulars in the open were routed, and the whole American force surrendered.',
+ win:'gb',attacker:'gb',defendUntil:1e9,vet:{us:1},works:{us:1},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'winter',light:'dawn',snow:1,
+ water:()=>false,ice:(x,y)=>y>fRiver(x)&&y<fRiver(x)+150,
+ height:(x,y)=>{const r=fRiver(x);if(y>r&&y<r+150)return -1.5;let h=6+roll(x,y)*.6;const d=Math.min(Math.abs(y-r),Math.abs(y-r-150));if(d<70)h=-1.5+(h+1.5)*d/70;return h},
+ swamps:[],
+ woods:[[600,450,220],[1500,250,200],[2500,500,230],[2900,1200,180],[300,1300,170],[2300,2150,150],[1000,2150,160]],
+ fences:fFence,fields:[{x:1000,y:1100,w:500,h:260,a:0},{x:2250,y:1150,w:450,h:250,a:.05},{x:1650,y:1080,w:380,h:200,a:0},{x:700,y:1600,w:400,h:250,a:0}],
+ roads:[line(x=>fRiver(x)-200,-20,W+20,40),[[1600,1440],[1600,1000],[1620,600],[1600,0]]],
+ houses:[...cluster(11,1390,1500,1820,1760,31),...cluster(5,2000,1620,2250,1760,33)],
+ labels:[['River Raisin (frozen)',1600,2060],['Frenchtown',1600,1880],['Road to Brownstown',1640,60]],
+ zones:{gb:[0,0,W,950],us:[1000,1300,2600,1880]},
+ units:[
+ ['gb','line','41st Foot',1400,700],['gb','line','41st Foot',1800,700],['gb','can','Essex militia',1050,780],['gb','art','Royal Artillery 3-pounders',1600,560],
+ ['gb','war',"Roundhead's band",2350,750,'war'],['gb','war','Confederacy warriors',2700,850],['gb','war','Confederacy warriors',750,800],['gb','gen','Procter and staff',1600,380,'all'],
+ ['us','rif','Kentucky riflemen',1480,1458],['us','rif','Kentucky riflemen',1720,1458],['us','mil','Kentucky Volunteers',1600,1650],['us','mil','Kentucky Volunteers',1420,1650],['us','reg','U.S. 17th Infantry',2200,1520],['us','gen','Winchester and staff',1600,1800,'all']]};
+
+/* ---------------- Lundy's Lane, 25 July 1814 ---------------- */
+const lLane=x=>780+30*Math.sin(x/500),lPort=y=>2300+20*Math.sin(y/300);
+const lundy={id:'lundy',name:"Lundy's Lane",date:'25 July 1814',place:'Upper Canada, near Niagara Falls',
+ blurb:"Drummond's guns crown the hill where Lundy's Lane crosses the Portage Road, with redcoats and militia formed behind them. Scott's brigade attacked at sunset, and General Brown's army is now coming up as night falls. Somebody has to take those guns.",
+ hist:'Historically one of the bloodiest battles of the war. The American 21st Infantry took the British guns in the dark, and both commanding generals were wounded. The Americans withdrew afterward, and both sides claimed the day.',
+ win:'draw',attacker:'us',defendUntil:1e9,works:{gb:2},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'summer',light:'night',night:1,
+ water:()=>false,
+ height:(x,y)=>4+roll(x,y)*.5+42*Math.exp(-(((x-1600)/820)**2+((y-780)/430)**2)),
+ swamps:[],
+ woods:[[500,1450,200],[2750,1350,220],[2950,450,200],[350,550,180],[1950,1650,140],[1000,300,160],[2650,2050,160]],
+ fences:[],fields:[{x:1100,y:1150,w:450,h:260,a:.05},{x:2000,y:1200,w:400,h:250,a:0},{x:900,y:520,w:400,h:250,a:0},{x:2650,y:800,w:380,h:240,a:.05}],
+ roads:[line(lLane,-20,W+20,40),line(lPort,-20,H+20,40,true)],
+ houses:[[1650,700,0],[1720,690,.1],...cluster(5,2240,690,2390,880,41)],
+ labels:[["Lundy's Lane",900,740],['Portage Road',2380,1400],['Niagara Falls',3080,1000],['The hill',1600,560]],
+ zones:{gb:[0,0,W,1050],us:[0,1500,W,H]},
+ units:[
+ ['gb','art','Royal Artillery battery',1520,760],['gb','art','Royal Artillery battery',1720,770],['gb','line','89th Foot',1620,640],['gb','line',"8th (King's) Foot",1250,800],
+ ['gb','lt','Glengarry Light Infantry',2150,950],['gb','can','Incorporated Militia',2000,720],['gb','line','103rd Foot',1900,560],['gb','gen','Drummond and staff',1650,450,'all'],
+ ['us','reg',"Scott's brigade, 9th and 22nd",1250,1700],['us','reg',"Scott's brigade, 11th and 25th",1600,1700],['us','reg','21st Infantry',1950,1750],['us','reg','1st and 23rd Infantry',2300,1750],
+ ['us','mil',"Porter's volunteers",900,1800],['us','art','U.S. artillery',1650,1900],['us','gen','Brown and staff',1700,2020,'all']]};
+
+
+/* ---------------- Detroit, 16 August 1812 ---------------- */
+const dRiver=x=>1750+40*Math.sin(x/400)+15*Math.sin(x/130);
+const detroit={id:'detroit',name:'Detroit',date:'16 August 1812',place:'Michigan Territory, on the Detroit River',
+ blurb:"General Brock has crossed the Detroit River with regulars and militia, and Tecumseh's warriors are moving through the woods behind the town. General Hull holds Fort Detroit and the town beside it, while British guns at Sandwich fire across the river.",
+ hist:"Historically, Hull surrendered Fort Detroit and his whole army without a real fight after Brock's guns opened fire and Tecumseh's warriors paraded past the fort. Here you can fight it out.",
+ win:'gb',attacker:'gb',defendUntil:1e9,holdHouses:1,works:{us:2},edge:{gb:'w',us:'n'},face:{gb:0,us:PI},season:'summer',light:'afternoon',
+ water:(x,y)=>y>dRiver(x)&&y<dRiver(x)+320,
+ height:(x,y)=>{const r=dRiver(x);if(y>r&&y<r+320)return -10;let h=Math.max(.5,roll(x,y)*.6+8);const d=Math.min(Math.abs(y-r),Math.abs(y-r-320));if(d<80)h=.5+(h-.5)*d/80;return h},
+ swamps:[],woods:[[500,700,220],[900,400,200],[1400,450,200],[2400,500,220],[2900,900,200],[300,1300,170],[2700,2150,160]],
+ walls:[[[1610,1210],[1728,1210]],[[1772,1210],[1890,1210]],[[1890,1210],[1890,1490]],[[1610,1490],[1728,1490]],[[1772,1490],[1890,1490]],[[1610,1210],[1610,1490]]],
+ fences:[],fields:[{x:1100,y:1100,w:400,h:250,a:.05},{x:2350,y:1080,w:380,h:220,a:0},{x:1250,y:1560,w:300,h:180,a:0}],
+ roads:[line(x=>dRiver(x)-110,-20,W+20,40),[[1750,1210],[1760,800],[1740,400],[1750,0]]],
+ houses:cluster(14,1960,1330,2520,1640,51),
+ labels:[['Detroit River',1200,1900],['Fort Detroit',1750,1150],['Detroit',2250,1300],['Sandwich',1700,2160]],
+ zones:{gb:[0,900,1150,1700],us:[1400,900,2700,1700]},
+ units:[
+ ['gb','line','41st Foot',700,1300],['gb','line','Royal Newfoundland Fencibles',800,1500,null,null,{men:90}],['gb','can','Essex militia',650,1100],['gb','can','Kent militia',950,1000],
+ ['gb','war',"Tecumseh's warriors",900,950,'war'],['gb','war','Confederacy warriors',500,950],['gb','art','Royal Artillery 3-pounders',500,1350],['gb','art','Sandwich battery',1700,2120,null,-PI/2],['gb','gen','Brock and staff',380,1250,'all'],
+ ['us','reg','4th U.S. Infantry',1750,1300],['us','art','Fort Detroit guns',1690,1270],['us','art','Fort Detroit guns',1810,1440,null,0],['us','mil','Ohio volunteers',1500,1150],['us','mil','Ohio volunteers',2050,1250],['us','mil','Michigan militia',2200,1480],['us','gen','Hull and staff',1760,1380,'all']]};
+
+/* ---------------- Stoney Creek, 6 June 1813 ---------------- */
+const sLake=x=>260+40*Math.sin(x/500)+15*Math.sin(x/140);
+const stoney={id:'stoney',name:'Stoney Creek',date:'6 June 1813',place:'Upper Canada, at the head of Lake Ontario',
+ blurb:"In the dark before dawn, Colonel Harvey leads about 700 British regulars, bayonets fixed, toward an American army more than twice their size, camped on Gage's farm beyond the creek. Surprise is everything. The Americans are asleep, but there are far more of them.",
+ hist:'Historically a British success. In the confused night fighting both American generals, Chandler and Winder, were captured, and the Americans fell back toward the Niagara River.',
+ win:'gb',attacker:'gb',defendUntil:1e9,vet:{gb:2},surprise:{us:70},works:{},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'summer',light:'night',night:1,
+ water:(x,y)=>y<sLake(x),
+ height:(x,y)=>{const l=sLake(x);if(y<l)return -10;let h=Math.max(.5,roll(x,y)*.5+6+18*Math.exp(-(((x-1850)/520)**2+((y-1000)/380)**2)));const d=y-l;if(d<80)h=.5+(h-.5)*d/80;const sd=Math.abs(x-(1300+60*Math.sin(y/300)));if(sd<40)h-=4*(1-sd/40);return h},
+ swamps:[],woods:[[600,1400,220],[1000,650,180],[2350,1500,220],[2750,750,200],[1400,1850,180],[300,800,170]],
+ streams:[line(y=>1300+60*Math.sin(y/300),260,2220,40,true)],
+ fences:[],fields:[{x:1950,y:1250,w:420,h:240,a:.05},{x:1650,y:700,w:360,h:220,a:0},{x:800,y:1050,w:300,h:220,a:0}],
+ roads:[line(x=>900+20*Math.sin(x/400),-20,W+20,40)],houses:[[1800,960,0],[1860,930,.2],[2150,980,0]],
+ labels:[['Lake Ontario',1600,150],['Stoney Creek',1240,1500],["Gage's farm",1830,880]],
+ zones:{gb:[0,400,1100,1900],us:[1500,500,2800,1700]},
+ units:[
+ ['gb','line',"8th (King's) Foot",700,900],['gb','line','49th Foot',750,1150],['gb','lt','49th light company',900,780,null,null,{men:70}],['gb','gen','Harvey and staff',400,1000,'all'],
+ ['us','reg','5th Infantry',1700,850],['us','reg','25th Infantry',1750,1050],['us','reg','23rd Infantry',1900,1250],
+ ['us','art','U.S. artillery',1650,950],['us','drg','2nd Light Dragoons',2300,1100],['us','gen','Chandler and Winder',2100,1050,'all']]};
+
+/* ---------------- Beaver Dams, 24 June 1813 ---------------- */
+const bRoad=[[1600,2240],[1550,1900],[1650,1600],[1520,1300],[1600,1000],[1700,700],[1660,400],[1600,-40]];
+const beaver={id:'beaver',name:'Beaver Dams',date:'24 June 1813',place:'Upper Canada, on the Niagara peninsula',
+ blurb:"Colonel Boerstler's column is marching up the forest road to surprise FitzGibbon's outpost at DeCou's house. Warned by Laura Secord, FitzGibbon is ready, and Kahnawake and Grand River warriors are waiting unseen in the woods on both sides of the road.",
+ hist:"Historically a British and Indigenous victory. The warriors fought the trapped column for about three hours, and Boerstler surrendered his whole force to FitzGibbon's handful of redcoats.",
+ win:'gb',attacker:'us',defendUntil:240,ambush:'gb',ambushT:600,works:{},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'summer',light:'afternoon',
+ water:()=>false,height:(x,y)=>Math.max(.5,roll(x,y)*.7+9),swamps:[],
+ woods:[[1100,1820,300],[2100,1820,300],[1000,1220,320],[2200,1220,320],[1050,620,300],[2150,620,300],[600,300,250],[2700,300,250],[500,1550,260],[2800,1550,260],[300,2050,220],[2950,2050,220],[400,900,240],[2850,950,240]],
+ fences:[],fields:[{x:1700,y:250,w:360,h:200,a:.05}],roads:[bRoad],houses:[[1720,330,0],[1790,300,.2]],
+ labels:[["DeCou's house",1760,200],['Road to Beaver Dams',1500,1450]],
+ zones:{gb:[0,0,W,1450],us:[1300,1500,1900,2160]},
+ units:[
+ ['gb','war',"Ducharme's Kahnawake warriors",1250,1150,'war',0],['gb','war','Kahnawake warriors',1950,1050,null,PI],['gb','war',"Kerr's Grand River warriors",1300,700,null,0],['gb','war','Grand River warriors',2000,650,null,PI],
+ ['gb','line',"FitzGibbon's 49th",1680,330,null,null,{men:50}],['gb','gen','FitzGibbon',1740,260,'all'],
+ ['us','reg','14th Infantry',1580,1660],['us','reg','14th Infantry',1610,1860],['us','art','U.S. guns',1600,2010,null,null,{men:20}],['us','drg','U.S. light dragoons',1640,1550,null,null,{men:40}],['us','gen','Boerstler and staff',1600,2090,'all']]};
+
+/* ---------------- Lake Erie, 10 September 1813 ---------------- */
+const isl=[[620,1700,190,120],[380,1930,120,90],[2900,320,150,100],[300,350,110,80]];
+const inIsl=(x,y)=>isl.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1);
+const lakeerie={id:'lakeerie',type:'naval',name:'Lake Erie',date:'10 September 1813',place:'Western Lake Erie, near Put-in-Bay',
+ blurb:"Commander Perry's new-built squadron has sailed out of Put-in-Bay to meet Barclay's British squadron. The wind has backed to the southeast, giving the Americans the weather gauge. Perry's brigs carry short-range carronades. Barclay's ships carry more long guns and want to fight at a distance.",
+ hist:"Historically a decisive American victory. Perry's flagship Lawrence was shattered, so he was rowed to the Niagara, broke the British line and took the whole squadron. He reported: 'We have met the enemy and they are ours.'",
+ win:'us',attacker:'us',defendUntil:0,quality:{gb:.6},works:{},edge:{gb:'n',us:'s'},face:{gb:-.5,us:-2.4},season:'summer',light:'afternoon',wind:-3*PI/4,
+ water:(x,y)=>!inIsl(x,y),height:(x,y)=>{let h=-20;for(const[cx,cy,rx,ry]of isl){const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<1.3)h=Math.max(h,-6+18*(1-d))}return h},
+ swamps:[],woods:isl.map(([x,y,rx])=>[x,y,rx*.6]),fences:[],fields:[],roads:[],houses:[],
+ labels:[['South Bass Island',620,1540],['Lake Erie',1600,1100]],
+ zones:{gb:[400,250,1900,1050],us:[1700,1150,3100,2100]},
+ units:[
+ ['gb','ship','Detroit',1000,700,null,null,{L:17,C:2,hull:110,men:150,sp:.9}],['gb','ship','Queen Charlotte',1200,600,null,null,{L:3,C:14,hull:95,men:120}],
+ ['gb','brig','Lady Prevost',1300,550,null,null,{L:1,C:12,hull:60,men:80,len:30}],['gb','brig','Hunter',1100,650,null,null,{L:6,C:4,hull:40,men:45,len:28}],
+ ['gb','schr','Little Belt',1400,500,null,null,{L:3,piv:1,hull:22,men:20}],['gb','schr','Chippawa',900,750,null,null,{L:1,piv:1,hull:18,men:15}],
+ ['us','brig','Lawrence',2470,1580,null,null,{L:2,C:18,hull:90,men:130}],['us','brig','Niagara',2650,1460,null,null,{L:2,C:18,hull:90,men:130}],
+ ['us','schr','Caledonia',2560,1520,null,null,{L:3,piv:1,hull:45,men:50,len:30,sp:.85}],['us','schr','Ariel',2380,1640,null,null,{L:4,piv:1,hull:25,men:40}],['us','schr','Scorpion',2300,1700,null,null,{L:1,C:1,piv:1,hull:22,men:35}]]};
+
+/* ---------------- Crysler's Farm, 11 November 1813 ---------------- */
+const crRiver=x=>300+40*Math.sin(x/450)+15*Math.sin(x/120);
+const crRav=[y=>1350+50*Math.sin(y/260),y=>2150+50*Math.sin(y/240+1)];
+const crysler={id:'crysler',name:"Crysler's Farm",date:'11 November 1813',place:'Upper Canada, on the St. Lawrence',
+ blurb:"An American army heading down the St. Lawrence toward Montreal has turned to deal with the British force dogging its rear. Colonel Morrison's outnumbered regulars, Voltigeurs and Mohawk warriors wait in the muddy, fenced fields of John Crysler's farm, cut by ravines. A cold rain has soaked everything.",
+ hist:"Historically a British victory. Morrison's line held the fields, the 89th broke a charge by the American dragoons, and the American advance on Montreal was abandoned.",
+ win:'gb',attacker:'us',defendUntil:1e9,vet:{gb:1},weather:'rain',works:{gb:2},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'autumn',light:'dawn',
+ water:(x,y)=>y<crRiver(x),
+ height:(x,y)=>{const r=crRiver(x);if(y<r)return -10;let h=Math.max(.5,roll(x,y)*.5+7);const d=y-r;if(d<80)h=.5+(h-.5)*d/80;for(const f of crRav){const q=Math.abs(x-f(y));if(q<60)h-=9*(1-q/60)**1.5}return h},
+ swamps:[],woods:[[600,1980,300],[1500,2030,300],[2400,1980,300],[3050,1750,250],[250,700,200]],
+ streams:crRav.map(f=>line(f,330,2220,40,true)),
+ fences:[[[950,500],[950,1150]],[[950,1250],[950,1700]],[[1650,600],[1650,1350]],[[400,1450],[900,1450]]],
+ fields:[{x:700,y:900,w:450,h:500,a:0},{x:1700,y:900,w:500,h:500,a:.04},{x:2600,y:1000,w:500,h:550,a:-.03},{x:1700,y:1550,w:450,h:250,a:0}],
+ roads:[line(x=>crRiver(x)+120,-20,W+20,40)],houses:[[800,480,0],[870,450,.2],[2800,500,0]],
+ labels:[['St. Lawrence River',1600,180],["Crysler's farm",820,380],['Ravine',1350,1800],['Ravine',2150,1800]],
+ zones:{gb:[0,400,1150,1800],us:[1900,400,3100,1800]},
+ units:[
+ ['gb','line','49th Foot',850,800],['gb','line','89th Foot',850,1200],['gb','lt','Canadian Voltigeurs',1050,1550],['gb','can','Canadian Fencibles',650,1000],
+ ['gb','war','Mohawk warriors',1050,1750],['gb','art','Royal Artillery 6-pounders',750,620],['gb','gen','Morrison and staff',420,1000,'all'],
+ ['us','reg','1st Brigade',2250,800],['us','reg','2nd Brigade',2300,1150],['us','reg','3rd Brigade',2350,1500],['us','drg','2nd Light Dragoons',2550,650],['us','art','U.S. artillery',2150,1000],['us','gen','Boyd and staff',2750,1100,'all']]};
+
+/* ---------------- Chippawa, 5 July 1814 ---------------- */
+const chRiver=y=>2900+40*Math.sin(y/320),chCreek=x=>330+30*Math.sin(x/380);
+const chippawa={id:'chippawa',name:'Chippawa',date:'5 July 1814',place:'Upper Canada, above Niagara Falls',
+ blurb:"General Riall has marched his regulars over the Chippawa bridge to attack. Across the plain stands Winfield Scott's brigade, dressed in grey because blue cloth ran short. Riall takes them for militia. In the woods to the west, Porter's volunteers and Seneca warriors are already skirmishing with the Grand River warriors.",
+ hist:"Historically an American victory. Scott's regulars stood up to British regulars in the open and drove them back across the Chippawa. It was a turning point in the American army's confidence.",
+ win:'us',attacker:'gb',defendUntil:300,vet:{us:2},works:{gb:1,us:2},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'summer',light:'afternoon',
+ water:(x,y)=>x>chRiver(y)||(y<chCreek(x)&&y>chCreek(x)-140&&Math.abs(x-2600)>45),
+ height:(x,y)=>{if(x>chRiver(y))return -10;const c=chCreek(x);if(y<c&&y>c-140&&Math.abs(x-2600)>45)return -9;return Math.max(.5,roll(x,y)*.4+6)},
+ swamps:[],woods:[[500,1200,300],[700,700,260],[450,1750,260],[1000,1500,200],[300,300,200]],
+ streams:[line(x=>1900+30*Math.sin(x/300),-20,2880,40)],
+ fences:[],fields:[{x:1700,y:1250,w:500,h:350,a:0},{x:2300,y:1200,w:450,h:320,a:.04},{x:1600,y:650,w:420,h:250,a:0}],
+ roads:[line(y=>chRiver(y)-170,-20,H+20,40,true)],houses:[[2650,250,0],[2720,230,.1],[2380,1960,0]],
+ labels:[['Niagara River',3020,1200],['Chippawa Creek',1600,240],["Street's Creek",1500,1980]],
+ zones:{gb:[600,420,2850,1000],us:[600,1400,2850,1850]},
+ units:[
+ ['gb','line','1st Foot (Royal Scots)',1500,800],['gb','line','100th Foot',1900,800],['gb','line',"8th (King's) Foot",2300,850],['gb','art','Royal Artillery',2100,650],['gb','art','Royal Artillery',1700,650],
+ ['gb','war','Grand River warriors',900,900],['gb','can','Lincoln militia',800,700],['gb','gen','Riall and staff',1900,520,'all'],
+ ['us','reg','9th Infantry',1500,1600,null,null,{coat:'#8b8a80'}],['us','reg','11th Infantry',1950,1600,null,null,{coat:'#8b8a80'}],['us','reg','22nd and 25th Infantry',2350,1650,null,null,{coat:'#8b8a80'}],
+ ['us','art',"Towson's artillery",2550,1550],['us','mil',"Porter's volunteers",900,1550],['us','war','Seneca warriors',750,1650],['us','gen','Scott and staff',1900,1760,'all']]};
+
+/* ---------------- Saint-Denis, 23 November 1837 ---------------- */
+const sdRiver=y=>2720+60*Math.sin(y/400)+20*Math.sin(y/137),sdRoad=y=>sdRiver(y)-260+18*Math.sin(y/210);
+seed=23;const sdHouses=[];for(let i=0;i<16;i++){const y=980+i*48+R()*20;sdHouses.push([sdRoad(y)+(i%2?75:-70)+R()*20,y,R()*.3-.15])}
+sdHouses.push([sdRoad(1010)+95,1010,0],[sdRoad(1010)+150,985,.1],[sdRoad(1330)-150,1330,0]);
+const stdenis={id:'stdenis',name:'Saint-Denis',date:'23 November 1837',place:'Lower Canada, on the Richelieu River',
+ sides:{gb:{n:'British regulars',c:'#b5232b'},us:{n:'Patriotes',c:'#3a8a4a'}},
+ blurb:"Colonel Gore's column has marched all night from Sorel through freezing rain and knee-deep mud to arrest the Patriote leaders. At Saint-Denis, Wolfred Nelson's men are waiting: a few hundred with muskets, the rest with pikes and pitchforks, holding the stone Saint-Germain house and the houses along the road. Across the river, more Patriotes are gathering at Saint-Antoine.",
+ hist:"Historically a Patriote victory, the rebels' only one. After six hours Gore's exhausted regulars withdrew, leaving a howitzer stuck in the mud. Two days later the British won at Saint-Charles, and the rising in the Richelieu valley was over.",
+ win:'us',attacker:'gb',defendUntil:360,works:{us:2},gmo:{gb:-12},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'autumn',light:'dawn',weather:'rain',
+ water:(x,y)=>x>sdRiver(y),height:(x,y)=>x>sdRiver(y)?-10:Math.max(.5,roll(x,y)*.35+5),
+ swamps:[{x:1200,y:700,rx:380,ry:260,k:5,p:1},{x:900,y:1500,rx:300,ry:240,k:4,p:3}],
+ woods:[[400,500,220],[300,1300,200],[600,1900,200],[1400,2050,180],[2300,2100,150]],
+ streams:[line(x=>620+40*Math.sin(x/300),-20,2600,40)],
+ fences:[line(y=>sdRoad(y)-180,380,900,40,true),line(y=>sdRoad(y)-420,1150,1800,40,true),[[1500,880],[2300,880]]],
+ fields:[{x:1700,y:420,w:500,h:300,a:0},{x:1500,y:1200,w:420,h:320,a:.04},{x:1700,y:1900,w:450,h:250,a:0}],
+ roads:[line(y=>sdRoad(y),-20,H+20,40,true)],houses:sdHouses,
+ labels:[['Richelieu River',2950,1100],['Saint-Germain house',sdRoad(1010)+130,930],['Church of Saint-Denis',sdRoad(1330)-150,1400],['Road from Sorel',sdRoad(150)-160,120],['Saint-Antoine, across the river',2980,1750]],
+ zones:{gb:[1200,60,2620,620],us:[1300,900,2620,1900]},
+ units:[
+ ['gb','line','24th Foot',1850,330,null,null,{men:120}],['gb','line','32nd Foot',2120,300,null,null,{men:120}],['gb','line','66th Foot',2350,380,null,null,{men:90}],
+ ['gb','art','Royal Artillery howitzer',2120,200,null,null,{men:20}],['gb','drg','Royal Montreal Cavalry',1700,250,null,null,{men:20}],['gb','gen','Gore and staff',2150,110,'all'],
+ ['us','mil','Patriotes in the Saint-Germain house',sdRoad(1010)+110,1030,null,null,{men:70,coat:'#5e4e36'}],['us','mil','Patriotes of Saint-Denis',sdRoad(1100)-120,1120,null,null,{men:130,coat:'#5e4e36'}],
+ ['us','mil','Patriotes along the road',sdRoad(1250)+60,1250,null,null,{men:110,coat:'#6b5a3e'}],['us','mil','Men with pikes and pitchforks',sdRoad(1450)-80,1450,null,null,{men:140,coat:'#7a6a4a',vet:-1}],
+ ['us','mil','Volunteers from Saint-Antoine',sdRoad(1750)+120,1750,null,null,{men:120,coat:'#6b5a3e',arr:240}],['us','gen','Nelson and staff',sdRoad(1350)-60,1380,'all']]};
+
+/* ---------------- Ridgeway, 2 June 1866 ---------------- */
+const rwRidge=x=>820+50*Math.sin(x/500),rwRoad=y=>1600+30*Math.sin(y/350);
+const ridgeway={id:'ridgeway',name:'Ridgeway',date:'2 June 1866',place:'Canada West, near Fort Erie',
+ sides:{gb:{n:'Canadian militia',c:'#b5232b'},us:{n:'Fenians',c:'#2f7a3a'}},
+ blurb:"General O'Neill's Fenians, most of them Union and Confederate veterans, crossed the Niagara in the night and hold Limestone Ridge. Lieutenant-Colonel Booker has come up by train with the Queen's Own Rifles and the 13th Battalion of Hamilton: brave, keen, and most of them under fire for the first time.",
+ hist:"Historically a Fenian victory. The militia drove in the Fenian skirmishers, but a false alarm of cavalry made Booker form square; the veterans charged, and the militia broke. O'Neill withdrew across the river the next day, and the raids helped push the colonies toward Confederation.",
+ win:'us',attacker:'gb',defendUntil:300,vet:{us:2},works:{us:1},edge:{gb:'s',us:'n'},face:{gb:-PI/2,us:PI/2},season:'summer',light:'dawn',
+ tech:{gb:{inf:{rg:1.4,acc:1.35},light:{rg:1.25,acc:1.2}},us:{inf:{rg:1.4,acc:1.35},light:{rg:1.25,acc:1.2}}},
+ water:()=>false,height:(x,y)=>Math.max(.5,roll(x,y)*.3+4+11*Math.exp(-(((y-rwRidge(x))/260)**2))),swamps:[],
+ woods:[[600,700,260],[2600,650,280],[300,1300,200],[2900,1400,220],[1100,350,200],[2100,300,200],[800,1700,160]],
+ fences:[line(x=>rwRidge(x)+120,300,2900,40),line(x=>1300+20*Math.sin(x/200),600,2600,40),line(y=>rwRoad(y)-200,1000,1900,40,true),line(y=>rwRoad(y)+220,1000,1900,40,true)],
+ fields:[{x:1300,y:1100,w:450,h:300,a:0},{x:1950,y:1150,w:420,h:280,a:.03},{x:1250,y:1650,w:400,h:250,a:0},{x:2050,y:1700,w:380,h:240,a:0},{x:1600,y:450,w:380,h:220,a:0}],
+ roads:[line(y=>rwRoad(y),-20,H+20,40,true),line(x=>2060+10*Math.sin(x/400),-20,W+20,40)],houses:[[rwRoad(1250)+80,1250,0],[rwRoad(600)-90,600,.1],[rwRoad(2000)+70,2000,0],[rwRoad(2000)+140,1980,.1]],
+ labels:[['Limestone Ridge',2300,rwRidge(2300)-90],['Ridge Road',rwRoad(1450)+60,1450],['Railway to Ridgeway station',2500,2000],["Bertie farms",1300,1050]],
+ zones:{us:[400,560,2800,1000],gb:[700,1650,2600,2150]},
+ units:[
+ ['us','reg','13th Fenian Regiment (Tennessee)',1200,820,null,null,{coat:'#2a3550',legs:'#6f86a8',men:220}],['us','reg','18th Fenian Regiment (Ohio)',1650,800,null,null,{coat:'#2a3550',legs:'#6f86a8',men:220}],
+ ['us','reg','7th Fenian Regiment (Buffalo)',2100,830,null,null,{coat:'#2f4a2f',legs:'#6f86a8',men:200}],['us','rif','Fenian skirmishers',1650,1050,null,null,{coat:'#2a3550',men:120}],['us','gen',"O'Neill and staff",1650,640,'all'],
+ ['gb','rif',"Queen's Own Rifles",1350,1800,null,null,{coat:'#1f3a26',legs:'#1f2a20',men:240}],['gb','rif',"Queen's Own Rifles",1850,1800,null,null,{coat:'#1f3a26',legs:'#1f2a20',men:220}],
+ ['gb','line','13th Battalion (Hamilton)',1600,1980,null,null,{men:260}],['gb','can','York and Caledonia rifle companies',2200,1950,null,null,{men:110}],['gb','gen','Booker and staff',1600,2110,'all']]};
+
+const all=[detroit,queenston,frenchtown,stoney,beaver,lakeerie,thames,crysler,chippawa,lundy,stdenis,ridgeway];
+return{list:all,short:['queenston','frenchtown','lakeerie','thames','lundy'],W,H,inSw,swR,sm};
+})();

@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const ctx=await b.newContext({acceptDownloads:true,viewport:{width:1440,height:900}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>localStorage.clear());
+await p.click('[data-a="gc"]');await p.waitForTimeout(600);await p.click('[data-sk="1812"]');await p.waitForTimeout(300);await p.click('[data-p="gb"]');await p.waitForTimeout(1500);
+console.log('step: start ok');await p.click('#gcsave');await p.waitForTimeout(400);await p.fill('#svname','Before the winter');await p.click('[data-sv="2"]');await p.waitForTimeout(300);
+console.log('step: saved slot');const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-k="dl"]')]);const path='/tmp/save_test.json';await dl.saveAs(path);console.log('downloaded',dl.suggestedFilename(),fs.statSync(path).size,'bytes');
+await p.screenshot({path:'/tmp/saves.png'});await p.click('[data-k="close"]');
+await p.evaluate(()=>{window.CAMP_AUTO=1});await p.evaluate(()=>CAMP._test.endTurn());await p.evaluate(()=>{window.CAMP_AUTO=0});console.log('turn now',await p.evaluate(()=>CAMP._st().turn));
+await p.click('#gcsave');await p.waitForTimeout(300);await p.click('[data-ld="2"]');await p.waitForTimeout(500);console.log('turn after slot load',await p.evaluate(()=>CAMP._st().turn));
+await p.evaluate(()=>{window.CAMP_AUTO=1});await p.evaluate(()=>CAMP._test.endTurn());await p.evaluate(()=>CAMP._test.endTurn());await p.evaluate(()=>{window.CAMP_AUTO=0});console.log('turn',await p.evaluate(()=>CAMP._st().turn));
+await p.click('#gcsave');await p.waitForTimeout(300);await p.setInputFiles('#svfile',path);await p.waitForTimeout(800);console.log('turn after file load',await p.evaluate(()=>CAMP._st().turn),'overlay hidden',await p.evaluate(()=>document.querySelector('#gc .ov, #gcov')?1:0));
+console.log('errors',errs.join(' | '));await b.close()})();

@@ -1,0 +1,10 @@
+const G=process.env.GAME||require('path').join(__dirname,'..','..');
+global.window=global;global.localStorage={getItem:()=>null,setItem:()=>{}};global.Image=class{set src(v){this.complete=true}};
+global.document={getElementById:()=>null,createElement:()=>({getContext:()=>({}),style:{}}),head:{appendChild(){}},body:{appendChild(){},style:{}}};
+global.addEventListener=()=>{};global.requestAnimationFrame=()=>0;global.performance={now:()=>Date.now()};window.CAMP_AUTO=1;
+require(G+'/campdata.js');global.CPIECES={};require(process.env.CJS||G+'/campaign.js');
+const T=CAMP._test;T.newGame('free',process.argv[2]||'1812');const st=CAMP._st();
+(async()=>{for(let t=0;t<(+process.argv[3]||11)&&!st.done;t++)await T.endTurn();
+ const u=Object.entries(st.unrest||{}).filter(([s,v])=>v>0);const hi=u.filter(([s,v])=>v>=60).length;
+ const rev=st.log.map(l=>l.t).filter(t=>/rises/.test(t));console.log(st.year,'towns with unrest',u.length,'high',hi,'revolts in log',rev.length,rev.slice(0,4).join(' | '));
+ const c={};for(const s in st.own){const o=st.own[s];c[o]=(c[o]||0)+1};console.log(JSON.stringify(c))})();
