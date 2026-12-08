@@ -41,7 +41,7 @@ function fogUpdate(force){if(!st)return;const pl=st.player,F_=st.fog=st.fog||{ex
  dirtyFog=true;dirtyOver=true;need=true}
 const fogSt=sid=>!fogOn()?'v':fogVis.has(sid)?'v':st.fog&&st.fog.exp[sid]?'e':'u';
 const shownOwner=sid=>{const f=fogSt(sid);return f==='v'?st.own[sid]:f==='e'?(st.fog.mem[sid]||{}).o||st.own[sid]:null};
-function armyShown(a){if(a.f===st.player)return true;if(intelOn(st.player,a.f))return true;if(!fogOn())return visible(a)||allied(a.f,st.player);const f=fogSt(a.at);return f==='v'||(f==='e'&&has(st.player,'telegraph'))}
+function armyShown(a){if(a.f===st.player)return true;if(intelOn(st.player,a.f))return true;if(a.amb!=null&&!allied(a.f,st.player)&&!ambSeen(a))return false;if(!fogOn())return visible(a)||allied(a.f,st.player);const f=fogSt(a.at);return f==='v'||(f==='e'&&has(st.player,'telegraph'))}
 function buildFog(){if(!provData)return;const w=provData.width,h=provData.height,src=provData.data;if(!fogCv){fogCv=document.createElement('canvas')}fogCv.width=w;fogCv.height=h;const g=fogCv.getContext('2d');
  if(!fogOn()){g.clearRect(0,0,w,h);dirtyFog=false;return}
  const img=g.createImageData(w,h),o=img.data,stv=D.P.map(p=>{const f=fogSt(p.cap);return f==='v'?0:f==='e'?1:2});

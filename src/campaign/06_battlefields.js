@@ -25,7 +25,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
  /* Indigenous warriors fighting in the woods lie in ambush */
  const indDef=(foes[0]?F[foes[0].f]:F[st.own[sid]]||{}).troops==='ind',indAtt=F[a.f].troops==='ind',indAmb=!atTown&&indDef&&!indAtt?sides(a.f,defF0(foes,sid))[1]:null;
  const hk=HISTB[sid],hs=hk&&window.SCEN&&SCEN.list.find(x=>x.id===hk);
- const AY0=Math.round(H*(atTown?.3727:.4545));let ZD=[300,200,W-300,Math.round(H*.568)],ZA=[300,H-650,W-300,H-50],FD=[W/2,atTown?AY0+120:AY0-120],UD=[0,1],FA=[W/2,H-440],UA=[0,-1],edge={[defS]:'n',[attS]:'s'},face={[defS]:PI/2,[attS]:-PI/2};
+ const AY0=Math.round(H*(atTown?.3727:.4545));let ZD=ambushNow&&!atTown?[300,AY0-330,W-300,AY0-20]:[300,200,W-300,Math.round(H*.568)],ZA=ambushNow&&!atTown?[300,AY0+60,W-300,AY0+560]:[300,H-650,W-300,H-50],FD=[W/2,atTown?AY0+120:AY0-120],UD=[0,1],FA=[W/2,ambushNow&&!atTown?AY0+170:H-440],UA=[0,-1],edge={[defS]:'n',[attS]:'s'},face={[defS]:PI/2,[attS]:-PI/2};
  const AX=W/2,AY=AY0;
  let water,height,swamps=[],woods=[],streams=[],fences=[],fields=[],roads=[],houses=[],walls=[],fortGates=[],fortPoly=null,fortKind=null,fortR=0,fortDitch=null;
  if(hs){/* a famous field: keep its ground, put the campaign armies on it */
@@ -140,7 +140,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   const tipsS=tips.slice().sort((p,q)=>q[1]-p[1]);let gk=0,ik=0;const angs=[PI/2,PI/2-.7,PI/2+.7,0,PI,PI/2-1.4,PI/2+1.4,-PI/2,-PI/2+.8,-PI/2-.8];
   for(const o of defList){let x,y,f;if((o.u.t==='art'||o.u.t==='gat')&&gk<tipsS.length){[x,y]=tipsS[gk++];f=Math.atan2(y-cy0,x-cx0)}else{const q=angs[ik%angs.length],r=(fortKind==='wood'?.62:.55)*(fortR/1.3)+(ik>=angs.length?-30:0);ik++;x=cx0+Math.cos(q)*r;y=cy0+Math.sin(q)*r;f=q}
    units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}}
- else place(defList,defS,FD,UD,false);place(attList,attS,FA,UA,true);
+ else place(defList,defS,FD,UD,false);place(attList,attS,FA,UA,true);if(ambushNow)for(const q of units){if(q[0]===defS)q[6]=R()<.5?0:Math.PI}
  /* reinforcements march on from their own edge of the field */
  const reinf=(arr,side,Fp,u0,att,t0)=>{let k=0;const fac=arr[0]&&arr[0].f;for(const b of arr){const coats=F[b.f].coats||{};for(const u of b.u.slice(0,10-k)){const v=[-u0[1],u0[0]],off=((k%5)-2)*220,x=clamp(Fp[0]-u0[0]*300+v[0]*off,150,W-150),y=clamp(Fp[1]-u0[1]*300+v[1]*off,150,H-150);const[lx,ly]=landFix(x,y);
    units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
@@ -155,7 +155,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   water,height,swamps,woods,walls,streams,fences,fields,roads,houses,labels,
   dig:yr>=1861?2:yr>=1855?1:0,
   sig:{[attS]:sigOf(a.f)?{[sigOf(a.f).t]:sigOf(a.f).b}:null,[defS]:sigOf(defF)?{[sigOf(defF).t]:sigOf(defF).b}:null},
-  quality:{[attS]:genMul(a,'att'),[defS]:foes[0]?genMul(foes[0],'def'):1},gmo:{[attS]:hasT(a,'beloved')?6:0,[defS]:foes[0]&&hasT(foes[0],'beloved')?6:0},
+  quality:{[attS]:genMul(a,'att'),[defS]:foes[0]?genMul(foes[0],'def'):1},gmo:{[attS]:hasT(a,'beloved')?6:0,[defS]:(foes[0]&&hasT(foes[0],'beloved')?6:0)-(ambushNow?14:0)},
   W,H,pontoons:{[attS]:has(a.f,'pontoons')?2:0,[defS]:has(defF,'pontoons')?1:0},zones:{[defS]:ZD,[attS]:ZA},units,_map:map,walls,gates:fortGates,ditch:fortDitch||[],wallK:fortKind,wallSide:fortPoly?defS:null,fortC:fortPoly?[AX,AY]:null,fortR,wallDmg:fortPoly?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(HOLD[s.k]||1)*.9):0)):0,
   landing:amphib?attS:null,ambush:indAmb?indAmb:undefined,ambushT:indAmb?240:0};
  return sc}

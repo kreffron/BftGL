@@ -146,7 +146,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
  <button id="tr">Trees: full</button>
  <button id="shb">Shadows on</button>
  <button id="ap">Auto-pause off</button>
- <button id="snd">Sound off</button>
+ <button id="snd">Sound off</button> <button class="fsb" id="fsbat">Full screen</button>
  <button id="sv" hidden>Save</button>
  <button id="ld" hidden>Load</button>
  <button id="go" hidden>Begin battle</button>
@@ -172,7 +172,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
  <button id="bc" disabled>Charge (C)</button>
  <button id="br" disabled>Run (R)</button>
  <button id="bq" disabled>Square (Q)</button>
- <button id="bk" disabled>Skirmish (K)</button>
+ <button id="bk" disabled>Skirmish (K)</button>  <button id="bv" disabled title="Lie still and hold fire until the enemy comes close, then open with a surprise volley">Ambush (V)</button>
  <button id="bf" disabled>Face enemy (F)</button>
  <button id="bdg" hidden>Dig in (D)</button>
  <button id="bh" disabled>Halt (H)</button>
@@ -203,7 +203,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
  <li><b>Deploy:</b> place units inside your dashed zone, or right-drag a line to spread them along it. If you have fieldworks, press <b>E</b> for an earthwork or <b>B</b> for an abatis (a barricade of felled trees), then drag where it should go. Click a house with infantry selected to garrison it.</li>
  <li><b>Fog of war:</b> you only see enemies your units have spotted. Troops in woods, swamps, houses or behind works are hard to see until they move or fire. Firing from hiding is an ambush and badly shakes the target. Night, rain and fog all shorten sight lines.</li>
  <li><b>Orders:</b> click the ground to move. Double-click, or press <b>R</b>, to run. <b>Shift-click</b> queues waypoints. Click an enemy to attack, and click a house to occupy it. <b>Ctrl+1–9</b> saves a group and its formation, <b>1–9</b> recalls the group, and <b>G</b> puts it back into the saved formation.</li>
- <li><b>Formations:</b> lines fire only to their front, so press <b>F</b> to face the enemy. <b>Q</b> forms square against cavalry. <b>K</b> switches to skirmish order. Garrisoned houses, earthworks and fort walls give strong cover and break charges.</li>
+ <li><b>Formations:</b> lines fire only to their front, so press <b>F</b> to face the enemy. <b>Q</b> forms square against cavalry. <b>K</b> switches to skirmish order. <b>V</b> sets an ambush: the unit lies still, is hard to spot, and holds its fire until the enemy is close, then opens with a volley that shakes them badly. It works best for light troops in woods. Garrisoned houses, earthworks and fort walls give strong cover and break charges.</li>
  <li><b>On the lake:</b> ships need the wind. They can't sail within about 45° of the wind and are fastest with it on the beam. Long guns hit at range, and carronades smash at close range. Fire into an enemy's bow or stern to rake her. <b>R</b> sets full or battle sail, <b>H</b> heaves to, and <b>C</b> closes to board.</li>
  <li><b>Forts</b>: select your guns and click a stretch of the enemy wall to batter it. Once it is breached, or the gate is forced, storm through the gap. Infantry can climb a wooden or earth wall, slowly and under fire; a stone wall needs a breach. Reinforcements from neighbouring armies march on part-way through.</li>
  <li><b>Space</b> pauses, and you can still give orders while paused. <b>Save</b> and <b>Load</b> keep one battle in this browser. After a battle you can watch a replay.</li>
@@ -388,10 +388,10 @@ function hud(){
  else if(sel.size===1){const u=S.units[[...sel][0]];line(u.n,u.s.lbl+' · '+TH.status(u))}
  else line(sel.size+(nv?' ships':' units')+' selected',dep?'Click inside your zone, or right-drag a line':'Click to move them together, right-drag a line, or shift-click to add waypoints');
  const bat=S.phase==='battle'&&!RP;
- $('bc').textContent=nv?'Board (C)':'Charge (C)';$('br').textContent=nv?'Full sail (R)':'Run (R)';$('bh').textContent=nv?'Heave to (H)':'Halt (H)';$('bq').hidden=$('bk').hidden=$('bf').hidden=nv;
+ $('bc').textContent=nv?'Board (C)':'Charge (C)';$('br').textContent=nv?'Full sail (R)':'Run (R)';$('bh').textContent=nv?'Heave to (H)':'Halt (H)';$('bq').hidden=$('bk').hidden=$('bf').hidden=$('bv').hidden=nv;
  {const can=bat&&S.PS&&!(S.wd&&S.wd[S.PS]);$('bwd').hidden=!can;if(!wdArm)$('bwd').textContent=nv?'Break off the action':'Sound the retreat';}
  {const dg=!!(TH.sc&&TH.sc.dig)&&!nv;$('bdg').hidden=!dg||!bat;$('bdg').disabled=!ms.some(u=>TH.canDig(u)||u.dig);$('bdg').textContent=ms.length&&ms.every(u=>u.dig)?'Stop digging (D)':'Dig in (D)'}
- $('bc').disabled=$('bq').disabled=$('bh').disabled=$('br').disabled=!ms.length||!bat;$('bk').disabled=!ms.some(u=>u.s.inf);$('bf').disabled=!ms.length;$('bd').disabled=!sel.size;
+ $('bc').disabled=$('bq').disabled=$('bh').disabled=$('br').disabled=!ms.length||!bat;$('bk').disabled=!ms.some(u=>u.s.inf);{const ok=ms.filter(u=>!u.s.gen&&!u.s.ship&&!(u.s.gun&&!u.s.gat));$('bv').disabled=!ok.length||!(bat||dep);$('bv').textContent=ok.length&&ok.every(u=>u.amb)?'Leave ambush (V)':'Ambush (V)'}$('bf').disabled=!ms.length;$('bd').disabled=!sel.size;
  $('go').hidden=!dep||!S.PS||RP;$('we').hidden=$('wb').hidden=!(dep&&wl&&S.PS);$('wu').hidden=!(dep&&S.PS&&S.works.some(w=>w.side===S.PS));
  $('we').textContent='Earthwork (E) · '+wl;$('wb').textContent='Abatis (B) · '+wl;$('we').classList.toggle('on',placing==='earth');{const bl=S.PS?TH.workLeft(S.PS,'bridge'):0;$('wp').hidden=!(bl&&(dep||S.phase==='battle')&&S.PS&&!RP);$('wp').textContent='Pontoon bridge (P) · '+bl;$('wp').classList.toggle('on',placing==='bridge')}$('wb').classList.toggle('on',placing==='abatis');
  $('sv').hidden=!(S.PS&&(S.phase==='battle'||dep)&&!RP);$('ld').hidden=!hasSave();
@@ -420,6 +420,13 @@ function tutTick(){if(!tut)return;const s=TUT[tut.i];if(!s){tipsEl.hidden=true;r
 /* ---------- menus ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cond=s=>s.type==='naval'?'sailing battle':s.light==='night'?'night':s.weather==='rain'?'rain':s.season==='winter'?'winter dawn':'daylight';
+/* ---------- full screen ---------- */
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fsCan=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)&&document.fullscreenEnabled!==false;
+function toggleFS(){try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+function fsLabels(){const t=fsOn()?'Exit full screen':'Full screen';for(const b of document.querySelectorAll('.fsb'))b.textContent=t}
+document.addEventListener('fullscreenchange',fsLabels);document.addEventListener('webkitfullscreenchange',fsLabels);
+window.GL=window.GL||{};window.GL.fs=toggleFS;window.GL.fsCan=fsCan;window.GL.fsOn=fsOn;
 /* ---------- the title page ---------- */
 let titleEl=null;
 function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():null,cs=camp&&SCL.filter(s=>camp.list.includes(s.id)),snd=AU.pref?AU.pref():0;
@@ -436,11 +443,12 @@ function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():n
   ${item('learn','Learn to play','A guided first campaign, or a battle drill.')}
   ${window.CAMP&&CAMP.slotCount&&CAMP.slotCount()?item('slots','Load a campaign',`${CAMP.slotCount()} saved campaign${CAMP.slotCount()>1?'s':''} in this browser, or a save file.`):''}
   ${hasSave()?item('load','Load saved battle','Pick up the battle you saved.'):''}</ul>
-  <div class="tfoot"><button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="about">About</button></div>`;
+  <div class="tfoot">${fsCan()?`<button data-t="fs" class="fsb">${fsOn()?'Exit full screen':'Full screen'}</button>`:''}<button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="about">About</button></div>`;
  return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div><div class="tcol">${body}</div>`}
 function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titleEl.id='title';document.body.appendChild(titleEl);
   titleEl.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
    if(k==='home'||k==='learn'||k==='about'){showTitle(k);return}
+   if(k==='fs'){toggleFS();return}
    if(k==='snd'){AU.setPref((AU.pref()+1)%3);if(AU.on&&AU.tune)AU.tune(0);showTitle();return}
    hideTitle();
    if(k==='cont')CAMP.continueSaved();else if(k==='gc')CAMP.open();else if(k==='tutc')CAMP.startTutorial();else if(k==='slots')CAMP.openSaves();
@@ -485,7 +493,7 @@ function showCampSide(){ov.innerHTML=`<div class="pan"><h2>Choose your side</h2>
  <button class="us" data-cs="us" data-len="short">The United States: short campaign<small>Queenston Heights, Frenchtown, Lake Erie, the Thames and Lundy's Lane.</small></button>
  <button class="us" data-cs="us" data-len="full">The United States: full campaign<small>All ten battles, from Detroit in 1812 to Lundy's Lane in 1814.</small></button></div>
  <div class="btns"><button class="btn" data-a="menu">Back</button></div></div>`}
-function brief(sc,side,opts){const mine=sc.units.filter(u=>u[0]===side),theirs=sc.units.filter(u=>u[0]!==side);const cnt=a=>{const m={};for(const u of a){const l=TH.T[u[1]].lbl;m[l]=(m[l]||0)+1}return Object.entries(m).map(([k,v])=>v+' × '+k.toLowerCase()).join(', ')};
+function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===side),theirs=sc.units.filter(u=>u[0]!==side);const cnt=a=>{const m={};for(const u of a){const l=TH.T[u[1]].lbl;m[l]=(m[l]||0)+1}return Object.entries(m).map(([k,v])=>v+' × '+k.toLowerCase()).join(', ')};
  const camp_=opts.mode==='camp'||opts.mode==='cbat',nv=sc.type==='naval';
  ov.innerHTML=`<div class="pan"><h2>${esc(sc.name)}</h2><p class="note">${esc(sc.date)} · ${esc(sc.place)}</p><p>${esc(sc.blurb)}</p>
  <p><b>You command ${opts.mode==='cbat'?'the '+esc(SIDE[side].n):sc.sides?'the '+esc(sc.sides[side].n):side==='gb'?'the British and allies':'the Americans'}${nv?'.':sc.attacker===side?', and you must attack.':', and you must hold.'}</b><br><span class="note">Your force: ${cnt(mine)}.<br>Enemy: ${cnt(theirs)}.${(sc.works&&sc.works[side])?'<br>You may build '+sc.works[side]+' fieldworks before the battle.':''}</span></p>
@@ -494,7 +502,7 @@ function brief(sc,side,opts){const mine=sc.units.filter(u=>u[0]===side),theirs=s
  ${camp_||nv?'':`<label>Weather <select id="o-wx"><option value="hist">As it was (${esc(sc.weather||'clear')})</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label><label><input type="checkbox" id="o-fog" checked> Fog of war</label>`}</div>
  <div class="btns"><button class="btn ${side}" data-go="1">To the field</button>${opts.mode==='cbat'?'<button class="btn" data-c="gcauto">Auto-resolve instead</button>':'<button class="btn" data-a="menu">Back</button>'}</div></div>`;
  ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;launch(sc,side,o)}}
-function launch(sc,side,opts={}){curSc=sc;if(opts.mode!=='cbat'&&window.CAMP)CAMP.resetSides();if(sc.sides&&opts.mode!=='cbat')for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
+function launch(sc,side,opts={}){hideTitle();curSc=sc;if(opts.mode!=='cbat'&&window.CAMP)CAMP.resetSides();if(sc.sides&&opts.mode!=='cbat')for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
  if(side==='ai'){TH.begin();focusArmy(sc.attacker);cam.dist=1500;cam.pitch=.8}else{focusArmy(side);TH.hk.msg(sc.type==='naval'?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',side)}
  tut=opts.tut?{i:0,moved:false,paused:false,faced:false}:null;$('sub').textContent=sc.name+', '+sc.date;hud()}
 function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t||1,w=560,h=150,px=t=>t/T*(w-40)+30,py=(v,sd)=>h-20-(v/S.tot[sd])*(h-34);
@@ -600,18 +608,18 @@ function saveGroup(k){const us=selU();if(!us.length)return;const cx=us.reduce((a
 function reform(){const ids=[...sel].sort().join();const g=Object.values(groups).find(g=>g.ids.slice().sort().join()===ids)||Object.values(groups).find(g=>g.ids.some(i=>sel.has(i)));if(!g)return;
  const us=g.form.map(f=>S.units[f.id]).filter(u=>TH.live(u));if(!us.length)return;const cx=us.reduce((a,u)=>a+u.x,0)/us.length,cy=us.reduce((a,u)=>a+u.y,0)/us.length;
  TH.orders.place(g.form.filter(f=>TH.live(S.units[f.id])).map(f=>({u:S.units[f.id],x:cx+f.dx,y:cy+f.dy,a:f.a,ranks:f.ranks})))}
-const act=k=>{const su=selU().filter(u=>u.side===S.PS),O=TH.orders;if(k==='c')O.charge(su);else if(k==='h')O.halt(su);else if(k==='q')O.square(su);else if(k==='k')O.skirm(su);else if(k==='r')O.run(su);else if(k==='g')reform();else if(k==='f'){O.face(su);if(tut)tut.faced=true}else if(k==='esc'){if(placing)placing=null;else sel.clear()}hud()};
-for(const[id,k]of[['bc','c'],['bh','h'],['bq','q'],['bk','k'],['br','r'],['bf','f'],['bd','esc']])$(id).addEventListener('click',()=>act(k));
+const act=k=>{const su=selU().filter(u=>u.side===S.PS),O=TH.orders;if(k==='c')O.charge(su);else if(k==='h')O.halt(su);else if(k==='q')O.square(su);else if(k==='k')O.skirm(su);else if(k==='v')O.ambush(su);else if(k==='r')O.run(su);else if(k==='g')reform();else if(k==='f'){O.face(su);if(tut)tut.faced=true}else if(k==='esc'){if(placing)placing=null;else sel.clear()}hud()};
+for(const[id,k]of[['bc','c'],['bh','h'],['bq','q'],['bk','k'],['bv','v'],['br','r'],['bf','f'],['bd','esc']])$(id).addEventListener('click',()=>act(k));
 for(const b of document.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{spd=+b.dataset.s;for(const o of document.querySelectorAll('[data-s]'))o.classList.toggle('on',o===b)});
 $('snd').addEventListener('click',()=>{try{AU.setPref(AU.on?0:Math.max(1,AU.pref()))}catch(_){AU.on=false}$('snd').textContent=AU.on?'Sound on':'Sound off';if(AU.on&&S.phase==='menu')AU.play('us')});
-$('snd').textContent=AU.pref()>0?'Sound on':'Sound off';window.addEventListener('gl-snd',()=>{$('snd').textContent=AU.on?'Sound on':'Sound off'});
+$('snd').textContent=AU.pref()>0?'Sound on':'Sound off';$('fsbat').onclick=toggleFS;if(!fsCan())$('fsbat').hidden=true;window.addEventListener('gl-snd',()=>{$('snd').textContent=AU.on?'Sound on':'Sound off'});
 const PK={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;const k=e.key.toLowerCase();
  if((PK[k]||k==='z'||k==='x')&&!e.ctrlKey&&!e.metaKey){keys.add(k);e.preventDefault();return}
  if(S.phase==='menu')return;
  if(/^[1-9]$/.test(k)&&S.PS){if(e.ctrlKey||e.metaKey){e.preventDefault();saveGroup(k)}else if(groups[k]){sel=new Set(groups[k].ids.filter(i=>!S.units[i].gone));const now=performance.now();
   if(lastKey.k===k&&now-lastKey.t<400){const us=selU();if(us.length){cam.tx=us.reduce((a,u)=>a+u.x,0)/us.length;cam.tz=us.reduce((a,u)=>a+u.y,0)/us.length;clampCam()}}lastKey={k,t:now};hud()}return}
- if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrg'.includes(k)&&k.length===1)act(k)});
+ if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrgv'.includes(k)&&k.length===1)act(k)});
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function setPause(p){paused=p;$('pz').textContent=p?'Resume':'Pause';if(p&&tut)tut.paused=true}

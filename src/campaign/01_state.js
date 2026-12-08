@@ -25,8 +25,8 @@ function refresh(){/* names, kinds and faction titles that change over the game 
  for(const s of D.S){s.n=st.sn[s.id]||s.n0;s.k=st.sk[s.id]||s.k0;if(s.t0==null)s.t0=s.t;s.t=(st.tt&&st.tt[s.id])||s.t0}
  for(const f in F){F[f].name=(st.fn[f]&&st.fn[f].name)||F[f].name0;F[f].short=(st.fn[f]&&st.fn[f].short)||F[f].short0}need=true}
 const alive=f=>!st.dead.includes(f);
-function garBase(s){return Math.max(s.g,{village:120,town:400,city:1200,native:200,naval:300,fort_wood:150,fort_earth:250,fort_stone:300}[s.k]||100)}
-function save(){try{localStorage.setItem('gl1812_grand',JSON.stringify(st))}catch(e){}}
+function garBase(s){return (st&&st.gx&&st.gx[s.id]||0)+Math.max(s.g,{village:120,town:400,city:1200,native:200,naval:300,fort_wood:150,fort_earth:250,fort_stone:300}[s.k]||100)}
+function save(){try{localStorage.setItem('gl1812_grand',JSON.stringify(st));save.warned=0;keepSaves()}catch(e){if(!save.warned&&st){save.warned=1;say('The game could not save itself: this browser has run out of room for saves. Open Saves to delete old ones, or download a save file.',st.player)}}}
 function load(){try{const s=JSON.parse(localStorage.getItem('gl1812_grand')||'null');return s&&s.v===3?s:null}catch(e){return null}}
 function say(t,f){need=true;if(!st)return;if(repBuf)repBuf.push({t,f});st.log.unshift({t,f,turn:st.turn});st.log.length=Math.min(st.log.length,60);toast.push({t,f,l:5})}
 const armyAt=id=>st.armies.filter(a=>a.at===id);

@@ -42,7 +42,7 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 @media(max-width:760px){#gc aside{width:min(300px,calc(100% - 24px))}#gc aside.lp{width:min(340px,calc(100% - 24px))}#gc .rp{display:none}}`;document.head.appendChild(s)}
 function shell(){css();root=document.createElement('div');root.id='gc';root.hidden=true;root.innerHTML=`
 <header><div><h1 id="gct">Autumn 1812</h1><div class="s" id="gcs"></div></div>
-<div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb" id="gcmenu">Menu</button></div></header>
+<div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb fsb" id="gcfs">Full screen</button><button class="hb" id="gcmenu">Menu</button></div></header>
 <div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
 <footer><div id="gclog"></div><button class="hb" id="gcrep" title="What happened last turn">Report</button><button class="hb" id="gcnext">Next army</button><button class="hb gold" id="gcend">End season</button></footer>`;
  document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');
@@ -51,7 +51,7 @@ function shell(){css();root=document.createElement('div');root.id='gc';root.hidd
  provImg=new Image();provImg.onload=()=>{overCv.width=provImg.width;overCv.height=provImg.height;const t=document.createElement('canvas');t.width=provImg.width;t.height=provImg.height;const c=t.getContext('2d');c.drawImage(provImg,0,0);provData=c.getImageData(0,0,t.width,t.height);dirtyOver=true;need=true};provImg.src='provmap.png';
  root.querySelector('#gcend').onclick=()=>{if(!busy)endTurn()};
  root.querySelector('#gcnext').onclick=nextArmy;root.querySelector('#gcrep').onclick=()=>{if(st&&!busy&&st.rep)showReport()};root.querySelector('#gcsnd').onclick=sndCycle;root.querySelector('#gcsnd').textContent=sndLabel();
- root.querySelector('#gcmenu').onclick=()=>{close();window.GL&&window.GL.menu()};
+ {const fb=root.querySelector('#gcfs');if(window.GL&&GL.fsCan&&GL.fsCan()){fb.onclick=()=>GL.fs();fb.textContent=GL.fsOn()?'Exit full screen':'Full screen'}else fb.hidden=true}root.querySelector('#gcmenu').onclick=()=>{close();window.GL&&window.GL.menu()};
  root.querySelector('#gcres').onclick=()=>{if(st&&!busy)showResearch()};root.querySelector('#gcnat').onclick=()=>{if(st&&!busy)showNation()};root.querySelector('#gcsave').onclick=()=>{if(st&&!busy)showSaves(false)};root.querySelector('#gcdip').onclick=()=>{if(st&&!busy)showDiplomacy()};
  input()}
 
@@ -86,18 +86,19 @@ function nextArmy(){const mine=st.armies.filter(a=>a.f===st.player);if(!mine.len
 /* ---------------- orders ---------------- */
 async function order(a,to){if(busy)return;const r=route(a,to);if(!r){say(`${a.n} cannot find a way to ${SI[to].n}.`,a.f);return}if(a.f===st.player)sfx('march');
  a.path=r.steps;busy=true;await march(a);busy=false;preview=null;panel();save()}
-async function march(a){/* follow a.path as far as movement allows; stops at anything hostile */tutHold(a);if(a.f===st.player&&a.path&&a.path.length){st.guide=st.guide||{};st.guide.march=1}
+async function march(a){/* follow a.path as far as movement allows; stops at anything hostile */tutHold(a);if(a.path&&a.path.length&&a.amb!=null)delete a.amb;if(a.f===st.player&&a.path&&a.path.length){st.guide=st.guide||{};st.guide.march=1}
  while(a.path&&a.path.length){const s=a.path[0];if(s.lake&&lakeIce(s.lake)){if(a.f===st.player)say(`${theL(s.lake)} has frozen. ${a.n} waits at ${SI[a.at].n} for the thaw.`,a.f);a.path=[];break}if(a.mp<s.c-1){if(a.f===st.player&&a.mp>=0)say(`${a.n} halts for the season ${Math.round(a.mp)} miles short of ${SI[s.to].n}.`,a.f);break}
   const foe=armyAt(s.to).filter(b=>hostile(a.f,b.f)),enemyTown=hostile(a.f,st.own[s.to]);
   a.mp-=s.c;a.path.shift();await walk(a,a.at,s);a.from=a.at;a.at=s.to;
   if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f),en=rk;
    if(window.AISTAT&&en>0)AISTAT.exposed=(AISTAT.exposed||0)+1;if(window.AISTAT)AISTAT.cross=(AISTAT.cross||0)+1;
    if(rk>0&&Math.random()<rk){if(window.AISTAT)AISTAT.caught=(AISTAT.caught||0)+1;const m0=menA(a);for(const u of a.u)u.s*=1-rnd(.08,.22);a.u=a.u.filter(u=>u.s>.12);const lost=m0-menA(a);say(`Enemy warships fall on ${a.n}'s transports crossing ${theL(s.lake)}: ${lost} men lost.`,a.f);if(!a.u.length){st.armies=st.armies.filter(x=>x!==a);a.path=[];break}}}
+  if(!s.lake&&await springAmbush(a,s.to)){if(!st.armies.includes(a))a.path=[];break}
   if(foe.length||enemyTown){a.path=[];a.land=s.lake||null;if(window.AISTAT&&s.lake)AISTAT.land=(AISTAT.land||0)+1;try{await arrive(a,s.to)}finally{delete a.land}break}}
  if(a.path&&!a.path.length)a.path=[]}
 function walk(a,from,s){/* animate the piece along the road */
  return new Promise(res=>{const p0=SI[from],p1=SI[s.to];let pts;if(s.r!=null){const rp=D.R[s.r].p;pts=D.R[s.r].a===from?rp:rp.slice().reverse()}else pts=[[p0.x,p0.y],[p1.x,p1.y]];
   const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(600,120+pts.length*22):Math.min(320,90+pts.length*12)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
 function onScreen(s){if(!cv)return false;const r=cv.getBoundingClientRect(),hw=r.width/2/cam.z,hh=r.height/2/cam.z;return Math.abs(s.x-cam.x)<hw&&Math.abs(s.y-cam.y)<hh}
-function visible(a){if(a.f===st.player||allied(a.f,st.player)||has(st.player,'telegraph'))return true;/* the player sees what is near their own pieces */
+function visible(a){if(a.f===st.player||allied(a.f,st.player))return true;if(a.amb!=null&&!ambSeen(a))return false;if(has(st.player,'telegraph'))return true;/* the player sees what is near their own pieces */
  const s=SI[a.at];return D.S.some(t=>allied(st.own[t.id],st.player)&&Math.hypot(t.x-s.x,t.y-s.y)<230)||st.armies.some(b=>allied(b.f,st.player)&&Math.hypot(SI[b.at].x-s.x,SI[b.at].y-s.y)<300)}

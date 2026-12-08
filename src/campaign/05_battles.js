@@ -39,24 +39,24 @@ async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defende
  const near=(f0,ex)=>st.armies.filter(b=>b!==a&&!ex.includes(b)&&b.u.length&&allied(b.f,f0)&&ADJ[sid].some(e=>e.to===b.at&&e.k!=='lake')&&!Object.values(st.siege).some(sg=>sg.by===b.id)&&!armyAt(b.at).some(x=>hostile(x.f,b.f))).slice(0,2);
  const reA=near(a.f,[]),reD=near(defF,foes);
  const brk=fort?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(HOLD[s.k]||1)*.9):0)):0;
- const defMul=1.15*(fort?1+([1,1.35,1.6,1.9][HOLD[s.k]]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a);
+ const defMul=(ambushNow?.55:1)*1.15*(fort?1+([1,1.35,1.6,1.9][HOLD[s.k]]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a);
  let res=null;
  if(involved){sfx('battle');const iAtt=a.f===pl;const mine=iAtt?a:D_,their=iAtt?(D_||{n:`${s.n} garrison`,f:defF}):a;
   const list=(arr)=>arr.map(u=>`${esc(u.n)} <span class="mut">${Math.round(u.s*100)}%</span>`).join('<br>');
   const choice=await ask(`Battle at ${s.n}`,`<p>${iAtt?`${esc(a.n)} attacks`:`${esc(a.n)} attacks you`}${fort?`. The defenders hold the ${esc(KN[fort].toLowerCase())}`:atTown?'. The defenders hold the town':''}.</p>
    <div class="vs"><div><b style="color:${F[a.f].col}">${esc(a.n)}</b> <span class="mut">${esc(F[a.f].short)}, ${menA(a)} men</span><br>${list(a.u)}</div><div class="c">vs</div><div><b style="color:${F[defF].col}">${esc(D_?D_.n:s.n+' garrison')}</b> <span class="mut">${esc(F[defF].short)}, ${Math.round(defUnits.reduce((t,x)=>t+MEN(x.u.t)*x.u.s,0)/10)*10} men</span><br>${list(defUnits.map(x=>x.u))}</div></div>
    ${reA.length||reD.length?`<p class="mut">Marching to join the fight: ${[...reA,...reD].map(b=>`${esc(b.n)} (${esc(F[b.f].short)}, ${b.u.length} units)`).join(', ')}. They arrive part-way through the battle.</p>`:''}${a.land?`<p style="color:#9cc0d8">${landCover(a)==='guns'?`Landing from the boats under the guns of the squadron on ${esc(theL(a.land))}: the defenders are shaken.`:`Landing from the boats with no warships to cover it: the attack goes in at a disadvantage.`}</p>`:''}${brk?`<p class="mut">The siege has battered the walls (${Math.round(brk*100)}% damage).</p>`:''}
-   <p class="mut">Odds by the numbers: ${oddsTxt(powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul,iAtt)}.</p>`,
+   ${ambushNow?`<p style="color:#e9c98a"><b>Ambush!</b> ${iAtt?`Your men are hidden along the road and the enemy is strung out on the march. They are badly shaken before a shot is fired back.`:`Your column is caught strung out on the march. The men are shaken and there is no time to form up properly.`}</p>`:''}<p class="mut">Odds by the numbers: ${oddsTxt(powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul,iAtt)}.</p>`,
    [['field','Fight it on the field','Command the battle yourself in 3D.'],['auto','Auto-resolve','Let your officers fight it out.'],
     ...(iAtt&&a.from&&a.from!==sid&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(b=>hostile(b.f,a.f))?[['withdraw','Call off the attack',`Pull back to ${SI[a.from].n} before the lines close. No battle, but the season's march is spent.`]]:[]),
-    ...(!iAtt&&foes.some(b=>b.f===pl)&&!fort?[['fallback','Fall back',`Your army gives up ${s.n} and retreats to a neighbouring town; the rearguard loses some men.${gar.length?' The garrison stays to fight.':''}`]]:[])]);
+    ...(!iAtt&&foes.some(b=>b.f===pl)&&!fort&&!ambushNow?[['fallback','Fall back',`Your army gives up ${s.n} and retreats to a neighbouring town; the rearguard loses some men.${gar.length?' The garrison stays to fight.':''}`]]:[])]);
   {const o1=powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),o2=(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul;ptLog('battle',{at:s.n,att:iAtt,choice,odds:(iAtt?o1/Math.max(1,o2):o2/Math.max(1,o1)).toFixed(2),fort:fort?1:0});lastHow=choice}
   if(choice==='field'){await fieldBattle(a,foes,gar,sid,fort,atTown,iAtt,reA,reD);return}
   if(choice==='withdraw'){a.at=a.from;a.path=[];a.mp=0;say(`${a.n} calls off the attack on ${s.n} and falls back to ${SI[a.at].n}.`,a.f);panel();return}
   if(choice==='fallback'){for(const b of foes.filter(b=>b.f===pl)){for(const u of b.u)u.s*=1-rnd(.04,.1);retreat(b);if(st.armies.includes(b))say(`${b.n} falls back from ${s.n} to ${SI[b.at].n}.`,b.f)}
    foes=foes.filter(b=>b.f!==pl&&st.armies.includes(b)&&b.at===sid);if(!foes.length&&!gar.length){if(atTown&&hostile(a.f,st.own[sid]))capture(sid,a.f);panel();return}
    return battle(a,foes,sid,atTown)}}
- else if(foes.length&&!fort&&foes.every(b=>b.f!==pl)&&a.f!==pl){/* a computer general who is badly outnumbered in open country may fall back rather than fight */
+ else if(foes.length&&!fort&&!ambushNow&&foes.every(b=>b.f!==pl)&&a.f!==pl){/* a computer general who is badly outnumbered in open country may fall back rather than fight */
   const mine=foes.reduce((t,b)=>t+powerA(b),0)+gar.reduce((t,u)=>t+powerU(u),0)*defMul,theirs=powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0);
   if(theirs>mine*2.6&&Math.random()<.6){for(const b of foes){for(const u of b.u)u.s*=1-rnd(.03,.08);retreat(b)}if(window.AISTAT)AISTAT.fallback=(AISTAT.fallback||0)+1;
    if(hostile(foes[0].f,st.player)||foes[0].f===st.player)say(`${foes[0].n} falls back from ${s.n} rather than fight.`,foes[0].f);

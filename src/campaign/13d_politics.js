@@ -6,6 +6,8 @@ Elections: the American states go to the polls every four years. Approval rests 
 order; the player chooses what to campaign on, and losing has a price.
 Governors: London sends each colony a new governor every six years or so; the player picks between two candidates. */
 const ww=f=>(st.ww&&st.ww[f])||0;
+/* a war for the Union itself: both sides tire of it more slowly */
+const civilWar=f=>alive('csa')&&(f==='csa'?atWar('csa'):BLOC(f)==='union'&&hostile(f,'csa'));
 const wwInc=f=>1-Math.max(0,ww(f)-40)/240;   /* income lost to weariness: up to 25% */
 const GOVT={reform:{n:'a reformer',d:'Unrest falls faster in every town, and weariness fades quicker.'},soldier:{n:'a soldier',d:'Your people tire of war more slowly.'},tory:{n:'a Tory of the old school',d:'Income +10%, but every town is a little more restless.'},merchant:{n:'a man of business',d:'Income +6%, and trade agreements come easier.'}};
 const GOVN={gb:['Maitland','Colborne','Head','Arthur','Sydenham','Bagot','Metcalfe','Elgin','Head','Monck','Lisgar','Dufferin','Lorne','Lansdowne','Stanley','Aberdeen'],
@@ -17,7 +19,7 @@ function govInc(f){return govIs(f,'tory')?1.1:govIs(f,'merchant')?1.06:1}
 function govUnrest(o){return govIs(o,'reform')?-1.5:govIs(o,'tory')?1:0}
 async function politicsTurn(T){st.ww=st.ww||{};st.pT=st.pT||{};const now=countProv(),pl=st.player;
  for(const f in F){if(!alive(f)||f==='free')continue;const lost=Math.max(0,(st.pT[f]||now[f]||0)-(now[f]||0)),won=Math.max(0,(now[f]||0)-(st.pT[f]||0));let w=ww(f);
-  if(atWar(f)){const longest=Math.max(0,...st.war.filter(p=>p.split('|').includes(f)).map(p=>st.turn-(st.warSince[p]||st.turn)));w+=(1.2+(longest>8?.6:0))*T*(govIs(f,'soldier')?.6:1)+5*lost-2*won}
+  if(atWar(f)){const longest=Math.max(0,...st.war.filter(p=>p.split('|').includes(f)).map(p=>st.turn-(st.warSince[p]||st.turn)));w+=(1.2+(longest>8?.6:0))*T*(govIs(f,'soldier')?.6:1)*(civilWar(f)?.5:1)+5*lost*(civilWar(f)?.6:1)-2*won}
   else w-=(4+(govIs(f,'reform')?2:0))*T;
   st.ww[f]=clamp(Math.round(w),0,100);st.pT[f]=now[f]||0}
  if(st.mode!=='century'||!alive(pl))return;

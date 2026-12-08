@@ -7,6 +7,8 @@ A Total War-style strategy game in the browser, set in the Great Lakes country f
 - **The grand campaign:** start in 1800, 1812, 1837, 1861 or 1866, alone or with two players at one computer. A guided tutorial starts from the campaign screen.
 - **The War of 1812 in battles:** ten historical battles fought in order as one side.
 - **Single battles:** twelve historical battles from Detroit (1812) to Ridgeway (1866).
+- **Ambushes:** on the campaign map an army can lie hidden and fall on an enemy column marching past; in battle, the Ambush order (V) keeps a unit hidden and holding its fire until the enemy is close.
+- **Saves:** ten campaign slots, an autosave each season, save files, and a single file of all your saves to keep as a backup.
 
 It runs in any recent Chrome, Edge, Firefox or Safari with WebGL 2. Saved games stay in your browser.
 
@@ -59,6 +61,9 @@ then open http://localhost:8765 in Chrome, Edge or Firefox.
 - `tools/nations.js 3` – Indigenous towns held each twenty years, land sold and warrior raids (set `NO_PRESS=1` to compare without settler pressure).
 - `tools/snow.js 3` – the largest nations' share of all towns each quarter-century.
 - `tools/newbat.js 4` – the Saint-Denis (1837) and Ridgeway (1866) battles fought computer against computer.
+- `tools/cw61.js` – the 1861 start: how long the Confederacy lasts (`PL=us` or `PL=gb`, `RUNS`, `YRS`).
+- `tools/ev66.js` – plays 1866 to 1900 and checks that each late-century event fires.
+- `tools/amb.js` – how often the computer sets and springs ambushes.
 
 `tests/browser/` holds screenshot checks that drive Chrome with Playwright (`npm install -g playwright`); screenshots go to `/tmp/shots`. Start the web server first; set `PORT` if it is not 8765. The newest:
 
@@ -68,6 +73,9 @@ then open http://localhost:8765 in Chrome, Edge or Firefox.
 - `browser/gc_batch.js` – the season report, sound, settler pressure and an event (`PL=ny`).
 - `browser/gc_water.js` – a landing across Lake Ontario.
 - `browser/gc_rail.js` – railways and canals in the town panel.
+- `browser/gc_title.js` – the title page and every way in and out of it.
+- `browser/gc_slots.js`, `browser/gc_backup.js` – the ten save slots, downloading and restoring all saves, and the backup reminder.
+- `browser/gc_ambush.js` – the Ambush order in battle, and an ambush on the campaign map fought in 3D.
 
 ## Rebuilding the map
 
