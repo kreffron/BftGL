@@ -658,7 +658,7 @@ const ppl=f=>!f?'none':F[f].troops==='ind'?'ind':BLOC(f)||f;
 const kin=(sid,f)=>{const h=homeOf(sid);return h===f||allied(h,f)&&ppl(h)===ppl(f)||ppl(h)===ppl(f)&&ppl(f)!=='none'};
 const unr=sid=>(st.unrest&&st.unrest[sid])||0;
 const unrF=sid=>1-.7*unr(sid)/100;
-function setUnrest(sid,f,how){st.unrest=st.unrest||{};st.hy=st.hy||{};st.hy[sid]=st.year;const s=SI[sid];
+function setUnrest(sid,f,how){st.unrest=st.unrest||{};st.hy=st.hy||{};st.hy[sid]=st.year;st.ht=st.ht||{};st.ht[sid]=st.turn;const s=SI[sid];
  if(kin(sid,f)){st.unrest[sid]=how==='capture'?10:0;return}
  let u=how==='capture'?55:how==='treaty'?25:40;if(ppl(homeOf(sid))==='ind'&&F[f].troops!=='ind')u+=15;if(s.k==='city')u+=10;st.unrest[sid]=Math.min(95,u)}
 /* a great realm finds its conquests harder to hold: beyond 25 regions, occupied towns grow restless faster */
@@ -673,7 +673,7 @@ function unrestTurn(T){st.unrest=st.unrest||{};st.hy=st.hy||{};st.home=st.home||
   d-=(nat(o,'calm',0)+fx(o,'calm',0))*(kin(sid,o)?1:.5)+(ppl(h)==='ind'?nat(o,'calmInd',0):0);d-=Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0));d-=3*Math.min(1,(st.gar[sid]||0)/garBase(s));
   u=clamp(u+d*T,0,100);st.unrest[sid]=Math.round(u);
   if(u>=70&&!held.length&&!st.siege[sid]&&Math.random()<Math.min(.6,(u-65)/100*T)){
-   const to=alive(h)&&h!==o&&hostile(h,o)?h:'free';const was=o;st.own[sid]=to;st.gar[sid]=Math.round(garBase(s)*.4);st.unrest[sid]=15;st.hy[sid]=st.year;dirtyOver=true;refresh();
+   const to=alive(h)&&h!==o&&hostile(h,o)?h:'free';const was=o;st.own[sid]=to;st.ht=st.ht||{};st.ht[sid]=st.turn;st.gar[sid]=Math.round(garBase(s)*.4);st.unrest[sid]=15;st.hy[sid]=st.year;dirtyOver=true;refresh();
    const v=/s$/.test(s.n)?'rise':'rises';say(`${s.n} ${v} against the ${F[was].short}${to==='free'?' and declares itself free':` and goes back to the ${F[to].short}`}.`,was);if(to!=='free')say(`${s.n} ${v} and returns to us.`,to);addGrudge(was,to,1)}}}
 /* ---------- towns grow: farms, markets and peace turn villages into towns and towns into cities ---------- */
 const GROWN={village:{to:'town',need:{farm:2,mkt:1},pts:16},town:{to:'city',need:{farm:3,mkt:2,wks:1},pts:28}};
@@ -1484,7 +1484,7 @@ EVENTS.push(
 
 /* ---------- great aims: what victory means for each nation ---------- */
 const AIMS={
- us:{k:'take',ally:1,n:'A Continental Union',d:'With your Union partners, hold Washington, Richmond, Baltimore, Pittsburgh, Detroit and St. Louis.',t:['washington','richmond','baltimore','pittsburgh','detroit','stlouis']},
+ us:{k:'take',ally:1,n:'A Continental Union',d:'With your Union partners, hold Washington, Richmond, Baltimore, Pittsburgh, Detroit and St. Louis. While the Confederacy fights on, Richmond counts only once it has been held for four seasons.',t:['washington','richmond','baltimore','pittsburgh','detroit','stlouis']},
  ny:{k:'take',n:'The Empire State',d:'Hold New York, Albany, Buffalo, Oswego and Sackets Harbor, and take Kingston across the lake.',t:['newyork','albany','buffalo','oswego','sackets','kingston']},
  pa:{k:'take',n:'Lake Erie and the Forks',d:'Hold Philadelphia, Pittsburgh and Presque Isle, and take Cleveland and Detroit.',t:['philadelphia','pittsburgh','presqueisle','cleveland','detroit']},
  ne:{k:'take',n:'New England Triumphant',d:'Hold Boston, Portland, Castine and Eastport, and take Saint John.',t:['boston','portland','castine','eastport','saintjohn']},
@@ -1527,7 +1527,10 @@ const WAR12={
  conf:{k:'take',ally:1,n:'Push Back to the Ohio',d:'With your allies, hold Vincennes, Fort Wayne and Prophetstown.',t:['vincennes','ftwayne','prophetstown']}};
 const aimOf=f=>st&&st.mode==='war'?(WAR12[f]||(F[f]&&F[f].troops==='ind'?{k:'keep',n:'Hold Your Homeland',d:'At the peace you still hold every town you held when the war began.',t:'home'}:null)):AIMS[f];
 const MILES=[[1840,.4,'Well begun'],[1870,.6,'The aim within reach']];
-function aimProg(f){const A=aimOf(f);if(!A)return null;const ok=id=>SI[id]&&(A.ally?allied(st.own[id],f):st.own[id]===f);const t=(A.t==='home'?Object.keys(st.home||{}).filter(id=>st.home[id]===f):A.t).filter(id=>SI[id]);const have=t.filter(ok);return{A,t,have,done:t.length>0&&(A.k==='any'?have.length>0:have.length===t.length)}}
+const HOLD_FOR={richmond:4};/* a capital must be held this many turns before it counts, while its nation is still in the field */
+const heldFor=id=>st.turn-((st.ht&&st.ht[id])??-99);
+const capWait=(id,owner)=>HOLD_FOR[id]&&owner!=='csa'&&alive('csa')&&heldFor(id)<HOLD_FOR[id]?HOLD_FOR[id]-heldFor(id):0;
+function aimProg(f){const A=aimOf(f);if(!A)return null;const ok0=id=>SI[id]&&(A.ally?allied(st.own[id],f):st.own[id]===f),ok=id=>ok0(id)&&!capWait(id,st.own[id]);const t=(A.t==='home'?Object.keys(st.home||{}).filter(id=>st.home[id]===f):A.t).filter(id=>SI[id]);const have=t.filter(ok);const wait=t.filter(id=>ok0(id)&&capWait(id,st.own[id]));return{A,t,have,wait,done:t.length>0&&(A.k==='any'?have.length>0:have.length===t.length)}}
 function checkAims(){st.aims=st.aims||{};st.ms=st.ms||{};
  if(st.mode==='century'){/* the Confederacy: recognition by surviving */if(alive('csa')&&D.S.some(s=>st.own[s.id]==='csa')){const n=D.S.filter(s=>st.own[s.id]==='csa').length;if(!st.csa0)st.csa0={y:st.year,n};else if(!st.aims.csa&&st.year-st.csa0.y>=4&&n>=st.csa0.n*.8){st.aims.csa=st.year;say('Britain and France recognise the Confederate States.','csa');if(st.player==='csa'&&!st.done){st.done={win:true,msg:`Recognised abroad in ${st.year}: the Confederate States have won their independence.`};save();const dn=st.done;setTimeout(()=>ask('Decisive victory',`<p>${esc(dn.msg)}</p>`,[['ok','Carry on','']]).then(()=>{dn.ack=1;save()}),400)}}}
   /* milestones along the way */for(const[yr,fr,nm]of MILES){if(st.year<yr||st.ms[yr])continue;st.ms[yr]={};for(const f in F){if(!alive(f)||f==='free'||!AIMS[f])continue;const p=aimProg(f),ok=p.A.k==='keep'?p.done:p.A.k==='any'?p.done:p.have.length>=Math.ceil(p.t.length*fr);st.ms[yr][f]=ok?1:0;if(ok)st.fac[f].gold+=400;
@@ -1541,7 +1544,7 @@ function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');con
  ${N?`<h3>${esc(N.n)}</h3><p>${esc(N.d)}</p><p><b>Signature troops: ${esc(N.sig.n)}.</b> ${esc(N.sig.d)} They replace your ${esc(U[N.sig.t]?U[N.sig.t].n.toLowerCase():N.sig.t)} and fight ${Math.round((N.sig.p-1)*100)}% better.</p>`:''}
  ${politicsHTML(f)}
  ${p?`<h3>Great aim: ${esc(p.A.n)}</h3><p>${esc(p.A.d)} ${p.A.k==='take'||p.A.k==='any'?'Hold them at the end of a season and the war is won outright.':st.mode==='war'?'Hold them all when peace is signed to win.':'Hold them all when the century ends to win, whatever your rank.'}</p>
-  <div style="display:flex;flex-wrap:wrap;gap:6px">${p.t.length>12?`<span class="mut">${p.have.length} of ${p.t.length} held:</span>`:''}${p.t.slice(0,12).map(id=>`<span style="padding:3px 9px;border-radius:12px;border:1px solid #5a5040;background:${p.have.includes(id)?'#2f4a2a':'#3a2d24'}">${p.have.includes(id)?'✓':'○'} ${esc(SI[id].n)}${!p.have.includes(id)&&st.own[id]?` <span class="mut">(${esc(F[st.own[id]].short)})</span>`:''}</span>`).join('')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">${p.t.length>12?`<span class="mut">${p.have.length} of ${p.t.length} held:</span>`:''}${p.t.slice(0,12).map(id=>`<span style="padding:3px 9px;border-radius:12px;border:1px solid #5a5040;background:${p.have.includes(id)?'#2f4a2a':'#3a2d24'}">${p.have.includes(id)?'✓':'○'} ${esc(SI[id].n)}${p.wait&&p.wait.includes(id)?` <span class="mut">(held ${heldFor(id)} of ${HOLD_FOR[id]} seasons)</span>`:''}${!p.have.includes(id)&&!(p.wait&&p.wait.includes(id))&&st.own[id]?` <span class="mut">(${esc(F[st.own[id]].short)})</span>`:''}</span>`).join('')}</div>
   ${st.aims&&st.aims[f]?`<p style="color:#9cc48a">Achieved in ${st.aims[f]}.</p>`:''}${st.mode==='century'?`<p class="mut" style="margin-top:8px">Milestones: ${MILES.map(([yr,fr,nm])=>`${yr}, ${nm.toLowerCase()} (${p.A.k==='take'?Math.ceil(p.t.length*fr)+' of '+p.t.length+' towns':'all towns held'})${st.ms&&st.ms[yr]?(st.ms[yr][f]?' ✓ met':' ✗ missed'):''}`).join('; ')}. Each one met brings 400 gold and raises your standing.</p>`:''}`:''}
  <h3>How the century is won</h3><p class="mut">Achieve your great aim for a decisive victory. Otherwise the century ends in 1900, and you win if you have met your aim or stand first in the standings. Standings count regions, research, treasury and armies, with a bonus for progress towards each nation's aim, so a small nation that holds its ground can rank above a large one that does not.</p>
  ${st.mode==='century'?`<h3>Standings</h3><ol style="margin:0;padding-left:20px">${rank.map(([x,s])=>`<li${x===f?' style="font-weight:700"':''}>${esc(F[x].name)} · ${s}${st.aims&&st.aims[x]?' · aim achieved':''}</li>`).join('')}</ol>${me<0?'':`<p class="mut">You stand ${ordN(me+1)}.</p>`}`:`<h3>This war</h3><p class="mut">The war ends with peace at Ghent in 1815: you win if your side holds more regions than when it began, or sooner by taking or holding the key cities.</p>`}

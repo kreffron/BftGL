@@ -5,7 +5,7 @@ const ppl=f=>!f?'none':F[f].troops==='ind'?'ind':BLOC(f)||f;
 const kin=(sid,f)=>{const h=homeOf(sid);return h===f||allied(h,f)&&ppl(h)===ppl(f)||ppl(h)===ppl(f)&&ppl(f)!=='none'};
 const unr=sid=>(st.unrest&&st.unrest[sid])||0;
 const unrF=sid=>1-.7*unr(sid)/100;
-function setUnrest(sid,f,how){st.unrest=st.unrest||{};st.hy=st.hy||{};st.hy[sid]=st.year;const s=SI[sid];
+function setUnrest(sid,f,how){st.unrest=st.unrest||{};st.hy=st.hy||{};st.hy[sid]=st.year;st.ht=st.ht||{};st.ht[sid]=st.turn;const s=SI[sid];
  if(kin(sid,f)){st.unrest[sid]=how==='capture'?10:0;return}
  let u=how==='capture'?55:how==='treaty'?25:40;if(ppl(homeOf(sid))==='ind'&&F[f].troops!=='ind')u+=15;if(s.k==='city')u+=10;st.unrest[sid]=Math.min(95,u)}
 /* a great realm finds its conquests harder to hold: beyond 25 regions, occupied towns grow restless faster */
@@ -20,7 +20,7 @@ function unrestTurn(T){st.unrest=st.unrest||{};st.hy=st.hy||{};st.home=st.home||
   d-=(nat(o,'calm',0)+fx(o,'calm',0))*(kin(sid,o)?1:.5)+(ppl(h)==='ind'?nat(o,'calmInd',0):0);d-=Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0));d-=3*Math.min(1,(st.gar[sid]||0)/garBase(s));
   u=clamp(u+d*T,0,100);st.unrest[sid]=Math.round(u);
   if(u>=70&&!held.length&&!st.siege[sid]&&Math.random()<Math.min(.6,(u-65)/100*T)){
-   const to=alive(h)&&h!==o&&hostile(h,o)?h:'free';const was=o;st.own[sid]=to;st.gar[sid]=Math.round(garBase(s)*.4);st.unrest[sid]=15;st.hy[sid]=st.year;dirtyOver=true;refresh();
+   const to=alive(h)&&h!==o&&hostile(h,o)?h:'free';const was=o;st.own[sid]=to;st.ht=st.ht||{};st.ht[sid]=st.turn;st.gar[sid]=Math.round(garBase(s)*.4);st.unrest[sid]=15;st.hy[sid]=st.year;dirtyOver=true;refresh();
    const v=/s$/.test(s.n)?'rise':'rises';say(`${s.n} ${v} against the ${F[was].short}${to==='free'?' and declares itself free':` and goes back to the ${F[to].short}`}.`,was);if(to!=='free')say(`${s.n} ${v} and returns to us.`,to);addGrudge(was,to,1)}}}
 /* ---------- towns grow: farms, markets and peace turn villages into towns and towns into cities ---------- */
 const GROWN={village:{to:'town',need:{farm:2,mkt:1},pts:16},town:{to:'city',need:{farm:3,mkt:2,wks:1},pts:28}};
