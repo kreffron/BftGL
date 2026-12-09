@@ -254,6 +254,7 @@ const WARK={war:1,sco:1,rw:1,chf:1,ash:1,cno:1};
 const LEGS={hg:'#5a5a48',ash:'#4a4a3a',mr:'#5d4c34',met:'#4a4a3a',cno:'#6a5a40',qor:'#1f3a24',nwmp:'#1d1d2a',gre:'#d6cfbd',uct:'#6f86a8',eng:'#1d2a3a',rep:'#6f86a8',rkt:'#d6cfbd',hart:'#d6cfbd',how:'#d6cfbd',sco:'#8a6a40',rw:'#6a5a40',chf:'#7a3a2a',zou:'#b22234',shp:'#2f4a2f',mi:'#6f86a8',gat:'#6f86a8',line:'#d6cfbd',reg:'#cfcab8',mil:'#6b5a3c',can:'#cfc8b4',lt:'#2b3a2a',rif:'#5d4c34',war:'#8a6a40',cav:'#5d4c34',art:'#d6cfbd',gen:'#e6e0d0'};
 const HAT={hg:[1.9,.5,1.9,'#2a2a2a'],qor:[1.2,.75,1.35,'#1f3a24'],mr:[2,.5,2,'#3a2e20'],met:[1.9,.6,1.9,'#2a2a2a'],nwmp:[2.1,.55,2.1,'#6a5a3a'],gre:[1.2,2.1,1.2,'#1b1a19'],uct:[1.2,.75,1.35,'#2a3550'],eng:[1.15,1.3,1.15,'#1b1a19'],rep:[2,.5,2,'#2a2a2a'],rkt:[1.15,1.4,1.15,'#1b1a19'],hart:[1.3,1.6,1.3,'#1b1a19'],how:[1.15,1.4,1.15,'#1b1a19'],zou:[1,.75,1,'#b22234'],shp:[1.2,.75,1.35,'#2f4a2f'],mi:[2,.5,2,'#2a2a2a'],line:[1.15,1.4,1.15,'#1b1a19'],reg:[1.15,1.4,1.15,'#1b1a19'],can:[1.15,1.3,1.15,'#1b1a19'],art:[1.15,1.4,1.15,'#1b1a19'],mil:[1.9,.5,1.9,'#4a3a28'],rif:[1.9,.5,1.9,'#3e3020'],lt:[1.3,.9,1.3,'#1f2a1f']};
 let LOD=false;const Q={lod:1800,fx:1};function setQ(q){Q.lod=q==='low'?700:q==='medium'?1200:1800;Q.fx=q==='low'?.35:q==='medium'?.65:1}
+const DLEG=hx('#3a3a40'),DSK=hx('#e0b89a');
 function man(u,x,z,yaw,i,coat,mv,rt,aim,kneel,load){const t=u.t,b=mv?Math.abs(Math.sin(time*9+i*1.7))*.5:0,kd=kneel?1.3:0,h=HT(x,z)+b,c=Math.cos(yaw),sn=Math.sin(yaw);
  if(LOD){put(dBox,x,h,z,yaw,1.4,5.3-kd,1.9,coat);return}
  put(dBox,x,h,z,yaw,1.1+kd*.8,2.4-kd,1.5,hx(u.legs||LEGS[t]));put(dBox,x,h+2.4-kd,z,yaw,1.3,2.5,1.9,coat);put(dSph,x,h+5.5-kd,z,yaw,.72,.8,.72,WARK[t]?SKIN2:SKIN);
@@ -309,6 +310,16 @@ function buildUnits(sel,hov){dBox.n=0;dSph.n=0;LOD=cam.dist>Q.lod;const S=TH.S,P
   if(s.ship){ship(u,sel,hov);continue}
   if(sel.has(u.id))ring(u,'#fff6d8',1);else if(hov===u.id)ring(u,'#d8d2b8',.6);
   if(u.garIn){garrison(u,coat,aim);flag(u);continue}
+  if(u.sol&&S.phase!=='deploy'&&!s.ship){/* every man where he really is */const A=u.sol,nn=A.length;
+   if(s.gun){const h=HT(u.x,u.y),[bx,bz]=toW(u,4,0);if(s.gat){for(let k=0;k<6;k++){const q=k/6*2*PI,[gx,gz]=toW(u,4,Math.cos(q)*.55);put(dBox,gx,h+2.9+Math.sin(q)*.55,gz,u.a,7,.32,.32,BLK)}put(dBox,bx-2,h+2.9,bz,u.a,2.4,1.4,1.4,hx('#8a7a4a'))}else put(dBox,bx,h+2.6,bz,u.a,10,1.2,1.2,BLK);const[cx,cz]=toW(u,-1,0);put(dBox,cx,h+1,cz,u.a,6,1.6,2.6,MUS);
+    for(const sd of[-1,1]){const[wx,wz]=toW(u,0,sd*1.8);put(dSph,wx,h+1.8,wz,u.a,1.8,1.8,.3,hx('#5b4632'))}
+    for(let i=0;i<nn;i++){const o=A[i];man(u,o.x,o.y,o.a,i,coat,o.mv,rt,false)}}
+   else if(s.horse){for(let i=0;i<nn;i++){const o=A[i],lg=o.foe?Math.sin(time*7+i)*.9:0;rider(u,o.x+Math.cos(o.a)*lg,o.y+Math.sin(o.a)*lg,o.a,i,coat,o.mv||!!o.foe)}}
+   else{const fm=TH.formed(u)&&!rt,f=Math.ceil(nn/u.ranks);for(let i=0;i<nn;i++){const o=A[i],rk=fm?(i/f|0):0,lg=o.foe?Math.max(0,Math.sin(time*6+i*1.9))*1.1:0;
+     man(u,o.x+Math.cos(o.a)*lg,o.y+Math.sin(o.a)*lg,o.a,i,coat,o.mv,rt,aim&&!o.foe&&(!fm||rk<2),aim&&fm&&rk===0&&u.ranks>1&&!o.foe,load&&!o.foe)}
+    if(fm&&!LOD){const[ox,oz]=toW(u,u.hd+6,0);officer(u,ox,oz,u.a,coat);const[dx,dz]=toW(u,u.hd-3,u.hw+5);drummer(u,dx,dz,u.a,coat,mv,7)}}
+   if((s.horse&&u.state==='move'&&(u.run||u.chg))||(u.chg&&Math.random()<.4))if(Math.random()<.5){const o=A[Math.random()*nn|0];if(o)dustAt(o.x,o.y,.4)}
+   flag(u);continue}
   if(s.gun){const h=HT(u.x,u.y),[bx,bz]=toW(u,4,0);if(s.gat){for(let k=0;k<6;k++){const q=k/6*2*PI,[gx,gz]=toW(u,4,Math.cos(q)*.55);put(dBox,gx,h+2.9+Math.sin(q)*.55,gz,u.a,7,.32,.32,BLK)}put(dBox,bx-2,h+2.9,bz,u.a,2.4,1.4,1.4,hx('#8a7a4a'))}else put(dBox,bx,h+2.6,bz,u.a,10,1.2,1.2,BLK);const[cx,cz]=toW(u,-1,0);put(dBox,cx,h+1,cz,u.a,6,1.6,2.6,MUS);
    for(const sd of[-1,1]){const[wx,wz]=toW(u,0,sd*1.8);put(dSph,wx,h+1.8,wz,u.a,1.8,1.8,.3,hx('#5b4632'))}
    for(let i=0;i<Math.min(n,8);i++){const[x,z]=toW(u,-8-(i%2)*4,-6+(i>>1)*4);man(u,x,z,u.a,i,coat,false,false,false)}}
@@ -321,7 +332,8 @@ function buildUnits(sel,hov){dBox.n=0;dSph.n=0;LOD=cam.dist>Q.lod;const S=TH.S,P
  for(const b of balls){const p=1-b.l/.5,x=b.x0+(b.x1-b.x0)*p,z=b.z0+(b.z1-b.z0)*p,y=(b.w?3:HT(x,z)+3)+Math.sin(p*PI)*(b.w?6:b.lo?4:14);put(dSph,x,y,z,0,1.1,1.1,1.1,BLK)}
  for(const d of deb){const k=d.l<.4?d.l/.4:1;put(dBox,d.x,d.y,d.z,d.r,d.s*k,d.s*k,d.s*k,d.c)}
  if(wx==='rain'){const cx=cam.tx,cz=cam.tz,ch=HT(cx,cz),R=Math.min(700,cam.dist*.9);for(let i=0;i<900;i++){const x=cx+((i*73.13)%1)*0+(((i*7919)%1000)/1000-.5)*2*R,z=cz+(((i*104729)%1000)/1000-.5)*2*R,y=ch+240-((time*280+i*37.7)%260);put(dBox,x,y,z,0,.12,5,.12,RAIN,.5)}}
- for(const d of dying){const p=Math.min(1,d.t/.6),h=HT(d.x,d.z);put(dBox,d.x,h,d.z,d.yaw,1.3+2.8*p,5*(1-p)+.7*p,1.8,d.c)}
+ for(const d of dying){/* a man crumples: knees go, then he falls back */const p=Math.min(1,d.t/.6),q=p*p,h=HT(d.x,d.z),c=Math.cos(d.yaw),sn=Math.sin(d.yaw),lg=2.4*(1-q),bk=q*2.2;
+  put(dBox,d.x,h,d.z,d.yaw,1.1,Math.max(.5,lg),1.2,DLEG);put(dBox,d.x-c*bk,h+Math.max(.3,lg*.9),d.z-sn*bk,d.yaw,1.2+2.6*q,2.6*(1-q)+.6,1.7,d.c);put(dSph,d.x-c*(bk*2.1),h+Math.max(.6,lg+2.4*(1-q)),d.z-sn*(bk*2.1),0,.75,.75,.75,DSK)}
  upload(dBox);upload(dSph);buildWorks();buildProps();
  if(!deadM)deadM=inst(GB,12000);
  if(dead.length/3!==deadN){deadM.n=0;for(let i=0;i<dead.length;i+=3){const x=dead[i],z=dead[i+1];put(deadM,x,HT(x,z)+.05,z,dead[i+2]||(i*1.37)%6.28,4,.7,1.6,hx(i%9?'#4a3b2c':'#6b2a22'))}upload(deadM);deadN=dead.length/3}}
