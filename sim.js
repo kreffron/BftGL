@@ -201,7 +201,7 @@ function leaveHouse(u){if(u.gar!=null&&S.hs[u.gar]===u.id)S.hs[u.gar]=null;u.gar
 /* ---------------- land combat ---------------- */
 function hit(t,n,src,shock,gun){
  if(t.gone)return;n=Math.max(0,Math.min(n,t.men));t.men-=n;S.loss[t.side]+=n;t.hitT=0;if(gun)t.gunHit=S.clock;if(src)src.kills+=n;
- const fm=src?flank(t,src):1;t.mo-=(n/t.max*80+shock)*fm;
+ const fm=src?flank(t,src):1;t.mo-=(n/t.max*80+shock)*fm*(t.stT>S.clock?.6:1);
  if(fm>=1.5&&t.flT<=0&&n>.4){t.flT=5;hk.float(t.x,t.y,fm>=2?'Rear attack!':'Flanked!','#ffb3a0')}
  t.ba+=n;while(t.ba>=2){t.ba-=2;const[x,y]=toW(t,rr(-t.hd,t.hd),rr(-t.hw,t.hw));hk.decal(x,y,t)}
  shape(t);
@@ -225,11 +225,11 @@ function volley0(u,t){
  const smf=1/(1+.3*smokeLine(u,t));
  const hi=1+clamp(dh/40,-.15,.2),nt=(SC.night?.85:1)*.7*(S.wx==='rain'?.65:1)*smf,fat=1-.15*u.fat,vet=(1+.05*u.vet)*u.dm;
  addSmoke(u.x+Math.cos(u.a)*25,u.y+Math.sin(u.a)*25,s.gun?(s.gat?.3:1.1):clamp(u.men/110,.15,1.1)*.85*(S.wx==='rain'?.6:1));
- const amb=(S.fog&&S.clock-u.seen[t.side]>2.5)||!!u.amb,ambX=u.amb?1.35:1;if(u.amb){u.amb=0;for(const f of S.units)if(f.amb&&f.side===u.side&&live(f)&&Math.hypot(f.x-u.x,f.y-u.y)<420)f.ambSig=S.clock}u.ammo=Math.max(0,u.ammo-1);u.lastFire=S.clock;u.seen[t.side]=S.clock;
+ const vx=u.vx>S.clock;u.vx=0;const amb=(S.fog&&S.clock-u.seen[t.side]>2.5)||!!u.amb,ambX=(u.amb?1.35:1)*(vx?1.4:1)*(u.stT>S.clock?1.1:1);if(u.amb){u.amb=0;for(const f of S.units)if(f.amb&&f.side===u.side&&live(f)&&Math.hypot(f.x-u.x,f.y-u.y)<420)f.ambSig=S.clock}u.ammo=Math.max(0,u.ammo-1);u.lastFire=S.clock;u.seen[t.side]=S.clock;
  if(s.gat){hit(t,(t.s.gun?.6:t.s.close&&!t.sk?3.4:t.sk?1:1.6)*rf*cov*(t.sq?1.5:1)*(1-.6*lf)*hi*nt*vet*rr(.7,1.3),u,3,0);hk.fire(u,t,0);return}
  if(s.gun){hit(t,(t.s.gun?2:t.s.close&&!t.sk?7:t.sk?2:3)*rf*cov*(t.sq?1.8:1)*(1-.6*lf)*hi*nt*vet*rr(.6,1.4),u,4.5,1);hk.fire(u,t,1);return}
  const acc=ambX*s.acc*(u.mo<30?.75:1)*((s.woods||s.light)&&(cs===1||cs===2||BEHIND(cs)||u.garIn)?1.2:1)*(u.sq?.4:1)*(u.sk?.8:1)*(u.garIn?Math.min(1,50/Math.max(1,u.men)):1)*(1-((s.woods||s.light)?.4:.7)*lf)*hi*nt*fat*vet;
- hit(t,Math.ceil(u.men)*acc*rf*cov*(t.sk?.55:loose(t)?.65:1)*(t.sq?1.25:1)*(t.s.gun?.5:t.s.gen?.35:1)*rr(.75,1.25),u,amb?11:1.5,0);
+ hit(t,Math.ceil(u.men)*acc*rf*cov*(t.sk?.55:loose(t)?.65:1)*(t.sq?1.25:1)*(t.s.gun?.5:t.s.gen?.35:1)*rr(.75,1.25),u,amb?11:vx?5:1.5,0);
  if(amb){hk.float(t.x,t.y,'Ambush!','#ffb070');hk.event('ambush',t)}hk.fire(u,t,0)}
 function charge(u,e){if(u.s.gun||u.s.ship)return;if(u.garIn)leaveHouse(u);if(u.sq||u.sqT>0){u.sq=0;u.sqT=0;shape(u)}u.chg=e;u.chgD=0;u.tgt=e;u.ta=null;u.tx=e.x;u.ty=e.y;u.path=null;u.cpT=0}
 function approachPt(u,e,r){const dx=u.x-e.x,dy=u.y-e.y,d=Math.hypot(dx,dy)||1,k=r+Math.min(e.hw,e.hd);return[e.x+dx/d*k,e.y+dy/d*k]}
@@ -634,6 +634,22 @@ function ordSquare(us){if(S.phase!=='battle')return;for(const u of us.filter(liv
 const canAmb=u=>live(u)&&!u.s.gen&&!u.s.ship&&!(u.s.gun&&!u.s.gat)&&u.state!=='melee'&&!u.garIn;
 function ambGo(u,t){return dTo(u.x,u.y,t)<=rngOf(u)*.5||S.clock-u.seen[opp(u.side)]<1.5||u.hitT<1.5||(u.ambSig&&S.clock-u.ambSig<3)}
 function ordAmb(us){const on=!us.every(u=>u.amb);for(const u of us.filter(canAmb)){if(on){u.tx=u.chg=u.ta=null;u.path=null;u.q=[];u.run=false;u.amb=1;hk.float(u.x,u.y,'Lying in ambush','#e8d8b0')}else u.amb=0}}
+/* ---------------- the general's orders: rally, steady, volley ----------------
+Each needs the general alive on the field, reaches units within a radius that grows with his rank, and must recharge. */
+const ABIL={rally:{n:'Rally',cd:75,d:'Fleeing and wavering units near the general turn and stand.'},steady:{n:'Steady, lads!',cd:110,dur:30,d:'For 30 seconds, units near the general lose less morale and shoot straighter.'},volley:{n:'Fire by volley',cd:90,d:'Every loaded unit near the general fires a heavy volley at once.'}};
+const genOf=side=>S.units.find(u=>u.side===side&&u.s.gen&&live(u));
+const abR=g=>300+45*(g.vet||0);
+function abLeft(side,k){/* seconds until ready; -1 if no general to give the order */const g=genOf(side);if(!g||naval())return-1;const t=S.ab&&S.ab[side]&&S.ab[side][k];return t==null?0:Math.max(0,ABIL[k].cd*(1-.08*(g.vet||0))-(S.clock-t))}
+function useAb(side,k){if(S.phase!=='battle'||abLeft(side,k)!==0)return false;const g=genOf(side),R=abR(g);S.ab=S.ab||{};S.ab[side]=S.ab[side]||{};S.ab[side][k]=S.clock;
+ const near=S.units.filter(u=>u.side===side&&!u.gone&&!u.s.gen&&!u.s.ship&&Math.hypot(u.x-g.x,u.y-g.y)<R);
+ if(k==='rally'){for(const u of near){if(u.state==='rout'){if(u.men>u.max*.2){u.state='idle';u.mo=Math.max(u.mo,45);u.routT=0;u.path=null;u.tx=null;u.ral=(u.ral||0)+1;hk.float(u.x,u.y,'Rallied','#c8f0b0')}}else u.mo=Math.min(u.mob+10,u.mo+18)}}
+ else if(k==='steady'){for(const u of near){u.stT=S.clock+ABIL.steady.dur;hk.float(u.x,u.y,'Steady!','#fff0b0')}}
+ else if(k==='volley'){for(const u of near)if(u.s.rg>0&&!(u.s.gun&&!u.s.gat)&&u.ammo>=1&&u.state!=='rout'){u.rl=Math.min(u.rl,.1);u.vx=S.clock+8;hk.float(u.x,u.y,'Make ready!','#ffd890')}}
+ hk.float(g.x,g.y,ABIL[k].n,'#e9c98a');say(`${g.n.replace(/ and staff$/,'')}: “${ABIL[k].n}”`,side);return true}
+function aiAbil(sd){const g=genOf(sd);if(!g)return;const R=abR(g),near=S.units.filter(u=>u.side===sd&&live(u)&&!u.s.gen&&Math.hypot(u.x-g.x,u.y-g.y)<R),routers=S.units.filter(u=>u.side===sd&&!u.gone&&u.state==='rout'&&Math.hypot(u.x-g.x,u.y-g.y)<R);
+ if(abLeft(sd,'rally')===0&&(routers.length>=1||near.filter(u=>u.mo<35).length>=2))useAb(sd,'rally');
+ else if(abLeft(sd,'steady')===0&&near.filter(u=>u.state==='melee'||u.hitT<2).length>=3)useAb(sd,'steady');
+ else if(abLeft(sd,'volley')===0&&near.filter(u=>u.s.rg>0&&!u.s.gun&&u.ammo>=1&&nearestArc(u)).length>=3)useAb(sd,'volley')}
 function ordSkirm(us){for(const u of us.filter(live))if(u.s.inf){if(S.phase==='deploy'){u.sk=u.sk?0:1;shape(u)}else setSk(u,!u.sk)}}
 function ordRun(us){for(const u of us.filter(live)){if(naval()){u.sail=u.sail>.9?.55:1;continue}if(u.tx!=null)u.run=!u.run}}
 function ordFace(us){for(const u of us.filter(live)){const e=nearest(u,5000);if(!e)continue;const a=Math.atan2(e.y-u.y,e.x-u.x);if(S.phase==='deploy')u.a=a;else{u.ta=a;u.tgt=e}}}
@@ -693,9 +709,9 @@ function begin(){if(S.phase!=='deploy')return;S.phase='battle';if(S.fog&&!naval(
  if(SC.landing)for(const u of S.units)if(u.side===SC.landing&&!u.s.gen){u.busy=rr(6,16);u.mo-=8;hk.float(u.x,u.y,'Coming ashore','#fff6d8')}
  if(SC.surprise)for(const sd in SC.surprise)for(const u of S.units)if(u.side===sd){u.busy=SC.surprise[sd]*rr(.6,1);u.mo-=25;u.seen[opp(sd)]=-99}
  say(SC.type==='naval'?'The squadrons close. Watch the wind.':S.PS?(SC.attacker===S.PS?'Advance. The enemy is waiting for you.':'The enemy is advancing. Hold your ground.'):'The battle begins.',S.PS||SC.attacker);rec(true)}
-function update(dt){if(S.phase!=='battle'&&S.phase!=='over')return;const n=Math.ceil(dt/.04);for(let i=0;i<n;i++)step(dt/n);S.aiT-=dt;if(S.aiT<=0&&S.phase==='battle'){S.aiT=.8;for(const sd of['gb','us'])if(S.AI[sd]){aiRetreat(sd);if(S.wd&&S.wd[sd])continue;if(naval())navalAI(sd);else{aiSide(sd);aiDig(sd)}}}}
+function update(dt){if(S.phase!=='battle'&&S.phase!=='over')return;const n=Math.ceil(dt/.04);for(let i=0;i<n;i++)step(dt/n);S.aiT-=dt;if(S.aiT<=0&&S.phase==='battle'){S.aiT=.8;for(const sd of['gb','us'])if(S.AI[sd]){aiRetreat(sd);if(S.wd&&S.wd[sd])continue;if(naval())navalAI(sd);else{aiSide(sd);aiDig(sd);aiAbil(sd)}}}}
 
 return{smokeAt,get W(){return W},get H(){return H},PI,S,T,SIDE,clamp,adiff,rr,loc,toW,dTo,live,loose,formed,vis,hk,terr,code,hgt,water,sailF,
  load,start,begin,update,unitAt,houseAt,status,why,rngOf,workLeft,addWork,removeWork,save,restore,get sc(){return SC},
- orders:{move:ordMove,line:ordLine,place:ordPlace,attack:ordAttack,charge:ordCharge,halt:ordHalt,bombard:ordBombard,square:ordSquare,skirm:ordSkirm,ambush:ordAmb,run:ordRun,face:ordFace,garrison:ordGarrison,dig:ordDig,retreat:ordRetreat},canDig};
+ abil:{info:ABIL,left:abLeft,use:useAb,gen:genOf,radius:abR},orders:{move:ordMove,line:ordLine,place:ordPlace,attack:ordAttack,charge:ordCharge,halt:ordHalt,bombard:ordBombard,square:ordSquare,skirm:ordSkirm,ambush:ordAmb,run:ordRun,face:ordFace,garrison:ordGarrison,dig:ordDig,retreat:ordRetreat},canDig};
 })();

@@ -64,6 +64,20 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #title .tback{background:none;border:0;color:#d9cfb5;font:inherit;font-size:14px;padding:6px 0;margin-top:18px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
 #title .tabout{font-size:15px;line-height:1.6;color:#d9cfb5;max-width:34em}#title .tabout p{margin:0 0 12px}
 #title h2{font:400 32px/1.1 "IM Fell English",Georgia,serif;margin:0 0 12px;color:#f3ecd8}
+#title .tcol.wide{max-width:1120px;justify-content:flex-start;padding-top:clamp(20px,4vh,44px)}
+#title .cset{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 14px;font-size:14px;color:#cfc6ad}
+#title select{font:inherit;font-size:14px;color:#ece4cf;background:#1e2f38;border:1px solid #3b4f5a;border-radius:6px;padding:5px 8px;margin-left:6px}
+#title .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+#title .cside{background:rgba(22,35,43,.72);border:1px solid #33464f;border-radius:10px;padding:12px 14px}
+#title .chead{display:flex;align-items:center;justify-content:space-between;gap:10px}#title .chead h3{margin:0;font:400 22px/1.1 "IM Fell English",Georgia,serif;color:#f3ecd8}
+#title .cpts{margin:8px 0;font-size:13px;color:#b9b19a}#title .cpts b{color:#e9c98a}
+#title .cadd{display:flex;flex-wrap:wrap;gap:5px}#title .cadd button{font:inherit;font-size:13px;color:#ece4cf;background:#22343e;border:1px solid #3b4f5a;border-radius:6px;padding:5px 8px;cursor:pointer}
+#title .cadd button span{color:#c9a24a;margin-left:4px;font-size:12px}#title .cadd button:hover:not(:disabled){border-color:#c9a24a}#title .cadd button:disabled{opacity:.4;cursor:default}
+#title .croster{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13px}
+#title .croster li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.06);padding:2px 0}#title .croster li.mut{grid-column:1/-1;color:#8f8a78;border:0}
+#title .croster button{background:none;border:0;color:#a39c88;font-size:16px;cursor:pointer;padding:0 4px;line-height:1}#title .croster button:hover{color:#e9967f}
+#title .crow{display:flex;gap:16px;align-items:center}#title .lk{background:none;border:0;color:#d9cfb5;font:inherit;font-size:13px;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(217,207,181,.4)}
+#title .cgo{margin-top:16px}#title .cbtn{font:600 15px "Libre Franklin",sans-serif;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:10px 20px;cursor:pointer}#title .cbtn:disabled{opacity:.4;cursor:default}#title .cgo .tback{margin:0}
 @media (max-width:760px){#title .tshade{background:rgba(22,35,43,.9)}#title .tcol{justify-content:flex-start;padding-top:28px;overflow:auto}}
 @media (prefers-reduced-motion:reduce){#title .tmap,#title h1{animation:none}}
 </style>
@@ -107,6 +121,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .setp{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:4px;min-width:190px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .setp button{text-align:left;width:100%}
 #go,#sv,#ld{white-space:nowrap}
+.gab{display:flex;gap:4px;padding:0 8px 0 0;margin-right:2px;border-right:1px solid var(--line)}.gab button{min-width:88px}.gab[hidden]{display:none}.gab button{border-color:#6b5a32!important;color:#ecd39a}.gab button:disabled{color:var(--mute);border-color:var(--line)!important}
 @media (min-width:1100px){.wrap .tools{flex-wrap:nowrap}.wrap .tools>*{flex-shrink:0}.wrap .tools .bn{flex-shrink:1;min-width:6ch}.wrap .tools .str{flex-shrink:0;flex-wrap:nowrap}}
 @media (max-width:1400px){.str i{width:96px}.str{gap:10px}.wrap .tools .cam{display:none}}
 .setp.left{right:auto;left:0}
@@ -145,6 +160,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #rp[hidden]{display:none}#rp button{min-height:36px;border:1px solid #556;background:transparent;color:inherit;border-radius:5px;padding:0 10px}#rp input{flex:1}#rp span{font-variant-numeric:tabular-nums;min-width:3.2em}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,18,13,.5);padding:16px;overflow:auto;z-index:4}
 .ov[hidden]{display:none}
+.endp{width:min(900px,100%)!important}
+.rk{margin:0;font:600 12px/1 "Libre Franklin",sans-serif;letter-spacing:.04em;color:#e0b866}.rk.lose{color:#e9967f}
+.utd{margin:10px 0}.utd summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.utw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.utw h3{margin:6px 0 4px;font-size:18px}
+.ut{width:100%;border-collapse:collapse;font-size:13px}.ut th{text-align:right;font-weight:600;color:var(--mute);padding:3px 6px;border-bottom:1px solid var(--line)}.ut th:first-child,.ut td:first-child{text-align:left}
+.ut td{padding:3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,.05)}.ut td:last-child{color:var(--mute)}.ut tr.lost td{color:var(--mute)}
 .pan{width:min(640px,100%);background:var(--card);border-radius:10px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .pan.wide{width:min(920px,100%)}
 .pan h2{font-size:34px;line-height:1.05;margin:0 0 8px}
@@ -200,7 +221,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
  <div class="ov" id="ov"></div>
 </div>
 <div class="bar">
- <span id="sl">Choose a battle to begin</span>
+ <span id="sl">Choose a battle to begin</span><span class="gab" id="gab" hidden><button data-ab="rally" title="Fleeing and wavering units near your general turn and stand">Rally (Y)</button><button data-ab="steady" title="For 30 seconds, units near your general lose less morale and shoot straighter">Steady (U)</button><button data-ab="volley" title="Every loaded unit near your general fires a heavy volley at once">Volley (I)</button></span>
  <button id="we" hidden>Earthwork (E)</button>
  <button id="wb" hidden>Abatis (B)</button><button id="wp" hidden>Pontoon bridge (P)</button>
  <button id="wu" hidden>Remove last work</button>
@@ -270,6 +291,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 <dt><kbd>V</kbd></dt><dd>Ambush: lie hidden and hold fire until the enemy is close</dd>
 <dt><kbd>D</kbd></dt><dd>Dig in (from the 1850s)</dd>
 </dl></section>
+<section><h3>Your general's orders</h3><dl>
+<dt><kbd>Y</kbd></dt><dd>Rally: fleeing and wavering units near him turn and stand</dd>
+<dt><kbd>U</kbd></dt><dd>Steady, lads: less morale lost and better shooting for 30 seconds</dd>
+<dt><kbd>I</kbd></dt><dd>Fire by volley: every loaded unit near him fires at once</dd>
+</dl></section>
 <section><h3>Before the battle</h3><dl>
 <dt><kbd>E</kbd></dt><dd>Place an earthwork</dd>
 <dt><kbd>B</kbd></dt><dd>Place an abatis of felled trees</dd>
@@ -298,7 +324,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
  <li><b>Formations:</b> lines fire only to their front, so press <b>F</b> to face the enemy. <b>Q</b> forms square against cavalry. <b>K</b> switches to skirmish order. <b>V</b> sets an ambush: the unit lies still, is hard to spot, and holds its fire until the enemy is close, then opens with a volley that shakes them badly. It works best for light troops in woods. Garrisoned houses, earthworks and fort walls give strong cover and break charges.</li>
  <li><b>On the lake:</b> ships need the wind. They can't sail within about 45° of the wind and are fastest with it on the beam. Long guns hit at range, and carronades smash at close range. Fire into an enemy's bow or stern to rake her. <b>R</b> sets full or battle sail, <b>H</b> heaves to, and <b>C</b> closes to board.</li>
  <li><b>Forts</b>: select your guns and click a stretch of the enemy wall to batter it. Once it is breached, or the gate is forced, storm through the gap. Infantry can climb a wooden or earth wall, slowly and under fire; a stone wall needs a breach. Reinforcements from neighbouring armies march on part-way through.</li>
- <li><b>Space</b> pauses, and you can still give orders while paused. Press <b>?</b> for a list of every control. <b>Save</b> and <b>Load</b> keep one battle in this browser. After a battle you can watch a replay.</li>
+ <li><b>Space</b> pauses, and you can still give orders while paused. Press <b>?</b> for a list of every control.</li>
+ <li><b>Your general's orders:</b> while he lives, your general can <b>Rally</b> (Y), call <b>Steady, lads</b> (U) or order <b>Fire by volley</b> (I). Each reaches the units near him, further as he rises in rank, and must recharge before it can be used again. Keep him close behind the line, but out of musket range. <b>Save</b> and <b>Load</b> keep one battle in this browser. After a battle you can watch a replay.</li>
 </ul>
 </details>
 </main>
@@ -335,7 +362,7 @@ const AU={c:null,on:false,m:null,nz:null,amb:null,drumT:0,
  att(x,y){return clamp(1-Math.hypot(x-cam.tx,y-cam.tz)/(2200+cam.dist),.06,1)*clamp(1.4-cam.dist/2600,.35,1)},
  shot(u,big){if(!this.on)return;const a=this.att(u.x,u.y),t=this.c.currentTime;if(big===2){this.burst(1.2,260,'lowpass',.9*a);this.tone(55,t,.5,'sine',.5*a,35)}else if(big){this.burst(.9,380,'lowpass',.9*a);this.tone(60,t,.4,'sine',.35*a,40)}else{for(let i=0;i<4;i++)this.burst(.3,1300+Math.random()*600,'lowpass',.18*a,t+Math.random()*.25)}},
  cheer(x,y){if(!this.on)return;const a=this.att(x,y),t=this.c.currentTime;for(let i=0;i<3;i++)this.burst(.7,600+i*250,'bandpass',.22*a,t+i*.06)},
- tick(dt){if(!this.on||!this.c)return;const day=TH.sc&&TH.sc.light!=='night',win=TH.sc&&TH.sc.season==='winter';
+ tick(dt){if(!this.on||!this.c)return;this.battleMus(dt);const day=TH.sc&&TH.sc.light!=='night',win=TH.sc&&TH.sc.season==='winter';
   if(day&&!win&&!naval()&&Math.random()<dt*.35){const t=this.c.currentTime,f=2400+Math.random()*1500;for(let i=0;i<2+Math.random()*3;i++)this.tone(f,t+i*.11,.08,'sine',.035,f*1.35)}
   if(!day&&Math.random()<dt*2){const t=this.c.currentTime;for(let i=0;i<3;i++)this.tone(4300,t+i*.05,.025,'square',.008)}
   if(naval()&&Math.random()<dt*.5)this.burst(1.6,500,'lowpass',.04);
@@ -346,6 +373,21 @@ const AU={c:null,on:false,m:null,nz:null,amb:null,drumT:0,
   const tune=which==='gb'?GS:YD,beat=which==='gb'?.27:.17;let t=this.c.currentTime+.1;
   for(const[n,b]of tune){const f=N[n]*2;this.tone(f,t,b*beat*.92,'triangle',.07);this.tone(f*1.003,t,b*beat*.92,'sine',.03);t+=b*beat}
   for(let k=0,tt=this.c.currentTime+.1;tt<t;k++,tt+=beat*2)this.burst(.06,1800,'bandpass',k%2?.05:.09,tt)},
+ bm:{ph:null,beat:0,k:0,lvl:0},
+ battleMus(dt){if(!this.on||!this.mus||!this.c||RP)return;const B=this.bm;
+  if(S.phase!==B.ph){B.ph=S.phase;B.k=0;if(S.phase==='deploy'&&this.tune&&this.TUNES)setTimeout(()=>{if(S.phase==='deploy')this.tune(Math.floor(Math.random()*this.TUNES.length))},900)}
+  if(S.phase!=='battle'||paused||naval())return;
+  /* how hot the fight is: units in melee or firing in the last few seconds */
+  const lv=S.units.filter(u=>!u.gone&&!u.s.gen),hot=lv.filter(u=>u.state==='melee'||S.clock-u.lastFire<3).length/Math.max(1,lv.length);B.lvl+=(Math.min(1,hot*2.2)-B.lvl)*Math.min(1,dt*.6);
+  if(B.lvl<.08)return;B.beat-=dt;if(B.beat>0)return;const fast=B.lvl>.45,step=fast?.19:.26;B.beat=step;const t=this.c.currentTime,g=.04+.08*B.lvl,i=B.k++%8;
+  /* a march on the snare; a roll and the bass drum once the fighting is close */
+  if(i===0||i===4)this.tone(70,t,.25,'sine',.09*B.lvl+.02,48);
+  if([0,2,4,5,6].includes(i))this.burst(.06,1750,'bandpass',g*(i%4===0?1:.65),t);
+  if(fast&&(i===6||i===7))for(let r=0;r<3;r++)this.burst(.03,1900,'bandpass',g*.45,t+r*.05)},
+ battleEnd(win){if(!this.on)return;if(win){this.play(S.PS||'us');return}
+  /* a slow lament for a lost field */const c=this.c,t0=c.currentTime+.15,L=[[392,2],[349.23,1],[311.13,2],[293.66,3],[311.13,1],[261.63,2],[293.66,5]];let t=t0;
+  for(const[f,b]of L){this.tone(f,t,b*.36*.95,'triangle',.06);this.tone(f/2,t,b*.36*.95,'sine',.035);t+=b*.36}
+  for(let k=0;k<5;k++)this.tone(65,t0+k*.72,.35,'sine',.08,50)},
  /* ---- the campaign map: little sounds for what happens, the seasons around you, and fife-and-drum tunes between ---- */
  mus:false,nextTune:0,campT:0,
  sfx(n){if(!this.on||!this.c)return;const c=this.c,t=c.currentTime;
@@ -387,7 +429,7 @@ const verb=(n,a,b)=>n+(/(s|men|staff|militia|volunteers|troops)$/i.test(n)?a:b);
 /* ---------- sizing and camera ---------- */
 function size(){CW=field.clientWidth;const tb=(document.querySelector('.tools')||{}).offsetHeight||50,bb=(document.querySelector('.bar')||{}).offsetHeight||52;CH=Math.round(clamp(Math.min(innerHeight-tb-bb-24,CW*.7),340,1100));dpr=Math.min(devicePixelRatio||1,2)*(GQ==='low'?.6:GQ==='medium'?.8:1);
  for(const c of[cv,hc]){c.style.height=CH+'px';c.width=CW*dpr|0;c.height=CH*dpr|0}G.size(CW,CH,dpr)}
-new ResizeObserver(size).observe(field);
+new ResizeObserver(size).observe(field);new ResizeObserver(()=>size()).observe(document.querySelector('.bar'));
 const clampCam=()=>{cam.tx=clamp(cam.tx,-150,W+150);cam.tz=clamp(cam.tz,-150,H+150);cam.dist=clamp(cam.dist,70,3600);cam.pitch=clamp(cam.pitch,.25,1.45)};
 const YAW={n:PI,s:0,w:-PI/2,e:PI/2};
 function focusArmy(side){const us=S.units.filter(u=>u.side===side&&!u.gone);if(!us.length)return;cam.tx=us.reduce((a,u)=>a+u.x,0)/us.length;cam.tz=us.reduce((a,u)=>a+u.y,0)/us.length;cam.yaw=naval()?(side==='us'?.6:PI):YAW[TH.sc.edge[side]];cam.pitch=naval()?.55:.68;cam.dist=naval()?1100:900;clampCam()}
@@ -526,20 +568,52 @@ function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():n
  let body;
  if(view==='learn')body=`<h2>Learn to play</h2><ul class="tmenu">${item('tutc','Your first campaign','Command Brock on the Niagara in 1812: a town, an army, a siege and a treaty, step by step. About fifteen minutes.',true)}${item('tutb','Battle drill at the Thames','Learn to give orders in a 3D battle, commanding the British with tips as you go.')}</ul><button class="tback" data-t="home">Back</button>`;
  else if(view==='about')body=`<h2>About the game</h2><div class="tabout"><p>Battle for the Great Lakes is a strategy game of the Great Lakes country from 1800 to 1900, with battles fought in 3D on ground built from the real terrain.</p><p>The battles and the campaign are loosely based on history: numbers are scaled down and units are simplified. The map is drawn from Natural Earth data, which is in the public domain. The music is original fife-and-drum tunes in the style of the period.</p><p>Saved games stay in this browser.</p></div><button class="tback" data-t="home">Back</button>`;
+ else if(view==='custom')body=customHTML();
  else body=`<h1>Battle for the Great Lakes</h1><div class="trule" aria-hidden="true"><i></i><b></b><i></i></div>
   <p class="tlede">A century of war and rivalry from Lake Superior to Cape Breton, 1800 to 1900.</p>
   <ul class="tmenu">${ci?item('cont','Continue',`${esc(ci.name)}, ${esc(ci.when)}, turn ${ci.turn}${ci.two?', two players':''}.`,true):''}
   ${item('gc','Grand campaign','Lead a state, a colony or a nation through the century, starting in 1800, 1812, 1837, 1861 or 1866.',!ci)}
   ${item('camp','The War of 1812 in battles',camp?`Continue as the ${camp.side==='gb'?'British':'Americans'}, battle ${Math.min(camp.res.length+1,cs.length)} of ${cs.length}.`:'Fight the war in order as one side, in five battles or all ten.')}
   ${item('single','Single battle','Any of twelve battles, from Detroit in 1812 to Ridgeway in 1866.')}
+  ${item('custom','Custom battle','Choose the era, both armies and the ground, and fight the computer.')}
   ${item('learn','Learn to play','A guided first campaign, or a battle drill.')}
   ${window.CAMP&&CAMP.slotCount&&CAMP.slotCount()?item('slots','Load a campaign',`${CAMP.slotCount()} saved campaign${CAMP.slotCount()>1?'s':''} in this browser, or a save file.`):''}
   ${hasSave()?item('load','Load saved battle','Pick up the battle you saved.'):''}</ul>
   <div class="tfoot">${fsCan()?`<button data-t="fs" class="fsb">${fsOn()?'Exit full screen':'Full screen'}</button>`:''}<button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="about">About</button></div>`;
- return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div><div class="tcol">${body}</div>`}
+ return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div><div class="tcol${view==='custom'?' wide':''}">${body}</div>`}
+/* ---------- custom battle builder ---------- */
+let cb=null;const cInfo={};
+const cI=era=>cInfo[era]||(cInfo[era]=CAMP.customInfo(era));
+function cbInit(){if(cb)return;cb={era:'1813',site:'',a:'gb',b:'us',ua:[],ub:[],role:'att',budget:1600,vet:0,diff:1};cb.ua=CAMP.customFill(cb.era,cb.a,cb.budget);cb.ub=CAMP.customFill(cb.era,cb.b,cb.budget)}
+const cCost=(f,list)=>{const u=(cI(cb.era).f.find(x=>x.id===f)||{units:[]}).units;return list.reduce((t,k)=>t+((u.find(x=>x.t===k)||{c:0}).c),0)};
+function customHTML(){cbInit();const I=cI(cb.era),E=window.CAMP.CERA();
+ const sel=(k,opts,v)=>`<select data-cb="${k}">${opts.map(([val,n])=>`<option value="${val}"${String(val)===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+ const side=(key,label)=>{const f=cb[key],list=key==='a'?cb.ua:cb.ub,F_=I.f.find(x=>x.id===f)||I.f[0],used=cCost(f,list),full=list.length>=12;
+  return`<div class="cside"><div class="chead"><h3>${label}</h3>${sel(key,I.f.filter(x=>x.id!==cb[key==='a'?'b':'a']||x.id===f).map(x=>[x.id,x.n]),f)}</div>
+   <p class="cpts"><b>${used}</b> of ${cb.budget} points · ${list.length} of 12 units</p>
+   <div class="cadd">${F_.units.map(u=>`<button data-add="${key}" data-u="${u.t}"${full||used+u.c>cb.budget?' disabled':''}>${esc(u.n)} <span>${u.c}</span></button>`).join('')}</div>
+   <ul class="croster">${list.map((t,i)=>`<li><span>${esc((F_.units.find(u=>u.t===t)||{n:t}).n)}</span><button data-rm="${key}" data-i="${i}" aria-label="Remove">×</button></li>`).join('')||'<li class="mut">No units yet. Add some above.</li>'}</ul>
+   <div class="crow"><button class="lk" data-fill="${key}">Fill for me</button><button class="lk" data-clear="${key}">Clear</button></div></div>`};
+ return`<h2>Custom battle</h2><div class="cset">
+  <label>Era ${sel('era',Object.entries(E),cb.era)}</label>
+  <label>Ground ${sel('site',[['','Anywhere, at random'],...I.sites.map(x=>[x.id,x.n])],cb.site)}</label>
+  <label>You ${sel('role',[['att','attack'],['def','hold the field'],['town','hold the town']],cb.role)}</label>
+  <label>Points ${sel('budget',[[1000,'1,000: a skirmish'],[1600,'1,600: a battle'],[2400,'2,400: a great battle']],cb.budget)}</label>
+  <label>Troops ${sel('vet',[[0,'raw'],[1,'seasoned'],[2,'veteran']],cb.vet)}</label></div>
+  <div class="cgrid">${side('a','Your army')}${side('b','The enemy')}</div>
+  <div class="crow cgo"><button class="cbtn" data-t="cgo"${cb.ua.length&&cb.ub.length?'':' disabled'}>To the field</button><button class="tback" data-t="home">Back</button></div>`}
+function cbChange(k,v){if(k==='era'){cb.era=v;const I=cI(v);if(!I.f.some(x=>x.id===cb.a))cb.a=I.f[0].id;if(!I.f.some(x=>x.id===cb.b)||cb.b===cb.a)cb.b=I.f.find(x=>x.id!==cb.a&&x.col!==I.f.find(y=>y.id===cb.a).col)?.id||I.f[1].id;cb.site='';cb.ua=CAMP.customFill(v,cb.a,cb.budget);cb.ub=CAMP.customFill(v,cb.b,cb.budget)}
+ else if(k==='a'||k==='b'){cb[k]=v;cb[k==='a'?'ua':'ub']=CAMP.customFill(cb.era,v,cb.budget)}
+ else if(k==='budget'){cb.budget=+v;cb.ua=CAMP.customFill(cb.era,cb.a,cb.budget);cb.ub=CAMP.customFill(cb.era,cb.b,cb.budget)}
+ else if(k==='vet')cb.vet=+v;else cb[k]=v;showTitle('custom')}
 function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titleEl.id='title';document.body.appendChild(titleEl);
-  titleEl.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
-   if(k==='home'||k==='learn'||k==='about'){showTitle(k);return}
+  titleEl.addEventListener('change',e=>{const x=e.target.closest('[data-cb]');if(x)cbChange(x.dataset.cb,x.value)});
+  titleEl.addEventListener('click',e=>{const c=e.target.closest('[data-add],[data-rm],[data-fill],[data-clear]');if(c){const d=c.dataset,K=(d.add||d.rm||d.fill||d.clear)==='a'?'ua':'ub',f=cb[(d.add||d.rm||d.fill||d.clear)];
+    if(d.add){if(cb[K].length<12&&cCost(f,cb[K])+((cI(cb.era).f.find(x=>x.id===f).units.find(u=>u.t===d.u)||{c:1e9}).c)<=cb.budget)cb[K].push(d.u)}else if(d.rm)cb[K].splice(+d.i,1);else if(d.fill)cb[K]=CAMP.customFill(cb.era,f,cb.budget);else cb[K]=[];
+    const y=titleEl.querySelector('.tcol').scrollTop;showTitle('custom');titleEl.querySelector('.tcol').scrollTop=y;return}
+   const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
+   if(k==='home'||k==='learn'||k==='about'||k==='custom'){showTitle(k);return}
+   if(k==='cgo'){hideTitle();CAMP.customBattle({era:cb.era,site:cb.site,a:cb.a,b:cb.b,ua:cb.ua.slice(),ub:cb.ub.slice(),role:cb.role,vet:cb.vet,diff:cb.diff});return}
    if(k==='fs'){toggleFS();return}
    if(k==='snd'){AU.setPref((AU.pref()+1)%3);if(AU.on&&AU.tune)AU.tune(0);showTitle();return}
    hideTitle();
@@ -588,13 +662,13 @@ function showCampSide(){ov.innerHTML=`<div class="pan"><h2>Choose your side</h2>
 function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===side),theirs=sc.units.filter(u=>u[0]!==side);const cnt=a=>{const m={};for(const u of a){const l=TH.T[u[1]].lbl;m[l]=(m[l]||0)+1}return Object.entries(m).map(([k,v])=>v+' × '+k.toLowerCase()).join(', ')};
  const camp_=opts.mode==='camp'||opts.mode==='cbat',nv=sc.type==='naval';
  ov.innerHTML=`<div class="pan"><h2>${esc(sc.name)}</h2><p class="note">${esc(sc.date)} · ${esc(sc.place)}</p><p>${esc(sc.blurb)}</p>
- <p><b>You command ${opts.mode==='cbat'?'the '+esc(SIDE[side].n):sc.sides?'the '+esc(sc.sides[side].n):side==='gb'?'the British and allies':'the Americans'}${nv?'.':sc.attacker===side?', and you must attack.':', and you must hold.'}</b><br><span class="note">Your force: ${cnt(mine)}.<br>Enemy: ${cnt(theirs)}.${(sc.works&&sc.works[side])?'<br>You may build '+sc.works[side]+' fieldworks before the battle.':''}</span></p>
+ <p><b>You command ${opts.mode==='cbat'||opts.mode==='custom'?'the '+esc(SIDE[side].n):sc.sides?'the '+esc(sc.sides[side].n):side==='gb'?'the British and allies':'the Americans'}${nv?'.':sc.attacker===side?', and you must attack.':', and you must hold.'}</b><br><span class="note">Your force: ${cnt(mine)}.<br>Enemy: ${cnt(theirs)}.${(sc.works&&sc.works[side])?'<br>You may build '+sc.works[side]+' fieldworks before the battle.':''}</span></p>
  ${opts.note?`<p class="note">${esc(opts.note)}</p>`:''}
  <div class="optrow"><label>Difficulty <select id="o-diff">${["Easy","Normal","Hard"].map((n,i)=>`<option value="${i}" ${(opts.diff!=null?opts.diff:1)===i?"selected":""}>${n}</option>`).join("")}</select></label>
  ${camp_||nv?'':`<label>Weather <select id="o-wx"><option value="hist">As it was (${esc(sc.weather||'clear')})</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label><label><input type="checkbox" id="o-fog" checked> Fog of war</label>`}</div>
- <div class="btns"><button class="btn ${side}" data-go="1">To the field</button>${opts.mode==='cbat'?'<button class="btn" data-c="gcauto">Auto-resolve instead</button>':'<button class="btn" data-a="menu">Back</button>'}</div></div>`;
+ <div class="btns"><button class="btn ${side}" data-go="1">To the field</button>${opts.mode==='cbat'?'<button class="btn" data-c="gcauto">Auto-resolve instead</button>':opts.mode==='custom'?'<button class="btn" data-custom="edit">Back</button>':'<button class="btn" data-a="menu">Back</button>'}</div></div>`;
  ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;launch(sc,side,o)}}
-function launch(sc,side,opts={}){hideTitle();curSc=sc;if(opts.mode!=='cbat'&&window.CAMP)CAMP.resetSides();if(sc.sides&&opts.mode!=='cbat')for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
+function launch(sc,side,opts={}){hideTitle();curSc=sc;const ownSides=opts.mode==='cbat'||opts.mode==='custom';if(!ownSides&&window.CAMP)CAMP.resetSides();if(sc.sides&&!ownSides)for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
  if(side==='ai'){TH.begin();focusArmy(sc.attacker);cam.dist=1500;cam.pitch=.8}else{focusArmy(side);TH.hk.msg(sc.type==='naval'?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',side)}
  tut=opts.tut?{i:0,moved:false,paused:false,faced:false}:null;$('sub').textContent=sc.name+', '+sc.date;hud()}
 function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t||1,w=560,h=150,px=t=>t/T*(w-40)+30,py=(v,sd)=>h-20-(v/S.tot[sd])*(h-34);
@@ -602,18 +676,31 @@ function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t
  return`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Fighting strength of both armies over time"><line x1="30" y1="${h-20}" x2="${w-10}" y2="${h-20}" stroke="#999"/><line x1="30" y1="14" x2="30" y2="${h-20}" stroke="#999"/>
  <polyline points="${pl('gb')}" fill="none" stroke="${SIDE.gb.c}" stroke-width="2.5"/><polyline points="${pl('us')}" fill="none" stroke="${SIDE.us.c}" stroke-width="2.5"/>
  <text x="34" y="12" font-size="11" fill="currentColor">Fighting strength</text><text x="${w-10}" y="${h-6}" font-size="11" text-anchor="end" fill="currentColor">${fmt(T)}</text><text x="30" y="${h-6}" font-size="11" fill="currentColor">0:00</text></svg>`}
-function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,me=w===side;
+/* how the battle went: decisive, close, pyrrhic or heroic, judged from the winner's side */
+function rateBattle(w){if(!w)return{k:'draw'};const l=w==='gb'?'us':'gb',lw=S.loss[w]/Math.max(1,S.tot[w]),ll=S.loss[l]/Math.max(1,S.tot[l]),odds=S.tot[w]/Math.max(1,S.tot[l]);
+ const k=odds<.7&&ll>.25?'heroic':lw>=.45||lw>=ll*.9?'pyrrhic':ll>=.5||ll>=lw*3?'decisive':'close';
+ const pris=S.units.filter(u=>u.side===l&&u.surr).reduce((t,u)=>t+u.men,0);return{k,lw,ll,odds,pris,prisF:S.loss[l]?Math.min(.6,pris/S.loss[l]):0}}
+const RATE_W={heroic:'Heroic victory',decisive:'Decisive victory',close:'Close victory',pyrrhic:'Pyrrhic victory'},RATE_L={heroic:'Humiliating defeat',decisive:'Crushing defeat',close:'Close defeat',pyrrhic:'Valiant defeat'},
+ RATE_D={heroic:'Outnumbered, and still the field was won.',decisive:'The enemy army is broken.',close:'The field is held, but the enemy will be back.',pyrrhic:'Won, at a price the army will feel for a long time.'};
+function unitRows(sd){return S.units.filter(u=>u.side===sd&&!u.s.ship||u.side===sd&&u.s.ship).map(u=>{const st=u.surr?'Surrendered':u.fled?'Fled':u.gone?'Destroyed':u.state==='rout'?'Routing':'Held';
+ return`<tr class="${u.gone||u.state==='rout'?'lost':''}"><td>${esc(u.n)}</td><td>${Math.round(u.max)}</td><td>${Math.round(u.max-(u.gone&&!u.surr&&!u.fled?0:u.men))}</td><td>${Math.round(u.kills||0)}</td><td>${st}</td></tr>`}).join('')}
+function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,me=w===side;const R=rateBattle(w);
  const gl_=Math.round(S.loss.gb/S.tot.gb*100),ul=Math.round(S.loss.us/S.tot.us*100);
- if(mode==='cbat'&&!S.cbatDone){S.cbatDone=1;CAMP.battleResult(w)}
+ if(mode==='cbat'&&!S.cbatDone){S.cbatDone=1;CAMP.battleResult(w,R)}
  if(mode==='camp'&&camp&&side&&!camp.counted){camp.res.push({id:sc.id,w,ml:side==='gb'?gl_:ul,el:side==='gb'?ul:gl_});if(me)camp.vet=Math.min(2,(camp.vet||0)+1);camp.str=me?1:.9;camp.counted=1;saveCamp()}
  const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison/i.test(e.txt)).slice(0,14).map(e=>`<li>${fmt(e.t)}: ${esc(e.txt)}</li>`).join('');
  const best=side?S.units.filter(u=>u.side===side&&u.kills>1).sort((a,b)=>b.kills-a.kills).slice(0,3).map(u=>`${esc(u.n)} (${Math.round(u.kills)})`).join(', '):'';
- ov.hidden=false;ov.innerHTML=`<div class="pan"><h2>${!side?(w?SIDE[w].n+' win':'A drawn fight'):w?(me?'Victory':'Defeat'):'A drawn fight'}</h2>
- <p>${esc(SIDE.gb.n)} lost ${gl_}% of their ${sc.type==='naval'?'crews':'men'}, and ${esc(SIDE.us.n)} lost ${ul}%. The battle lasted ${fmt(S.clock)}.</p>${chart()}
- ${best?`<p class="note">Most effective: ${best}.</p>`:''}${ev?`<ol class="ev">${ev}</ol>`:''}<p class="note">${esc(sc.hist)}</p>
- <div class="btns"><button class="btn" data-rp="1">Watch replay</button>${mode==='cbat'?`<button class="btn ${side}" data-c="gcmap">Back to the campaign map</button>`:mode==='camp'?`<button class="btn ${side}" data-c="map">Back to the campaign</button>`:`<button class="btn" data-again="1">Fight again</button>${side?`<button class="btn" data-swap="1">Switch sides</button>`:''}`}<button class="btn" data-a="menu">Menu</button></div></div>`;
- AU.play(w||'us')}
+ const head=!w?'A drawn fight':!side?`${SIDE[w].n}: ${RATE_W[R.k].toLowerCase()}`:me?RATE_W[R.k]:RATE_L[R.k];
+ const tbl=sd=>`<div><h3 style="color:${SIDE[sd].c}">${esc(SIDE[sd].n)}</h3><table class="ut"><thead><tr><th>Unit</th><th>Men</th><th>Lost</th><th>Kills</th><th></th></tr></thead><tbody>${unitRows(sd)}</tbody></table></div>`;
+ ov.hidden=false;ov.innerHTML=`<div class="pan endp"><p class="rk rk-${R.k}${w&&side&&!me?' lose':''}">${!w?'':me||!side?'Victory':'Defeat'}</p><h2>${head}</h2>${w?`<p class="note">${me||!side?RATE_D[R.k]:''}</p>`:''}
+ <p>${esc(SIDE.gb.n)} lost ${gl_}% of their ${sc.type==='naval'?'crews':'men'}, and ${esc(SIDE.us.n)} lost ${ul}%. The battle lasted ${fmt(S.clock)}.${R.pris>=10?` ${Math.round(R.pris)} men laid down their arms and were taken prisoner.`:''}</p>${chart()}
+ ${best?`<p class="note">Most effective: ${best}.</p>`:''}
+ <details class="utd"${side?'':' open'}><summary>Unit by unit</summary><div class="utw">${tbl('gb')}${tbl('us')}</div></details>
+ ${ev?`<details class="utd"><summary>How it went</summary><ol class="ev">${ev}</ol></details>`:''}<p class="note">${esc(sc.hist)}</p>
+ <div class="btns"><button class="btn" data-rp="1">Watch replay</button>${mode==='cbat'?`<button class="btn ${side}" data-c="gcmap">Back to the campaign map</button>`:mode==='camp'?`<button class="btn ${side}" data-c="map">Back to the campaign</button>`:mode==='custom'?`<button class="btn" data-custom="again">Fight it again</button><button class="btn" data-custom="edit">Change the armies</button>`:`<button class="btn" data-again="1">Fight again</button>${side?`<button class="btn" data-swap="1">Switch sides</button>`:''}`}<button class="btn" data-a="menu">Menu</button></div></div>`;
+ if(AU.battleEnd&&side)AU.battleEnd(me);else AU.play(w||'us')}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.custom){if(d.custom==='again'&&CAMP.customLast)CAMP.customBattle(CAMP.customLast);else{ov.hidden=true;showTitle('custom')}return}
  if(d.a==='menu')showMenu();else if(d.a==='gc'){CAMP.open()}else if(d.c==='gcmap'){CAMP.resume()}else if(d.c==='gcauto'){CAMP.autoPending();CAMP.resume()}else if(d.a==='single')showSingle();else if(d.a==='tut'){launch(SCL.find(s=>s.id==='thames'),'gb',{tut:1})}else if(d.a==='load')loadGame();
  else if(d.a==='camp'){if(camp)showCamp();else showCampSide()}
  else if(d.cs){camp={side:d.cs,list:d.len==='full'?SCL.filter(s=>!s.sides).map(s=>s.id):SCEN.short,res:[],vet:0,str:1};saveCamp();showCamp()}
@@ -708,6 +795,11 @@ $('snd').textContent=AU.pref()>0?'Sound on':'Sound off';$('fsbat').onclick=toggl
 const PK={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
 document.addEventListener('click',e=>{const d=document.querySelector('.setm');if(d&&d.open&&!d.contains(e.target))d.open=false});
 document.querySelector('.setm').addEventListener('toggle',e=>{const d=e.target,p=d.querySelector('.setp');if(d.open)p.classList.toggle('left',d.getBoundingClientRect().right<220)});
+const ABK={rally:'Y',steady:'U',volley:'I'};
+function abHud(){const el=$('gab');if(!el)return;const ok=S.phase==='battle'&&S.PS&&!RP&&!naval()&&TH.abil.left(S.PS,'rally')>=0;el.hidden=!ok;if(!ok)return;
+ for(const b of el.querySelectorAll('[data-ab]')){const k=b.dataset.ab,l=TH.abil.left(S.PS,k),n={rally:'Rally',steady:'Steady',volley:'Volley'}[k];b.disabled=l!==0;b.textContent=l===0?`${n} (${ABK[k]})`:`${n} ${Math.ceil(l)}s`}}
+function useAbility(k){if(S.PS&&TH.abil.use(S.PS,k))abHud()}
+$('gab').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(b)useAbility(b.dataset.ab)});
 function keyRef(on){const el=$('keyref');el.hidden=on==null?!el.hidden:!on;if(!el.hidden)$('keyrefx').focus()}
 $('keyb').onclick=()=>keyRef();$('keyrefx').onclick=()=>keyRef(false);$('keyref').addEventListener('click',e=>{if(e.target.id==='keyref')keyRef(false)});
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;const k=e.key.toLowerCase();
@@ -716,7 +808,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('i
  if(S.phase==='menu')return;
  if(/^[1-9]$/.test(k)&&S.PS){if(e.ctrlKey||e.metaKey){e.preventDefault();saveGroup(k)}else if(groups[k]){sel=new Set(groups[k].ids.filter(i=>!S.units[i].gone));const now=performance.now();
   if(lastKey.k===k&&now-lastKey.t<400){const us=selU();if(us.length){cam.tx=us.reduce((a,u)=>a+u.x,0)/us.length;cam.tz=us.reduce((a,u)=>a+u.y,0)/us.length;clampCam()}}lastKey={k,t:now};hud()}return}
- if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrgv'.includes(k)&&k.length===1)act(k)});
+ if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrgv'.includes(k)&&k.length===1)act(k);else if(k==='y')useAbility('rally');else if(k==='u')useAbility('steady');else if(k==='i')useAbility('volley')});
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function setPause(p){paused=p;$('pz').textContent=p?'Resume':'Pause';if(p&&tut)tut.paused=true}
@@ -732,7 +824,7 @@ function loop(t){const rdt0=(t-last)/1000,rdt=Math.min(.05,rdt0);last=t;
  const run=!paused&&!RP&&(S.phase==='battle'||S.phase==='over');const dt=run?rdt*spd:0;
  if(run)TH.update(dt);if(RP&&!paused)replayTick(rdt);G.fx(dt||(S.phase==='menu'||S.phase==='deploy'||RP?rdt:0));for(const f of flo)f.l-=dt;flo=flo.filter(f=>f.l>0);AU.tick(rdt);
  try{G.render({dt:rdt,sel,hov,tree:treeMode,shadows});overlay()}catch(err){console.error(err)}
- if(++fr%4===0)drawMM();hudT-=rdt;if(hudT<=0&&S.phase!=='menu'){hudT=.2;hud()}requestAnimationFrame(loop)}
+ if(++fr%4===0)drawMM();hudT-=rdt;if(hudT<=0&&S.phase!=='menu'){hudT=.2;abHud();hud()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);setTimeout(()=>setGQ(GQ,false),0);
 }
 }

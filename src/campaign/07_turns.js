@@ -3,7 +3,7 @@
 async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(await hotEnd())return;ptTick();busy=true;sel=null;preview=null;panel();
  const T=tf();markSig();const repLab=T>1?`The year ${st.year}`:`${SEAS[st.season]} ${st.year}`;repStart();
  for(const a of st.armies.filter(a=>a.f===st.player&&a.path&&a.path.length))await march(a);
- for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);aiAmbush();
+ for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);aiAmbush();await afterBattle();
  await navalBattles();
  upkeep(T);unrestTurn(T);growth(T);research(T);await nationsTurn(T);await politicsTurn(T);aiAgitators();
  if(T>1){st.year++;st.season=1}else{st.season=(st.season+1)%4;if(st.season===0)st.year++}st.turn++;

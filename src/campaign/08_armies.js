@@ -70,7 +70,7 @@ function genMul(a,role,units){/* how much the commander adds to (or takes from) 
 function newCommander(a,why){const f=a.f,names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n)),old=a.n;a.n=names.find(x=>!used.has(x))||(names[st.nid%names.length]+' '+['II','III','IV'][st.nid%3]);a.g=null;gen(a);a.g.tr=[];return old}
 function genAfterBattle(W,L,ctx){/* experience, promotion, reputation, and the risk every commander runs */
  const give=(a,won)=>{if(!a||!st.armies.includes(a))return;const g=gen(a);g.xp+=won?2+(ctx.odds<.9?1:0):1;
-  while(g.rk<3&&g.xp>=XPR[g.rk+1]){g.rk++;say(`${a.n} is promoted to ${rankN(a)}.`,a.f)}
+  while(g.rk<3&&g.xp>=XPR[g.rk+1]){g.rk++;say(`${a.n} is promoted to ${rankN(a)}.`,a.f);onPromote(a)}
   if(g.tr.length<3){let pick=null;const n=a.u.length||1;
    if(won&&Math.random()<.3){const opts=[ctx.att===a?'aggr':'steady'];if(a.u.filter(u=>['mil','can','war'].includes(u.t)).length/n>.5)opts.push('milit','milit');if(a.u.filter(u=>u.t==='art'||u.t==='gat').length>=2)opts.push('gunner');if(ctx.fort&&ctx.att===a)opts.push('engineer','engineer');if(a.u.filter(u=>['cav','drg','mi','war'].includes(u.t)).length/n>.4)opts.push('marcher');if(g.xp>=8)opts.push('beloved');pick=opts[Math.floor(Math.random()*opts.length)]}
    else if(!won&&Math.random()<.22)pick=g.tr.includes('aggr')?null:'cautious';

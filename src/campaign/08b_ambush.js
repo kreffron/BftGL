@@ -4,7 +4,7 @@ marches into that region or a neighbouring one by land may be caught on the marc
 Cavalry, scouts sent out that season and winter make it likelier the trap is found first. Moving the army ends the ambush. */
 let ambushNow=false;
 const canAmbush=a=>!!a&&a.u.length>0&&!hostile(a.f,st.own[a.at])&&!Object.values(st.siege).some(sg=>sg.by===a.id)&&!armyAt(a.at).some(b=>hostile(b.f,a.f));
-function setAmbush(a,on){if(on){if(!canAmbush(a))return false;a.amb=st.turn;a.path=[];a.mp=0;if(a.f===st.player)say(`${a.n} hides in the country round ${SI[a.at].n} to wait for the enemy.`,a.f)}
+function setAmbush(a,on){if(on){if(!canAmbush(a)||a.fm===st.turn)return false;delete a.ent;a.amb=st.turn;a.path=[];a.mp=0;if(a.f===st.player)say(`${a.n} hides in the country round ${SI[a.at].n} to wait for the enemy.`,a.f)}
  else{delete a.amb;if(a.f===st.player)say(`${a.n} comes out of hiding.`,a.f)}return true}
 function ambSeen(a){/* the player finds a hidden army only with troops on the spot or scouts close by */const s=SI[a.at];
  return st.armies.some(b=>b.f===st.player&&b.at===a.at)||(st.scouts||[]).some(e=>e.f===st.player&&e.until>=st.turn&&Math.hypot(e.x-s.x,e.y-s.y)<e.r*.5)}
@@ -21,4 +21,4 @@ async function springAmbush(a,sid){/* true if a was caught, which ends its march
 function aiAmbush(){/* computer generals sometimes wait in ambush for a stronger enemy close by */
  for(const b of st.armies){if(isHuman(b.f)||b.amb!=null||(b.path&&b.path.length)||!canAmbush(b))continue;
   const foes=st.armies.filter(x=>hostile(x.f,b.f)&&x.u.length&&ADJ[b.at].some(e=>e.to===x.at&&e.k!=='lake'));if(!foes.length)continue;
-  const r=Math.max(...foes.map(powerA))/Math.max(1,powerA(b));if(r<.8||r>2.6)continue;if(Math.random()<(F[b.f].troops==='ind'?.4:.22))b.amb=st.turn}}
+  const r=Math.max(...foes.map(powerA))/Math.max(1,powerA(b));if(r<.8||r>2.6)continue;if(Math.random()<(F[b.f].troops==='ind'?.4:.22))b.amb=st.turn;else if(r>=1.3&&F[b.f].troops!=='ind'&&Math.random()<.2)b.ent=st.turn}}

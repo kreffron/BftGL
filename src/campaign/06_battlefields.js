@@ -145,17 +145,17 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
  const reinf=(arr,side,Fp,u0,att,t0)=>{let k=0;const fac=arr[0]&&arr[0].f;for(const b of arr){const coats=F[b.f].coats||{};for(const u of b.u.slice(0,10-k)){const v=[-u0[1],u0[0]],off=((k%5)-2)*220,x=clamp(Fp[0]-u0[0]*300+v[0]*off,150,W-150),y=clamp(Fp[1]-u0[1]*300+v[1]*off,150,H-150);const[lx,ly]=landFix(x,y);
    units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
  reinf(reA,attS,[FA[0],H-120],UA,true,140);reinf(reD,defS,[FD[0],120],UD,false,170);
- {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all'])}
- if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all'])}
+ {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all',null,{vet:gen(a).rk||0}])}
+ if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all',null,{vet:gen(foes[0]).rk||0}])}
  const nm=hs?`${atTown?'':'Battle of '}${s.n}`:`${atTown?'':'Battle of '}${s.n}`,riv=(t.rn||[]).filter(n=>!(t.mid||[]).some(m=>m.n===n)).map(RIVN)[0]||(t.rn||[]).map(RIVN)[0];
  const sc={tech:{[attS]:batMods(a.f),[defS]:batMods(defF)},id:'camp_'+sid,name:nm,date:`${SEAS[st.season]} ${st.year}`,place:hs?hs.place:`${s.n}${LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?', on '+D.L[LAKE_OF[sid]].n:riv?', on the '+riv:''}${D.P[PROV_OF[sid]].n!==s.n?', '+D.P[PROV_OF[sid]].n+' district':''}`,
   blurb:`${a.n}'s ${F[a.f].short} army attacks ${foes[0]?foes[0].n+"'s "+F[defF].short+' army':'the '+F[defF].short+' garrison'}${atTown?' at '+s.n:''}.${hs?` The fighting is on the same ground as the ${hs.name.replace(/^The /,'')} battle of ${hs.date.slice(-4)}.`:''}`,hist:'A campaign battle. Its result carries back to the campaign map.',
-  win:null,attacker:attS,defendUntil:fort?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
+  win:null,attacker:attS,defendUntil:fort?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(foes.some(entrenched)&&!fort?3:0)+(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
   season:SEASK[st.season],light:'afternoon',snow:st.season===3,weather:st.season===3?'clear':R()<.2?'rain':'clear',hasWater:!!(t.w||(t.mid||[]).length||streams.length||hs),
   water,height,swamps,woods,walls,streams,fences,fields,roads,houses,labels,
   dig:yr>=1861?2:yr>=1855?1:0,
   sig:{[attS]:sigOf(a.f)?{[sigOf(a.f).t]:sigOf(a.f).b}:null,[defS]:sigOf(defF)?{[sigOf(defF).t]:sigOf(defF).b}:null},
-  quality:{[attS]:genMul(a,'att'),[defS]:foes[0]?genMul(foes[0],'def'):1},gmo:{[attS]:hasT(a,'beloved')?6:0,[defS]:(foes[0]&&hasT(foes[0],'beloved')?6:0)-(ambushNow?14:0)},
+  quality:{[attS]:genMul(a,'att'),[defS]:foes[0]?genMul(foes[0],'def'):1},gmo:{[attS]:hasT(a,'beloved')?6:0,[defS]:(foes[0]&&hasT(foes[0],'beloved')?6:0)-(ambushNow?14:0)-(foes.some(forcedNow)?8:0)},
   W,H,pontoons:{[attS]:has(a.f,'pontoons')?2:0,[defS]:has(defF,'pontoons')?1:0},zones:{[defS]:ZD,[attS]:ZA},units,_map:map,walls,gates:fortGates,ditch:fortDitch||[],wallK:fortKind,wallSide:fortPoly?defS:null,fortC:fortPoly?[AX,AY]:null,fortR,wallDmg:fortPoly?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(HOLD[s.k]||1)*.9):0)):0,
   landing:amphib?attS:null,ambush:indAmb?indAmb:undefined,ambushT:indAmb?240:0};
  return sc}

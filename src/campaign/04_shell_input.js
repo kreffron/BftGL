@@ -86,9 +86,10 @@ function nextArmy(){const mine=st.armies.filter(a=>a.f===st.player);if(!mine.len
 /* ---------------- orders ---------------- */
 async function order(a,to){if(busy)return;const r=route(a,to);if(!r){say(`${a.n} cannot find a way to ${SI[to].n}.`,a.f);return}if(a.f===st.player)sfx('march');
  a.path=r.steps;busy=true;await march(a);busy=false;preview=null;panel();save()}
-async function march(a){/* follow a.path as far as movement allows; stops at anything hostile */tutHold(a);if(a.path&&a.path.length&&a.amb!=null)delete a.amb;if(a.f===st.player&&a.path&&a.path.length){st.guide=st.guide||{};st.guide.march=1}
+async function march(a){/* follow a.path as far as movement allows; stops at anything hostile */tutHold(a);if(a.path&&a.path.length){if(a.amb!=null)delete a.amb;if(a.ent!=null)delete a.ent}if(a.f===st.player&&a.path&&a.path.length){st.guide=st.guide||{};st.guide.march=1}
  while(a.path&&a.path.length){const s=a.path[0];if(s.lake&&lakeIce(s.lake)){if(a.f===st.player)say(`${theL(s.lake)} has frozen. ${a.n} waits at ${SI[a.at].n} for the thaw.`,a.f);a.path=[];break}if(a.mp<s.c-1){if(a.f===st.player&&a.mp>=0)say(`${a.n} halts for the season ${Math.round(a.mp)} miles short of ${SI[s.to].n}.`,a.f);break}
   const foe=armyAt(s.to).filter(b=>hostile(a.f,b.f)),enemyTown=hostile(a.f,st.own[s.to]);
+  if(forcedNow(a)&&(foe.length||enemyTown)){a.path=[];if(a.f===st.player)say(`${a.n} is too worn by the forced march to attack ${SI[s.to].n}, and halts.`,a.f);break}
   a.mp-=s.c;a.path.shift();await walk(a,a.at,s);a.from=a.at;a.at=s.to;
   if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f),en=rk;
    if(window.AISTAT&&en>0)AISTAT.exposed=(AISTAT.exposed||0)+1;if(window.AISTAT)AISTAT.cross=(AISTAT.cross||0)+1;

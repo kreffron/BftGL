@@ -7,6 +7,8 @@ A Total War-style strategy game in the browser, set in the Great Lakes country f
 - **The grand campaign:** start in 1800, 1812, 1837, 1861 or 1866, alone or with two players at one computer. A guided tutorial starts from the campaign screen.
 - **The War of 1812 in battles:** ten historical battles fought in order as one side.
 - **Single battles:** twelve historical battles from Detroit (1812) to Ridgeway (1866).
+- **Custom battles:** pick an era (1812, the 1838 rebellions, the Civil War or the Fenian raids), both armies on a points budget, and the ground, then fight the computer.
+- **Command:** your general can Rally, call Steady and order a volley in battle; battles are rated decisive, close, pyrrhic or heroic; on the campaign map armies can force the march, entrench or lie in ambush, promoted generals choose a trait, and the winner of a big battle decides what to do with the prisoners.
 - **Ambushes:** on the campaign map an army can lie hidden and fall on an enemy column marching past; in battle, the Ambush order (V) keeps a unit hidden and holding its fire until the enemy is close.
 - **Saves:** ten campaign slots, an autosave each season, save files, and a single file of all your saves to keep as a backup.
 
@@ -75,6 +77,7 @@ then open http://localhost:8765 in Chrome, Edge or Firefox.
 - `browser/gc_rail.js` – railways and canals in the town panel.
 - `browser/gc_title.js` – the title page and every way in and out of it.
 - `browser/gc_slots.js`, `browser/gc_backup.js` – the ten save slots, downloading and restoring all saves, and the backup reminder.
+- `browser/gc_tw.js` – a custom battle, the general's orders, the rated end screen, and the campaign stances, march range, prisoners and trait choice.
 - `browser/gc_ambush.js` – the Ambush order in battle, and an ambush on the campaign map fought in 3D.
 
 ## Rebuilding the map

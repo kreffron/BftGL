@@ -241,9 +241,10 @@ function nextArmy(){const mine=st.armies.filter(a=>a.f===st.player);if(!mine.len
 /* ---------------- orders ---------------- */
 async function order(a,to){if(busy)return;const r=route(a,to);if(!r){say(`${a.n} cannot find a way to ${SI[to].n}.`,a.f);return}if(a.f===st.player)sfx('march');
  a.path=r.steps;busy=true;await march(a);busy=false;preview=null;panel();save()}
-async function march(a){/* follow a.path as far as movement allows; stops at anything hostile */tutHold(a);if(a.path&&a.path.length&&a.amb!=null)delete a.amb;if(a.f===st.player&&a.path&&a.path.length){st.guide=st.guide||{};st.guide.march=1}
+async function march(a){/* follow a.path as far as movement allows; stops at anything hostile */tutHold(a);if(a.path&&a.path.length){if(a.amb!=null)delete a.amb;if(a.ent!=null)delete a.ent}if(a.f===st.player&&a.path&&a.path.length){st.guide=st.guide||{};st.guide.march=1}
  while(a.path&&a.path.length){const s=a.path[0];if(s.lake&&lakeIce(s.lake)){if(a.f===st.player)say(`${theL(s.lake)} has frozen. ${a.n} waits at ${SI[a.at].n} for the thaw.`,a.f);a.path=[];break}if(a.mp<s.c-1){if(a.f===st.player&&a.mp>=0)say(`${a.n} halts for the season ${Math.round(a.mp)} miles short of ${SI[s.to].n}.`,a.f);break}
   const foe=armyAt(s.to).filter(b=>hostile(a.f,b.f)),enemyTown=hostile(a.f,st.own[s.to]);
+  if(forcedNow(a)&&(foe.length||enemyTown)){a.path=[];if(a.f===st.player)say(`${a.n} is too worn by the forced march to attack ${SI[s.to].n}, and halts.`,a.f);break}
   a.mp-=s.c;a.path.shift();await walk(a,a.at,s);a.from=a.at;a.at=s.to;
   if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f),en=rk;
    if(window.AISTAT&&en>0)AISTAT.exposed=(AISTAT.exposed||0)+1;if(window.AISTAT)AISTAT.cross=(AISTAT.cross||0)+1;
@@ -298,19 +299,19 @@ async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defende
  const near=(f0,ex)=>st.armies.filter(b=>b!==a&&!ex.includes(b)&&b.u.length&&allied(b.f,f0)&&ADJ[sid].some(e=>e.to===b.at&&e.k!=='lake')&&!Object.values(st.siege).some(sg=>sg.by===b.id)&&!armyAt(b.at).some(x=>hostile(x.f,b.f))).slice(0,2);
  const reA=near(a.f,[]),reD=near(defF,foes);
  const brk=fort?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(HOLD[s.k]||1)*.9):0)):0;
- const defMul=(ambushNow?.55:1)*1.15*(fort?1+([1,1.35,1.6,1.9][HOLD[s.k]]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a);
+ const defMul=(ambushNow?.55:1)*(foes.some(entrenched)&&!fort?1.3:1)*(foes.some(forcedNow)?.8:1)*1.15*(fort?1+([1,1.35,1.6,1.9][HOLD[s.k]]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a);
  let res=null;
  if(involved){sfx('battle');const iAtt=a.f===pl;const mine=iAtt?a:D_,their=iAtt?(D_||{n:`${s.n} garrison`,f:defF}):a;
   const list=(arr)=>arr.map(u=>`${esc(u.n)} <span class="mut">${Math.round(u.s*100)}%</span>`).join('<br>');
   const choice=await ask(`Battle at ${s.n}`,`<p>${iAtt?`${esc(a.n)} attacks`:`${esc(a.n)} attacks you`}${fort?`. The defenders hold the ${esc(KN[fort].toLowerCase())}`:atTown?'. The defenders hold the town':''}.</p>
    <div class="vs"><div><b style="color:${F[a.f].col}">${esc(a.n)}</b> <span class="mut">${esc(F[a.f].short)}, ${menA(a)} men</span><br>${list(a.u)}</div><div class="c">vs</div><div><b style="color:${F[defF].col}">${esc(D_?D_.n:s.n+' garrison')}</b> <span class="mut">${esc(F[defF].short)}, ${Math.round(defUnits.reduce((t,x)=>t+MEN(x.u.t)*x.u.s,0)/10)*10} men</span><br>${list(defUnits.map(x=>x.u))}</div></div>
    ${reA.length||reD.length?`<p class="mut">Marching to join the fight: ${[...reA,...reD].map(b=>`${esc(b.n)} (${esc(F[b.f].short)}, ${b.u.length} units)`).join(', ')}. They arrive part-way through the battle.</p>`:''}${a.land?`<p style="color:#9cc0d8">${landCover(a)==='guns'?`Landing from the boats under the guns of the squadron on ${esc(theL(a.land))}: the defenders are shaken.`:`Landing from the boats with no warships to cover it: the attack goes in at a disadvantage.`}</p>`:''}${brk?`<p class="mut">The siege has battered the walls (${Math.round(brk*100)}% damage).</p>`:''}
-   ${ambushNow?`<p style="color:#e9c98a"><b>Ambush!</b> ${iAtt?`Your men are hidden along the road and the enemy is strung out on the march. They are badly shaken before a shot is fired back.`:`Your column is caught strung out on the march. The men are shaken and there is no time to form up properly.`}</p>`:''}<p class="mut">Odds by the numbers: ${oddsTxt(powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul,iAtt)}.</p>`,
+   ${foes.some(entrenched)&&!fort?`<p style="color:#9cc0d8">${esc(foes.find(entrenched).n)} fights from its entrenchments.</p>`:''}${foes.some(forcedNow)?`<p style="color:#e9967f">${esc(foes.find(forcedNow).n)} is caught worn out by a forced march.</p>`:''}${ambushNow?`<p style="color:#e9c98a"><b>Ambush!</b> ${iAtt?`Your men are hidden along the road and the enemy is strung out on the march. They are badly shaken before a shot is fired back.`:`Your column is caught strung out on the march. The men are shaken and there is no time to form up properly.`}</p>`:''}<p class="mut">Odds by the numbers: ${oddsTxt(powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul,iAtt)}.</p>`,
    [['field','Fight it on the field','Command the battle yourself in 3D.'],['auto','Auto-resolve','Let your officers fight it out.'],
     ...(iAtt&&a.from&&a.from!==sid&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(b=>hostile(b.f,a.f))?[['withdraw','Call off the attack',`Pull back to ${SI[a.from].n} before the lines close. No battle, but the season's march is spent.`]]:[]),
     ...(!iAtt&&foes.some(b=>b.f===pl)&&!fort&&!ambushNow?[['fallback','Fall back',`Your army gives up ${s.n} and retreats to a neighbouring town; the rearguard loses some men.${gar.length?' The garrison stays to fight.':''}`]]:[])]);
   {const o1=powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),o2=(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul;ptLog('battle',{at:s.n,att:iAtt,choice,odds:(iAtt?o1/Math.max(1,o2):o2/Math.max(1,o1)).toFixed(2),fort:fort?1:0});lastHow=choice}
-  if(choice==='field'){await fieldBattle(a,foes,gar,sid,fort,atTown,iAtt,reA,reD);return}
+  if(choice==='field'){await fieldBattle(a,foes,gar,sid,fort,atTown,iAtt,reA,reD);await afterBattle();return}
   if(choice==='withdraw'){a.at=a.from;a.path=[];a.mp=0;say(`${a.n} calls off the attack on ${s.n} and falls back to ${SI[a.at].n}.`,a.f);panel();return}
   if(choice==='fallback'){for(const b of foes.filter(b=>b.f===pl)){for(const u of b.u)u.s*=1-rnd(.04,.1);retreat(b);if(st.armies.includes(b))say(`${b.n} falls back from ${s.n} to ${SI[b.at].n}.`,b.f)}
    foes=foes.filter(b=>b.f!==pl&&st.armies.includes(b)&&b.at===sid);if(!foes.length&&!gar.length){if(atTown&&hostile(a.f,st.own[sid]))capture(sid,a.f);panel();return}
@@ -320,12 +321,13 @@ async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defende
   if(theirs>mine*2.6&&Math.random()<.6){for(const b of foes){for(const u of b.u)u.s*=1-rnd(.03,.08);retreat(b)}if(window.AISTAT)AISTAT.fallback=(AISTAT.fallback||0)+1;
    if(hostile(foes[0].f,st.player)||foes[0].f===st.player)say(`${foes[0].n} falls back from ${s.n} rather than fight.`,foes[0].f);
    if(!gar.length){if(atTown&&hostile(a.f,st.own[sid]))capture(sid,a.f);return}return battle(a,[],sid,atTown)}}
- const w7=b=>b.u.map(u=>({t:u.t,s:u.s*.7,v:u.v}));res=autoResolve([...a.u,...reA.flatMap(w7)],[...defUnits.map(x=>x.u),...reD.flatMap(w7)],defMul,involved&&a.f!==pl,involved&&defF!==pl,genMul(a,'att'),foes[0]?genMul(foes[0],'def'):1);finishBattle(a,foes,gar,sid,res.aWin,res.aWin?res.lw:res.ll,res.aWin?res.ll:res.lw,atTown,reA,reD)}
+ const w7=b=>b.u.map(u=>({t:u.t,s:u.s*.7,v:u.v}));battleOdds=[powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul];res=autoResolve([...a.u,...reA.flatMap(w7)],[...defUnits.map(x=>x.u),...reD.flatMap(w7)],defMul,involved&&a.f!==pl,involved&&defF!==pl,genMul(a,'att'),foes[0]?genMul(foes[0],'def'):1);finishBattle(a,foes,gar,sid,res.aWin,res.aWin?res.lw:res.ll,res.aWin?res.ll:res.lw,atTown,reA,reD);await afterBattle()}
 function oddsTxt(pa,pd,iAtt){const r=iAtt?pa/pd:pd/pa;return r>1.8?'strongly in your favour':r>1.2?'in your favour':r>.85?'about even':r>.55?'against you':'heavily against you'}
 let fieldFin=false,lastHow=null;
 function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){const s=SI[sid];
  a.u=applyLoss(a.u,lossA);for(const b of foes)b.u=applyLoss(b.u,lossD);for(const b of reA)b.u=applyLoss(b.u,lossA*.6);for(const b of reD)b.u=applyLoss(b.u,lossD*.6);
  for(const x of[...reA,...reD])if(!x.u.length)st.armies=st.armies.filter(y=>y!==x);if(st.breach)delete st.breach[sid];
+ {const R=battleRating||rateAuto(aWin,lossA,lossD,...(battleOdds||[1,1]));battleRating=null;battleOdds=null;applyRating(R,aWin?[a,...reA]:foes,aWin?foes:[a],sid)}
  spoils(aWin?[a,...reA]:foes.length?foes:reD,aWin?[a,...reA]:[a],aWin?foes:[a],aWin);
  if(gar.length){const before=st.gar[sid];st.gar[sid]=Math.round(before*(1-lossD*rnd(.8,1.2)));if(aWin)st.gar[sid]=0}
  {const pl=st.player,mine=a.f===pl?'att':foes.some(b=>b.f===pl)||st.own[sid]===pl?'def':null;if(mine)ptLog('result',{at:s.n,att:mine==='att',win:(mine==='att')===aWin,how:fieldFin?'field':lastHow||'auto'});lastHow=null}
@@ -346,8 +348,8 @@ function fieldBattle(a,foes,gar,sid,fort,atTown,iAtt,reA=[],reD=[]){return new P
  const df=(foes[0]||{f:st.own[sid]}).f,[aS,dS]=sides(a.f,df),sc=genScenario(a,foes,gar,sid,fort,atTown,reA,reD),side=iAtt?aS:dS;
  setSideNames(a.f,df);pendingBattle={a,foes,gar,sid,atTown,map:sc._map,res,aSide:aS,reA,reD};
  root.hidden=true;window.GL.brief(sc,side,{mode:'cbat',diff:dif(),note:`Fought on the campaign map. The result carries back to your armies.`})})}
-function battleResult(w){/* called from the battle's end screen */
- const p=pendingBattle;if(!p)return;pendingBattle=null;const S=window.TH.S;
+function battleResult(w,R){/* called from the battle's end screen */
+ const p=pendingBattle;if(!p)return;battleRating=R&&R.k?R:null;pendingBattle=null;const S=window.TH.S;
  if(p.naval){const win=arguments[0]?(arguments[0]===p.aSide?p.A:p.B):null,out=[];
   for(const m of p.map){const u=S.units[m.i],sh=st.ships.find(x=>x.id===m.sid);if(!u||!sh)continue;
    if(u.gone&&!u.struck){sh.hp=0;out.push(`${sh.n} sinks`)}else if(u.struck){const taker=win&&win!==sh.f?win:null;if(taker){const old=sh.f;sh.f=taker;sh.hp=Math.max(.2,u.hull/u.hmax);sh.v=0;sh.prize=old;out.push(`${sh.n} is taken`)}else{sh.hp=0;out.push(`${sh.n} is lost`)}}
@@ -515,17 +517,17 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
  const reinf=(arr,side,Fp,u0,att,t0)=>{let k=0;const fac=arr[0]&&arr[0].f;for(const b of arr){const coats=F[b.f].coats||{};for(const u of b.u.slice(0,10-k)){const v=[-u0[1],u0[0]],off=((k%5)-2)*220,x=clamp(Fp[0]-u0[0]*300+v[0]*off,150,W-150),y=clamp(Fp[1]-u0[1]*300+v[1]*off,150,H-150);const[lx,ly]=landFix(x,y);
    units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
  reinf(reA,attS,[FA[0],H-120],UA,true,140);reinf(reD,defS,[FD[0],120],UD,false,170);
- {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all'])}
- if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all'])}
+ {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all',null,{vet:gen(a).rk||0}])}
+ if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all',null,{vet:gen(foes[0]).rk||0}])}
  const nm=hs?`${atTown?'':'Battle of '}${s.n}`:`${atTown?'':'Battle of '}${s.n}`,riv=(t.rn||[]).filter(n=>!(t.mid||[]).some(m=>m.n===n)).map(RIVN)[0]||(t.rn||[]).map(RIVN)[0];
  const sc={tech:{[attS]:batMods(a.f),[defS]:batMods(defF)},id:'camp_'+sid,name:nm,date:`${SEAS[st.season]} ${st.year}`,place:hs?hs.place:`${s.n}${LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?', on '+D.L[LAKE_OF[sid]].n:riv?', on the '+riv:''}${D.P[PROV_OF[sid]].n!==s.n?', '+D.P[PROV_OF[sid]].n+' district':''}`,
   blurb:`${a.n}'s ${F[a.f].short} army attacks ${foes[0]?foes[0].n+"'s "+F[defF].short+' army':'the '+F[defF].short+' garrison'}${atTown?' at '+s.n:''}.${hs?` The fighting is on the same ground as the ${hs.name.replace(/^The /,'')} battle of ${hs.date.slice(-4)}.`:''}`,hist:'A campaign battle. Its result carries back to the campaign map.',
-  win:null,attacker:attS,defendUntil:fort?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
+  win:null,attacker:attS,defendUntil:fort?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(foes.some(entrenched)&&!fort?3:0)+(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
   season:SEASK[st.season],light:'afternoon',snow:st.season===3,weather:st.season===3?'clear':R()<.2?'rain':'clear',hasWater:!!(t.w||(t.mid||[]).length||streams.length||hs),
   water,height,swamps,woods,walls,streams,fences,fields,roads,houses,labels,
   dig:yr>=1861?2:yr>=1855?1:0,
   sig:{[attS]:sigOf(a.f)?{[sigOf(a.f).t]:sigOf(a.f).b}:null,[defS]:sigOf(defF)?{[sigOf(defF).t]:sigOf(defF).b}:null},
-  quality:{[attS]:genMul(a,'att'),[defS]:foes[0]?genMul(foes[0],'def'):1},gmo:{[attS]:hasT(a,'beloved')?6:0,[defS]:(foes[0]&&hasT(foes[0],'beloved')?6:0)-(ambushNow?14:0)},
+  quality:{[attS]:genMul(a,'att'),[defS]:foes[0]?genMul(foes[0],'def'):1},gmo:{[attS]:hasT(a,'beloved')?6:0,[defS]:(foes[0]&&hasT(foes[0],'beloved')?6:0)-(ambushNow?14:0)-(foes.some(forcedNow)?8:0)},
   W,H,pontoons:{[attS]:has(a.f,'pontoons')?2:0,[defS]:has(defF,'pontoons')?1:0},zones:{[defS]:ZD,[attS]:ZA},units,_map:map,walls,gates:fortGates,ditch:fortDitch||[],wallK:fortKind,wallSide:fortPoly?defS:null,fortC:fortPoly?[AX,AY]:null,fortR,wallDmg:fortPoly?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(HOLD[s.k]||1)*.9):0)):0,
   landing:amphib?attS:null,ambush:indAmb?indAmb:undefined,ambushT:indAmb?240:0};
  return sc}
@@ -535,7 +537,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
 async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(await hotEnd())return;ptTick();busy=true;sel=null;preview=null;panel();
  const T=tf();markSig();const repLab=T>1?`The year ${st.year}`:`${SEAS[st.season]} ${st.year}`;repStart();
  for(const a of st.armies.filter(a=>a.f===st.player&&a.path&&a.path.length))await march(a);
- for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);aiAmbush();
+ for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);aiAmbush();await afterBattle();
  await navalBattles();
  upkeep(T);unrestTurn(T);growth(T);research(T);await nationsTurn(T);await politicsTurn(T);aiAgitators();
  if(T>1){st.year++;st.season=1}else{st.season=(st.season+1)%4;if(st.season===0)st.year++}st.turn++;
@@ -617,7 +619,7 @@ function genMul(a,role,units){/* how much the commander adds to (or takes from) 
 function newCommander(a,why){const f=a.f,names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n)),old=a.n;a.n=names.find(x=>!used.has(x))||(names[st.nid%names.length]+' '+['II','III','IV'][st.nid%3]);a.g=null;gen(a);a.g.tr=[];return old}
 function genAfterBattle(W,L,ctx){/* experience, promotion, reputation, and the risk every commander runs */
  const give=(a,won)=>{if(!a||!st.armies.includes(a))return;const g=gen(a);g.xp+=won?2+(ctx.odds<.9?1:0):1;
-  while(g.rk<3&&g.xp>=XPR[g.rk+1]){g.rk++;say(`${a.n} is promoted to ${rankN(a)}.`,a.f)}
+  while(g.rk<3&&g.xp>=XPR[g.rk+1]){g.rk++;say(`${a.n} is promoted to ${rankN(a)}.`,a.f);onPromote(a)}
   if(g.tr.length<3){let pick=null;const n=a.u.length||1;
    if(won&&Math.random()<.3){const opts=[ctx.att===a?'aggr':'steady'];if(a.u.filter(u=>['mil','can','war'].includes(u.t)).length/n>.5)opts.push('milit','milit');if(a.u.filter(u=>u.t==='art'||u.t==='gat').length>=2)opts.push('gunner');if(ctx.fort&&ctx.att===a)opts.push('engineer','engineer');if(a.u.filter(u=>['cav','drg','mi','war'].includes(u.t)).length/n>.4)opts.push('marcher');if(g.xp>=8)opts.push('beloved');pick=opts[Math.floor(Math.random()*opts.length)]}
    else if(!won&&Math.random()<.22)pick=g.tr.includes('aggr')?null:'cautious';
@@ -633,7 +635,7 @@ marches into that region or a neighbouring one by land may be caught on the marc
 Cavalry, scouts sent out that season and winter make it likelier the trap is found first. Moving the army ends the ambush. */
 let ambushNow=false;
 const canAmbush=a=>!!a&&a.u.length>0&&!hostile(a.f,st.own[a.at])&&!Object.values(st.siege).some(sg=>sg.by===a.id)&&!armyAt(a.at).some(b=>hostile(b.f,a.f));
-function setAmbush(a,on){if(on){if(!canAmbush(a))return false;a.amb=st.turn;a.path=[];a.mp=0;if(a.f===st.player)say(`${a.n} hides in the country round ${SI[a.at].n} to wait for the enemy.`,a.f)}
+function setAmbush(a,on){if(on){if(!canAmbush(a)||a.fm===st.turn)return false;delete a.ent;a.amb=st.turn;a.path=[];a.mp=0;if(a.f===st.player)say(`${a.n} hides in the country round ${SI[a.at].n} to wait for the enemy.`,a.f)}
  else{delete a.amb;if(a.f===st.player)say(`${a.n} comes out of hiding.`,a.f)}return true}
 function ambSeen(a){/* the player finds a hidden army only with troops on the spot or scouts close by */const s=SI[a.at];
  return st.armies.some(b=>b.f===st.player&&b.at===a.at)||(st.scouts||[]).some(e=>e.f===st.player&&e.until>=st.turn&&Math.hypot(e.x-s.x,e.y-s.y)<e.r*.5)}
@@ -650,7 +652,57 @@ async function springAmbush(a,sid){/* true if a was caught, which ends its march
 function aiAmbush(){/* computer generals sometimes wait in ambush for a stronger enemy close by */
  for(const b of st.armies){if(isHuman(b.f)||b.amb!=null||(b.path&&b.path.length)||!canAmbush(b))continue;
   const foes=st.armies.filter(x=>hostile(x.f,b.f)&&x.u.length&&ADJ[b.at].some(e=>e.to===x.at&&e.k!=='lake'));if(!foes.length)continue;
-  const r=Math.max(...foes.map(powerA))/Math.max(1,powerA(b));if(r<.8||r>2.6)continue;if(Math.random()<(F[b.f].troops==='ind'?.4:.22))b.amb=st.turn}}
+  const r=Math.max(...foes.map(powerA))/Math.max(1,powerA(b));if(r<.8||r>2.6)continue;if(Math.random()<(F[b.f].troops==='ind'?.4:.22))b.amb=st.turn;else if(r>=1.3&&F[b.f].troops!=='ind'&&Math.random()<.2)b.ent=st.turn}}
+/* ---------------- command on the campaign map: stances, how a battle went, prisoners, and choosing a general's name ----------------
+Forced march: half again as far this season, but the army cannot attack, and if it is caught it fights tired.
+Entrench: the army digs in where it stands. From the next season it defends much more strongly, until it moves.
+Each battle is rated decisive, close, pyrrhic or heroic. Decisive and heroic wins teach the general more; pyrrhic ones
+tire the winner's people; crushing defeats tire the loser's. After a big win the player decides what to do with the prisoners.
+When one of the player's generals is promoted, the player chooses one of two traits for him. */
+const forcedNow=a=>a&&a.fm===st.turn;
+const entrenched=a=>a&&a.ent!=null&&a.ent<st.turn;
+function setForced(a,on){if(on){if(a.fm===st.turn||a.ent!=null)return false;a.fm=st.turn;a.mp+=mpOf(a)*.5;delete a.amb;if(a.f===st.player)say(`${a.n} will force the march this season: half again as far, but in no state to attack.`,a.f)}
+ else if(a.fm===st.turn){delete a.fm;a.mp=Math.max(0,a.mp-mpOf(a)*.5)}return true}
+function setEntrench(a,on){if(on){if(hostile(a.f,st.own[a.at])||a.fm===st.turn)return false;a.ent=st.turn;a.path=[];a.mp=0;delete a.amb;if(a.f===st.player)say(`${a.n} starts to dig in at ${SI[a.at].n}. The works will be ready next season.`,a.f)}
+ else{delete a.ent;if(a.f===st.player)say(`${a.n} leaves its works.`,a.f)}return true}
+/* how a battle went, judged from the winner's side */
+const RATE={heroic:{w:'Heroic victory',l:'humiliating defeat'},decisive:{w:'Decisive victory',l:'crushing defeat'},close:{w:'Close victory',l:'close defeat'},pyrrhic:{w:'Pyrrhic victory',l:'valiant defeat'}};
+let battleRating=null,battleOdds=null,postQ=[];
+function rateAuto(aWin,lossA,lossD,pA,pD){const lw=aWin?lossA:lossD,ll=aWin?lossD:lossA,odds=aWin?pA/Math.max(1,pD):pD/Math.max(1,pA);
+ return{k:odds<.7&&ll>.25?'heroic':lw>=.45||lw>=ll*.9?'pyrrhic':ll>=.5||ll>=lw*3?'decisive':'close',lw,ll,odds}}
+function applyRating(R,W,L,sid){if(!R||!R.k||R.k==='draw')return;const w0=W.find(b=>st.armies.includes(b)),l0=L[0];
+ if(w0&&(R.k==='decisive'||R.k==='heroic')){const g=gen(w0);g.xp+=R.k==='heroic'?2:1}
+ st.ww=st.ww||{};if(R.k==='pyrrhic'&&w0)st.ww[w0.f]=clamp((st.ww[w0.f]||0)+6,0,100);if((R.k==='decisive'||R.k==='heroic')&&l0&&l0.f)st.ww[l0.f]=clamp((st.ww[l0.f]||0)+4,0,100);
+ const pl=st.player,mine=W.some(b=>b.f===pl)?'w':L.some(b=>b&&b.f===pl)?'l':null;
+ if(mine)say(`${mine==='w'?RATE[R.k].w:RATE[R.k].l[0].toUpperCase()+RATE[R.k].l.slice(1)} at ${SI[sid].n}.`,pl);
+ /* prisoners: only the player decides; a share of the loser's dead and missing were taken */
+ if(mine==='w'&&!window.CAMP_AUTO&&l0&&l0.f){const left=L.reduce((t,b)=>t+(st.armies.includes(b)?menA(b):0),0),ll=clamp(R.ll||0,0,.95),lost=ll>0?left*ll/(1-ll):0,pf=R.prisF!=null&&R.prisF>0?R.prisF:R.k==='heroic'||R.k==='decisive'?.35:R.k==='close'?.15:.1;
+  const n=Math.round(lost*pf/10)*10;if(n>=150)postQ.push({k:'pris',n,from:l0.f,sid})}}
+function traitOpts(a){const g=gen(a),n=a.u.length||1,pool=['steady','aggr','beloved','forager','marcher'];
+ if(a.u.filter(u=>['mil','can','war'].includes(u.t)).length/n>.3)pool.push('milit');if(a.u.some(u=>u.t==='art'||u.t==='gat'))pool.push('gunner');pool.push('engineer');if(F[a.f].troops==='ind'||a.u.some(u=>['cav','war','mi'].includes(u.t)))pool.push('raider');
+ const ok=t=>!g.tr.includes(t)&&!(t==='aggr'&&g.tr.includes('cautious'))&&!(t==='cautious'&&g.tr.includes('aggr'));const c=[...new Set(pool)].filter(ok);
+ for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,2)}
+function onPromote(a){/* the player chooses; the computer's generals take one of the two at random */const g=gen(a);if(g.tr.length>=3)return;const o=traitOpts(a);if(!o.length)return;
+ if(isHuman(a.f)&&!window.CAMP_AUTO)postQ.push({k:'trait',id:a.id,o});else{g.tr.push(o[Math.floor(Math.random()*o.length)])}}
+async function afterBattle(){while(postQ.length){const q=postQ.shift();
+ if(q.k==='trait'){const a=st.armies.find(x=>x.id===q.id);if(!a)continue;const g=gen(a);if(g.tr.length>=3)continue;
+  const k=await ask(`${a.n} is promoted`,`<p>${esc(a.n)} is now ${esc(rankN(a))}. What kind of commander is he becoming?</p>`,q.o.map(t=>[t,TRAITS[t].n,TRAITS[t].d]));
+  if(TRAITS[k]&&!g.tr.includes(k)){g.tr.push(k);say(`${a.n} earns a name: ${TRAITS[k].n.toLowerCase()}.`,a.f)}}
+ else if(q.k==='pris'){const pl=st.player,o=q.from;if(!F[o])continue;
+  const k=await ask('Prisoners',`<p>About ${q.n} ${esc(F[o].short)} soldiers laid down their arms at ${esc(SI[q.sid].n)}. What is to be done with them?</p>`,
+   [['parole','Parole them','They give their word not to fight again until exchanged, and go home. The enemy thinks better of you.'],
+    ['exchange','Exchange them',`Trade them for your own men held by the enemy: about ${Math.round(q.n*.6)} of yours come back to the ranks, and as many of theirs.`],
+    ['camps','Send them to the camps',`Feeding and guarding them costs ${Math.round(q.n/10)} gold now and more for two years, but the enemy loses them for good.`]]);
+  if(k==='parole'){if(st.grudge&&st.grudge[o]&&st.grudge[o][pl])st.grudge[o][pl]=Math.max(0,st.grudge[o][pl]-1);say(`The prisoners from ${SI[q.sid].n} are paroled and go home.`,pl)}
+  else if(k==='exchange'){const m=Math.round(q.n*.6);st.fac[pl].mp=(st.fac[pl].mp||0)+m;if(st.fac[o])st.fac[o].mp=(st.fac[o].mp||0)+m;say(`Prisoners exchanged: ${m} of your men come back to the ranks.`,pl)}
+  else{st.fac[pl].gold-=Math.round(q.n/10);addPay(pl,null,Math.max(5,Math.round(q.n/120)),2,'Prison camps');if(st.fac[o])st.fac[o].mp=Math.max(0,(st.fac[o].mp||0)-q.n);addGrudge(o,pl,1);say(`The prisoners from ${SI[q.sid].n} are marched off to the camps.`,pl)}}}}
+/* the towns the selected army can reach this season */
+let rangeC=null;
+function marchRange(a){const key=`${a.id}|${a.at}|${Math.round(a.mp)}|${st.turn}|${a.fm===st.turn?1:0}`;if(rangeC&&rangeC.key===key)return rangeC.r;
+ const P=paths(a),r=[];if(a.mp>0)for(const id in P.dist){if(id===a.at||P.dist[id]>a.mp+1)continue;r.push(id)}rangeC={key,r};return r}
+function drawRange(k){if(!sel||sel.f!==st.player||busy||!(sel.mp>0)||sel.ent!=null)return;
+ for(const id of marchRange(sel)){if(fogSt(id)==='u')continue;const p=POS[id],foe=hostile(sel.f,st.own[id])||armyAt(id).some(b=>hostile(b.f,sel.f)&&armyShown(b));
+  cx.beginPath();cx.arc(p[0],p[1],20*k,0,Math.PI*2);cx.fillStyle=foe?'rgba(224,110,80,.16)':'rgba(242,201,76,.14)';cx.fill();cx.lineWidth=1.6/cam.z;cx.strokeStyle=foe?'rgba(224,110,80,.7)':'rgba(242,201,76,.6)';cx.stroke()}}
 
 /* ---------- unrest: a captured town does not love its new masters ---------- */
 const homeOf=sid=>(st.home&&st.home[sid])||st.own[sid];
@@ -1668,11 +1720,12 @@ function panel(){need=true;if(!root||!st)return;if(tutOn()&&!tutCard)tutStart();
   <div style="margin-top:8px">${a.u.map(u=>`<div class="grow"><span title="${u.h&&u.h.length?'Battle honours: '+esc(u.h.join(', ')):'No battle honours yet'}${u.sig?' · signature troops':''}">${esc(u.n)}${u.v?` <span style="color:#e9c98a">${'★'.repeat(u.v)}</span>`:''}${u.h&&u.h.length?` <span class="mut" style="font-size:11px">⚑${u.h.length}</span>`:''}</span><span class="mut" style="text-align:right">${Math.round(MEN(u.t)*u.s)}</span><span class="gbar"><i style="width:${Math.round(u.s*100)}%;background:${u.s>.7?'#6fae5a':u.s>.4?'#d1a52c':'#c0583f'}"></i></span></div>`).join('')}</div>
   <div class="mut" style="display:flex;justify-content:space-between;margin-top:4px"><span>${menA(a)} men</span><span>${mine?`March left: ${Math.max(0,Math.round(a.mp))} of ${Math.round(mpOf(a))} miles`:''}</span></div>
   ${(()=>{const sp=supplyOf(a),r=attrition(a,sp,1);return`<p style="margin-top:8px;color:${sp.k==='cut'?'#e08a6a':r?'#d9b56a':'#9cc48a'}">${supTxt(sp)}${r?` · loses about ${Math.round(r*100)}% a season${st.season===3?' in winter':''}`:''}</p>`})()}
+  ${a.fm===st.turn?`<p style="margin-top:8px;color:#e9c98a">Forcing the march this season: half again as far, but it will not attack, and it fights tired if caught.</p>`:''}${a.ent!=null?`<p style="margin-top:8px;color:#9cc0d8">${a.ent<st.turn?`Entrenched at ${esc(SI[a.at].n)}: much stronger in defence until it moves.`:`Digging in at ${esc(SI[a.at].n)}. The works will be ready next season.`}</p>`:''}
   ${a.amb!=null?`<p style="margin-top:8px;color:#e9c98a">Lying in ambush near ${esc(SI[a.at].n)}. Hidden from the enemy. The next enemy army to march into this region or a neighbouring one by land may be caught on the march. Marching ends the ambush.</p>`:''}
   ${sg?`<p class="mut" style="margin-top:8px">Besieging ${esc(SI[sg[0]].n)}: season ${sg[1].t+1} of ${HOLD[SI[sg[0]].k]}.</p>`:''}
   ${mine?`<p class="mut" style="margin-top:8px">${a.path&&a.path.length?`Marching on to ${esc(SI[a.path[a.path.length-1].to].n)}.${(()=>{const s=a.path.find(x=>x.lake&&crossRisk(x.lake,a.f)>0);return s?` <b style="color:#e9c98a">Enemy warships on ${esc(theL(s.lake))}: about ${Math.round(crossRisk(s.lake,a.f)*100)}% chance the transports are caught.</b>`:''})()}`:`Click a settlement to march there. Trails and portages are slower.${waterInfo(a)?' '+waterInfo(a):''}`}</p>
-  <div class="grid2">${sg?'<button class="ab" data-x="storm">Storm the walls</button><button class="ab" data-x="lift">Lift the siege</button>':''}<button class="ab" data-x="stop" ${a.path&&a.path.length?'':'disabled'}>Cancel march</button><button class="ab" data-x="town">Recruit here</button><button class="ab" data-x="amb" ${a.amb!=null||canAmbush(a)?'':'disabled'} title="Hide here and fall on the next enemy army that marches into this region or a neighbouring one">${a.amb!=null?'Leave the ambush':'Lie in ambush'}</button><button class="ab" data-x="scout" ${a.scT===st.turn||st.fac[a.f].gold<SCOUT_C?'disabled':''} title="See twice as far until next turn">${a.scT===st.turn?'Scouts are out':`Send out scouts (${SCOUT_C} gold)`}</button></div>`:''}`;
-  L.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;if(x==='stop')a.path=[];else if(x==='amb')setAmbush(a,a.amb==null);else if(x==='scout')sendScouts(a);else if(x==='town'){selS=a.at;sel=null}else if(x==='lift'){delete st.siege[sg[0]];dirtyOver=true;say(`${a.n} lifts the siege of ${SI[sg[0]].n}.`,a.f)}
+  <div class="grid2">${sg?'<button class="ab" data-x="storm">Storm the walls</button><button class="ab" data-x="lift">Lift the siege</button>':''}<button class="ab" data-x="stop" ${a.path&&a.path.length?'':'disabled'}>Cancel march</button><button class="ab" data-x="town">Recruit here</button><button class="ab" data-x="fm" ${a.fm===st.turn||(a.ent==null&&a.mp>0)?'':'disabled'} title="Half again as far this season, but the army cannot attack and fights tired if caught">${a.fm===st.turn?'Normal march':'Forced march'}</button><button class="ab" data-x="ent" ${a.ent!=null||!hostile(a.f,st.own[a.at])&&a.fm!==st.turn?'':'disabled'} title="Dig in here: much stronger in defence from next season, until the army moves">${a.ent!=null?'Leave the works':'Entrench'}</button><button class="ab" data-x="amb" ${a.amb!=null||canAmbush(a)?'':'disabled'} title="Hide here and fall on the next enemy army that marches into this region or a neighbouring one">${a.amb!=null?'Leave the ambush':'Lie in ambush'}</button><button class="ab" data-x="scout" ${a.scT===st.turn||st.fac[a.f].gold<SCOUT_C?'disabled':''} title="See twice as far until next turn">${a.scT===st.turn?'Scouts are out':`Send out scouts (${SCOUT_C} gold)`}</button></div>`:''}`;
+  L.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;if(x==='stop')a.path=[];else if(x==='amb')setAmbush(a,a.amb==null);else if(x==='fm')setForced(a,a.fm!==st.turn);else if(x==='ent')setEntrench(a,a.ent==null);else if(x==='scout')sendScouts(a);else if(x==='town'){selS=a.at;sel=null}else if(x==='lift'){delete st.siege[sg[0]];dirtyOver=true;say(`${a.n} lifts the siege of ${SI[sg[0]].n}.`,a.f)}
    else if(x==='storm'){busy=true;st.breach=st.breach||{};st.breach[sg[0]]=Math.min(.9,sg[1].t/(HOLD[SI[sg[0]].k]||1)*.9);delete st.siege[sg[0]];await battle(a,armyAt(sg[0]).filter(b=>hostile(a.f,b.f)),sg[0],true);busy=false}panel();save()})}
  else if(selS&&fogSt(selS)!=='v'&&!(st.own[selS]===st.player)){const fs=fogSt(selS),m=(st.fog&&st.fog.mem[selS])||{};L.hidden=false;L.innerHTML=fs==='u'?`<h2>Unexplored country</h2><p class="mut">No one in your service has seen this land. March an army near it to find out who holds it.</p>`:`<h2>${esc(m.n||SI[selS].n)}</h2><div class="mut">${esc(KN[m.k||SI[selS].k])}${m.o?' · '+esc(F[m.o].name):''}</div><p class="mut" style="margin-top:8px">Last seen in ${m.y||st.year}. Nothing is known of it since: its garrison, buildings and any armies there are out of sight. Bring an army within reach to see it again.</p>${spyHTML(selS,st.player)}`;wireSpy(L,st.player,selS)}
  else if(selS){const s=SI[selS],o=st.own[selS],mine=o===st.player,pv=D.P[PROV_OF[selS]],lakes=(LAKE_OF[selS]||[]),pl=st.player;
@@ -1803,6 +1856,42 @@ function tutDraw(){/* a pulsing ring on the map target */const s=tutStep();if(!s
  const k=ks(),ph=(performance.now()%1200)/1200,r=(22+10*Math.sin(ph*Math.PI*2))*k;cx.save();cx.lineWidth=4*k;cx.strokeStyle=`rgba(242,201,76,${.55+.4*Math.sin(ph*Math.PI*2)})`;cx.beginPath();cx.arc(p[0],p[1],r,0,Math.PI*2);cx.stroke();cx.lineWidth=2*k;cx.strokeStyle='rgba(29,26,22,.8)';cx.beginPath();cx.arc(p[0],p[1],r+3*k,0,Math.PI*2);cx.stroke();cx.restore()}
 function tutHold(a){/* during the truce, enemy armies stop short of anything of the player's */if(!tutTruce()||a.f===st.player||!hostile(a.f,st.player)||!a.path)return;
  const i=a.path.findIndex(s=>st.own[s.to]===st.player||armyAt(s.to).some(b=>b.f===st.player)||(st.siege[s.to]&&st.armies.some(b=>b.id===st.siege[s.to].by&&b.f===st.player)));if(i>=0)a.path=a.path.slice(0,i)}
+/* ---------------- custom battles: pick an era, two armies on a budget, and a battlefield from the map ----------------
+Built on the campaign's own battle generator. The campaign in memory is set aside while the field is laid out and put
+back afterwards, so a custom battle never touches a saved campaign. */
+const CERA={
+ '1813':{n:'The War of 1812',sk:'1812',year:1813,season:1,f:['gb','lc','conf','us','ny','oh','ky'],sites:['ftgeorge','york','detroit','frenchtown','moraviantown','chateauguay','prescott','buffalo','kingston','burlingtonvt','montreal']},
+ '1838':{n:'The rebellions of 1837 and 1838',sk:'1837',year:1838,season:3,f:['gb','lc','pat','us','ny'],sites:['sorel','chambly','chateauguay','montreal','prescott','york','delaware','kingston','burlington']},
+ '1862':{n:'The Civil War',sk:'1861',year:1862,season:1,f:['us','ny','pa','oh','csa','gb'],sites:['richmond','petersburg','harrisburg','nashville','baltimore','washington','pittsburgh','cincinnati','wheeling','staunton']},
+ '1866':{n:'The Fenian raids',sk:'1866',year:1866,season:1,f:['fen','gb','lc','us'],sites:['ftgeorge','buffalo','burlingtonvt','oxford','montreal','stjohns','prescott','burlington']}};
+let customLast=null;
+function withTemp(sk,fn){const keep=st,keepPB=pendingBattle;try{newGame('gb',sk);return fn()}finally{st=keep;pendingBattle=keepPB}}
+function customUnits(f){/* what this nation could field in this era, with its cost */const tr=F[f].troops,tk=st.fac[f]?st.fac[f].tech:[],techs=new Set(tr==='ind'?(st.fac.conf||{tech:[]}).tech.concat(tk):tk);
+ return Object.entries(U).filter(([t,u])=>u.troops.includes(tr)&&(!u.tech||techs.has(u.tech))&&(!(tr==='ind'&&u.tech_ind)||techs.has(u.tech_ind))).map(([t,u])=>({t,n:u.n,c:u.c}))}
+function customInfo(era){const E=CERA[era];if(!E)return null;return withTemp(E.sk,()=>({n:E.n,year:E.year,
+ f:E.f.filter(f=>F[f]).map(f=>({id:f,n:(st.fn[f]&&st.fn[f].name)||F[f].name,col:F[f].col,units:customUnits(f)})),
+ sites:E.sites.filter(id=>SI[id]).map(id=>({id,n:SI[id].n,k:SI[id].k}))}))}
+function customFill(era,f,budget){/* a sensible army for the money: mostly foot, some guns, a little horse, the rest light troops */return withTemp(CERA[era].sk,()=>{const us=customUnits(f),by=t=>us.find(u=>u.t===t),out=[];let left=budget;
+ const main=['line','reg','war'].map(by).find(Boolean)||us[0],cheap=['can','mil','war'].map(by).find(Boolean),light=['lt','rif','shp','zou'].map(by).filter(Boolean),gun=by('art'),horse=['cav','drg','mi'].map(by).find(Boolean);
+ const want=[main,main,gun,light[0],main,horse,cheap,light[1]||main,gun,main,cheap,light[0]].filter(Boolean);
+ for(const u of want){if(out.length>=12)break;if(u.c<=left){out.push(u.t);left-=u.c}}
+ while(out.length<12&&cheap&&cheap.c<=left){out.push(cheap.t);left-=cheap.c}return out})}
+const ORD=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+function customBattle(cfg){/* cfg: {era, site, a, b, ua, ub, role:'att'|'def'|'town', vet, diff} */const E=CERA[cfg.era];if(!E)return false;customLast=cfg;
+ let sc,side;const keep=st,keepPB=pendingBattle;
+ try{newGame(cfg.a==='gb'?'us':'gb',E.sk);st.year=E.year;st.season=E.season;st.mode='war';
+  for(const f of[cfg.a,cfg.b]){if(st.dead.includes(f))revive(f);if(F[f].troops==='ind'&&st.fac.conf)st.fac[f].tech=[...new Set([...(st.fac[f].tech||[]),...st.fac.conf.tech])]}
+  const pool=E.sites.filter(id=>SI[id]),site=cfg.site&&SI[cfg.site]?cfg.site:pool[Math.floor(Math.random()*pool.length)];
+  const mk=(f,list)=>{const cnt={};return{id:st.nid++,f,n:(GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Colonel'])[Math.floor(Math.random()*3)],title:'',at:site,from:site,mp:0,path:[],
+   u:list.map(t=>{cnt[t]=(cnt[t]||0)+1;return{t,n:`${ORD(cnt[t])} ${U[t].n}`,s:1,v:cfg.vet||0}})}};
+  const A=mk(cfg.a,cfg.ua),B=mk(cfg.b,cfg.ub);if(B.n===A.n)B.n=(GENS[cfg.b]||['Colonel'])[3]||'Colonel';
+  const iAtt=cfg.role==='att',att=iAtt?A:B,def=iAtt?B:A,atTown=cfg.role==='town';
+  st.own[site]=def.f;
+  sc=genScenario(att,[def],[],site,null,atTown,[],[]);const[aS,dS]=sides(att.f,def.f);side=iAtt?aS:dS;setSideNames(att.f,def.f);
+  sc.name=`${SI[site].n}`;sc.date=`${SEAS[E.season]} ${E.year}`;sc.place=`${E.n}: a custom battle`;sc.hist='A custom battle. Nothing carries back to a campaign.';
+  sc.blurb=`${A.n} commands the ${F[cfg.a].name}; ${B.n} the ${F[cfg.b].name}. ${iAtt?'You attack.':atTown?'You hold the town.':'You hold the field.'}`}
+ finally{st=keep;pendingBattle=keepPB}
+ if(root)root.hidden=true;window.GL.brief(sc,side,{mode:'custom',diff:cfg.diff!=null?cfg.diff:1});return true}
 /* ---------------- two players at one computer ----------------
 Each player gives orders in turn; between them a cover hides the map until the next player is ready. When the last player
 ends the turn, the world moves: every computer nation acts, battles are fought, and the first player takes over again.
@@ -1936,6 +2025,7 @@ function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)retur
  if(baseImg.complete)cx.drawImage(baseImg,0,0,D.W,D.H);if(overCv.width)cx.drawImage(overCv,0,0,D.W,D.H);drawSeason();drawRegionNames();fogUpdate();if(dirtyFog)buildFog();if(fogCv&&fogCv.width&&fogOn())cx.drawImage(fogCv,0,0,D.W,D.H);
  const k=spr();
  drawWorks();{/* railways: lines laid by hand between friendly towns */cx.lineCap='butt';for(const i in st.rail||{}){const r=D.R[i];if(!railOn({r:+i}))continue;if(fogSt(r.a)==='u'&&fogSt(r.b)==='u')continue;cx.strokeStyle='#2a2420';cx.lineWidth=3.2/cam.z;cx.beginPath();r.p.forEach((p,j)=>j?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();cx.strokeStyle='#e8dcc0';cx.lineWidth=1.2/cam.z;cx.setLineDash([3/cam.z,3/cam.z]);cx.stroke();cx.setLineDash([])}}
+ drawRange(k);
  /* path preview */
  if(preview&&sel&&preview.steps&&preview.steps.length){cx.lineWidth=5/cam.z;cx.setLineDash([2/cam.z,9/cam.z]);cx.lineCap='round';let left=sel.mp,turn=0,n=sel.at;
   for(const s of preview.steps){left-=s.c;if(left<0){turn++;left+=mpOf(sel)}const pts=s.r!=null?(D.R[s.r].a===n?D.R[s.r].p:D.R[s.r].p.slice().reverse()):[[SI[n].x,SI[n].y],[SI[s.to].x,SI[s.to].y]];
@@ -2055,4 +2145,4 @@ function openSaves(){openFor(()=>{st=null;showSaves(true)})}
 function slotCount(){let n=0;for(let i=1;i<=NSLOT;i++)if(slotInfo(i))n++;return n}
 function startTutorial(){openFor(()=>{st=null;newGame('gb','1812');st.diff=0;tutSetup();save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;focusStart();sel=null;panel()})}
 function savedInfo(){const sv=load();if(!sv||!F[sv.player]||sv.done&&!sv.done.ack)return null;const nm=(sv.fn&&sv.fn[sv.player]&&sv.fn[sv.player].name)||F[sv.player].name0;return{name:nm,when:sv.mode==='war'?`${SEAS[sv.season].toLowerCase()} ${sv.year}`:String(sv.year),turn:sv.turn,two:!!(sv.hot&&sv.hot.length>1)}}
-return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
+return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
