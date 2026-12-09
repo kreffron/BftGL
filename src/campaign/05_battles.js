@@ -29,7 +29,7 @@ function retreat(b,avoidFrom){const opts=ADJ[b.at].map(e=>e.to).filter(n=>!armyA
  opts.sort((x,y)=>(allied(st.own[y],b.f)?1:0)-(allied(st.own[x],b.f)?1:0));
  if(!opts.length){say(`${b.n}'s army is cut off and surrenders.`,b.f);st.armies=st.armies.filter(x=>x!==b);if(sel===b)sel=null;return}
  b.from=b.at;b.at=opts[0];b.path=[];b.mp=0}
-function autoResolve(A,B,defMul,aAI,bAI,gA=1,gB=1){const k=[.9,1,1.1][dif()],pa=A.reduce((t,u)=>t+powerU(u),0)*gA*rnd(.8,1.2)*(aAI?k:1),pb=B.reduce((t,u)=>t+powerU(u),0)*gB*defMul*rnd(.8,1.2)*(bAI?k:1);
+function autoResolve(A,B,defMul,aAI,bAI,gA=1,gB=1){const k=[.9,1,1.1][dif()],pa=A.reduce((t,u)=>t+powerU(u),0)*gA*rnd(.76,1.24)*(aAI?k:1),pb=B.reduce((t,u)=>t+powerU(u),0)*gB*defMul*rnd(.76,1.24)*(bAI?k:1);
  const aWin=pa>=pb,r=Math.min(pa,pb)/Math.max(pa,pb,.01);return{aWin,lw:clamp(.12+.3*r,.1,.45),ll:clamp(.5+.25*r,.42,.8)}}
 function applyLoss(units,frac){for(const u of units)u.s=Math.max(0,u.s*(1-frac*rnd(.6,1.3)));return units.filter(u=>u.s>.12)}
 async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defenders = enemy armies here + garrison if the settlement is theirs */

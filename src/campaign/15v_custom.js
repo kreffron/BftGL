@@ -20,11 +20,12 @@ function customInfo(era){const E=CERA[era];if(!E)return null;return withTemp(E.s
  f:E.f.filter(f=>F[f]).map(f=>({id:f,n:(st.fn[f]&&st.fn[f].name)||F[f].name,col:F[f].col,units:customUnits(f)})),
  sites:E.sites.filter(id=>SI[id]).map(id=>({id,n:SI[id].n,k:SI[id].k}))}),E.year)}
 function customFill(era,f,budget){/* a sensible army for the money: mostly foot, some guns, a little horse, the rest light troops, with a few of the nation's best */return withTemp(CERA[era].sk,()=>{const us=customUnits(f),by=t=>us.find(u=>u.t===t),pick=a=>{const c=a.map(by).filter(Boolean);return c.length?c[Math.floor(Math.random()*c.length)]:null},out=[];let left=budget;
- const main=['line','reg','hg','war'].map(by).find(Boolean)||us[0],elite=pick(['gre','uct','zou','chf','hg','nwmp']),cheap=['can','mil','war'].map(by).find(Boolean),light=['ash','lt','rif','shp','rw','qor','sco'].map(by).filter(Boolean),gun=pick(['art','hart'])||pick(['rkt','how']),gun2=pick(['art','rkt','how','gat']),horse=pick(['cav','drg','rep','mi','mr','met','nwmp']);
- const want=[main,main,gun,light[0],elite||main,horse,cheap,light[1]||main,gun2||gun,main,cheap,light[0]].filter(Boolean);
+ const main=['line','reg','hg','war'].map(by).find(Boolean)||us[0],elite=pick(['gre','uct','zou','chf','hg','nwmp']),cheap=['can','mil','war'].map(by).find(Boolean),light=['ash','qor','shp','rif','lt','rw','sco'].map(by).filter(Boolean),gun=pick(['art','hart'])||pick(['rkt','how']),gun2=pick(['art','rkt','how','gat']),horse=pick(['cav','drg','rep','mi','mr','met','nwmp']);
+ const sg_=sigOf(f),sgU=sg_&&by(sg_.t)&&!KGUN[sg_.t]?by(sg_.t):null;/* a nation fields plenty of its signature troops */
+ const want=[main,main,gun,sgU||light[0],elite||main,horse,sgU||cheap,light[1]||main,gun2||gun,sgU||main,cheap,light[0]].filter(Boolean);
  for(const u of want){if(out.length>=14)break;if(u.c<=left){out.push(u.t);left-=u.c}}
  while(out.length<14&&cheap&&cheap.c<=left){out.push(cheap.t);left-=cheap.c}
- for(let k=0;k<out.length&&left>0;k++){const cur=by(out[k]);const up=[elite,main,light[0]].filter(x=>x&&x.c>cur.c&&x.c-cur.c<=left).sort((a,b)=>b.c-a.c)[0];if(cur===cheap&&up){out[k]=up.t;left-=up.c-cur.c}}return out},CERA[era].year)}
+ for(let k=0;k<out.length&&left>0;k++){const cur=by(out[k]);const up=[elite,main,light[0]].filter(x=>x&&x.c>cur.c&&x.c-cur.c<=left).sort((a,b)=>b.c-a.c)[0];if(cur===cheap&&up&&cur!==sgU){out[k]=up.t;left-=up.c-cur.c}}return out},CERA[era].year)}
 const ORD=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 function customBattle(cfg){/* cfg: {era, site, a, b, ua, ub, role:'att'|'def'|'town', vet, diff} */const E=CERA[cfg.era];if(!E)return false;customLast=cfg;
  let sc,side;const keep=st,keepPB=pendingBattle;

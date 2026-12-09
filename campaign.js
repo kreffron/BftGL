@@ -22,12 +22,12 @@ Object.assign(U,{
  eng:{n:'Engineers',c:80,up:10,p:5,need:2,troops:['gb','us'],tech:'pontoons',nf:['pat','fen']},
  rep:{n:'Repeating cavalry',c:170,up:20,p:11,need:3,troops:['us'],tech:'mountedinf',nf:['csa','fen']},
  hg:{n:'Home Guard',c:90,up:12,p:9.5,need:2,troops:['ind'],tech:'homeguard'},
- ash:{n:'Anishinaabe Sharpshooters',c:120,up:14,p:9.5,need:3,troops:['ind'],tech:'sharpind',only:['ojibwe','odawa','pota','miss']},
+ ash:{n:'Anishinaabe Sharpshooters',c:120,up:14,p:9.5,need:2,troops:['ind'],tech:'sharpind',only:['ojibwe','odawa','pota','miss']},
  mr:{n:'Mounted rifles',c:130,up:15,p:10,need:2,troops:['ind'],tech:'mountedrifles'},
- met:{n:'Métis buffalo hunters',c:140,up:16,p:10.5,need:3,troops:['ind'],tech:'mountedrifles',only:['ojibwe','odawa','pota','miss'],from:1869},
+ met:{n:'Métis buffalo hunters',c:140,up:16,p:10.5,need:2,troops:['ind'],tech:'mountedrifles',only:['ojibwe','odawa','pota','miss'],from:1869},
  cno:{n:'Canoe brigade',c:45,up:5,p:5.5,need:1,troops:['ind'],only:['odawa','ojibwe','miss','pota','wyandot','six','conf','three']},
  qor:{n:'Volunteer rifles',c:90,up:11,p:9,need:2,troops:['gb'],tech:'minie',only:['gb','lc','mar'],from:1855},
- nwmp:{n:'Mounted Police',c:150,up:18,p:10,need:3,troops:['gb'],only:['gb'],from:1873},
+ nwmp:{n:'Mounted Police',c:150,up:18,p:10,need:2,troops:['gb'],only:['gb'],from:1873},
  uct:{n:'U.S. Colored Troops',c:100,up:14,p:11,need:2,troops:['us'],tech:'conscription',nf:['csa','fen'],from:1863}});
 for(const[t,nf]of[['line',['pat']],['drg',['pat','fen']],['art',['pat','fen']],['zou',['pat']],['gat',['pat','fen']],['cav',['fen']]])U[t].nf=[...new Set([...(U[t].nf||[]),...nf])];
 const KGUN={art:1,gat:1,rkt:1,hart:1,how:1},KMIL={mil:1,can:1,war:1,sco:1,rw:1,chf:1,cno:1},KHORSE={cav:1,drg:1,rep:1,mr:1,met:1,nwmp:1},KLIGHT={lt:1,rif:1,shp:1,mi:1,war:1,sco:1,rw:1,chf:1,ash:1,cno:1,qor:1},KLINE={line:1,reg:1,can:1,mil:1,zou:1,gre:1,uct:1,eng:1,hg:1};
@@ -93,7 +93,9 @@ function save(){try{localStorage.setItem('gl1812_grand',JSON.stringify(st));save
 function load(){try{const s=JSON.parse(localStorage.getItem('gl1812_grand')||'null');return s&&s.v===3?s:null}catch(e){return null}}
 function say(t,f){need=true;if(!st)return;if(repBuf)repBuf.push({t,f});st.log.unshift({t,f,turn:st.turn});st.log.length=Math.min(st.log.length,60);toast.push({t,f,l:5})}
 const armyAt=id=>st.armies.filter(a=>a.at===id);
-const powerU=u=>U[u.t].p*u.s*(1+.12*(u.v||0))*(u.sig||1);
+/* fitted against fought battles: skirmishers and warriors count for more than their price says, horse for less */
+const KINDW=t=>KGUN[t]?.95:KHORSE[t]?.85:({war:1,rw:1,chf:1,sco:1,ash:1,cno:1})[t]?1.08:KLIGHT[t]?1.15:1;
+const powerU=u=>U[u.t].p*u.s*(1+.12*(u.v||0))*(u.sig||1)*KINDW(u.t);
 const powerA=a=>a.u.reduce((s,u)=>s+powerU(u),0);
 const menA=a=>Math.round(a.u.reduce((s,u)=>s+MEN(u.t)*u.s,0)/10)*10;
 const has=(f,t)=>!!st&&st.fac[f]&&st.fac[f].tech.includes(t);
@@ -320,7 +322,7 @@ function retreat(b,avoidFrom){const opts=ADJ[b.at].map(e=>e.to).filter(n=>!armyA
  opts.sort((x,y)=>(allied(st.own[y],b.f)?1:0)-(allied(st.own[x],b.f)?1:0));
  if(!opts.length){say(`${b.n}'s army is cut off and surrenders.`,b.f);st.armies=st.armies.filter(x=>x!==b);if(sel===b)sel=null;return}
  b.from=b.at;b.at=opts[0];b.path=[];b.mp=0}
-function autoResolve(A,B,defMul,aAI,bAI,gA=1,gB=1){const k=[.9,1,1.1][dif()],pa=A.reduce((t,u)=>t+powerU(u),0)*gA*rnd(.8,1.2)*(aAI?k:1),pb=B.reduce((t,u)=>t+powerU(u),0)*gB*defMul*rnd(.8,1.2)*(bAI?k:1);
+function autoResolve(A,B,defMul,aAI,bAI,gA=1,gB=1){const k=[.9,1,1.1][dif()],pa=A.reduce((t,u)=>t+powerU(u),0)*gA*rnd(.76,1.24)*(aAI?k:1),pb=B.reduce((t,u)=>t+powerU(u),0)*gB*defMul*rnd(.76,1.24)*(bAI?k:1);
  const aWin=pa>=pb,r=Math.min(pa,pb)/Math.max(pa,pb,.01);return{aWin,lw:clamp(.12+.3*r,.1,.45),ll:clamp(.5+.25*r,.42,.8)}}
 function applyLoss(units,frac){for(const u of units)u.s=Math.max(0,u.s*(1-frac*rnd(.6,1.3)));return units.filter(u=>u.s>.12)}
 async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defenders = enemy armies here + garrison if the settlement is theirs */
@@ -1127,7 +1129,7 @@ const BLD={
 const BMAX={village:{farm:3,mkt:1,wks:1,bar:2},town:{farm:3,mkt:2,wks:2,bar:3},city:{farm:3,mkt:3,wks:2,bar:3},native:{farm:2,mkt:1,wks:1,bar:3},naval:{farm:1,mkt:2,wks:2,bar:2},fort_wood:{farm:1,mkt:0,wks:1,bar:2},fort_earth:{farm:1,mkt:1,wks:1,bar:3},fort_stone:{farm:1,mkt:1,wks:2,bar:3}};
 const bl=(sid,b)=>(st.bld&&st.bld[sid]&&st.bld[sid][b])||0,bmax=(s,b)=>(BMAX[s.k]||BMAX.village)[b]||0;
 const catOf=t=>KGUN[t]?'gun':KHORSE[t]?'horse':KLIGHT[t]&&t!=='war'?'light':'line';
-const NEED={hg:2,ash:3,mr:2,met:3,cno:1,qor:2,nwmp:3,sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
+const NEED={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
 const MPG={village:20,town:36,city:62,native:30,naval:22,fort_wood:10,fort_earth:12,fort_stone:12};
 const mpTown=s=>((MPG[s.k]||20)+16*landF(s.id))*(1+.25*bl(s.id,'farm'));
 const bName=(f,b,lv)=>b==='bar'?(F[f]&&F[f].troops==='ind'?BLD.bar.lvi:BLD.bar.lv)[lv-1]:(F[f]&&F[f].troops==='ind'?BLD[b].ni:BLD[b].n);
@@ -1172,13 +1174,14 @@ function aiBuild(f){const g=st.fac[f],atw=atWar(f),mine=D.S.filter(s=>st.own[s.i
   if(atw&&bl(s.id,'bar')<bmax(s,'bar'))want.push([s.id,'bar',4*w])}
  want.sort((a,b)=>b[2]-a[2]+Math.random()*2-1);
  for(const[sid,b]of want){if(n>=2)break;if(g.gold-buildCost(sid,b)<reserve)continue;if(startBuild(f,sid,b))n++}}
+const LATE_ELITE={ash:1,met:1,nwmp:1,qor:1};/* the computer should use the later specialists it has unlocked */
 function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);const units=st.armies.filter(a=>a.f===f).reduce((t,a)=>t+a.u.length,0)+st.train.filter(q=>q.f===f).length;
  const cap=(atw?Math.max(6,Math.round(mine.length*1.2)):Math.max(3,Math.round(mine.length/3)))+Math.floor(Math.max(0,g.gold-800)/500);let tries=0;
  while(units+tries<cap&&tries<5&&g.gold>(atw?120:300)){tries++;const hostT=D.S.filter(x=>hostile(f,st.own[x.id])),fr=x=>hostT.reduce((m,h)=>Math.min(m,Math.hypot(SI[h.id].x-x.x,SI[h.id].y-x.y)),1e9);const s=mine.filter(x=>bl(x.id,'bar')>=1).sort((x,y)=>(atw?fr(x)-fr(y):0)+(bl(y.id,'bar')-bl(x.id,'bar'))*40)[Math.floor(Math.random()*2)];if(!s)break;
   const opts=trainable(f,s).filter(o=>!o.why);if(!opts.length)continue;
   const have={},ht={};let nU=0;for(const x of st.armies)if(x.f===f)for(const u of x.u){const k=catOf(u.t);have[k]=(have[k]||0)+1;ht[u.t]=(ht[u.t]||0)+1;nU++}for(const q of st.train)if(q.f===f)ht[q.t]=(ht[q.t]||0)+1;
   const want={line:.6,light:.14,horse:.14,gun:.12},gap=t=>(want[catOf(t)]||0)-(have[catOf(t)]||0)/Math.max(1,nU);
-  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)-(t==='cno'?((ht.cno||0)>=2?6:2):0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}
+  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)-(t==='cno'?((ht.cno||0)>=2?6:2):0)+(LATE_ELITE[t]&&!(ht[t]>=2)?2:0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}
 /* ---------- railways, canals and steamboats ----------
 Railways are laid line by line between your towns once you know how; canals are the great historical cuts, dug when you hold
 the whole route. Both make marching cheap, bring trade, and help towns grow. The Welland Canal lets warships pass between
@@ -2113,11 +2116,12 @@ function customInfo(era){const E=CERA[era];if(!E)return null;return withTemp(E.s
  f:E.f.filter(f=>F[f]).map(f=>({id:f,n:(st.fn[f]&&st.fn[f].name)||F[f].name,col:F[f].col,units:customUnits(f)})),
  sites:E.sites.filter(id=>SI[id]).map(id=>({id,n:SI[id].n,k:SI[id].k}))}),E.year)}
 function customFill(era,f,budget){/* a sensible army for the money: mostly foot, some guns, a little horse, the rest light troops, with a few of the nation's best */return withTemp(CERA[era].sk,()=>{const us=customUnits(f),by=t=>us.find(u=>u.t===t),pick=a=>{const c=a.map(by).filter(Boolean);return c.length?c[Math.floor(Math.random()*c.length)]:null},out=[];let left=budget;
- const main=['line','reg','hg','war'].map(by).find(Boolean)||us[0],elite=pick(['gre','uct','zou','chf','hg','nwmp']),cheap=['can','mil','war'].map(by).find(Boolean),light=['ash','lt','rif','shp','rw','qor','sco'].map(by).filter(Boolean),gun=pick(['art','hart'])||pick(['rkt','how']),gun2=pick(['art','rkt','how','gat']),horse=pick(['cav','drg','rep','mi','mr','met','nwmp']);
- const want=[main,main,gun,light[0],elite||main,horse,cheap,light[1]||main,gun2||gun,main,cheap,light[0]].filter(Boolean);
+ const main=['line','reg','hg','war'].map(by).find(Boolean)||us[0],elite=pick(['gre','uct','zou','chf','hg','nwmp']),cheap=['can','mil','war'].map(by).find(Boolean),light=['ash','qor','shp','rif','lt','rw','sco'].map(by).filter(Boolean),gun=pick(['art','hart'])||pick(['rkt','how']),gun2=pick(['art','rkt','how','gat']),horse=pick(['cav','drg','rep','mi','mr','met','nwmp']);
+ const sg_=sigOf(f),sgU=sg_&&by(sg_.t)&&!KGUN[sg_.t]?by(sg_.t):null;/* a nation fields plenty of its signature troops */
+ const want=[main,main,gun,sgU||light[0],elite||main,horse,sgU||cheap,light[1]||main,gun2||gun,sgU||main,cheap,light[0]].filter(Boolean);
  for(const u of want){if(out.length>=14)break;if(u.c<=left){out.push(u.t);left-=u.c}}
  while(out.length<14&&cheap&&cheap.c<=left){out.push(cheap.t);left-=cheap.c}
- for(let k=0;k<out.length&&left>0;k++){const cur=by(out[k]);const up=[elite,main,light[0]].filter(x=>x&&x.c>cur.c&&x.c-cur.c<=left).sort((a,b)=>b.c-a.c)[0];if(cur===cheap&&up){out[k]=up.t;left-=up.c-cur.c}}return out},CERA[era].year)}
+ for(let k=0;k<out.length&&left>0;k++){const cur=by(out[k]);const up=[elite,main,light[0]].filter(x=>x&&x.c>cur.c&&x.c-cur.c<=left).sort((a,b)=>b.c-a.c)[0];if(cur===cheap&&up&&cur!==sgU){out[k]=up.t;left-=up.c-cur.c}}return out},CERA[era].year)}
 const ORD=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 function customBattle(cfg){/* cfg: {era, site, a, b, ua, ub, role:'att'|'def'|'town', vet, diff} */const E=CERA[cfg.era];if(!E)return false;customLast=cfg;
  let sc,side;const keep=st,keepPB=pendingBattle;

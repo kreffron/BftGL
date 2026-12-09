@@ -2,7 +2,7 @@
 // MODE=armies: whole armies of two nations, each side attacking half the time.  MODE=duel: one unit type against another, same points.
 const {T,TH,D}=require('../env.js');const CAMP=window.CAMP;
 let got=null;window.GL=window.GL||{};window.GL.brief=(sc,side)=>{got=sc};
-const run=(cfg)=>{got=null;CAMP.customBattle(cfg);const sc=got;const S=TH.S;TH.start(sc,null,{diff:1,fog:false});S.PS=null;TH.begin();let t=0;while(S.phase==='battle'&&t<2400){TH.update(.5);t+=.5}
+const run=(cfg)=>{got=null;CAMP.customBattle(cfg);const sc=got;const S=TH.S;TH.start(sc,null,{diff:1,fog:false});S.PS=null;if(process.env.SX)S.X=JSON.parse(process.env.SX);TH.begin();let t=0;while(S.phase==='battle'&&t<2400){TH.update(.5);t+=.5}
  const aS=sc.attacker,dS=aS==='gb'?'us':'gb',attF=cfg.role==='att'?cfg.a:cfg.b,defF=attF===cfg.a?cfg.b:cfg.a,w=S.winner===aS?attF:S.winner===dS?defF:null;return{w,t,la:S.loss[aS]/S.tot[aS],ld:S.loss[dS]/S.tot[dS]}};
 const N=+(process.env.N||6),MODE=process.env.MODE||'armies';
 if(MODE==='armies'){const M=(process.env.M||'1813:gb:us,1813:gb:conf,1813:conf:ky,1838:lc:pat,1863:us:csa,1863:gb:us,1866:gb:fen').split(',');

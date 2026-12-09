@@ -107,7 +107,7 @@ const BEHIND=c=>c===4||c===7||c===8||c===9||c===14||c===13;
 /* ---------------- pathfinding ---------------- */
 const PC=40;let PW=W/PC,PH=H/PC;let PG=[];
 const CLSX=0;const CLS=u=>u.s.gun?3:u.s.horse?2:(u.s.close&&!u.sk)?0:1;
-const TCOST=[[1,1.6,2.6,0,2.4,1.35,1.2,1.6,3,4,1.7,0,2.2,1.8,8,0],[1,1.08,1.3,0,1.6,1.25,1.1,1.3,2,3,1.4,0,1.8,1.5,6,0],[1,1.8,4,0,0,1.9,1.3,2.5,5,0,1.8,0,3,2.5,0,0],[1,2.6,5,0,0,1.5,1.3,3,0,0,2.5,0,4,3,0,0]];
+const TCOST=[[1,1.6,2.6,0,1.5,1.35,1.2,1.6,3,4,1.7,0,2.2,1.8,8,0],[1,1.08,1.3,0,1.25,1.25,1.1,1.3,2,3,1.4,0,1.8,1.5,6,0],[1,1.8,4,0,0,1.9,1.3,2.5,5,0,1.8,0,3,2.5,0,0],[1,2.6,5,0,0,1.5,1.3,3,0,0,2.5,0,4,3,0,0]];
 function buildPaths(){PG=[0,1,2,3].map(()=>new Float32Array(PW*PH));
  for(let j=0;j<PH;j++)for(let i=0;i<PW;i++){let wt=0,blk=[0,0,0,0],cs=[0,0,0,0],road=0;
   for(let a=0;a<2;a++)for(let b=0;b<2;b++){const k=(j*2+b)*GW+(i*2+a),c=TG[k];if(c===3)wt++;road+=RG[k];for(let q=0;q<4;q++){const v=TCOST[q][c];if(!v)blk[q]++;cs[q]+=v/4}}
@@ -176,7 +176,7 @@ const vis=(e,side)=>!S.fog||e.side===side||S.clock-e.seen[side]<2.5||(S.AI[side]
 const naval=()=>SC&&SC.type==='naval';
 function tm(u){const c=code(u.x,u.y),s=u.s;let m=1;
  if(c===1)m=s.woods?.95:s.light?.88:s.horse?.65:s.gun?.45:u.sk?.85:.7;else if(c===2)m=s.woods?.85:s.light?.6:s.horse?.35:s.gun?.25:.45;
- else if(c===4)m=s.horse||s.gun?.4:s.light?.6:.45;else if(c===15)m=.5;else if(c===5)m=s.horse?.55:.75;else if(c===6)m=.85;else if(c===7)m=s.horse?.45:s.gun?.3:.6;else if(c===8)m=s.horse?.2:s.gun?.15:.35;
+ else if(c===4)m=s.horse||s.gun?.4:s.light?.75:.65;else if(c===15)m=.5;else if(c===5)m=s.horse?.55:.75;else if(c===6)m=.85;else if(c===7)m=s.horse?.45:s.gun?.3:.6;else if(c===8)m=s.horse?.2:s.gun?.15:.35;
  else if(c===9)m=s.light?.35:.3;else if(c===10)m=s.horse?.65:s.gun?.4:.6;else if(c===11)m=.05;else if(c===12)m=s.horse?.4:s.gun?.3:.5;else if(c===13)m=s.horse?.45:s.gun?.3:.6;else if(c===14)m=.12;
  if(RG[gi(u.x,u.y)]&&c!==3)m=Math.max(m,s.horse?1.1:1.05);if(SC.snow)m*=.85;if(S.wx==='rain')m*=.9;return m}
 function flank(t,a){if(t.sq||t.garIn)return 1;const rel=Math.abs(adiff(Math.atan2(a.y-t.y,a.x-t.x),t.a));if(loose(t))return rel>2.3?1.3:1;return rel<1?1:rel<2.2?1.5:2}
@@ -236,7 +236,7 @@ function leaveHouse(u){if(u.gar!=null&&S.hs[u.gar]===u.id)S.hs[u.gar]=null;u.gar
 
 /* ---------------- soldiers: every man has his own place, his own shot and his own fight ---------------- */
 const SOLON=u=>!u.s.ship&&!u.s.fort,SQA=[0,PI,PI/2,-PI/2],SOLC=6;
-const SK={lane:2.6,laneP:.9,can:30,canP:.36,burst:10,burstP:.9,mel:1,chg:7,melH:1.6};/* tuning for shot, shell, canister and steel */
+const SK={lane:3.4,laneP:.9,can:30,canP:.36,burst:10,burstP:.9,mel:1,chg:7,melH:3.5};/* tuning for shot, shell, canister and steel */
 function slotL(u,i,n){const s=u.s;
  if(s.gun)return i<8?[-8-(i%2)*4,-6+(i>>1)*4]:[-19-((i-8)%3)*3.2,-5+((i-8)/3|0)*3.5];
  if(s.inf&&u.sq&&u.state!=='rout'){const L=u.hw*2-6,m=Math.ceil(n/4),g=s.gap,k=i%4,j=i/4|0,al=(j-(m-1)/2)*(L/m),r=(j%2)*g*1.2;return[k===0?L/2-r:k===1?-L/2+r:al,k<2?al:k===2?L/2-r:-L/2+r]}
@@ -245,21 +245,37 @@ function slotL(u,i,n){const s=u.s;
 function slotW(u,i,n){const[f,l]=slotL(u,i,n),c=Math.cos(u.a),sn=Math.sin(u.a);return[u.x+f*c-l*sn,u.y+f*sn+l*c]}
 function initSol(u){if(!SOLON(u)){u.sol=null;return}const n=Math.max(0,Math.round(u.men));u.men=n;u.sol=[];for(let i=0;i<n;i++)u.sol.push({x:u.x,y:u.y,a:u.a,u,foe:null,dead:0,mv:0});snapSol(u)}
 function snapSol(u){if(!u.sol)return;const n=u.sol.length;for(let i=0;i<n;i++){const o=u.sol[i],[x,y]=slotW(u,i,n);o.x=x;o.y=y;o.a=u.a+(u.sq?SQA[i%4]:0);o.foe=null}}
-const solR=u=>u.s.horse?2.3:u.s.gun?1.5:1.15;
+const solR=u=>u.s.horse?2.3:u.s.gun?1.5:1.15,MASS=u=>u.s.horse?(u.chg||u.chgT>0?9:4):u.s.gun?2:(u.sq?2.5:1);
 function solBlocked(u,x,y){const c=code(x,y);return c===3||c===15||((c===4||c===9||c===14||(c===11&&!u.s.inf))&&(u.s.horse||u.s.gun))}
-const SOLSLOW=[1,1,1,1,.45,1,1,.7,.4,.3,1,.2,.7,.7,.15,1];
-function solStep(u,dt){const A=u.sol;if(!A||u.gone)return;const n=A.length;
+const SOLSLOW=[1,1,1,1,.65,1,1,.7,.4,.3,1,.2,.7,.7,.15,1];
+function solStep(u,dt){const A=u.sol;if(!A||u.gone)return;let n=A.length;
  if(u.garIn){const h=SC.houses[u.gar];if(h)for(const o of A){o.x=h[0];o.y=h[1];o.foe=null}return}
+ if(!u.s.gun&&!u.s.gen&&u.state!=='rout'&&u.mo<30&&n>8&&S.phase==='battle'){const p=(30-Math.max(0,u.mo))/30*.004*dt;for(let k=0;k<3;k++)if(srnd()<p*n/3){const j=srnd()*A.length|0,o=A[j];if(o.foe)continue;A[j]=A[A.length-1];A.pop();u.men=A.length;S.loss[u.side]+=1;shape(u);const[ex,ey]=exitPt(u);hk.event('straggler',{x:o.x,y:o.y,a:o.a,u,tx:ex,ty:ey})}}
+ n=A.length;
  const s=u.s,vb=s.sp*tm(u)*(u.state==='rout'?(s.horse?1.05:1.2):u.chg?(s.horse?1.4:1.25):u.run?(s.horse?1.35:1.5):1)*(1-.3*u.fat),c=Math.cos(u.a),sn=Math.sin(u.a);
- for(let i=0;i<n;i++){const o=A[i];let tx,ty,fa=u.a;
+ for(let i=0;i<n;i++){const o=A[i];if(o.down>S.clock){o.mv=0;continue}let tx,ty,fa=u.a;
   if(o.foe&&!o.foe.dead&&!o.foe.u.gone){const f=o.foe,dx=f.x-o.x,dy=f.y-o.y,d=Math.hypot(dx,dy)||1,rch=(solR(u)+solR(f.u))*1.05;tx=f.x-dx/d*rch;ty=f.y-dy/d*rch;fa=Math.atan2(dy,dx)}
   else{o.foe=null;const[f,l]=slotL(u,i,n);tx=u.x+f*c-l*sn;ty=u.y+f*sn+l*c;if(u.sq)fa+=SQA[i%4]}
-  const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);o.mv=0;
+  /* a man cut off behind a house or fence finds his own way round */
+  if(o.path&&o.path.length){const gx=tx,gy=ty;if(Math.hypot(gx-o.x,gy-o.y)<20||S.clock>o.pT+8)o.path=null;else{const w=o.path[0];if(Math.hypot(w[0]-o.x,w[1]-o.y)<8)o.path.shift();if(o.path&&o.path.length){tx=o.path[0][0];ty=o.path[0][1]}}}
+  else if(o.blk>1.2&&S.clock>(o.pT||-9)+4&&(S.pathB=(S.pathB||0)+1)<=8){o.pT=S.clock;o.blk=0;o.path=solPath(u,o.x,o.y,tx,ty);if(o.path&&o.path.length){tx=o.path[0][0];ty=o.path[0][1]}}
+  const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);o.mv=0;const ox0=o.x,oy0=o.y;
   if(d>.25){let st=Math.min(d,Math.min(vb*2.3,vb*1.1+d*1.4)*dt);st*=SOLSLOW[code(o.x,o.y)]||1;const ux=dx/d,uy=dy/d;
    let nx=o.x+ux*st,ny=o.y+uy*st;
    if(solBlocked(u,nx,ny)&&!solBlocked(u,o.x,o.y)){/* step round it */const tries=[[o.x+ux*st,o.y],[o.x,o.y+uy*st],[o.x-uy*st,o.y+ux*st],[o.x+uy*st,o.y-ux*st]];let ok=0;for(const[px,py]of tries)if(!solBlocked(u,px,py)){nx=px;ny=py;ok=1;break}if(!ok){nx=o.x;ny=o.y}}
-   o.mv=st/dt>2?1:0;o.x=nx;o.y=ny;o.a=d>4&&!o.foe?Math.atan2(dy,dx):fa}
+   o.mv=st/dt>2?1:0;o.x=nx;o.y=ny;o.a=d>4&&!o.foe?Math.atan2(dy,dx):fa;if(d>15&&d-Math.hypot(tx-nx,ty-ny)<st*.3)o.blk=(o.blk||0)+dt;else if(o.blk)o.blk=Math.max(0,o.blk-dt)}
   else o.a=fa}}
+function solPath(u,x0,y0,x1,y1){/* a fine-grained way round for one man, on the 20-unit grid */const bad=c=>c===3||c===15||((c===4||c===9||c===14||c===11)&&(u.s.horse||u.s.gun));
+ const cx=x=>clamp(x/GC|0,0,GW-1),cy=y=>clamp(y/GC|0,0,GH-1);let sx=cx(x0),sy=cy(y0),ex=cx(x1),ey=cy(y1);const m=16,X0=Math.max(0,Math.min(sx,ex)-m),X1=Math.min(GW-1,Math.max(sx,ex)+m),Y0=Math.max(0,Math.min(sy,ey)-m),Y1=Math.min(GH-1,Math.max(sy,ey)+m),bw=X1-X0+1,bh=Y1-Y0+1,N=bw*bh;
+ const id=(i,j)=>(j-Y0)*bw+(i-X0),g=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),done=new Uint8Array(N),hp=[],hv=[];
+ const push=(k,f)=>{hp.push(k);hv.push(f);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(hv[q]<=hv[i])break;[hp[q],hp[i]]=[hp[i],hp[q]];[hv[q],hv[i]]=[hv[i],hv[q]];i=q}},pop=()=>{const k=hp[0],lk=hp.pop(),lv=hv.pop();if(hp.length){hp[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let q=i;if(l<hp.length&&hv[l]<hv[q])q=l;if(r<hp.length&&hv[r]<hv[q])q=r;if(q===i)break;[hp[q],hp[i]]=[hp[i],hp[q]];[hv[q],hv[i]]=[hv[i],hv[q]];i=q}}return k};
+ const ok=(i,j)=>!bad(TG[j*GW+i]);if(!ok(ex,ey)){let b=null,bd=1e9;for(let j=Math.max(Y0,ey-4);j<=Math.min(Y1,ey+4);j++)for(let i=Math.max(X0,ex-4);i<=Math.min(X1,ex+4);i++)if(ok(i,j)){const d=(i-ex)**2+(j-ey)**2;if(d<bd){bd=d;b=[i,j]}}if(!b)return null;[ex,ey]=b}
+ const s0=id(sx,sy),e0=id(ex,ey);g[s0]=0;push(s0,0);let it=0;
+ while(hp.length&&it++<N*2){const k=pop();if(done[k])continue;done[k]=1;if(k===e0)break;const ki=k%bw+X0,kj=(k/bw|0)+Y0;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const i=ki+a,j=kj+b;if(i<X0||i>X1||j<Y0||j>Y1||!ok(i,j))continue;if(a&&b&&(!ok(ki+a,kj)||!ok(ki,kj+b)))continue;const n=id(i,j);if(done[n])continue;const ng=g[k]+(a&&b?1.414:1);if(ng<g[n]){g[n]=ng;from[n]=k;push(n,ng+Math.hypot(i-ex,j-ey))}}}
+ if(from[e0]<0&&e0!==s0)return null;const pts=[];for(let k=e0;k!==s0&&k>=0;k=from[k])pts.push([(k%bw+X0)*GC+GC/2,((k/bw|0)+Y0)*GC+GC/2]);pts.reverse();
+ const clear=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.ceil(d/5);for(let i=1;i<n;i++)if(bad(code(p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n)))return false;return true};
+ const out=[];let cur=[x0,y0],i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!clear(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1}return out}
 function solSep(lv){/* men shoulder each other aside; a flat grid of linked lists, kept for finding foes */
  const cw=Math.ceil(W/SOLC)+2,ch=Math.ceil(H/SOLC)+2,N=cw*ch;let G=S.sg;if(!G||G.cw!==cw||G.ch!==ch){G=S.sg={cw,ch,head:new Int32Array(N),next:new Int32Array(8192),all:[]}}
  G.head.fill(-1);const all=G.all;all.length=0;for(const u of lv)if(u.sol&&!u.garIn&&!u.gone)for(const o of u.sol)all.push(o);
@@ -267,12 +283,12 @@ function solSep(lv){/* men shoulder each other aside; a flat grid of linked list
  for(let i=0;i<all.length;i++){const k=ci(all[i].x,all[i].y);next[i]=head[k];head[k]=i}
  S.solN=(S.solN||0)+1;if(S.solN%2)return;/* shoulder room every other step */
  for(let i=0;i<all.length;i++){const o=all[i],cx=clamp(Math.floor(o.x/SOLC)+1,1,cw-2),cy=clamp(Math.floor(o.y/SOLC)+1,1,ch-2),r0=o.r||(o.r=solR(o.u));let px=0,py=0;
-  for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){for(let q=head[(cy+j)*cw+cx+k];q>=0;q=next[q]){if(q===i)continue;const b=all[q],dx=o.x-b.x,dy=o.y-b.y,r=r0+(b.r||(b.r=solR(b.u))),d2=dx*dx+dy*dy;if(d2>=r*r)continue;const d=Math.sqrt(d2)||.01,push=(r-d)*(b.u===o.u?.35:.5);px+=dx/d*push;py+=dy/d*push}}
+  for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){for(let q=head[(cy+j)*cw+cx+k];q>=0;q=next[q]){if(q===i)continue;const b=all[q],dx=o.x-b.x,dy=o.y-b.y,r=r0+(b.r||(b.r=solR(b.u))),d2=dx*dx+dy*dy;if(d2>=r*r)continue;const d=Math.sqrt(d2)||.01,mo=MASS(o.u),mb=MASS(b.u),push=(r-d)*(b.u===o.u?.35:mb/(mo+mb));px+=dx/d*push;py+=dy/d*push;if(b.u.s.horse&&!o.u.s.horse&&b.u.side!==o.u.side&&(b.u.chg||b.u.chgT>0)&&d<r*.85&&!(o.down>S.clock))o.down=S.clock+1.4+srnd()}}
   if(px||py){const nx=o.x+px,ny=o.y+py;if(!solBlocked(o.u,nx,ny)){o.x=nx;o.y=ny}}}}
 function nearFoe(o,units,r){/* the nearest living man of these units within r */const G=S.sg;if(!G)return null;const cw=G.cw,ch=G.ch,cx=Math.floor(o.x/SOLC)+1,cy=Math.floor(o.y/SOLC)+1,k=Math.ceil(r/SOLC);let b=null,bd=r*r;
  for(let j=Math.max(0,cy-k);j<=Math.min(ch-1,cy+k);j++)for(let i=Math.max(0,cx-k);i<=Math.min(cw-1,cx+k);i++)for(let q=G.head[j*cw+i];q>=0;q=G.next[q]){const p=G.all[q];if(p.dead||p.u===o.u||!units.includes(p.u))continue;const d=(p.x-o.x)**2+(p.y-o.y)**2;if(d<bd){bd=d;b=p}}return b}
 function pickVictim(t,x,y){/* the shooter's man: the nearest of a handful he could see */const A=t.sol;let b=null,bd=1e18;for(let k=0;k<9;k++){const q=A[srnd()*A.length|0];if(!q||q.dead)continue;const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;b=q}}if(!b)b=A.find(q=>!q.dead)||null;return b}
-function killSol(t,list,src,shock,gun){/* these men fall where they stand; the last man steps into the gap */let n=0;for(const o of list){if(o.dead===2)continue;o.dead=2;n++;hk.decal(o.x,o.y,t)}
+function killSol(t,list,src,shock,gun){/* these men fall where they stand, or limp to the rear; the last man steps into the gap */let n=0,ex=null;for(const o of list){if(o.dead===2)continue;o.dead=2;n++;if(!t.s.gun&&srnd()<.22){if(!ex)ex=exitPt(t);hk.event('wounded',{x:o.x,y:o.y,a:o.a,u:t,tx:ex[0],ty:ex[1]})}else hk.decal(o.x,o.y,t)}
  if(n&&t.sol){const A=t.sol;for(let i=0;i<A.length;i++)if(A[i].dead===2){A[i]=A[A.length-1];A.pop();i--}}
  hitN(t,n,src,shock,gun)}
 function gunShot(u,t,mul,shock){/* roundshot ploughs a lane, a shell bursts, canister sprays a cone */const s=u.s,A=t.sol;
@@ -360,7 +376,7 @@ function upd(u,dt){if(u.amb&&(u.tx!=null||u.chg||u.state==='melee'||u.garIn))u.a
   for(const e of u.cont){if(e.gone||sm.includes(e))continue;hit(e,u.men*mk_(e)*dt,u,.55*dt,0)}
   if(sm.length){const rate=new Map(sm.map(e=>[e,mk_(e)*SK.mel*(s.horse?SK.melH:1)])),vic=new Map(sm.map(e=>[e,[]])),seek=s.horse?24:16,tk=(S.tick=(S.tick||0)+1);
    u.sol.forEach((o,i)=>{let f=o.foe;if(f&&(f.dead||!sm.includes(f.u)))f=o.foe=null;if(!f&&(i+tk)%5===0)f=o.foe=nearFoe(o,sm,seek);
-    if(f){const d=Math.hypot(f.x-o.x,f.y-o.y);if(d<(solR(u)+solR(f.u))*1.6&&srnd()<rate.get(f.u)*dt){f.dead=1;vic.get(f.u).push(f)}}});
+    if(f&&!(o.down>S.clock)){const d=Math.hypot(f.x-o.x,f.y-o.y);if(d<(solR(u)+solR(f.u))*1.6&&srnd()<rate.get(f.u)*dt){f.dead=1;vic.get(f.u).push(f)}}});
    for(const e of sm){const l=vic.get(e);for(const q of l)q.dead=0;killSol(e,l,u,.55*dt,0)}}
   return}
  if(u.state==='melee')u.state='idle';
@@ -454,7 +470,7 @@ function step(dt){
    if(a.side!==b.side){a.cont.push(b);b.cont.push(a);a.seen[b.side]=b.seen[a.side]=S.clock}
    else if(a.state!=='rout'&&b.state!=='rout'&&!a.garIn&&!b.garIn){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,p=14*dt;if(!water(b.x+dx/d*p,b.y+dy/d*p)){b.x+=dx/d*p;b.y+=dy/d*p}if(!water(a.x-dx/d*p,a.y-dy/d*p)){a.x-=dx/d*p;a.y-=dy/d*p}}}
   for(const u of lv)if(!u.gone)upd(u,dt);
-  for(const u of lv)if(!u.gone)solStep(u,dt);solSep(lv);
+  S.pathB=0;for(const u of lv)if(!u.gone)solStep(u,dt);solSep(lv);
   S.visT-=dt;if(S.visT<=0){S.visT=.5;updVis()}}
  S.recT-=dt;if(S.recT<=0){S.recT=1;rec()}
  if(S.phase==='battle'){const al=sd=>S.units.some(u=>u.side===sd&&!u.s.gen&&!u.s.fort&&(live(u)||u.pend));
@@ -462,7 +478,9 @@ function step(dt){
   if(!end&&S.clock>2700){end=true;const fg=S.loss.gb/S.tot.gb,fu=S.loss.us/S.tot.us;w=Math.abs(fg-fu)<.03&&SC.attacker?opp(SC.attacker):fg<fu?'gb':'us';say('Darkness ends a drawn-out fight. The side that lost fewer men holds the field.',w)}
   if(end){S.phase='over';S.winner=w;rec(true);hk.end(w)}}}
 const STC={idle:0,move:1,melee:2,rout:3};
-function rec(force){if(S.phase!=='battle'&&!force)return;const f=new Float32Array(S.units.length*12);S.units.forEach((u,i)=>f.set([u.x,u.y,u.a,u.men,STC[u.state]||0,u.sq,u.sk,u.gone,u.garIn,u.mo,u.hw,u.hd],i*12));S.rf.push({t:S.clock,f});
+function recSol(){/* every man's place, packed small: per unit a count, then x, y and facing */let n=0;for(const u of S.units)n+=1+(u.sol&&!u.gone?u.sol.length*3:0);const a=new Int16Array(n);let k=0;
+ for(const u of S.units){const A=u.sol&&!u.gone?u.sol:[];a[k++]=A.length;for(const o of A){a[k++]=clamp(Math.round(o.x*4),-32767,32767);a[k++]=clamp(Math.round(o.y*4),-32767,32767);a[k++]=Math.round(((o.a%(2*PI))+2*PI)%(2*PI)*1000)}}return a}
+function rec(force){if(S.phase!=='battle'&&!force)return;S.recN=(S.recN||0)+1;const sp=(S.recN%2===0||force)&&!naval()?recSol():null;const f=new Float32Array(S.units.length*12);S.units.forEach((u,i)=>f.set([u.x,u.y,u.a,u.men,STC[u.state]||0,u.sq,u.sk,u.gone,u.garIn,u.mo,u.hw,u.hd],i*12));S.rf.push({t:S.clock,f,sp});
  if(S.rf.length%5===1||force){const m=sd=>S.units.filter(u=>u.side===sd&&live(u)).reduce((a,u)=>a+u.men,0);S.tl.push({t:S.clock,gb:m('gb'),us:m('us')})}}
 
 /* ---------------- land AI ---------------- */
@@ -608,8 +626,12 @@ function aiSideNew(me){
  const near=(x,y,r,side)=>S.units.filter(o=>live(o)&&(side?o.side===side:true)&&Math.hypot(o.x-x,o.y-y)<r).reduce((a,o)=>a+strU(o),0);
  const engagedAny=mine.some(o=>o.s.inf&&foes.some(e=>dTo(o.x,o.y,e)<rngOf(o)+30));
  const tgtN=new Map();for(const o of mine)if(o.tgt&&o.s.inf)tgtN.set(o.tgt,(tgtN.get(o.tgt)||0)+1);
+ const guard=new Set();for(const g of(S.X&&S.X.noguard?[]:guns)){const th=foes.filter(e=>!e.s.gun&&(e.s.close||e.s.horse)&&dTo(g.x,g.y,e)<330&&e.state!=='rout').sort((a,b)=>dTo(g.x,g.y,a)-dTo(g.x,g.y,b))[0];if(!th)continue;
+  if(mine.some(o=>o!==g&&o.s.inf&&!o.sk&&Math.hypot(o.x-g.x,o.y-g.y)<130))continue;
+  const gd=inf.filter(o=>!guard.has(o)&&!o.garIn&&o.state!=='melee'&&!o.chg&&!(fortDone&&fortDone.has(o))&&!o.sk&&o.mo>40&&Math.hypot(o.x-g.x,o.y-g.y)<450&&!foes.some(e=>!e.s.gun&&e!==th&&dTo(o.x,o.y,e)<rngOf(o))).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0];
+  if(!gd)continue;guard.add(gd);const a=Math.atan2(th.y-g.y,th.x-g.x);go(gd,g.x+Math.cos(a)*55,g.y+Math.sin(a)*55,{keep:1});gd.ta=a;gd.tgt=th;if(th.s.horse&&!gd.sq&&dTo(gd.x,gd.y,th)<220)setSq(gd,true)}
  for(const u of mine){
-  if(fortDone&&fortDone.has(u))continue;
+  if(fortDone&&fortDone.has(u))continue;if(guard.has(u))continue;
   const s=u.s;if(u.state==='melee'||u.chg||u.busy>0)continue;
   if(u.ret>0){u.ret-=.8;if(u.tx!=null)continue}
   const nr=prog(u);if(u.home==null)u.home=[u.x,u.y];const lo=!att&&nr<600,lat=att||lo;
@@ -667,7 +689,10 @@ function aiSideNew(me){
   /* bayonets: go in when they waver, or when we have them in the flank and the numbers */
   if(d<190&&u.mo>50&&u.fat<.6&&(best.mo<34||(best.mo<50&&flank(best,u)>=1.5))&&odds()>1.2&&!best.sq){charge(u,best);continue}
   const ang=Math.atan2(best.y-u.y,best.x-u.x);
-  if(d<=rngOf(u)*.95){u.tx=null;u.path=null;if(Math.abs(adiff(ang,u.a))>.45&&!u.sk)u.ta=ang;continue}
+  if(d<=rngOf(u)*.95){const cc=code(u.x,u.y);if(!(S.X&&S.X.nocover)&&!BEHIND(cc)&&cc!==1&&S.clock-(u.covT||-99)>30&&!cavF.some(o=>Math.hypot(o.x-u.x,o.y-u.y)<400)){u.covT=S.clock;let cp=null,cb=1e9;
+    for(let i=0;i<14;i++){const q=i/14*2*PI,r=35+(i%3)*25,px=u.x+Math.cos(q)*r,py=u.y+Math.sin(q)*r,c2=code(px,py);if(!(BEHIND(c2)||c2===1&&(s.light||s.woods)))continue;const dd=dTo(px,py,best);if(dd>rngOf(u)*.92||dd<dTo(u.x,u.y,best)-60)continue;if(r<cb){cb=r;cp=[px,py]}}
+    if(cp){go(u,cp[0],cp[1],{keep:1});u.ta=ang;continue}}
+   u.tx=null;u.path=null;if(Math.abs(adiff(ang,u.a))>.45&&!u.sk)u.ta=ang;continue}
   if(env&&formed(u)){/* the enemy is busy with our line: hit him in the flank */const sd=Math.sign(adiff(Math.atan2(u.y-best.y,u.x-best.x),best.a))||1,q=best.a+sd*1.3,r=rngOf(u)*.7+best.hw,fx=best.x+Math.cos(q)*r,fy=best.y+Math.sin(q)*r;if(!water(fx,fy)){go(u,fx,fy,{keep:1});continue}}
   if(att){if(prog(u)<avgP-140&&d>rngOf(u)*1.3){u.tx=null;continue}
    /* the outermost regiments swing round the enemy's flank */
@@ -798,11 +823,12 @@ function unitAt(x,y,tol,side){let b=null,bd=tol;for(const u of S.units){if(u.gon
 
 /* ---------------- save / load ---------------- */
 const SKIP=new Set(['s','cont','off','offS','sol']);
-function save(){return JSON.stringify({wl:(S.wl||[]).map(w=>Math.round(w.hp)),hp:S.hp,fs:(S.fs||[]).map(f=>Math.round(f.hp)),v:4,sc:SC.id,PS:S.PS,opts:S.opts,clock:S.clock,loss:S.loss,tot:S.tot,phase:S.phase,works:S.works,hs:S.hs,wx:S.wx,fog:S.fog,diff:S.diff,wind:S.wind,tl:S.tl,ev:S.ev,
+function save(){return JSON.stringify({sp:naval()?null:Array.from(recSol()),wl:(S.wl||[]).map(w=>Math.round(w.hp)),hp:S.hp,fs:(S.fs||[]).map(f=>Math.round(f.hp)),v:4,sc:SC.id,PS:S.PS,opts:S.opts,clock:S.clock,loss:S.loss,tot:S.tot,phase:S.phase,works:S.works,hs:S.hs,wx:S.wx,fog:S.fog,diff:S.diff,wind:S.wind,tl:S.tl,ev:S.ev,
  units:S.units.map(u=>{const o={};for(const k in u){if(SKIP.has(k))continue;const v=u[k];o[k]=(k==='tgt'||k==='chg')?(v?v.id:null):v}return o})})}
 function restore(str){const d=JSON.parse(str),sc=SCEN.list.find(s=>s.id===d.sc);if(!sc)return null;S.works=[];start(sc,d.PS,d.opts);
  Object.assign(S,{clock:d.clock,loss:d.loss,tot:d.tot,phase:d.phase==='over'?'battle':d.phase,works:d.works,hs:d.hs,wx:d.wx,fog:d.fog,diff:d.diff,wind:d.wind,tl:d.tl||[],ev:d.ev||[],rf:[]});
  if(d.wl&&S.wl)d.wl.forEach((h,i)=>{const w=S.wl[i];if(w){w.hp=h;w.br=h<=0?1:0}});if(d.hp)S.hp=d.hp;if(d.fs&&S.fs)d.fs.forEach((h,i)=>{const f=S.fs[i];if(f&&!f.gap){f.hp=h;f.br=h<=0?1:0}});if(d.hp||d.fs){buildGrid();buildPaths();S.prV=(S.prV||0)+1}d.units.forEach((o,i)=>{const u=S.units[i];if(!u)return;Object.assign(u,o);u.s=T[u.t]});for(const u of S.units){u.tgt=u.tgt!=null?S.units[u.tgt]:null;u.chg=u.chg!=null?S.units[u.chg]:null;u.cont=[];shape(u);initSol(u)}
+ if(d.sp){let p=0;for(const u of S.units){const n=d.sp[p++];if(u.sol&&u.sol.length===n)for(const o of u.sol){o.x=d.sp[p++]/4;o.y=d.sp[p++]/4;o.a=d.sp[p++]/1000}else p+=n*3}}
  S.wlSC=SC;buildGrid();buildPaths();return sc}
 
 function load(sc){setSize(sc);SC=sc;S.sc=sc;S.works=[];S.wlSC=null;buildGrid();buildPaths()}

@@ -237,6 +237,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
   <button id="gq" title="Graphics quality: lower it if battles stutter">Quality: high</button>
   <button id="tr">Trees: full</button>
   <button id="shb">Shadows on</button>
+  <button id="mdb" title="Draw fewer soldiers if big battles stutter; the battle itself is the same">Soldiers drawn: all</button>
   <button id="ap" title="Pause when something needs your attention">Auto-pause off</button>
   <button id="snd">Sound off</button>
   <button class="fsb" id="fsbat">Full screen</button>
@@ -395,12 +396,14 @@ const AU={c:null,on:false,m:null,nz:null,amb:null,drumT:0,
   const src=this.c.createBufferSource();src.buffer=b;src.loop=true;const f=this.c.createBiquadFilter();f.type='lowpass';f.frequency.value=330;const g=this.c.createGain();g.gain.value=.035;
   const lfo=this.c.createOscillator(),lg=this.c.createGain();lfo.frequency.value=.09;lg.gain.value=.025;lfo.connect(lg).connect(g.gain);lfo.start();src.connect(f).connect(g).connect(this.m);src.start();this.amb=g},
  burst(len,freq,type,gain,t){if(!this.on)return;const c=this.c;t=t||c.currentTime;const s=c.createBufferSource();s.buffer=this.nz;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();
-  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(f).connect(g).connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+len+.05)},
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(f).connect(g).connect(this.out||this.m);s.start(t,Math.random()*1.5);s.stop(t+len+.05)},
  tone(fr,t,dur,type,gain,fr2){if(!this.on)return;const c=this.c,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(fr2)o.frequency.exponentialRampToValueAtTime(fr2,t+dur);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.015);g.gain.setValueAtTime(gain,t+dur*.75);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(this.m);o.start(t);o.stop(t+dur+.03)},
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.015);g.gain.setValueAtTime(gain,t+dur*.75);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(this.out||this.m);o.start(t);o.stop(t+dur+.03)},
  att(x,y){return clamp(1-Math.hypot(x-cam.tx,y-cam.tz)/(2200+cam.dist),.06,1)*clamp(1.4-cam.dist/2600,.35,1)},
- shot(u,big){if(!this.on)return;const a=this.att(u.x,u.y),t=this.c.currentTime;if(big===2){this.burst(1.2,260,'lowpass',.9*a);this.tone(55,t,.5,'sine',.5*a,35)}else if(big){this.burst(.9,380,'lowpass',.9*a);this.tone(60,t,.4,'sine',.35*a,40)}else{for(let i=0;i<4;i++)this.burst(.3,1300+Math.random()*600,'lowpass',.18*a,t+Math.random()*.25)}},
- cheer(x,y){if(!this.on)return;const a=this.att(x,y),t=this.c.currentTime;for(let i=0;i<3;i++)this.burst(.7,600+i*250,'bandpass',.22*a,t+i*.06)},
+ place(x,y){/* where a sound comes from: left or right on screen, muffled and a little late with distance */const c=this.c;if(!c.createStereoPanner)return 0;const p=G.proj(x,G.HT(x,y)+4,y),pan=p?clamp(p[0]/CW*2-1,-1,1):0,e=G.eye||[cam.tx,0,cam.tz],d=Math.hypot(x-e[0],y-e[2]);
+  const pn=c.createStereoPanner();pn.pan.value=pan*.85;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=clamp(16000*(1-d/4200),900,16000);f.connect(pn).connect(this.m);this.out=f;setTimeout(()=>{try{f.disconnect();pn.disconnect()}catch(e){}},3000);return clamp(d/3200,0,.45)},
+ shot(u,big){if(!this.on)return;const a=this.att(u.x,u.y),dl=this.place(u.x,u.y),t=this.c.currentTime+dl;if(big===2){this.burst(1.2,260,'lowpass',.9*a,t);this.tone(55,t,.5,'sine',.5*a,35)}else if(big){this.burst(.9,380,'lowpass',.9*a,t);this.tone(60,t,.4,'sine',.35*a,40)}else{for(let i=0;i<4;i++)this.burst(.3,1300+Math.random()*600,'lowpass',.18*a,t+Math.random()*.25)}this.out=null},
+ cheer(x,y){if(!this.on)return;const a=this.att(x,y),t=this.c.currentTime+this.place(x,y);for(let i=0;i<3;i++)this.burst(.7,600+i*250,'bandpass',.22*a,t+i*.06);this.out=null},
  tick(dt){if(!this.on||!this.c)return;this.battleMus(dt);const day=TH.sc&&TH.sc.light!=='night',win=TH.sc&&TH.sc.season==='winter';
   if(day&&!win&&!naval()&&Math.random()<dt*.35){const t=this.c.currentTime,f=2400+Math.random()*1500;for(let i=0;i<2+Math.random()*3;i++)this.tone(f,t+i*.11,.08,'sine',.035,f*1.35)}
   if(!day&&Math.random()<dt*2){const t=this.c.currentTime;for(let i=0;i<3;i++)this.tone(4300,t+i*.05,.025,'square',.008)}
@@ -462,7 +465,7 @@ TH.hk.float=(x,y,t,c)=>{if(flo.length<40)flo.push({x,y,t,c,l:2});if(t==='Charge!
 TH.hk.decal=(x,y,u)=>G.decal(x,y,u);
 TH.hk.fire=(u,t,big)=>{if(!RP&&(seen(u)||seen(t)))G.fire(u,t,big);AU.shot(u,big)};
 TH.hk.end=w=>setTimeout(()=>showEnd(w),1600);
-TH.hk.event=(k,u)=>{if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
+TH.hk.event=(k,u)=>{if(k==='straggler'||k==='wounded'){if(!RP&&G.walker&&seen(u.u))G.walker(k,u);return}if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
 const verb=(n,a,b)=>n+(/(s|men|staff|militia|volunteers|troops)$/i.test(n)?a:b);
 
 /* ---------- sizing and camera ---------- */
@@ -585,6 +588,8 @@ const TUT=[
  {t:'Press Space to pause at any time. You can still give orders while paused. Use 2× or 4× to speed up while the Americans march.',ok:()=>tut.paused||S.clock>40},
  {t:'Lines only fire to their front. Select a line and press F to face the nearest enemy, or click an enemy to engage it. Hover over any unit to see why its morale is changing.',ok:()=>tut.faced||S.clock>140},
  {t:"Watch for Johnson's mounted riflemen. When horsemen come at one of your lines, select it and press Q to form square. A square shrugs off the charge but makes a fat target for guns.",ok:()=>S.units.some(u=>u.side==='gb'&&u.sq)||S.clock>320},
+ {t:'Every soldier fights for himself. The men nearest the enemy are the ones who fall, a roundshot can cut a file out of a deep column, and in a melee the men pair off along the line. Spread out (K, skirmish order) when guns are pounding you.',ok:()=>S.clock>390},
+ {t:'Houses and fences are solid. Horse and guns must go round fences or through a gateway, while foot climb them slowly. With only your guns selected, right-click a house or fence to batter it down, and beware garrisons under cannon fire.',ok:()=>S.clock>460},
  {t:'Keep Procter close behind shaky units, because he steadies them. Tired units fight worse, so rest them when you can. After the battle you can watch a replay. Good luck!',ok:null}];
 function tutTick(){if(!tut)return;const s=TUT[tut.i];if(!s){tipsEl.hidden=true;return}
  if(s.ok&&s.ok()){tut.i++;return tutTick()}tipsEl.hidden=false;tipsEl.innerHTML=`<b>Tutorial ${tut.i+1} of ${TUT.length}</b>`;const p=document.createElement('div');p.textContent=s.t;tipsEl.appendChild(p);
@@ -815,6 +820,10 @@ function endReplay(quiet){if(!RP)return;S.units=RP.real;S.PS=RP.ps;RP=null;$('rp
 function replayTick(dt){if(!RP)return;const f=S.rf,T0=f[0].t,T1=f[f.length-1].t;if(RP.play)RP.t=Math.min(T1,RP.t+dt*RP.spd);if(RP.t>=T1)RP.play=false;
  let i=0;while(i<f.length-2&&f[i+1].t<RP.t)i++;const a=f[i],b=f[i+1]||a,k=b.t>a.t?clamp((RP.t-a.t)/(b.t-a.t),0,1):0,ST=['idle','move','melee','rout'];
  RP.ghosts.forEach((u,j)=>{const o=j*12,A=a.f,B=b.f;u.x=A[o]+(B[o]-A[o])*k;u.y=A[o+1]+(B[o+1]-A[o+1])*k;u.a=A[o+2]+TH.adiff(B[o+2],A[o+2])*k;u.men=A[o+3];u.state=ST[A[o+4]];u.sq=A[o+5];u.sk=A[o+6];u.gone=A[o+7];u.garIn=A[o+8];u.mo=A[o+9];u.hw=A[o+10];u.hd=A[o+11];if(u.s.ship){u.struck=u.state==='rout'?1:0}});
+ /* every man, from the nearest recorded frames */let pa=null,pb=null;for(let q=i;q>=0;q--)if(f[q].sp){pa=f[q];break}for(let q=i+1;q<f.length;q++)if(f[q].sp){pb=f[q];break}
+ const dec=fr=>{if(fr.spd)return fr.spd;const a=fr.sp,out=[];let p=0;for(let j=0;j<RP.ghosts.length;j++){const n=a[p++],v=new Float32Array(n*3);for(let m=0;m<n;m++){v[m*3]=a[p++]/4;v[m*3+1]=a[p++]/4;v[m*3+2]=a[p++]/1000}out.push(v)}return fr.spd=out};
+ if(pa){const A=dec(pa),B=pb?dec(pb):null,kk=pb&&pb.t>pa.t?clamp((RP.t-pa.t)/(pb.t-pa.t),0,1):0;RP.ghosts.forEach((u,j)=>{const va=A[j],vb=B&&B[j]&&B[j].length===va.length?B[j]:null,n=va.length/3;if(!n||u.s.ship){u.sol=null;return}
+   const sl=u.sol&&u.sol.length===n?u.sol:(u.sol=Array.from({length:n},()=>({x:0,y:0,a:0,mv:0,foe:null})));for(let m=0;m<n;m++){const o=sl[m],x=va[m*3],y=va[m*3+1];if(vb){o.x=x+(vb[m*3]-x)*kk;o.y=y+(vb[m*3+1]-y)*kk;o.mv=Math.hypot(vb[m*3]-x,vb[m*3+1]-y)>3?1:0}else{o.x=x;o.y=y;o.mv=0}o.a=va[m*3+2]}})}
  $('rpr').value=Math.round((RP.t-T0)/(T1-T0||1)*1000);$('rpt').textContent=fmt(RP.t)}
 $('rpp').addEventListener('click',()=>{if(!RP)return;RP.play=!RP.play;if(RP.play&&RP.t>=S.rf[S.rf.length-1].t)RP.t=S.rf[0].t;$('rpp').textContent=RP.play?'Pause':'Play'});
 $('rps').addEventListener('click',()=>{if(!RP)return;RP.spd=RP.spd===4?16:RP.spd===16?1:4;$('rps').textContent=RP.spd+'×'});
@@ -870,6 +879,10 @@ $('pz').addEventListener('click',()=>setPause(!paused));
 $('go').addEventListener('click',()=>{placing=null;TH.begin();hud()});
 $('zi').addEventListener('click',()=>{cam.dist/=1.3;clampCam()});$('zo').addEventListener('click',()=>{cam.dist*=1.3;clampCam()});
 $('rl').addEventListener('click',()=>{cam.yaw+=PI/8});$('rrb').addEventListener('click',()=>{cam.yaw-=PI/8});
+/* ---------- soldiers drawn ---------- */
+const MDN={1:'Soldiers drawn: all',2:'Soldiers drawn: half',4:'Soldiers drawn: a quarter'};let MD=(()=>{try{return+(localStorage.getItem('gl_men')||1)}catch(e){return 1}})();
+function setMD(k){MD=MDN[k]?k:1;try{localStorage.setItem('gl_men',String(MD))}catch(e){}G.setMen(MD);$('mdb').textContent=MDN[MD]}
+$('mdb').addEventListener('click',()=>setMD(MD===1?2:MD===2?4:1));setMD(MD);
 /* ---------- graphics quality ---------- */
 const QN={high:'Quality: high',medium:'Quality: medium',low:'Quality: low'},QO=['high','medium','low'];
 function setGQ(q,manual){GQ=q;try{localStorage.setItem('gl_q',q);if(manual)localStorage.setItem('gl_q_manual','1')}catch(e){}G.setQ(q);treeMode=q==='low'?2:q==='medium'?1:0;shadows=q==='high';$('gq').textContent=QN[q];$('tr').textContent=TRN[treeMode];$('shb').textContent=shadows?'Shadows on':'Shadows off';size()}
@@ -921,7 +934,7 @@ function setPause(p){paused=p;$('pz').textContent=p?'Resume':'Pause';if(p&&tut)t
 size();TH.start(curSc,'gb');W=TH.W;H=TH.H;G.scene(curSc);S.phase='menu';cam.tx=1500;cam.tz=900;cam.dist=1500;cam.pitch=.55;cam.yaw=.3;showMenu();
 let last=performance.now(),hudT=0,fr=0;
 function loop(t){const rdt0=(t-last)/1000,rdt=Math.min(.05,rdt0);last=t;
- if(S.phase==='battle'&&!paused&&!fpsChecked&&rdt0>0&&rdt0<1){fpsLog.push(rdt0);if(fpsLog.length>=30&&fpsLog.reduce((a,b)=>a+b,0)>=6){const avg=fpsLog.reduce((a,b)=>a+b,0)/fpsLog.length;fpsChecked=true;let man=false;try{man=localStorage.getItem('gl_q_manual')==='1'}catch(e){}if(avg>1/22&&GQ!=='low'&&!man){const nq=GQ==='high'?'medium':'low';setGQ(nq,false);TH.hk.msg(`The battle was running slowly (${Math.round(1/avg)} frames a second), so graphics are now set to ${nq}. Change it with the Quality button.`,S.PS||'us')}}}
+ if(S.phase==='battle'&&!paused&&!fpsChecked&&rdt0>0&&rdt0<1){fpsLog.push(rdt0);if(fpsLog.length>=30&&fpsLog.reduce((a,b)=>a+b,0)>=6){const avg=fpsLog.reduce((a,b)=>a+b,0)/fpsLog.length;fpsChecked=true;let man=false;try{man=localStorage.getItem('gl_q_manual')==='1'}catch(e){}if(avg>1/22&&MD===1&&S.units.reduce((a,u)=>a+(u.sol&&!u.gone?u.sol.length:0),0)>1800){setMD(2);TH.hk.msg(`The battle was running slowly (${Math.round(1/avg)} frames a second), so only half the soldiers are drawn. The battle itself is unchanged. Change it with Settings, Soldiers drawn.`)}else if(avg>1/22&&GQ!=='low'&&!man){const nq=GQ==='high'?'medium':'low';setGQ(nq,false);TH.hk.msg(`The battle was running slowly (${Math.round(1/avg)} frames a second), so graphics are now set to ${nq}. Change it with the Quality button.`,S.PS||'us')}}}
  followTick(rdt);
  if(keys.size){if(follow)stopFollow();let f=0,r=0;for(const k of keys){const v=PK[k];if(v){r+=v[0];f+=v[1]}}const sp=cam.dist*1.1*rdt;cam.tx+=(-Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*r)*sp;cam.tz+=(-Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*r)*sp;
   if(keys.has('z'))cam.yaw+=1.4*rdt;if(keys.has('x'))cam.yaw-=1.4*rdt;clampCam()}

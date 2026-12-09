@@ -8,7 +8,7 @@ const BLD={
 const BMAX={village:{farm:3,mkt:1,wks:1,bar:2},town:{farm:3,mkt:2,wks:2,bar:3},city:{farm:3,mkt:3,wks:2,bar:3},native:{farm:2,mkt:1,wks:1,bar:3},naval:{farm:1,mkt:2,wks:2,bar:2},fort_wood:{farm:1,mkt:0,wks:1,bar:2},fort_earth:{farm:1,mkt:1,wks:1,bar:3},fort_stone:{farm:1,mkt:1,wks:2,bar:3}};
 const bl=(sid,b)=>(st.bld&&st.bld[sid]&&st.bld[sid][b])||0,bmax=(s,b)=>(BMAX[s.k]||BMAX.village)[b]||0;
 const catOf=t=>KGUN[t]?'gun':KHORSE[t]?'horse':KLIGHT[t]&&t!=='war'?'light':'line';
-const NEED={hg:2,ash:3,mr:2,met:3,cno:1,qor:2,nwmp:3,sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
+const NEED={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
 const MPG={village:20,town:36,city:62,native:30,naval:22,fort_wood:10,fort_earth:12,fort_stone:12};
 const mpTown=s=>((MPG[s.k]||20)+16*landF(s.id))*(1+.25*bl(s.id,'farm'));
 const bName=(f,b,lv)=>b==='bar'?(F[f]&&F[f].troops==='ind'?BLD.bar.lvi:BLD.bar.lv)[lv-1]:(F[f]&&F[f].troops==='ind'?BLD[b].ni:BLD[b].n);
@@ -53,10 +53,11 @@ function aiBuild(f){const g=st.fac[f],atw=atWar(f),mine=D.S.filter(s=>st.own[s.i
   if(atw&&bl(s.id,'bar')<bmax(s,'bar'))want.push([s.id,'bar',4*w])}
  want.sort((a,b)=>b[2]-a[2]+Math.random()*2-1);
  for(const[sid,b]of want){if(n>=2)break;if(g.gold-buildCost(sid,b)<reserve)continue;if(startBuild(f,sid,b))n++}}
+const LATE_ELITE={ash:1,met:1,nwmp:1,qor:1};/* the computer should use the later specialists it has unlocked */
 function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);const units=st.armies.filter(a=>a.f===f).reduce((t,a)=>t+a.u.length,0)+st.train.filter(q=>q.f===f).length;
  const cap=(atw?Math.max(6,Math.round(mine.length*1.2)):Math.max(3,Math.round(mine.length/3)))+Math.floor(Math.max(0,g.gold-800)/500);let tries=0;
  while(units+tries<cap&&tries<5&&g.gold>(atw?120:300)){tries++;const hostT=D.S.filter(x=>hostile(f,st.own[x.id])),fr=x=>hostT.reduce((m,h)=>Math.min(m,Math.hypot(SI[h.id].x-x.x,SI[h.id].y-x.y)),1e9);const s=mine.filter(x=>bl(x.id,'bar')>=1).sort((x,y)=>(atw?fr(x)-fr(y):0)+(bl(y.id,'bar')-bl(x.id,'bar'))*40)[Math.floor(Math.random()*2)];if(!s)break;
   const opts=trainable(f,s).filter(o=>!o.why);if(!opts.length)continue;
   const have={},ht={};let nU=0;for(const x of st.armies)if(x.f===f)for(const u of x.u){const k=catOf(u.t);have[k]=(have[k]||0)+1;ht[u.t]=(ht[u.t]||0)+1;nU++}for(const q of st.train)if(q.f===f)ht[q.t]=(ht[q.t]||0)+1;
   const want={line:.6,light:.14,horse:.14,gun:.12},gap=t=>(want[catOf(t)]||0)-(have[catOf(t)]||0)/Math.max(1,nU);
-  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)-(t==='cno'?((ht.cno||0)>=2?6:2):0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}
+  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)-(t==='cno'?((ht.cno||0)>=2?6:2):0)+(LATE_ELITE[t]&&!(ht[t]>=2)?2:0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}

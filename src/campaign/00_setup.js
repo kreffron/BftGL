@@ -22,12 +22,12 @@ Object.assign(U,{
  eng:{n:'Engineers',c:80,up:10,p:5,need:2,troops:['gb','us'],tech:'pontoons',nf:['pat','fen']},
  rep:{n:'Repeating cavalry',c:170,up:20,p:11,need:3,troops:['us'],tech:'mountedinf',nf:['csa','fen']},
  hg:{n:'Home Guard',c:90,up:12,p:9.5,need:2,troops:['ind'],tech:'homeguard'},
- ash:{n:'Anishinaabe Sharpshooters',c:120,up:14,p:9.5,need:3,troops:['ind'],tech:'sharpind',only:['ojibwe','odawa','pota','miss']},
+ ash:{n:'Anishinaabe Sharpshooters',c:120,up:14,p:9.5,need:2,troops:['ind'],tech:'sharpind',only:['ojibwe','odawa','pota','miss']},
  mr:{n:'Mounted rifles',c:130,up:15,p:10,need:2,troops:['ind'],tech:'mountedrifles'},
- met:{n:'Métis buffalo hunters',c:140,up:16,p:10.5,need:3,troops:['ind'],tech:'mountedrifles',only:['ojibwe','odawa','pota','miss'],from:1869},
+ met:{n:'Métis buffalo hunters',c:140,up:16,p:10.5,need:2,troops:['ind'],tech:'mountedrifles',only:['ojibwe','odawa','pota','miss'],from:1869},
  cno:{n:'Canoe brigade',c:45,up:5,p:5.5,need:1,troops:['ind'],only:['odawa','ojibwe','miss','pota','wyandot','six','conf','three']},
  qor:{n:'Volunteer rifles',c:90,up:11,p:9,need:2,troops:['gb'],tech:'minie',only:['gb','lc','mar'],from:1855},
- nwmp:{n:'Mounted Police',c:150,up:18,p:10,need:3,troops:['gb'],only:['gb'],from:1873},
+ nwmp:{n:'Mounted Police',c:150,up:18,p:10,need:2,troops:['gb'],only:['gb'],from:1873},
  uct:{n:'U.S. Colored Troops',c:100,up:14,p:11,need:2,troops:['us'],tech:'conscription',nf:['csa','fen'],from:1863}});
 for(const[t,nf]of[['line',['pat']],['drg',['pat','fen']],['art',['pat','fen']],['zou',['pat']],['gat',['pat','fen']],['cav',['fen']]])U[t].nf=[...new Set([...(U[t].nf||[]),...nf])];
 const KGUN={art:1,gat:1,rkt:1,hart:1,how:1},KMIL={mil:1,can:1,war:1,sco:1,rw:1,chf:1,cno:1},KHORSE={cav:1,drg:1,rep:1,mr:1,met:1,nwmp:1},KLIGHT={lt:1,rif:1,shp:1,mi:1,war:1,sco:1,rw:1,chf:1,ash:1,cno:1,qor:1},KLINE={line:1,reg:1,can:1,mil:1,zou:1,gre:1,uct:1,eng:1,hg:1};

@@ -15,6 +15,7 @@ A Total War-style strategy game in the browser, set in the Great Lakes country f
 - **An ending:** standings, the map then and now, your generals' careers and the turning points.
 - **Thirty-one kinds of unit:** besides the line, militia, light troops, horse and guns, Indigenous scouts, rifle warriors and war chiefs; British grenadiers and Congreve rockets; horse artillery, heavy guns and engineers; and in the Civil War, repeating cavalry and the U.S. Colored Troops. Each side has its own strengths and gaps.
 - **Every soldier simulated:** each man has his own position, facing and life. He keeps his place in the ranks but steps round obstacles and other men, fires his own musket at a real man in the enemy ranks, and in melee pairs off with a single opponent. Roundshot ploughs a lane through the ranks, shells burst, canister sprays the front at close range, and the ranks close up over the fallen.
+- **Living battles:** replays show every soldier; single men slip away when morale sinks and the wounded limp to the rear; charging cavalry shove men aside and knock them down; gunfire is heard from where it happens. A Soldiers drawn setting thins the figures if a huge battle stutters, without changing the fight.
 - **Solid ground:** houses block movement; horse and guns must go round fences or through gateways while foot climb over and pull the rails down; cannon batter garrisoned houses until they collapse and knock fences flat. Woods mix broadleaf, birch, pine and spruce with undergrowth at their edges, and meadows have grass, wildflowers, crops and reeds.
 - **The later decades:** the Indigenous nations keep developing after 1850, with rifle-muskets, breech-loaders, Home Guard companies, mounted rifles and canoe brigades that cross the lakes without warships; the Anishinaabe nations add sharpshooters and Métis buffalo hunters, and the Six Nations' signature troops become the Six Nations Militia. The Canadas add volunteer rifles from 1855 and the Mounted Police from 1873. Each side peaks at a different time: the Indigenous nations from the 1830s to the 1850s, Britain early, the United States late.
 - **Ambushes:** on the campaign map an army can lie hidden and fall on an enemy column marching past; in battle, the Ambush order (V) keeps a unit hidden and holding its fire until the enemy is close.
@@ -69,6 +70,8 @@ then open http://localhost:8765 in Chrome, Edge or Firefox.
 - `tools/transport.js 140` – a century run reporting railways and canals built each decade.
 - `tools/water.js 8` – crossings, interceptions, landings and raids from the boats in the 1812 war.
 - `tools/rate.js` – casualty rates for each kind of fire and for melee (set `GAME` to another build to compare engines).
+- `tools/calib.js` – random armies fought out by the computer, for calibrating auto-resolve (fit with any logistic regression).
+- `tools/scnplay.js` – plays every short campaign to its end with the computer on all sides.
 - `tools/props.js` – horse, foot and guns against houses and fences (go round, climb, bombard, save and restore).
 - `tools/indlate.js` – a long AI game from 1866 (`START=1861` etc.): Indigenous research, the new troops raised, and canoe crossings.
 - `tools/nations.js 3` – Indigenous towns held each twenty years, land sold and warrior raids (set `NO_PRESS=1` to compare without settler pressure).

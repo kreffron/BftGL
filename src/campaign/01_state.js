@@ -30,7 +30,9 @@ function save(){try{localStorage.setItem('gl1812_grand',JSON.stringify(st));save
 function load(){try{const s=JSON.parse(localStorage.getItem('gl1812_grand')||'null');return s&&s.v===3?s:null}catch(e){return null}}
 function say(t,f){need=true;if(!st)return;if(repBuf)repBuf.push({t,f});st.log.unshift({t,f,turn:st.turn});st.log.length=Math.min(st.log.length,60);toast.push({t,f,l:5})}
 const armyAt=id=>st.armies.filter(a=>a.at===id);
-const powerU=u=>U[u.t].p*u.s*(1+.12*(u.v||0))*(u.sig||1);
+/* fitted against fought battles: skirmishers and warriors count for more than their price says, horse for less */
+const KINDW=t=>KGUN[t]?.95:KHORSE[t]?.85:({war:1,rw:1,chf:1,sco:1,ash:1,cno:1})[t]?1.08:KLIGHT[t]?1.15:1;
+const powerU=u=>U[u.t].p*u.s*(1+.12*(u.v||0))*(u.sig||1)*KINDW(u.t);
 const powerA=a=>a.u.reduce((s,u)=>s+powerU(u),0);
 const menA=a=>Math.round(a.u.reduce((s,u)=>s+MEN(u.t)*u.s,0)/10)*10;
 const has=(f,t)=>!!st&&st.fac[f]&&st.fac[f].tech.includes(t);
