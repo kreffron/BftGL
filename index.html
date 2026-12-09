@@ -340,6 +340,18 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .help summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 .help ul{margin:6px 0;padding-left:1.2em}.help li{margin:3px 0}
 #nogl{padding:24px;color:#222}
+
+/* battle controls, plain: square corners; paper marks what is on or what comes next; side colours only where they mark a side */
+.tools{border-radius:3px 3px 0 0}.bar{border-radius:0 0 3px 3px}
+.tools button,.bar button,.tools .grp,.setm summary,#ros,#alr button,.card{border-radius:3px}#log div{border-radius:2px}
+.tools .grp button.on{background:#ece5d3;color:#24201a}
+#go{background:#ece5d3;color:#24201a;border-color:#ece5d3}#go:hover{background:#fff8e6!important;border-color:#fff8e6!important}
+#bwd{border-color:#8a5446!important;color:#e6b3a3}
+.wrap .tools .bn{min-width:15ch}.wrap .str i{width:clamp(56px,5.5vw,110px)}.wrap .tools{gap:6px}
+.cards.strip{position:absolute;left:0;right:0;bottom:0;margin:0;display:flex;gap:4px;overflow-x:auto;padding:14px 8px 6px;background:linear-gradient(rgba(10,14,12,0),rgba(10,14,12,.6) 40%);z-index:2;scrollbar-width:thin}
+.cards.strip .card{flex:0 0 156px;min-height:0;padding:5px 7px;gap:1px 7px;grid-template-columns:30px minmax(0,1fr);background:rgba(22,28,26,.92);border-width:1px}
+.cards.strip .card svg{width:30px;height:21px}.cards.strip .cn{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cards.strip .cm,.cards.strip .cs{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field.hasStrip #log{bottom:calc(var(--sh,70px) + 6px)}.field.hasStrip #mm{bottom:calc(var(--sh,70px) + 6px)}
 </style>
 <div id="enc" hidden role="dialog" aria-modal="true" aria-label="Encyclopedia"><div class="ep"><header><h2>Encyclopedia</h2><input id="encq" type="search" placeholder="Search" aria-label="Search the encyclopedia"><button id="encx">Close</button></header><nav id="encn"></nav><div class="el" id="encl"></div><article id="enca"></article></div></div>
 <div id="keyref" hidden role="dialog" aria-modal="true" aria-labelledby="keyrefh"><div class="kp">
@@ -525,7 +537,7 @@ addEventListener('pointerdown',function first(){removeEventListener('pointerdown
 
 /* ---------- engine hooks ---------- */
 TH.hk.msg=(t,side)=>{const d=document.createElement('div');d.textContent=t;d.style.setProperty('--c',SIDE[side]?SIDE[side].c:'#888');logEl.appendChild(d);while(logEl.children.length>(innerWidth<600?2:4))logEl.firstChild.remove();setTimeout(()=>d.remove(),7000)};
-TH.hk.float=(x,y,t,c)=>{if(flo.length<40)flo.push({x,y,t,c,l:2});if(t==='Charge!')AU.cheer(x,y)};
+TH.hk.float=(x,y,t,c)=>{/* one label per thing said: the same words close by are not repeated */if(flo.length<40&&!flo.some(f=>f.t===t&&f.l>1&&Math.abs(f.x-x)<90&&Math.abs(f.y-y)<90))flo.push({x,y,t,c,l:2});if(t==='Charge!')AU.cheer(x,y)};
 TH.hk.decal=(x,y,u)=>G.decal(x,y,u);
 TH.hk.fire=(u,t,big)=>{if(!RP&&(seen(u)||seen(t)))G.fire(u,t,big);AU.shot(u,big)};
 TH.hk.end=w=>setTimeout(()=>showEnd(w),1600);
@@ -564,7 +576,9 @@ function overlay(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,CW,CH);cons
     hx.globalAlpha=u.state==='rout'?.5:1}}
   if((sel.has(u.id)&&sel.size<=2)||hov===u.id||u.s.ship){hx.font='600 12px "Libre Franklin",sans-serif';hx.lineWidth=3;hx.strokeStyle='rgba(15,18,12,.85)';hx.strokeText(u.n,p[0],p[1]-11);hx.fillStyle='#fbf6e8';hx.fillText(u.n,p[0],p[1]-11)}}
  hx.globalAlpha=1;hx.font='700 14px "Libre Franklin",sans-serif';
- for(const f of flo){const p=G.proj(f.x,Math.max(0,HT(f.x,f.y))+12,f.y);if(!p)continue;const y=p[1]-30-(2-f.l)*16;hx.globalAlpha=Math.min(1,f.l);hx.lineWidth=3.5;hx.strokeStyle='rgba(15,15,10,.85)';hx.strokeText(f.t,p[0],y);hx.fillStyle=f.c;hx.fillText(f.t,p[0],y)}
+ const placed=[];/* labels that would overlap are stacked upward instead of printed over each other */
+ for(const f of flo){const p=G.proj(f.x,Math.max(0,HT(f.x,f.y))+12,f.y);if(!p)continue;let y=p[1]-30-(2-f.l)*16;const w2=hx.measureText(f.t).width/2+3;
+  for(let k=0;k<8&&placed.some(r=>Math.abs(r[0]-p[0])<r[2]+w2&&Math.abs(r[1]-y)<17);k++)y-=17;placed.push([p[0],y,w2]);hx.globalAlpha=Math.min(1,f.l);hx.lineWidth=3.5;hx.strokeStyle='rgba(15,15,10,.85)';hx.strokeText(f.t,p[0],y);hx.fillStyle=f.c;hx.fillText(f.t,p[0],y)}
  hx.globalAlpha=1;
  if(drag&&drag.box&&drag.b===0&&!placing){hx.strokeStyle='rgba(255,250,225,.95)';hx.fillStyle='rgba(255,250,225,.12)';hx.lineWidth=1.2;const x=Math.min(drag.sx,drag.cx),y=Math.min(drag.sy,drag.cy),w=Math.abs(drag.cx-drag.sx),h=Math.abs(drag.cy-drag.sy);hx.fillRect(x,y,w,h);hx.strokeRect(x,y,w,h)}
  if(drag&&drag.box&&(drag.b===2||placing)&&drag.g){const g=G.ground(drag.cx,drag.cy);if(g){const n=24,pts=[];for(let i=0;i<=n;i++){const x=drag.g[0]+(g[0]-drag.g[0])*i/n,y=drag.g[1]+(g[1]-drag.g[1])*i/n;pts.push(G.proj(x,Math.max(0,HT(x,y))+2,y))}
@@ -585,7 +599,7 @@ function icon(u){const s=u.s,coat=u.coat||s.coat;
  if(s.woods)return`<path d="M20 2 C29 9 29 19 20 26 C11 19 11 9 20 2Z" fill="${coat}"/><path d="M20 4 V26" stroke="${s.trim}" stroke-width="1.5"/>`;
  if(s.light)return[[8,8],[20,16],[30,7],[14,21],[33,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${coat}"/>`).join('');
  return`<rect x="3" y="7" width="34" height="6" rx="1" fill="${coat}"/><rect x="3" y="16" width="34" height="6" rx="1" fill="${coat}" opacity=".7"/>`}
-function buildCards(){buildRoster();cardsEl.innerHTML=S.PS?S.units.filter(u=>u.side===S.PS).map(u=>`<button class="card" data-id="${u.id}"><svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg><span class="cn"></span><span class="cm"></span><span class="mb"><i><b></b></i><s><b></b></s></span><span class="cs"></span></button>`).join(''):''}
+function buildCards(){buildRoster();cardsEl.innerHTML=S.PS?S.units.filter(u=>u.side===S.PS).map(u=>`<button class="card" data-id="${u.id}"><svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg><span class="cn"></span><span class="cm"></span><span class="mb"><i><b></b></i><s><b></b></s></span><span class="cs"></span></button>`).join(''):'';placeCards()}
 
 /* ---------- the roster and alerts: who is wavering, routing, short of cartridges ---------- */
 const rosEl=$('ros'),roslEl=$('rosl'),alrEl=$('alr');let rosOpen=true,alrKey='',lossLog={};
@@ -610,6 +624,15 @@ alrEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 roslEl.addEventListener('click',e=>{const r=e.target.closest('.r');if(!r)return;const id=+r.dataset.id,u=S.units[id];if(!u||u.gone)return;if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else{if(sel.size===1&&sel.has(id)){cam.tx=u.x;cam.tz=u.y;clampCam()}sel.clear();sel.add(id)}hud()});
 roslEl.addEventListener('dblclick',e=>{const r=e.target.closest('.r');if(!r)return;const u=S.units[+r.dataset.id];if(u&&!u.gone&&S.phase!=='menu'){setFollow(u.id);return}if(u){cam.tx=u.x;cam.tz=u.y;clampCam()}});
 $('rosh').addEventListener('click',()=>{rosOpen=!rosOpen;roslEl.hidden=!rosOpen;$('rosh').textContent=rosOpen?'Your army ▾':'Your army ▸';$('rosh').setAttribute('aria-expanded',rosOpen)});
+/* on a wide screen the unit cards sit along the bottom of the battlefield, as in Total War, and the army list starts folded;
+   on a narrow one they stay below the field */
+const barEl=document.querySelector('.bar');
+function placeCards(){const wide=innerWidth>=900;
+ if(wide&&cardsEl.parentNode!==field){field.appendChild(cardsEl);cardsEl.classList.add('strip')}
+ else if(!wide&&cardsEl.parentNode===field){barEl.after(cardsEl);cardsEl.classList.remove('strip')}
+ const on=wide&&cardsEl.children.length>0;field.classList.toggle('hasStrip',on);if(on)field.style.setProperty('--sh',cardsEl.offsetHeight+'px')}
+addEventListener('resize',placeCards);if(window.ResizeObserver)new ResizeObserver(()=>{if(field.classList.contains('hasStrip'))field.style.setProperty('--sh',cardsEl.offsetHeight+'px')}).observe(cardsEl);
+if(innerWidth>=900){rosOpen=false;roslEl.hidden=true;$('rosh').textContent='Your army ▸';$('rosh').setAttribute('aria-expanded',false)}
 const selU=()=>[...sel].map(i=>S.units[i]).filter(u=>u&&!u.gone);
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 function hud(){
@@ -787,7 +810,7 @@ function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titl
  titleEl.innerHTML=titleHTML(view||'home');titleEl.hidden=false;document.body.style.overflow='hidden';if(!view&&AU.on&&AU.tune&&!titleEl._tune){titleEl._tune=1;setTimeout(()=>AU.tune(Math.floor(Math.random()*AU.TUNES.length)),400)}
  const f=titleEl.querySelector('.tmenu button');if(f&&view)f.focus({preventScroll:true})}
 function hideTitle(){if(titleEl)titleEl.hidden=true;document.body.style.overflow=''}
-function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;ov.innerHTML='';cardsEl.innerHTML='';sel.clear();if(window.CAMP&&CAMP.close)CAMP.close();showTitle();return;
+function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;ov.innerHTML='';cardsEl.innerHTML='';placeCards();sel.clear();if(window.CAMP&&CAMP.close)CAMP.close();showTitle();return;
  const cs=camp&&SCL.filter(s=>camp.list.includes(s.id));
  ov.innerHTML=`<div class="pan"><h2>Battle for the Great Lakes</h2><p>A century of war and rivalry from Lake Superior to Cape Breton: a grand campaign from 1800 to 1900, and twelve real-time battles from 1812 to 1866 with formations, fog of war, fieldworks, weather and morale.</p>
  <div class="pick"><button class="opt" data-a="camp"><span>The War of 1812 in battles</span><small>${camp?'Continue as the '+(camp.side==='gb'?'British':'Americans')+', battle '+Math.min(camp.res.length+1,cs.length)+' of '+cs.length:'Fight the war in order as one side, in a short campaign of 5 battles or the full one with all 10.'}</small></button>
@@ -847,7 +870,7 @@ function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===si
  ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;launch(sc,side,o)}}
 function launch(sc,side,opts={}){hideTitle();curSc=sc;const ownSides=opts.mode==='cbat'||opts.mode==='custom';if(!ownSides&&window.CAMP)CAMP.resetSides();if(sc.sides&&!ownSides)for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
  if(side==='ai'){TH.begin();focusArmy(sc.attacker);cam.dist=1500;cam.pitch=.8}else{focusArmy(side);TH.hk.msg(sc.type==='naval'?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',side)}
- tut=opts.tut?{i:0,moved:false,paused:false,faced:false}:null;$('sub').textContent=sc.name+', '+sc.date;hud()}
+ tut=opts.tut?{i:0,moved:false,paused:false,faced:false}:null;$('sub').textContent=sc.name;$('sub').title=sc.name+', '+sc.date;hud()}
 function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t||1,w=560,h=150,px=t=>t/T*(w-40)+30,py=(v,sd)=>h-20-(v/S.tot[sd])*(h-34);
  const pl=sd=>tl.map(p=>px(p.t).toFixed(1)+','+py(p[sd],sd).toFixed(1)).join(' ');
  return`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Fighting strength of both armies over time"><line x1="30" y1="${h-20}" x2="${w-10}" y2="${h-20}" stroke="#999"/><line x1="30" y1="14" x2="30" y2="${h-20}" stroke="#999"/>
@@ -980,7 +1003,7 @@ window.GL={launch,brief,menu:showMenu};
 /* ---------- save, load, replay ---------- */
 function saveGame(){try{localStorage.setItem('gl1812_save',JSON.stringify({mode,camp:mode==='camp',data:TH.save()}));TH.hk.msg('Battle saved in this browser.',S.PS)}catch(e){TH.hk.msg('Could not save in this browser.',S.PS)}hud()}
 function loadGame(){let o=null;try{o=JSON.parse(localStorage.getItem('gl1812_save'))}catch(e){}if(!o)return;const sc=TH.restore(o.data);W=TH.W;H=TH.H;if(!sc)return;curSc=sc;G.scene(sc);sel.clear();flo=[];placing=null;ov.hidden=true;mode=o.mode==='camp'&&camp?'camp':'single';tut=null;buildCards();focusArmy(S.PS||'gb');setPause(true);
- $('sub').textContent=sc.name+', '+sc.date;TH.hk.msg('Saved battle loaded. Paused, so press Space to resume.',S.PS||'gb');hud()}
+ $('sub').textContent=sc.name;$('sub').title=sc.name+', '+sc.date;TH.hk.msg('Saved battle loaded. Paused, so press Space to resume.',S.PS||'gb');hud()}
 function startReplay(){if(S.rf.length<2)return;const real=S.units,ghosts=real.map(u=>Object.assign({},u,{tx:null,path:null,chg:null,tgt:null,q:[],lastFire:-99,cont:[],sol:null}));
  RP={t:S.rf[0].t,play:true,spd:4,real,ghosts,ps:S.PS,ph:S.phase};S.units=ghosts;S.PS=null;ov.hidden=true;$('rp').hidden=false;$('rpp').textContent='Pause';sel.clear();hud()}
 function endReplay(quiet){if(!RP)return;S.units=RP.real;S.PS=RP.ps;RP=null;$('rp').hidden=true;if(!quiet)showEnd(S.winner)}

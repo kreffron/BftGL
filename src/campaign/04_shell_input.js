@@ -33,22 +33,27 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc footer{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#121915;border-top:1px solid #2e3a31;flex-wrap:wrap}
 #gc #gclog{flex:1;font-size:13px;color:#c9c2b0;min-width:200px}
 #gc .modal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,9,.55);z-index:5;padding:16px}#gc .modal[hidden]{display:none}
-#gc .mbox{width:min(560px,100%);background:#1d2620;border:1px solid #c9a24a;border-radius:10px;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#gc .mbox h2{margin:0 0 6px;font:400 30px/1.05 "IM Fell English",Georgia,serif}#gc .mbox p{margin:0 0 8px}
-#gc .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;margin:10px 0}#gc .vs .c{font:700 18px/1 sans-serif;color:#c9a24a;align-self:center}
-#gc .pick{display:grid;gap:8px;margin-top:10px}#gc .pick button{min-height:52px;border-radius:8px;border:1px solid #3a4a3e;background:transparent;text-align:left;padding:10px 14px;font-weight:600}
-#gc .pick small{display:block;font-weight:400;color:#c9c2b0}
-#gc .mbox.ppr{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;background:#ece5d3;color:var(--ink);border:1px solid #b9ab8c;border-radius:3px;padding:24px 30px 20px;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-#gc .mbox.ppr h2{font-size:32px;margin-bottom:8px}#gc .mbox.ppr h3{font:400 19px "IM Fell English",Georgia,serif;margin:14px 0 6px}
-#gc .mbox.ppr .mut{color:var(--mut)}#gc .mbox.ppr .gk{margin:0;font-size:13px;color:var(--mut)}#gc .mbox.ppr .won{color:var(--ink)}#gc .mbox.ppr .lost{color:var(--acc)}
-#gc .mbox.ppr table{border-collapse:collapse;font-variant-numeric:tabular-nums}#gc .mbox.ppr td{border-bottom:1px solid var(--rule)}#gc .mbox.ppr .lst{width:100%;font-size:14px}#gc .mbox.ppr .lst td{padding:4px 6px}
-#gc .mbox.ppr input{font:14px "Libre Franklin",sans-serif;background:#f6f1e4;border:1px solid #8f8166;border-radius:3px;color:var(--ink)}
-#gc .mbox.ppr .slot{border-bottom:1px solid var(--rule);padding:9px 0}
-#gc .mbox.ppr .ab,#gc .mbox.ppr .pick button{font:600 14px "Libre Franklin",sans-serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;min-height:40px;padding:8px 14px;text-align:center}
-#gc .mbox.ppr .ab:hover,#gc .mbox.ppr .pick button:hover{background:rgba(36,32,26,.06)}#gc .mbox.ppr button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#gc .mbox.ppr .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
-#gc .mbox.ppr .pick button{text-align:left}#gc .mbox.ppr .pick small{color:var(--mut);font-weight:400}#gc .mbox.ppr .pick button:last-child{background:var(--ink);color:#ece5d3;border-color:var(--ink)}
+#gc .mbox{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;width:min(560px,100%);background:#ece5d3;color:var(--ink);border:1px solid #b9ab8c;border-radius:3px;padding:22px 28px 20px;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#gc .mbox h2{margin:0 0 8px;font:400 30px/1.08 "IM Fell English",Georgia,serif}#gc .mbox p{margin:0 0 8px}#gc .mbox h3{font:400 19px "IM Fell English",Georgia,serif;margin:14px 0 6px}#gc .mbox h4{margin:12px 0 4px}
+#gc .mbox .mut{color:var(--mut)}#gc .mbox .gk{margin:0;font-size:13px;color:var(--mut)}#gc .mbox .won{color:var(--ink)}#gc .mbox .lost{color:var(--acc)}#gc .mbox a{color:var(--ink)}#gc .mbox b,#gc .mbox strong{color:inherit}
+#gc .mbox table{border-collapse:collapse;font-variant-numeric:tabular-nums}#gc .mbox td,#gc .mbox th{border-bottom:1px solid var(--rule)}#gc .mbox th{color:var(--mut);font-weight:600}#gc .mbox .lst{width:100%;font-size:14px}#gc .mbox .lst td{padding:4px 6px}
+#gc .mbox input,#gc .mbox select,#gc .mbox textarea{font:14px "Libre Franklin",sans-serif;background:#f6f1e4!important;border:1px solid #8f8166!important;border-radius:3px;color:var(--ink)!important}#gc .mbox input[type=checkbox],#gc .mbox input[type=radio]{accent-color:var(--ink)}
+#gc .mbox .slot{border-bottom:1px solid var(--rule);padding:9px 0}
+#gc .mbox .ab,#gc .mbox .pick button{font:600 14px "Libre Franklin",sans-serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;min-height:40px;padding:8px 14px}
+#gc .mbox .ab{text-align:center}#gc .mbox .ab:disabled{opacity:.45}
+#gc .mbox .ab:hover:not(:disabled),#gc .mbox .pick button:hover{background:rgba(36,32,26,.07)}#gc .mbox button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#gc .mbox .pick{display:grid;gap:6px;margin-top:14px}#gc .mbox .pick button{text-align:left;min-height:48px}#gc .mbox .pick small{display:block;color:var(--mut);font-weight:400;margin-top:2px}
+#gc .mbox.ppr{padding:24px 30px 20px}#gc .mbox.ppr h2{font-size:32px}
+#gc .mbox.ppr .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}#gc .mbox.ppr .pick button{min-height:40px}
+#gc .mbox.ppr .pick button:last-child{background:var(--ink);color:#ece5d3;border-color:var(--ink)}#gc .mbox.ppr .pick button:last-child small{color:#cfc6b0}
 #gc .mbox.ppr.car{width:min(640px,100%)}
+#gc .mbox .gold{background:var(--ink);color:#ece5d3;border-color:var(--ink)}#gc .mbox .gbar{background:rgba(36,32,26,.13)}#gc .mbox [style*="background:#2a2618"]{background:rgba(36,32,26,.07)!important}#gc .mbox [style*="background:#2f4a2a"]{background:rgba(63,91,43,.16)!important}#gc .mbox [style*="background:#3a2d24"]{background:transparent!important}#gc .mbox [style*="border:1px solid #5a5040"]{border-color:#8f8166!important}#gc .mbox [style*="background:rgba(255,255,255"]{background:rgba(36,32,26,.05)!important}
+/* text coloured for the old dark boxes, mapped to ink on paper */
+#gc .mbox [style*="color:#e9c98a"],#gc .mbox [style*="color:#f0d9a0"],#gc .mbox [style*="color:#f2e3b8"],#gc .mbox [style*="color:#f2eee2"],#gc .mbox [style*="color:#efe9da"],#gc .mbox [style*="color:#ece5d3"]{color:var(--ink)!important}
+#gc .mbox [style*="color:#8fd07a"],#gc .mbox [style*="color:#9cc48a"],#gc .mbox [style*="color:#8fae7a"]{color:#3f5b2b!important}
+#gc .mbox [style*="color:#e08a6a"],#gc .mbox [style*="color:#e07a6a"],#gc .mbox [style*="color:#e9967f"],#gc .mbox [style*="color:#e2553a"]{color:var(--acc)!important}
+#gc .mbox [style*="color:#9cc0d8"]{color:#2d4a64!important}#gc .mbox [style*="color:#c9a24a"],#gc .mbox [style*="color:#b88a2e"],#gc .mbox [style*="color:#e0b866"]{color:#6f5216!important}
+#gc .mbox [style*="color:#a9b3a8"],#gc .mbox [style*="color:#c9c2b0"],#gc .mbox [style*="color:#b9ad92"],#gc .mbox [style*="color:#b9b2a0"],#gc .mbox [style*="color:#cfc6b0"],#gc .mbox [style*="color:#d8d2c0"],#gc .mbox [style*="color:#8f8a78"]{color:var(--mut)!important}
 #gc .tag{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 @media(max-width:760px){#gc aside{width:min(300px,calc(100% - 24px))}#gc aside.lp{width:min(340px,calc(100% - 24px))}#gc .rp{display:none}}`;document.head.appendChild(s)}
 function shell(){css();root=document.createElement('div');root.id='gc';root.hidden=true;root.innerHTML=`
