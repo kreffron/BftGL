@@ -13,7 +13,7 @@
 <title>Battle for the Great Lakes</title>
 <meta name="claude:search" content="A 3D real-time tactics game in the style of Total War about the War of 1812 on the Great Lakes, drawn like painted miniatures on a tabletop. A grand campaign map from Lake Superior to Cape Breton with provinces, roads, fleets, sieges and playable British, American and Indigenous factions. Ten battles, from Detroit and Queenston Heights to Beaver Dams, Crysler's Farm, Chippawa and Lundy's Lane, plus a sailing battle on Lake Erie with wind and broadsides. Includes fog of war and ambushes, garrisoned houses, earthworks and forts, weather, campaigns, replays, a tutorial and an AI-versus-AI watch mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Libre+Franklin:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Franklin:wght@400;600&display=swap">
 <style>
 /* VOICE: a field commander's war table, 1812-1814: dry, period, legible
    IDEA: painted miniatures on a tabletop battlefield that come alive under your orders
@@ -199,39 +199,33 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .rk{margin:0;font:600 12px/1 "Libre Franklin",sans-serif;letter-spacing:.04em;color:#e0b866}.rk.lose{color:#e9967f}
 .utd{margin:10px 0}.cz{margin:.5em 0 .9em}.czb{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:.35em 0;background:#0003}.czb span{display:block}.czl{font-size:12px;opacity:.85}.czl .lg{margin-right:.9em;white-space:nowrap}.czl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}td.why{font-size:12px;opacity:.8}
 
-/* the Gazette: laid paper, letterpress ink, the red ruling of an official return */
-.pan.gzp{width:min(880px,100%)!important;padding:0;background:none;border:0;box-shadow:none}
-.gaz{--ink:#2b2118;--red:#8b2a1d;--paper:#ebdfc2;color:var(--ink);font:16px/1.45 "IM Fell English",Georgia,serif;padding:30px clamp(18px,5vw,54px) 26px;border-radius:2px;
- background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(110,72,30,.22)),repeating-linear-gradient(0deg,rgba(60,40,10,.035) 0 1px,transparent 1px 4px),var(--paper);
- box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(80,50,20,.25)}
-.gaz .sc{font-family:"IM Fell English SC","IM Fell English",Georgia,serif;letter-spacing:.06em}
-.gaz .mast{text-align:center;border-bottom:3px double var(--ink);padding-bottom:6px;margin-bottom:12px}
-.gaz .mast h1{font:400 clamp(34px,6vw,52px)/1 "IM Fell English",Georgia,serif;margin:2px 0 4px;letter-spacing:.01em}
-.gaz .ext,.gaz .auth{margin:0;font-size:15px}.gaz .auth{border-top:1px solid var(--ink);display:inline-block;padding:2px 18px 0}
-.gaz .dl{text-align:right;margin:0 0 6px}
-.gaz .res{font:400 26px/1.15 "IM Fell English SC",Georgia,serif;text-align:center;margin:8px 0 12px;letter-spacing:.05em}.gaz .res.lost{color:var(--red)}
-.gaz .disp{max-width:62ch;margin:0 auto;text-align:justify;hyphens:auto}.gaz .disp p{margin:0 0 .55em;text-indent:1.5em}.gaz .disp .dropcap{text-indent:0}
-.gaz .dropcap::first-letter{float:left;font-size:3.3em;line-height:.82;margin:.06em .08em 0 0}
-.gaz .sig{text-align:right;text-indent:0!important;font-style:italic}.gaz .sig .sc{font-style:normal}
-.gaz hr.dbl{border:0;border-top:3px double var(--ink);margin:16px 0}
-.gaz .retw{overflow-x:auto;margin:0 0 18px}.gaz .ret{width:100%;min-width:520px;border-collapse:collapse;margin:0;font-size:14px;font-variant-numeric:oldstyle-nums}
-.gaz .ret caption{text-align:left;margin-bottom:5px;font-size:15px}
-.gaz .ret th{font:400 13px/1.2 "IM Fell English SC",Georgia,serif;letter-spacing:.03em;text-align:right;padding:4px 6px;border-top:1.5px solid var(--red);border-bottom:1px solid var(--red);vertical-align:bottom}
-.gaz .ret td{text-align:right;padding:2px 6px;border-bottom:1px solid rgba(139,42,29,.28)}
-.gaz .ret .corps{text-align:left}.gaz .ret td.corps i{opacity:.8}.gaz .ret td.by{font-style:italic;font-size:13px;opacity:.85}
-.gaz .ret tr.lost td{opacity:.72}.gaz .ret tfoot td{border-top:1.5px solid var(--red);border-bottom:3px double var(--red);font-weight:400}
-.gaz .abs2{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:4px 0 12px}
-.gaz .abh{margin:0 0 4px;font-size:15px}.gaz .abs ul{list-style:none;margin:0;padding:0;font-size:14px}
-.gaz .abs li{display:flex;align-items:baseline;gap:4px}.gaz .abs li i{flex:1;border-bottom:1.5px dotted rgba(43,33,24,.55);transform:translateY(-3px)}.gaz .abs li.tot{border-top:1px solid var(--red);margin-top:3px;padding-top:2px}
-.gaz .abn{font-style:italic;font-size:13px;margin:5px 0 0}
-.gaz .plate{margin:8px 0 14px}.gaz .plate svg{width:100%;height:auto;display:block}.gaz .plate .grid line{stroke:rgba(43,33,24,.28);stroke-width:.7}.gaz .plate text{font:11px "IM Fell English",Georgia,serif;fill:var(--ink)}.gaz .plate .lab{font-size:13px;font-style:italic}
-.gaz .plate figcaption{font-size:13px;text-align:center;font-style:italic;margin-top:4px}.gaz .plate figcaption .sc{font-style:normal}
-.gaz .jr ol{columns:2;column-gap:28px;margin:4px 0 10px;padding:0;list-style:none;font-size:14px}.gaz .jr li{break-inside:avoid;margin:0 0 3px;text-indent:-1.2em;padding-left:1.2em}.gaz .jr .tm{font-variant-numeric:oldstyle-nums}
-.gaz .hist{font-size:14px;margin:6px 0 0}
-.gaz .gnav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.gaz .gbtn{font:400 15px/1 "IM Fell English SC",Georgia,serif;letter-spacing:.05em;color:var(--ink);background:rgba(255,250,235,.45);border:1px solid var(--ink);box-shadow:2px 2px 0 rgba(43,33,24,.35);padding:9px 14px;border-radius:1px;cursor:pointer}
-.gaz .gbtn:hover{background:rgba(255,250,235,.8)}.gaz .gbtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}.gaz .gbtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(43,33,24,.35)}
-@media(max-width:640px){.gaz .abs2{grid-template-columns:1fr}.gaz .jr ol{columns:1}.gaz .ret{font-size:12px}.gaz .ret td.by,.gaz .ret th:last-child{display:none}.gaz{font-size:15px}}
+/* the end of a battle: plain paper, dark ink, one muted accent */
+.pan.gzp{width:min(860px,100%)!important;padding:0;background:none;border:0;box-shadow:none}
+.gaz{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;color:var(--ink);background:#ece5d3;border:1px solid #b9ab8c;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:26px clamp(18px,4vw,40px) 22px;font:15px/1.5 "Libre Franklin",system-ui,sans-serif}
+.gaz .gk{margin:0;color:var(--mut);font-size:13px}
+.gaz .res{font:400 32px/1.1 "IM Fell English",Georgia,serif;margin:2px 0 8px}.gaz .res.lost{color:var(--acc)}
+.gaz .sm{margin:0 0 16px;max-width:68ch}
+.gaz .sums{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin-bottom:16px}
+.gaz .sumh{margin:0 0 6px;font:400 18px "IM Fell English",Georgia,serif}.gaz .sumc dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.gaz .sumc dt{font-size:12px;color:var(--mut)}.gaz .sumc dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums}
+.gaz .plate{margin:0 0 14px}.gaz .plate svg{width:100%;height:auto;display:block}.gaz .plate .grid line{stroke:rgba(36,32,26,.12);stroke-width:.7}.gaz .plate text{font:11px "Libre Franklin",sans-serif;fill:var(--mut)}.gaz .plate .lab{font-size:12px;font-weight:600}
+.gaz .plate figcaption{font-size:12px;color:var(--mut);margin-top:2px}
+.gaz .abs2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 10px}
+.gaz .abh{margin:0 0 4px;font:400 16px "IM Fell English",Georgia,serif}.gaz .abs ul{list-style:none;margin:0;padding:0;font-size:14px}
+.gaz .abs li{display:flex;align-items:baseline;gap:6px;padding:1px 0}.gaz .abs li i{flex:1;border-bottom:1px dotted rgba(36,32,26,.35);transform:translateY(-4px)}.gaz .abs li b{font-weight:600;font-variant-numeric:tabular-nums}.gaz .abs li.tot{border-top:1px solid var(--rule);margin-top:3px;padding-top:3px}
+.gaz .abn{font-size:13px;color:var(--mut);margin:4px 0 0}
+.gaz .gd{border-top:1px solid var(--rule);padding:8px 0}.gaz .gd summary{cursor:pointer;font:400 16px "IM Fell English",Georgia,serif}.gaz .gd[open] summary{margin-bottom:8px}
+.gaz .retw{overflow-x:auto;margin:0 0 14px}.gaz .ret{width:100%;min-width:520px;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.gaz .ret caption{text-align:left;margin-bottom:4px;font-size:14px}
+.gaz .ret th{font-weight:600;font-size:12px;color:var(--mut);text-align:right;padding:4px 6px;border-bottom:1px solid var(--ink)}
+.gaz .ret td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--rule)}.gaz .ret .corps{text-align:left}.gaz .ret td.corps i{color:var(--mut)}.gaz .ret td.by{color:var(--mut);font-size:12.5px}
+.gaz .ret tr.lost td{color:var(--mut)}.gaz .ret tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600}
+.gaz .jr{columns:2;column-gap:28px;margin:0;padding:0;list-style:none;font-size:13.5px}.gaz .jr li{break-inside:avoid;margin:0 0 3px}.gaz .jr .tm{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px}
+.gaz .hist{font-size:13.5px;color:var(--mut);border-top:1px solid var(--rule);padding-top:10px;margin:0 0 14px}
+.gaz .gnav{display:flex;flex-wrap:wrap;gap:8px}
+.gaz .gbtn{font:600 14px "Libre Franklin",sans-serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;padding:10px 14px;min-height:42px;cursor:pointer}
+.gaz .gbtn:hover{background:rgba(36,32,26,.06)}.gaz .gbtn.pri{background:var(--ink);color:#ece5d3;border-color:var(--ink)}.gaz .gbtn.pri:hover{background:#3a342b}.gaz .gbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:640px){.gaz .sums,.gaz .abs2{grid-template-columns:1fr;gap:14px}.gaz .jr{columns:1}.gaz .res{font-size:27px}.gaz .sumc dd{font-size:19px}}
 .utd summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .utw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.utw h3{margin:6px 0 4px;font-size:18px}
 .ut{width:100%;border-collapse:collapse;font-size:13px}.ut th{text-align:right;font-weight:600;color:var(--mute);padding:3px 6px;border-bottom:1px solid var(--line)}.ut th:first-child,.ut td:first-child{text-align:left}
@@ -846,50 +840,45 @@ function retRows(sd){/* one line a corps: engaged, killed, wounded, missing, and
   return`<tr${u.gone||u.state==='rout'?' class="lost"':''}><td class="corps">${esc(u.n)}${fate?`<i>, ${fate}</i>`:''}</td>${r.map(v=>`<td>${v||'—'}</td>`).join('')}<td class="by">${topWhy(u)}</td></tr>`}).join('');
  return{rows,T}}
 function retTable(sd){const{rows,T}=retRows(sd),nav=TH.sc.type==='naval';
- return`<table class="ret"><caption><span class="sc">Return</span> of the Killed, Wounded, and Missing of <b style="color:${inkC(SIDE[sd].c)}">${esc(SIDE[sd].n)}</b>${chiefOf(sd)?`, under the command of ${esc(chiefOf(sd))}`:''}.</caption>
+ return`<table class="ret"><caption><b style="color:${inkC(SIDE[sd].c)}">${esc(SIDE[sd].n)}</b>${chiefOf(sd)?`, under ${esc(chiefOf(sd))}`:''}</caption>
   <thead><tr><th class="corps">${nav?'Vessels':'Corps'}</th><th>${nav?'Crews':'Engaged'}</th><th>Killed</th><th>Wounded</th><th>Missing</th><th>Struck down</th><th>Chiefly by</th></tr></thead>
   <tbody>${rows}</tbody><tfoot><tr><td class="corps">Total</td>${T.map(v=>`<td>${v}</td>`).join('')}<td></td></tr></tfoot></table>`}
 function abstract(sd){/* the causes of loss, set as a printed abstract with leaders */const K=(S.kc||{})[sd]||{},tot=WHY.reduce((a,[k])=>a+(K[k]||0),0);if(tot<1)return'';
- const L={musket:'By musketry',cannon:'By cannon shot',gatling:'By the Gatling guns',melee:'In close combat',charge:'By the charge',broadside:'By broadsides',boarding:'In boarding',straggled:'Stragglers, gone to the rear',mine:'By the springing of a mine'};
+ const L={musket:'Musketry',cannon:'Cannon',gatling:'Gatling guns',melee:'Hand to hand',charge:'Charges',broadside:'Broadsides',boarding:'Boarding',straggled:'Slipped away',mine:'Mines'};
  const items=Object.keys(L).filter(k=>K[k]>=.5).sort((a,b)=>K[b]-K[a]);
- return`<div class="abs"><p class="abh"><span class="sc">Abstract</span> of the Loss of ${esc(SIDE[sd].n)}</p><ul>${items.map(k=>`<li><span>${L[k]}</span><i></i><b>${Math.round(K[k])}</b></li>`).join('')}<li class="tot"><span>Total</span><i></i><b>${Math.round(tot)}</b></li></ul>${S.wnd&&S.wnd[sd]?`<p class="abn">Of whom ${S.wnd[sd]} were wounded men who made their own way to the rear.</p>`:''}</div>`}
+ return`<div class="abs"><p class="abh">How ${esc(SIDE[sd].n)} lost their men</p><ul>${items.map(k=>`<li><span>${L[k]}</span><i></i><b>${Math.round(K[k])}</b></li>`).join('')}<li class="tot"><span>Total</span><i></i><b>${Math.round(tot)}</b></li></ul>${S.wnd&&S.wnd[sd]?`<p class="abn">${S.wnd[sd]} of them were wounded and walked to the rear.</p>`:''}</div>`}
 function plate(){/* a diagram after Playfair: the strength of the two armies through the action, hand-tinted */const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t||1,w=640,h=190,L=46,R=14,Tp=16,B=30,px=t=>L+t/T*(w-L-R),py=(v,sd)=>Tp+(1-v/S.tot[sd])*(h-Tp-B);
  const line=sd=>tl.map(p=>px(p.t).toFixed(1)+','+py(p[sd],sd).toFixed(1)).join(' '),area=sd=>`${px(0)},${py(0,sd)} ${line(sd)} ${px(T)},${h-B}`;
  let grid='';const step=T>1200?300:T>600?120:60;for(let t=0;t<=T;t+=step){if(t>0&&px(T)-px(t)<70)continue;grid+=`<line x1="${px(t)}" y1="${Tp}" x2="${px(t)}" y2="${h-B}"/><text x="${px(t)}" y="${h-B+14}" text-anchor="middle">${fmt(t).replace(':','.')}</text>`}
  for(let v=0;v<=4;v++){const y=Tp+v/4*(h-Tp-B);grid+=`<line x1="${L}" y1="${y}" x2="${w-R}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${100-v*25}</text>`}
  const cg=inkC(SIDE.gb.c),cu=inkC(SIDE.us.c),last=tl[tl.length-1];
  return`<figure class="plate"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="The fighting strength of both armies through the action"><g class="grid">${grid}</g>
-  <polygon points="${area('gb')}" fill="${cg}" fill-opacity=".1"/><polygon points="${area('us')}" fill="${cu}" fill-opacity=".1"/>
+  
   <polyline points="${line('gb')}" fill="none" stroke="${cg}" stroke-width="2"/><polyline points="${line('us')}" fill="none" stroke="${cu}" stroke-width="2" stroke-dasharray="6 3"/>
-  ${(()=>{let yg=py(last.gb,'gb')-6,yu=py(last.us,'us')-6;if(Math.abs(yg-yu)<15){if(yg<yu)yu=yg+15;else yg=yu+15}yg=Math.max(Tp+12,Math.min(h-B-4,yg));yu=Math.max(Tp+12,Math.min(h-B-4,yu));return`<text class="lab" x="${px(T)-6}" y="${yg}" text-anchor="end" fill="${cg}">${esc(SIDE.gb.n)}</text><text class="lab" x="${px(T)-6}" y="${yu}" text-anchor="end" fill="${cu}">${esc(SIDE.us.n)}</text>`})()}
-  <rect x="${L}" y="${Tp}" width="${w-L-R}" height="${h-Tp-B}" fill="none" stroke="${INK}" stroke-width="1.2"/></svg>
-  <figcaption><span class="sc">Plate.</span> The fighting strength of each army through the action, in parts of a hundred; time by the battle clock.</figcaption></figure>`}
-function gazette(w,R,side,me){const sc=TH.sc,naval=sc.type==='naval',when=sc.date||'',at=sc.name||sc.place||'the field',dur=S.clock<300?'a short but sharp':S.clock<900?'a sharp':'a long and obstinate';
- const writer=side||w||'gb',chief=chiefOf(writer)||'The Officer Commanding',other=writer==='gb'?'us':'gb',pris=Math.round(R.pris||0);
- const best=S.units.filter(u=>u.side===writer&&u.kills>1&&!u.s.gen).sort((a,b)=>b.kills-a.kills)[0];
- const won=w===writer;const body=!w?`the forces under my command were engaged with ${esc(SIDE[other].n)} at ${esc(at)}. After ${dur} action, in which neither side could keep the field, the troops withdrew to their former positions.`
-  :won?`the forces under my command engaged ${esc(SIDE[other].n)} at ${esc(at)}, and after ${dur} action drove them from the field. ${esc(RATE_D[R.k])}`
-  :`the forces under my command engaged ${esc(SIDE[other].n)} at ${esc(at)}, and after ${dur} action were obliged to give way and retire.`;
- const pr=pris>=10?` ${won?'We have taken':'The enemy have taken'} ${pris} prisoners.`:'';
- const praise=best?` The conduct of the ${esc(best.n)} was beyond all praise.`:'';
+  ${(()=>{let yg=py(last.gb,'gb')-6,yu=py(last.us,'us')-6;if(Math.abs(yg-yu)<15){if(yg<yu)yu=yg+15;else yg=yu+15}yg=Math.max(Tp+12,Math.min(h-B-4,yg));yu=Math.max(Tp+12,Math.min(h-B-4,yu));return`<text class="lab" x="${px(T)-6}" y="${yg}" text-anchor="end" style="fill:${cg}">${esc(SIDE.gb.n)}</text><text class="lab" x="${px(T)-6}" y="${yu}" text-anchor="end" style="fill:${cu}">${esc(SIDE.us.n)}</text>`})()}
+  <line x1="${L}" y1="${h-B}" x2="${w-R}" y2="${h-B}" stroke="${INK}" stroke-width="1"/></svg>
+  <figcaption>Fighting strength through the battle, as a share of each army</figcaption></figure>`}
+function gazette(w,R,side,me){/* the end of a battle: a plain account, the losses of each army, and how they fell */const sc=TH.sc,when=sc.date||'',at=sc.name||sc.place||'the field';
+ const view=side||w||'gb',other=view==='gb'?'us':'gb',pris=Math.round(R.pris||0),dur=S.clock<300?'a short, sharp':S.clock<900?'a hard':'a long and stubborn';
+ const best=S.units.filter(u=>u.side===view&&u.kills>1&&!u.s.gen).sort((a,b)=>b.kills-a.kills)[0];
  const TC=t=>t.replace(/\b\w/g,c=>c.toUpperCase()),head=!w?'A Drawn Action':!side?`${esc(SIDE[w].n)}: ${TC(RATE_W[R.k])}`:TC(me?RATE_W[R.k]:RATE_L[R.k]);
- const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison|mine|repulsed/i.test(e.txt)).slice(0,16).map(e=>`<li><span class="tm">${fmt(e.t).replace(':','.')}.</span> ${esc(e.txt)}</li>`).join('');
- const btn=(a,t)=>`<button class="gbtn" ${a}>${t}</button>`;
- const nav=`${btn('data-rp="1"','Watch the replay')}${mode==='cbat'?btn('data-c="gcmap"','Back to the campaign map'):mode==='camp'?btn('data-c="map"','Back to the campaign'):mode==='custom'?btn('data-custom="again"','Fight it again')+btn('data-custom="edit"','Change the armies'):btn('data-again="1"','Fight again')+(side?btn('data-swap="1"','Switch sides'):'')}${btn('data-a="menu"','Menu')}`;
- return`<article class="gaz" aria-label="Report of the battle">
-  <header class="mast"><p class="ext"><span class="sc">Extraordinary</span></p><h1>The Gazette</h1><p class="auth"><span class="sc">Published by Authority</span></p></header>
-  <p class="dl"><i>Head-Quarters, ${esc(at)}${when?`, ${esc(when)}`:''}.</i></p>
+ const sum=!w?`Neither side could keep the field at ${esc(at)} after ${dur} fight.`:`${esc(SIDE[w].n)} held the field at ${esc(at)} after ${dur} fight.${w===view?' '+esc(RATE_D[R.k]):''}`;
+ const extra=`${pris>=10?` ${pris} men were taken prisoner.`:''}${best?` The ${esc(best.n)} did the most damage.`:''}`;
+ const tot=sd=>{const r=retRows(sd).T;return`<div class="sumc"><p class="sumh" style="color:${inkC(SIDE[sd].c)}">${esc(SIDE[sd].n)}</p><dl><div><dt>Engaged</dt><dd>${r[0]}</dd></div><div><dt>Killed</dt><dd>${r[1]}</dd></div><div><dt>Wounded</dt><dd>${r[2]}</dd></div><div><dt>Missing</dt><dd>${r[3]}</dd></div></dl></div>`};
+ const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison|mine|repulsed/i.test(e.txt)).slice(0,16).map(e=>`<li><span class="tm">${fmt(e.t)}</span> ${esc(e.txt)}</li>`).join('');
+ const btn=(a,t,p)=>`<button class="gbtn${p?' pri':''}" ${a}>${t}</button>`;
+ const nav=`${mode==='cbat'?btn('data-c="gcmap"','Back to the campaign map',1):mode==='camp'?btn('data-c="map"','Back to the campaign',1):mode==='custom'?btn('data-custom="again"','Fight it again',1)+btn('data-custom="edit"','Change the armies'):btn('data-again="1"','Fight again',1)+(side?btn('data-swap="1"','Switch sides'):'')}${btn('data-rp="1"','Watch the replay')}${btn('data-a="menu"','Menu')}`;
+ return`<article class="gaz" aria-label="Result of the battle">
+  <p class="gk">${esc(at)}${when?`, ${esc(when)}`:''}</p>
   <h2 class="res${w&&side&&!me?' lost':''}">${head}</h2>
-  <div class="disp"><p class="dropcap">Sir, I have the honour to acquaint you that ${body}${pr}${praise}</p>
-   <p>The returns of killed, wounded, and missing are enclosed.</p>
-   <p class="sig">I have the honour to be, Sir,<br>your most obedient humble servant,<br><span class="sc">${esc(chief)}</span></p></div>
-  <hr class="dbl">
-  <div class="retw">${retTable(writer)}</div><div class="retw">${retTable(other)}</div>
-  <div class="abs2">${abstract(writer)}${abstract(other)}</div>
+  <p class="sm">${sum}${extra}</p>
+  <div class="sums">${tot(view)}${tot(other)}</div>
   ${plate()}
-  ${ev?`<section class="jr"><p class="abh"><span class="sc">Journal</span> of the Action</p><ol>${ev}</ol></section>`:''}
-  ${sc.hist?`<p class="hist"><i>Note.</i>—${esc(sc.hist)}</p>`:''}
-  <hr class="dbl"><nav class="gnav">${nav}</nav></article>`}
+  <div class="abs2">${abstract(view)}${abstract(other)}</div>
+  <details class="gd"><summary>Losses by regiment</summary><div class="retw">${retTable(view)}</div><div class="retw">${retTable(other)}</div></details>
+  ${ev?`<details class="gd"><summary>How the battle went</summary><ol class="jr">${ev}</ol></details>`:''}
+  ${sc.hist?`<p class="hist">${esc(sc.hist)}</p>`:''}
+  <nav class="gnav">${nav}</nav></article>`}
 function unitRows(sd){return S.units.filter(u=>u.side===sd&&!u.s.ship||u.side===sd&&u.s.ship).map(u=>{const st=u.surr?'Surrendered':u.fled?'Fled':u.gone?'Destroyed':u.state==='rout'?'Routing':'Held';
  return`<tr class="${u.gone||u.state==='rout'?'lost':''}"><td>${esc(u.n)}</td><td>${Math.round(u.max)}</td><td>${Math.round(u.max-(u.gone&&!u.surr&&!u.fled?0:u.men))}</td><td>${Math.round(u.kills||0)}</td><td class="why">${topWhy(u)}</td><td>${st}</td></tr>`}).join('')}
 function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,me=w===side;const R=rateBattle(w);
