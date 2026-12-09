@@ -64,4 +64,11 @@ const UNLORE={
  rkt:'The Royal Artillery\'s Congreve rockets. Inaccurate, about a third go astray, and they do little real damage, but their noise and fire break the nerve of militia and horses. Used at Bladensburg and Lundy\'s Lane.',
  hart:'Light guns drawn by horses, with mounted gunners, that keep up with cavalry. Quick to move and to come into action; a lighter shot than the field batteries.',
  how:'Heavy siege guns and howitzers. Very slow to move, but they hit harder than anything else and smash walls in half the time.',
+ hg:'Indigenous companies drilled to fight in line with rifle-muskets, like the Six Nations militia and the Indian Home Guard regiments of the Civil War. They give a nation\'s army something that can hold open ground.',
+ ash:'Marksmen of the hunt formed into their own companies, after Company K of the 1st Michigan Sharpshooters: Ojibwe, Odawa and Potawatomi soldiers who served at the Wilderness and Petersburg. Long range from cover.',
+ mr:'Horsemen with carbines who ride to the fight and shoot mounted or on foot, like the Cherokee Mounted Rifles of the Civil War. Faster and harder-hitting than mounted warriors.',
+ met:'Métis hunters of the buffalo plains, who could reload at the gallop. Superb horsemen and marksmen, as the North-West Rebellion showed at Duck Lake and Fish Creek.',
+ cno:'Boatmen of the lakes and rivers. Weak in a fight, but an army with canoe brigades crosses any lake from shore to shore in its own boats, with no warships or steamers needed, and is hard to catch on the water. Kahnawake and Akwesasne boatmen were famous enough that the British hired them for the Nile in 1884.',
+ qor:'The volunteer rifle regiments raised in the Canadas after the Militia Act of 1855, such as the Queen\'s Own Rifles who fought at Ridgeway. Better trained than the sedentary militia, in rifle green.',
+ nwmp:'The North-West Mounted Police, raised in 1873 to keep order in the West. Few, steady, well armed and well mounted.',
  gen:'The general and his staff. His presence steadies the units near him; from him come the orders to Rally, to stand Steady and to Fire by volley. Lose him and the whole army is shaken.'};

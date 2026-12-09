@@ -36,7 +36,7 @@ const NAT={
  miss:{n:'Credit River Fisheries',d:'+10% income and +10% manpower.',fx:{inc:1.1,mp:1.1},sig:{t:'war',n:'Mississauga Warriors',d:'Warriors of the north shore.',p:1.1,b:{mo:6}}},
  pota:{n:'Prairie Horsemen',d:'Mounted warriors cost 20% less.',fx:{cavC:.8},sig:{t:'cav',n:'Potawatomi Horsemen',d:'Riders of the prairie edge.',p:1.2,b:{mo:6,dm:1.1}}},
  sauk:{n:'Black Hawk\'s Band',d:'+5% in the attack; raids carry off half as much again.',fx:{att:1.05,raid:1.5},sig:{t:'war',n:'British Band',d:'Black Hawk\'s defiant warriors.',p:1.15,b:{mo:10}}},
- six:{n:'The Great Peace',d:'+10% in their own country; joining towns ask less.',fx:{home:.1,treaty:.8},sig:{t:'war',n:'Grand River Warriors',d:'Brant\'s Haudenosaunee, steady allies and fine shots.',p:1.15,b:{acc:1.1,mo:6}}},
+ six:{n:'The Great Peace',d:'+10% in their own country; joining towns ask less.',fx:{home:.1,treaty:.8},sig:{t:'war',n:'Grand River Warriors',d:'Brant\'s Haudenosaunee, steady allies and fine shots.',p:1.15,b:{acc:1.1,mo:6}},late:{from:1855,t:'hg',n:'Six Nations Militia',d:'Drilled Grand River companies who stand in line as well as any regiment.',p:1.15,b:{acc:1.1,mo:6}}},
  cherokee:{n:'Sequoyah\'s Syllabary',d:'Schools and a printing press: +25% research.',fx:{rp:1.25},sig:{t:'war',n:'Cherokee Riflemen',d:'Well-armed warriors with long rifles.',p:1.15,b:{acc:1.15,rg:1.1}}},
  chickasaw:{n:'The Unconquered',d:'+12% in their own country; mounted warriors cost 20% less.',fx:{home:.12,cavC:.8},sig:{t:'cav',n:'Chickasaw Horsemen',d:'Feared riders of the bluffs.',p:1.2,b:{mo:8}}},
  spain:{n:'The Old Colony',d:'Towns of their own people are calm; +10% when defending.',fx:{calm:2,def:1.1},sig:{t:'line',n:'Louisiana Regiment',d:'The colony\'s regulars.',p:1.1,b:{mo:6}}},
@@ -44,7 +44,7 @@ const NAT={
  pat:{n:'Fils de la Liberté',d:'+20% manpower.',fx:{mp:1.2},sig:{t:'can',n:'Patriote Volunteers',d:'Rebels fighting for a republic.',p:1.15,b:{mo:8}}},
  fen:{n:'Veterans of the Civil War',d:'+8% in the attack and recruits cost 15% less.',fx:{att:1.08,trainC:.85},sig:{t:'reg',n:'Irish Republican Army',d:'Union and Confederate veterans under the green flag.',p:1.2,b:{mo:8,acc:1.08}}}};
 const nat=(f,k,d)=>{const n=NAT[f];return n&&n.fx&&n.fx[k]!=null?n.fx[k]:d};
-const sigOf=f=>NAT[f]&&NAT[f].sig;
+const sigOf=f=>{/* some nations' best troops change with the century */const N=NAT[f];if(!N)return null;const L=N.late;return L&&st&&st.year>=L.from?L:N.sig};
 function markSig(){for(const a of st.armies){const sg=sigOf(a.f);for(const u of a.u)u.sig=sg&&sg.t===u.t?sg.p:0}}
 /* ---------- generals: rank, reputation, wounds and death ---------- */
 const TRAITS={aggr:{n:'Aggressive',d:'Hits hard in the attack (+8% attacking, −3% defending).',att:.08,def:-.03},

@@ -181,7 +181,7 @@ async function aiTurnOld(f){const g=st.fac[f],atw=atWar(f);
   if(!best)continue;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function costOf(f,t){return Math.round(U[t].c*fx(f,'cost',1)*((t==='can'||t==='mil')?fx(f,'milcost',1):1)*nat(f,'trainC',1)*(KHORSE[t]?nat(f,'cavC',1):1))}
-function recruitable(f,s){if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;const indK=()=>['war'].concat(has(f,'horse')?['cav']:[],has(f,'scouts')?['sco']:[],has(f,'indrifles')?['rw']:[]);if(s.k==='native')return tr==='ind'?indK():[];
+function recruitable(f,s){if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;const indK=()=>['war'].concat(has(f,'horse')?['cav']:[],Object.keys(U).filter(k=>k!=='war'&&k!=='cav'&&unitOK(f,k)&&(!U[k].tech||has(f,U[k].tech))&&(s.t||1)>=U[k].need));if(s.k==='native')return tr==='ind'?indK():[];
  if(tr==='ind')return indK();
  return Object.entries(U).filter(([k,u])=>unitOK(f,k)&&s.t>=u.need&&k!=='war'&&!(k==='drg'&&s.k!=='city'&&s.t<3)&&!(u.tech&&!has(f,u.tech))).map(([k])=>k)}
 function recruit(f,sid,t,quiet){const g=st.fac[f],c=costOf(f,t);if(g.gold<c)return false;g.gold-=c;

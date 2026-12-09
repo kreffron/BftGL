@@ -91,7 +91,7 @@ async function march(a){/* follow a.path as far as movement allows; stops at any
   const foe=armyAt(s.to).filter(b=>hostile(a.f,b.f)),enemyTown=hostile(a.f,st.own[s.to]);
   if(forcedNow(a)&&(foe.length||enemyTown)){a.path=[];if(a.f===st.player)say(`${a.n} is too worn by the forced march to attack ${SI[s.to].n}, and halts.`,a.f);break}
   a.mp-=s.c;a.path.shift();await walk(a,a.at,s);a.from=a.at;a.at=s.to;
-  if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f),en=rk;
+  if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f)*(canoesOf(a)?.4:1),en=rk;
    if(window.AISTAT&&en>0)AISTAT.exposed=(AISTAT.exposed||0)+1;if(window.AISTAT)AISTAT.cross=(AISTAT.cross||0)+1;
    if(rk>0&&Math.random()<rk){if(window.AISTAT)AISTAT.caught=(AISTAT.caught||0)+1;const m0=menA(a);for(const u of a.u)u.s*=1-rnd(.08,.22);a.u=a.u.filter(u=>u.s>.12);const lost=m0-menA(a);say(`Enemy warships fall on ${a.n}'s transports crossing ${theL(s.lake)}: ${lost} men lost.`,a.f);if(!a.u.length){st.armies=st.armies.filter(x=>x!==a);a.path=[];break}}}
   if(!s.lake&&await springAmbush(a,s.to)){if(!st.armies.includes(a))a.path=[];break}

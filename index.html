@@ -602,9 +602,9 @@ function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={units:[],n
  for(const[k,e]of Object.entries(E.EVLORE))C.events.push({id:k,n:e.n,sub:String(e.y),e});C.events.sort((a,b)=>a.e.y-b.e.y);
  for(const[k,t]of Object.entries(E.TRAITS))C.traits.push({id:k,n:t.n,sub:'',t});
  ENC={E,C};return ENC}
-const STR={gb:'Strengths: the steadiest line infantry, grenadiers, light infantry and Congreve rockets. Weaknesses: costly troops, fewer men to draw on, and no mounted riflemen.',
- us:'Strengths: numbers of cheap volunteers, riflemen, mounted riflemen and horse artillery; in the Civil War, repeating cavalry and the U.S. Colored Troops. Weaknesses: volunteers break easily, and early regulars are fewer than the British.',
- ind:'Strengths: fast, cheap, superb in woods and swamps, scouts that see furthest, ambushes, and war chiefs who inspire the warriors near them. Weaknesses: no guns at all, few men, and no line to hold open ground against a volley or a charge.',
+const STR={gb:'Strengths: the steadiest line infantry, grenadiers, light infantry and Congreve rockets. Weaknesses: costly troops, fewer men to draw on, and no mounted riflemen. After 1855 the Canadas add volunteer rifle regiments, and from 1873 the Mounted Police.',
+ us:'Strengths: numbers of cheap volunteers, riflemen, mounted riflemen and horse artillery; in the Civil War, repeating cavalry and the U.S. Colored Troops. Weaknesses: volunteers break easily, and early regulars are fewer than the British. Strongest late in the century.',
+ ind:'Strengths: fast, cheap, superb in woods and swamps, scouts that see furthest, ambushes, and war chiefs who inspire the warriors near them. Weaknesses: no guns at all, few men, and early on no line to hold open ground against a volley or a charge. Strongest from the 1830s to the 1850s. Later decades bring rifle-muskets, Home Guard companies who stand in line, mounted rifles, canoe brigades that cross the lakes, and for the Anishinaabe nations sharpshooters and Métis buffalo hunters, but against the industrial armies of the 1870s and 80s they fight as underdogs.',
  csa:'Strengths: dash in the attack, cheaper and better cavalry, sharpshooters. Weaknesses: fewer men and factories than the Union, no repeating carbines.',
  pat:'Strengths: local militia fighting from farms and churches. Weaknesses: no regulars, guns or cavalry worth the name.',
  fen:'Strengths: hardened Civil War veterans and riflemen. Weaknesses: no heavy guns, engineers or base of supply; every loss is hard to replace.'};

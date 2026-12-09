@@ -8,7 +8,8 @@ function edgeBearing(sid,e){/* true compass bearing (radians) of the road leavin
  const s=SI[sid];let p;if(e.r!=null){const rp=D.R[e.r].p,pts=D.R[e.r].a===sid?rp:rp.slice().reverse();p=pts.find(q=>Math.hypot(q[0]-s.x,q[1]-s.y)>7)||pts[pts.length-1]}else{const o=SI[e.to];p=[o.x,o.y]}
  return Math.atan2(p[0]-s.x,-(p[1]-s.y))-((s.tr&&s.tr.gm)||0)}
 const RIVN=n=>n==='Saint Lawrence'?'St. Lawrence River':/Creek|River|Bayou|Canal/.test(n)?n:n==='R. des Outaouais'?'Ottawa River':n+' River';
-function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[f]&&F[f].troops;if(!tr||tr==='ind'||t==='gen')return{};const k={};
+function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[f]&&F[f].troops;if(!tr||t==='gen')return{};const k={};
+ if(tr==='ind'){/* frock coats, blanket coats and felt hats come in through the middle of the century */if(y>=1840&&t!=='chf'){const P=['#3c4a5a','#5a3a2a','#c8c0a8','#4a5a3a'];k.coat=P[(t.length+f.length)%P.length]}if(y>=1855&&['war','rw','cav','hg','mr','ash'].includes(t))k.hat=[1.9,.5,1.9,['#2a2a2a','#3a2e20'][f.length%2]];return k}
  if(tr==='us'&&f!=='csa'&&f!=='fen'){if(y>=1858){if(['reg','mil','rif','art','gat','uct','eng','hart','how'].includes(t)){k.coat=t==='mil'&&y<1861?'#3a4560':'#2a3550';k.legs='#6f86a8';k.hat=[1.2,.75,1.35,'#2a3550']}if(t==='cav'||t==='drg'||t==='rep'){k.coat='#2a3550';k.legs='#6f86a8';k.hat=[2,.5,2,'#1d1d1d']}}
   else if(y>=1833&&['reg','art'].includes(t)){k.coat='#2c3a5e';k.legs='#8a9ab8';k.hat=[1.25,.9,1.3,'#1b1a19']}}
  if(t==='zou')return k;if(f==='csa'){k.legs='#7a7466';if(!KGUN[t])k.hat=[2.1,.5,2,'#5a4a36'];if(t==='mil')k.coat='#8a7a5a'}

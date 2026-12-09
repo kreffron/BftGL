@@ -36,6 +36,13 @@ const T={
  rkt:{lbl:'Congreve rockets',men:20,sp:14,rg:480,rl:22,acc:0,ml:.2,mo:52,close:1,gun:1,rkt:1,dmg:.45,shk:13,ammo:30,coat:'#22406e',trim:'#e6e2d6'},
  hart:{lbl:'Horse artillery',men:24,sp:24,rg:380,rl:14,acc:0,ml:.35,mo:60,close:1,gun:1,dmg:.85,ammo:36,coat:'#2b3f6e',trim:'#e8c35a'},
  how:{lbl:'Heavy guns',men:30,sp:7,rg:560,rl:26,acc:0,ml:.3,mo:56,close:1,gun:1,dmg:1.55,shk:7,wall:2.2,ammo:30,coat:'#22406e',trim:'#e6e2d6'},
+ hg:{lbl:'Home Guard',men:115,sp:23,rg:175,rl:15,acc:.083,ml:1.05,mo:72,close:1,inf:1,ranks:2,gap:3.3,ammo:30,coat:'#4a4a3a',trim:'#c8b48a'},
+ ash:{lbl:'Anishinaabe Sharpshooters',men:90,sp:26,rg:260,rl:16,acc:.15,ml:.9,mo:68,close:0,woods:1,light:1,ammo:40,coat:'#3a4a5a',trim:'#c8b48a'},
+ mr:{lbl:'Mounted rifles',men:85,sp:54,rg:170,rl:15,acc:.065,ml:1.05,mo:68,close:0,horse:1,chg:1.8,ammo:30,coat:'#5a3a2a',trim:'#c8b48a',horseC:'#6a4a2a'},
+ met:{lbl:'Métis buffalo hunters',men:80,sp:60,rg:200,rl:10,acc:.085,ml:1.1,mo:72,close:0,horse:1,chg:1.6,ammo:34,coat:'#3a4a6a',trim:'#c8402e',horseC:'#7a5a3a'},
+ cno:{lbl:'Canoe brigade',men:70,sp:28,rg:170,rl:16,acc:.065,ml:1,mo:62,close:0,woods:1,light:1,ammo:24,coat:'#6a5a3a',trim:'#c8402e'},
+ qor:{lbl:'Volunteer rifles',men:110,sp:24,rg:185,rl:14,acc:.088,ml:.9,mo:64,close:0,light:1,ammo:34,coat:'#1f3a24',trim:'#1a1a1a'},
+ nwmp:{lbl:'Mounted Police',men:75,sp:56,rg:190,rl:12,acc:.1,ml:1.15,mo:80,close:0,horse:1,chg:1.6,ammo:30,coat:'#b5232b',trim:'#e8c35a',horseC:'#3e2a1c'},
  schr:{lbl:'Schooner',ship:1,men:40,sp:30,mo:80,masts:2,len:24,coat:'#4a3a2a'},
  bat:{lbl:'Shore battery',ship:1,fort:1,men:70,sp:0,mo:90,masts:0,len:34,coat:'#6a5a40'}
 };

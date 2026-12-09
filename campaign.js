@@ -21,17 +21,32 @@ Object.assign(U,{
  how:{n:'Heavy guns',c:190,up:26,p:9,need:3,troops:['gb','us'],tech:'shrapnel',nf:['pat','fen']},
  eng:{n:'Engineers',c:80,up:10,p:5,need:2,troops:['gb','us'],tech:'pontoons',nf:['pat','fen']},
  rep:{n:'Repeating cavalry',c:170,up:20,p:11,need:3,troops:['us'],tech:'mountedinf',nf:['csa','fen']},
+ hg:{n:'Home Guard',c:90,up:12,p:9.5,need:2,troops:['ind'],tech:'homeguard'},
+ ash:{n:'Anishinaabe Sharpshooters',c:120,up:14,p:9.5,need:3,troops:['ind'],tech:'sharpind',only:['ojibwe','odawa','pota','miss']},
+ mr:{n:'Mounted rifles',c:130,up:15,p:10,need:2,troops:['ind'],tech:'mountedrifles'},
+ met:{n:'Métis buffalo hunters',c:140,up:16,p:10.5,need:3,troops:['ind'],tech:'mountedrifles',only:['ojibwe','odawa','pota','miss'],from:1869},
+ cno:{n:'Canoe brigade',c:45,up:5,p:5.5,need:1,troops:['ind'],only:['odawa','ojibwe','miss','pota','wyandot','six','conf','three']},
+ qor:{n:'Volunteer rifles',c:90,up:11,p:9,need:2,troops:['gb'],tech:'minie',only:['gb','lc','mar'],from:1855},
+ nwmp:{n:'Mounted Police',c:150,up:18,p:10,need:3,troops:['gb'],only:['gb'],from:1873},
  uct:{n:'U.S. Colored Troops',c:100,up:14,p:11,need:2,troops:['us'],tech:'conscription',nf:['csa','fen'],from:1863}});
 for(const[t,nf]of[['line',['pat']],['drg',['pat','fen']],['art',['pat','fen']],['zou',['pat']],['gat',['pat','fen']],['cav',['fen']]])U[t].nf=[...new Set([...(U[t].nf||[]),...nf])];
-const KGUN={art:1,gat:1,rkt:1,hart:1,how:1},KMIL={mil:1,can:1,war:1,sco:1,rw:1,chf:1},KHORSE={cav:1,drg:1,rep:1},KLIGHT={lt:1,rif:1,shp:1,mi:1,war:1,sco:1,rw:1,chf:1},KLINE={line:1,reg:1,can:1,mil:1,zou:1,gre:1,uct:1,eng:1};
-const unitOK=(f,t)=>{const u=U[t];if(!u||!F[f])return false;if(!u.troops.includes(F[f].troops))return false;if(u.nf&&u.nf.includes(f))return false;if(u.from&&st&&st.year<u.from)return false;return true};
+const KGUN={art:1,gat:1,rkt:1,hart:1,how:1},KMIL={mil:1,can:1,war:1,sco:1,rw:1,chf:1,cno:1},KHORSE={cav:1,drg:1,rep:1,mr:1,met:1,nwmp:1},KLIGHT={lt:1,rif:1,shp:1,mi:1,war:1,sco:1,rw:1,chf:1,ash:1,cno:1,qor:1},KLINE={line:1,reg:1,can:1,mil:1,zou:1,gre:1,uct:1,eng:1,hg:1};
+const unitOK=(f,t)=>{const u=U[t];if(!u||!F[f])return false;if(!u.troops.includes(F[f].troops))return false;if(u.only&&!u.only.includes(f))return false;if(u.nf&&u.nf.includes(f))return false;if(u.from&&st&&st.year<u.from)return false;return true};
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* the later decades: technologies that keep the Indigenous nations' armies developing */
+if(!D.TECH.some(t=>t.id==='indmuskets'))D.TECH.push(
+ {id:'indmuskets',n:'Rifle-muskets',cat:'Warriors',y:1855,c:200,req:['indrifles'],for:'ind',fx:{bat:{war:{rg:1.15,acc:1.15},cav:{acc:1.15},inf:{rg:1.4,acc:1.3}}},d:'Enfields and Springfields bought or taken: warriors and horsemen shoot further and straighter.'},
+ {id:'homeguard',n:'Home Guard companies',cat:'Warriors',y:1855,c:160,req:['indrifles'],for:'ind',fx:{bat:{inf:{mo:4}}},d:'Companies drilled to fight in line, like the Six Nations militia and the Indian Home Guard. Unlocks the Home Guard.'},
+ {id:'mountedrifles',n:'Mounted rifles',cat:'Warriors',y:1855,c:170,req:['horsebreed'],for:'ind',fx:{bat:{cav:{mo:4,acc:1.2}}},d:'Horsemen with carbines who fight mounted or on foot. Unlocks mounted rifles, and for the Anishinaabe nations the Métis buffalo hunters.'},
+ {id:'indbreech',n:'Breech-loaders',cat:'Warriors',y:1866,c:220,req:['indmuskets','homeguard'],for:'ind',fx:{bat:{inf:{rl:.6}}},d:'Converted Snider and Springfield breech-loaders for the Home Guard companies.'},
+ {id:'sharpind',n:'Sharpshooters',cat:'Warriors',y:1858,c:190,req:['indmuskets'],for:'ind',fx:{},d:'Marksmen of the hunt in companies of their own, like Company K of the Michigan Sharpshooters. Unlocks Anishinaabe Sharpshooters.'});
+{const r=D.TECH.find(t=>t.id==='indrepeat');if(r){r.y=1866;r.req=['indmuskets'];r.d='Henry and Winchester repeaters for the war parties and horsemen.'}}
 const TECHI={};for(const t of D.TECH)TECHI[t.id]=t;
 const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a,hostile=(a,b)=>!!st&&a!==b&&st.war.includes(pk(a,b)),allied=(a,b)=>a===b||!!st&&(st.ally.includes(pk(a,b))||!!BLOC(a)&&BLOC(a)===BLOC(b));
 const atWar=f=>st.war.some(p=>p.split('|').includes(f));
 for(const f in F){F[f].name0=F[f].name;F[f].short0=F[f].short}
 for(const s of D.S){s.n0=s.n;s.k0=s.k}
-const MEN=t=>({sco:200,rw:300,chf:300,gre:480,uct:480,eng:280,rep:320,rkt:80,hart:100,how:120,zou:480,shp:320,mi:400,gat:60,line:480,reg:480,lt:360,rif:400,can:440,mil:600,war:300,cav:320,drg:280,art:100,gen:40})[t]||400;
+const MEN=t=>({hg:440,ash:320,mr:360,met:320,cno:280,qor:440,nwmp:240,sco:200,rw:300,chf:300,gre:480,uct:480,eng:280,rep:320,rkt:80,hart:100,how:120,zou:480,shp:320,mi:400,gat:60,line:480,reg:480,lt:360,rif:400,can:440,mil:600,war:300,cav:320,drg:280,art:100,gen:40})[t]||400;
 const KN={village:'Village',town:'Town',city:'City',fort_wood:'Wooden fort',fort_earth:'Earthwork fort',fort_stone:'Stone fort',naval:'Naval yard',native:'Indigenous town'};
 const HOLD={fort_wood:1,fort_earth:2,fort_stone:3,city:2,naval:1};
 const INC0={village:5,town:15,city:36,fort_wood:4,fort_earth:4,fort_stone:5,naval:12,native:6};
@@ -99,8 +114,9 @@ function techOpen(f,t){const tr=F[f].troops;return(t.for==='ind')===(tr==='ind')
 /* ---------------- movement ---------------- */
 const railOn=e=>{if(e.r==null||!railBuilt(e.r))return false;const r=D.R[e.r];const o1=st.own[r.a],o2=st.own[r.b];return!!o1&&!!o2&&allied(o1,o2)};
 function edgeCost(a,e){const canal=e.r!=null&&st.canal&&st.canal.includes(e.r);let c=e.mi*(canal?.35:e.k==='trail'?1.5:e.k==='portage'?2:e.k==='ferry'?2.5:1);if(e.r!=null&&railOn(e)&&allied(st.own[D.R[e.r].a],a.f)&&allied(st.own[D.R[e.r].b],a.f))c=Math.min(c,e.mi*.15);else if(e.k==='road'&&has(a.f,'railways')&&allied(st.own[e.to],a.f))c*=.6;if(e.k==='ferry'&&has(a.f,'pontoons'))c*=.5;if(e.k==='portage'&&!canal&&(a.u.length>6||a.u.some(u=>u.t==='art')))c*=1.8;return c}
-function neighbours(a,id){const out=ADJ[id].map(e=>({to:e.to,c:edgeCost(a,e),r:e.r,k:e.k}));
- if(F[a.f].troops!=='ind'||nat(a.f,'canoe',0))for(const l of(LAKE_OF[id]||[])){if(lakeIce(l))continue;const ctl=lakeCtl(l);/* your own squadron's water, or with steamboats any water no enemy commands */if(ctl?!allied(ctl,a.f):!has(a.f,'steamboats'))continue;if(a.u.length>lift(a.f,l))continue;const rk=crossRisk(l,a.f);/* the computer will not risk a crossing past a strong enemy squadron, and prices in a weak one */if(a.f!==st.player&&rk>.3)continue;for(const p of D.L[l].ports)if(p!==id)out.push({to:p,c:90*fx(a.f,'lake',1)*(a.f!==st.player?1+rk*5:1),lake:l,k:'lake'})}return out}
+const canoesOf=a=>a&&a.u?a.u.filter(u=>u.t==='cno').length:0;
+function neighbours(a,id){const out=ADJ[id].map(e=>({to:e.to,c:edgeCost(a,e),r:e.r,k:e.k})),cn=canoesOf(a);
+ if(F[a.f].troops!=='ind'||nat(a.f,'canoe',0)||cn)for(const l of(LAKE_OF[id]||[])){if(lakeIce(l))continue;const ctl=lakeCtl(l);/* your own squadron's water, or with steamboats any water no enemy commands; canoes slip along any shore */if(!cn&&(ctl?!allied(ctl,a.f):!has(a.f,'steamboats')))continue;if(a.u.length>Math.max(cn*5,cn?0:lift(a.f,l)))continue;const rk=crossRisk(l,a.f)*(cn?.4:1);/* the computer will not risk a crossing past a strong enemy squadron, and prices in a weak one */if(a.f!==st.player&&rk>.3)continue;for(const p of D.L[l].ports)if(p!==id)out.push({to:p,c:90*fx(a.f,'lake',1)*(a.f!==st.player?1+rk*5:1),lake:l,k:'lake'})}return out}
 function crossRisk(l,f){let en=0,ow=0;for(const g in st.fleet[l]){const p=fleetPow(l,g);if(hostile(g,f))en+=p;else if(allied(g,f))ow+=p}return en>0?.6*en/(en+ow):0}
 function blocked(a,id){/* can the army pass through (not stop at) this node? */
  if(armyAt(id).some(b=>hostile(a.f,b.f)))return true;const o=st.own[id];if(hostile(a.f,o))return true;return false}
@@ -261,7 +277,7 @@ async function march(a){/* follow a.path as far as movement allows; stops at any
   const foe=armyAt(s.to).filter(b=>hostile(a.f,b.f)),enemyTown=hostile(a.f,st.own[s.to]);
   if(forcedNow(a)&&(foe.length||enemyTown)){a.path=[];if(a.f===st.player)say(`${a.n} is too worn by the forced march to attack ${SI[s.to].n}, and halts.`,a.f);break}
   a.mp-=s.c;a.path.shift();await walk(a,a.at,s);a.from=a.at;a.at=s.to;
-  if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f),en=rk;
+  if(s.lake){/* transports on the water can be caught by any enemy warships still afloat there */const rk=crossRisk(s.lake,a.f)*(canoesOf(a)?.4:1),en=rk;
    if(window.AISTAT&&en>0)AISTAT.exposed=(AISTAT.exposed||0)+1;if(window.AISTAT)AISTAT.cross=(AISTAT.cross||0)+1;
    if(rk>0&&Math.random()<rk){if(window.AISTAT)AISTAT.caught=(AISTAT.caught||0)+1;const m0=menA(a);for(const u of a.u)u.s*=1-rnd(.08,.22);a.u=a.u.filter(u=>u.s>.12);const lost=m0-menA(a);say(`Enemy warships fall on ${a.n}'s transports crossing ${theL(s.lake)}: ${lost} men lost.`,a.f);if(!a.u.length){st.armies=st.armies.filter(x=>x!==a);a.path=[];break}}}
   if(!s.lake&&await springAmbush(a,s.to)){if(!st.armies.includes(a))a.path=[];break}
@@ -395,7 +411,8 @@ function edgeBearing(sid,e){/* true compass bearing (radians) of the road leavin
  const s=SI[sid];let p;if(e.r!=null){const rp=D.R[e.r].p,pts=D.R[e.r].a===sid?rp:rp.slice().reverse();p=pts.find(q=>Math.hypot(q[0]-s.x,q[1]-s.y)>7)||pts[pts.length-1]}else{const o=SI[e.to];p=[o.x,o.y]}
  return Math.atan2(p[0]-s.x,-(p[1]-s.y))-((s.tr&&s.tr.gm)||0)}
 const RIVN=n=>n==='Saint Lawrence'?'St. Lawrence River':/Creek|River|Bayou|Canal/.test(n)?n:n==='R. des Outaouais'?'Ottawa River':n+' River';
-function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[f]&&F[f].troops;if(!tr||tr==='ind'||t==='gen')return{};const k={};
+function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[f]&&F[f].troops;if(!tr||t==='gen')return{};const k={};
+ if(tr==='ind'){/* frock coats, blanket coats and felt hats come in through the middle of the century */if(y>=1840&&t!=='chf'){const P=['#3c4a5a','#5a3a2a','#c8c0a8','#4a5a3a'];k.coat=P[(t.length+f.length)%P.length]}if(y>=1855&&['war','rw','cav','hg','mr','ash'].includes(t))k.hat=[1.9,.5,1.9,['#2a2a2a','#3a2e20'][f.length%2]];return k}
  if(tr==='us'&&f!=='csa'&&f!=='fen'){if(y>=1858){if(['reg','mil','rif','art','gat','uct','eng','hart','how'].includes(t)){k.coat=t==='mil'&&y<1861?'#3a4560':'#2a3550';k.legs='#6f86a8';k.hat=[1.2,.75,1.35,'#2a3550']}if(t==='cav'||t==='drg'||t==='rep'){k.coat='#2a3550';k.legs='#6f86a8';k.hat=[2,.5,2,'#1d1d1d']}}
   else if(y>=1833&&['reg','art'].includes(t)){k.coat='#2c3a5e';k.legs='#8a9ab8';k.hat=[1.25,.9,1.3,'#1b1a19']}}
  if(t==='zou')return k;if(f==='csa'){k.legs='#7a7466';if(!KGUN[t])k.hat=[2.1,.5,2,'#5a4a36'];if(t==='mil')k.coat='#8a7a5a'}
@@ -600,7 +617,7 @@ const NAT={
  miss:{n:'Credit River Fisheries',d:'+10% income and +10% manpower.',fx:{inc:1.1,mp:1.1},sig:{t:'war',n:'Mississauga Warriors',d:'Warriors of the north shore.',p:1.1,b:{mo:6}}},
  pota:{n:'Prairie Horsemen',d:'Mounted warriors cost 20% less.',fx:{cavC:.8},sig:{t:'cav',n:'Potawatomi Horsemen',d:'Riders of the prairie edge.',p:1.2,b:{mo:6,dm:1.1}}},
  sauk:{n:'Black Hawk\'s Band',d:'+5% in the attack; raids carry off half as much again.',fx:{att:1.05,raid:1.5},sig:{t:'war',n:'British Band',d:'Black Hawk\'s defiant warriors.',p:1.15,b:{mo:10}}},
- six:{n:'The Great Peace',d:'+10% in their own country; joining towns ask less.',fx:{home:.1,treaty:.8},sig:{t:'war',n:'Grand River Warriors',d:'Brant\'s Haudenosaunee, steady allies and fine shots.',p:1.15,b:{acc:1.1,mo:6}}},
+ six:{n:'The Great Peace',d:'+10% in their own country; joining towns ask less.',fx:{home:.1,treaty:.8},sig:{t:'war',n:'Grand River Warriors',d:'Brant\'s Haudenosaunee, steady allies and fine shots.',p:1.15,b:{acc:1.1,mo:6}},late:{from:1855,t:'hg',n:'Six Nations Militia',d:'Drilled Grand River companies who stand in line as well as any regiment.',p:1.15,b:{acc:1.1,mo:6}}},
  cherokee:{n:'Sequoyah\'s Syllabary',d:'Schools and a printing press: +25% research.',fx:{rp:1.25},sig:{t:'war',n:'Cherokee Riflemen',d:'Well-armed warriors with long rifles.',p:1.15,b:{acc:1.15,rg:1.1}}},
  chickasaw:{n:'The Unconquered',d:'+12% in their own country; mounted warriors cost 20% less.',fx:{home:.12,cavC:.8},sig:{t:'cav',n:'Chickasaw Horsemen',d:'Feared riders of the bluffs.',p:1.2,b:{mo:8}}},
  spain:{n:'The Old Colony',d:'Towns of their own people are calm; +10% when defending.',fx:{calm:2,def:1.1},sig:{t:'line',n:'Louisiana Regiment',d:'The colony\'s regulars.',p:1.1,b:{mo:6}}},
@@ -608,7 +625,7 @@ const NAT={
  pat:{n:'Fils de la Liberté',d:'+20% manpower.',fx:{mp:1.2},sig:{t:'can',n:'Patriote Volunteers',d:'Rebels fighting for a republic.',p:1.15,b:{mo:8}}},
  fen:{n:'Veterans of the Civil War',d:'+8% in the attack and recruits cost 15% less.',fx:{att:1.08,trainC:.85},sig:{t:'reg',n:'Irish Republican Army',d:'Union and Confederate veterans under the green flag.',p:1.2,b:{mo:8,acc:1.08}}}};
 const nat=(f,k,d)=>{const n=NAT[f];return n&&n.fx&&n.fx[k]!=null?n.fx[k]:d};
-const sigOf=f=>NAT[f]&&NAT[f].sig;
+const sigOf=f=>{/* some nations' best troops change with the century */const N=NAT[f];if(!N)return null;const L=N.late;return L&&st&&st.year>=L.from?L:N.sig};
 function markSig(){for(const a of st.armies){const sg=sigOf(a.f);for(const u of a.u)u.sig=sg&&sg.t===u.t?sg.p:0}}
 /* ---------- generals: rank, reputation, wounds and death ---------- */
 const TRAITS={aggr:{n:'Aggressive',d:'Hits hard in the attack (+8% attacking, −3% defending).',att:.08,def:-.03},
@@ -1092,7 +1109,7 @@ async function aiTurnOld(f){const g=st.fac[f],atw=atWar(f);
   if(!best)continue;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function costOf(f,t){return Math.round(U[t].c*fx(f,'cost',1)*((t==='can'||t==='mil')?fx(f,'milcost',1):1)*nat(f,'trainC',1)*(KHORSE[t]?nat(f,'cavC',1):1))}
-function recruitable(f,s){if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;const indK=()=>['war'].concat(has(f,'horse')?['cav']:[],has(f,'scouts')?['sco']:[],has(f,'indrifles')?['rw']:[]);if(s.k==='native')return tr==='ind'?indK():[];
+function recruitable(f,s){if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;const indK=()=>['war'].concat(has(f,'horse')?['cav']:[],Object.keys(U).filter(k=>k!=='war'&&k!=='cav'&&unitOK(f,k)&&(!U[k].tech||has(f,U[k].tech))&&(s.t||1)>=U[k].need));if(s.k==='native')return tr==='ind'?indK():[];
  if(tr==='ind')return indK();
  return Object.entries(U).filter(([k,u])=>unitOK(f,k)&&s.t>=u.need&&k!=='war'&&!(k==='drg'&&s.k!=='city'&&s.t<3)&&!(u.tech&&!has(f,u.tech))).map(([k])=>k)}
 function recruit(f,sid,t,quiet){const g=st.fac[f],c=costOf(f,t);if(g.gold<c)return false;g.gold-=c;
@@ -1110,7 +1127,7 @@ const BLD={
 const BMAX={village:{farm:3,mkt:1,wks:1,bar:2},town:{farm:3,mkt:2,wks:2,bar:3},city:{farm:3,mkt:3,wks:2,bar:3},native:{farm:2,mkt:1,wks:1,bar:3},naval:{farm:1,mkt:2,wks:2,bar:2},fort_wood:{farm:1,mkt:0,wks:1,bar:2},fort_earth:{farm:1,mkt:1,wks:1,bar:3},fort_stone:{farm:1,mkt:1,wks:2,bar:3}};
 const bl=(sid,b)=>(st.bld&&st.bld[sid]&&st.bld[sid][b])||0,bmax=(s,b)=>(BMAX[s.k]||BMAX.village)[b]||0;
 const catOf=t=>KGUN[t]?'gun':KHORSE[t]?'horse':KLIGHT[t]&&t!=='war'?'light':'line';
-const NEED={sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
+const NEED={hg:2,ash:3,mr:2,met:3,cno:1,qor:2,nwmp:3,sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
 const MPG={village:20,town:36,city:62,native:30,naval:22,fort_wood:10,fort_earth:12,fort_stone:12};
 const mpTown=s=>((MPG[s.k]||20)+16*landF(s.id))*(1+.25*bl(s.id,'farm'));
 const bName=(f,b,lv)=>b==='bar'?(F[f]&&F[f].troops==='ind'?BLD.bar.lvi:BLD.bar.lv)[lv-1]:(F[f]&&F[f].troops==='ind'?BLD[b].ni:BLD[b].n);
@@ -1127,14 +1144,14 @@ function canBuild(f,sid,b){const s=SI[sid];if(st.own[sid]!==f)return 'Not yours'
 function startBuild(f,sid,b){if(canBuild(f,sid,b))return false;const c=buildCost(sid,b),lv=bl(sid,b)+1;st.fac[f].gold-=c;st.bq.push({f,sid,b,lv,left:lv>=3?2:1});if(f===st.player)say(`Work begins on ${bName(f,b,lv).toLowerCase()} at ${SI[sid].n}.`,f);return true}
 function trainable(f,s){/* every kind of troop this faction can ever raise here, with the reason it can't yet */
  if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;
- const kinds=tr==='ind'?['war','cav','sco','rw','chf']:Object.entries(U).filter(([k,u])=>k!=='war'&&unitOK(f,k)).map(([k])=>k);
+ const kinds=tr==='ind'?['war','cav',...Object.keys(U).filter(k=>k!=='war'&&k!=='cav'&&unitOK(f,k))]:Object.entries(U).filter(([k,u])=>k!=='war'&&unitOK(f,k)).map(([k])=>k);
  return kinds.map(t=>{const u=U[t];let why='';const b=bl(s.id,'bar');
   if(tr==='ind'&&t==='cav'&&!has(f,'horse'))why='Research: Mounted warriors';else if(u.tech&&!has(f,u.tech))why=`Research: ${TECHI[u.tech]?TECHI[u.tech].n:u.tech}`;
   else if(unr(s.id)>=60)why='Too restless to raise troops';else if(b<NEED[t])why=`Needs a ${bName(f,'bar',NEED[t]).toLowerCase()}`;else if(KGUN[t]&&bl(s.id,'wks')<1)why=`Needs ${bName(f,'wks',1).toLowerCase()}`;
   else if(st.siege[s.id])why='Under siege';else if(st.train.filter(q=>q.sid===s.id).length>=Math.max(1,b))why='Training places full';
   else if(st.fac[f].gold<costOf(f,t))why='Not enough gold';else if((st.fac[f].mp||0)<MEN(t))why='Not enough men';return{t,why}})}
 function startTrain(f,sid,t){const s=SI[sid],o=trainable(f,s).find(x=>x.t===t);if(!o||o.why)return false;st.fac[f].gold-=costOf(f,t);st.fac[f].mp-=MEN(t);
- const tr=F[f].troops,nm={line:'Regiment of Foot',reg:'Infantry regiment',lt:'Light company',rif:'Rifle company',can:'Militia',mil:'Volunteers',war:'Warriors',cav:tr==='ind'?'Mounted warriors':'Mounted riflemen',drg:'Dragoons',art:'Battery',gat:'Gatling battery',zou:'Zouaves',shp:'Sharpshooters',mi:'Mounted infantry',sco:'Scouts',rw:'Rifle warriors',chf:'War band',gre:'Grenadier companies',uct:'U.S. Colored Infantry',eng:'Engineers',rep:'Cavalry',rkt:'Rocket troop',hart:'Horse battery',how:'Siege train'}[t];
+ const tr=F[f].troops,nm={line:'Regiment of Foot',reg:'Infantry regiment',lt:'Light company',rif:'Rifle company',can:'Militia',mil:'Volunteers',war:'Warriors',cav:tr==='ind'?'Mounted warriors':'Mounted riflemen',drg:'Dragoons',art:'Battery',gat:'Gatling battery',zou:'Zouaves',shp:'Sharpshooters',mi:'Mounted infantry',hg:'Home Guard',ash:'Sharpshooters',mr:'Mounted rifles',met:'Buffalo hunters',cno:'Canoe brigade',qor:'Volunteer rifles',nwmp:'Mounted Police',sco:'Scouts',rw:'Rifle warriors',chf:'War band',gre:'Grenadier companies',uct:'U.S. Colored Infantry',eng:'Engineers',rep:'Cavalry',rkt:'Rocket troop',hart:'Horse battery',how:'Siege train'}[t];
  const sg=sigOf(f);st.train.push({f,sid,t,n:sg&&sg.t===t?`${sg.n} (${s.n})`:`${s.n} ${nm}`,left:TT[t]});if(f===st.player)say(`${U[t].n} begin training at ${s.n}.`,f);return true}
 function joinArmy(f,sid,unit){let a=armyAt(sid).find(x=>x.f===f&&x.u.length<12);
  if(!a){const names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n));let nm0=names.find(x=>!used.has(x));if(!nm0)nm0=names[st.nid%names.length]+' '+['II','III','IV','V'][st.nid%4];
@@ -1161,7 +1178,7 @@ function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!
   const opts=trainable(f,s).filter(o=>!o.why);if(!opts.length)continue;
   const have={},ht={};let nU=0;for(const x of st.armies)if(x.f===f)for(const u of x.u){const k=catOf(u.t);have[k]=(have[k]||0)+1;ht[u.t]=(ht[u.t]||0)+1;nU++}for(const q of st.train)if(q.f===f)ht[q.t]=(ht[q.t]||0)+1;
   const want={line:.6,light:.14,horse:.14,gun:.12},gap=t=>(want[catOf(t)]||0)-(have[catOf(t)]||0)/Math.max(1,nU);
-  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}
+  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)-(t==='cno'?((ht.cno||0)>=2?6:2):0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}
 /* ---------- railways, canals and steamboats ----------
 Railways are laid line by line between your towns once you know how; canals are the great historical cuts, dug when you hold
 the whole route. Both make marching cheap, bring trade, and help towns grow. The Welland Canal lets warships pass between
@@ -1679,7 +1696,7 @@ function checkAims(){st.aims=st.aims||{};st.ms=st.ms||{};
 const aimBonus=f=>{if(!aimOf(f))return 0;const ms=Object.values(st.ms||{}).reduce((t,m)=>t+(m[f]?25:0),0);if(st.aims&&st.aims[f])return 80+ms;const p=aimProg(f);return ms+(p.A.k==='keep'&&p.done?60:Math.round(30*p.have.length/Math.max(1,p.t.length)))};
 function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');const f=st.player,N=NAT[f],p=aimProg(f),rank=Object.keys(F).filter(x=>alive(x)&&x!=='free').map(x=>[x,score(x)]).sort((a,b)=>b[1]-a[1]).slice(0,10),me=rank.findIndex(r=>r[0]===f);
  ov.hidden=false;ov.innerHTML=`<div class="mbox" style="width:min(720px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>${esc(F[f].name)}</h2>
- ${N?`<h3>${esc(N.n)}</h3><p>${esc(N.d)}</p><p><b>Signature troops: ${esc(N.sig.n)}.</b> ${esc(N.sig.d)} They replace your ${esc(U[N.sig.t]?U[N.sig.t].n.toLowerCase():N.sig.t)} and fight ${Math.round((N.sig.p-1)*100)}% better.</p>`:''}
+ ${N?`<h3>${esc(N.n)}</h3><p>${esc(N.d)}</p>${(SG=>`<p><b>Signature troops: ${esc(SG.n)}.</b> ${esc(SG.d)} They replace your ${esc(U[SG.t]?U[SG.t].n.toLowerCase():SG.t)} and fight ${Math.round((SG.p-1)*100)}% better.</p>`)(sigOf(f)||N.sig)}`:''}
  ${politicsHTML(f)}
  ${p?`<h3>Great aim: ${esc(p.A.n)}</h3><p>${esc(p.A.d)} ${p.A.k==='take'||p.A.k==='any'?'Hold them at the end of a season and the war is won outright.':st.mode==='war'?'Hold them all when peace is signed to win.':'Hold them all when the century ends to win, whatever your rank.'}</p>
   <div style="display:flex;flex-wrap:wrap;gap:6px">${p.t.length>12?`<span class="mut">${p.have.length} of ${p.t.length} held:</span>`:''}${p.t.slice(0,12).map(id=>`<span style="padding:3px 9px;border-radius:12px;border:1px solid #5a5040;background:${p.have.includes(id)?'#2f4a2a':'#3a2d24'}">${p.have.includes(id)?'✓':'○'} ${esc(SI[id].n)}${p.wait&&p.wait.includes(id)?` <span class="mut">(held ${heldFor(id)} of ${HOLD_FOR[id]} seasons)</span>`:''}${!p.have.includes(id)&&!(p.wait&&p.wait.includes(id))&&st.own[id]?` <span class="mut">(${esc(F[st.own[id]].short)})</span>`:''}</span>`).join('')}</div>
@@ -2066,6 +2083,13 @@ const UNLORE={
  rkt:'The Royal Artillery\'s Congreve rockets. Inaccurate, about a third go astray, and they do little real damage, but their noise and fire break the nerve of militia and horses. Used at Bladensburg and Lundy\'s Lane.',
  hart:'Light guns drawn by horses, with mounted gunners, that keep up with cavalry. Quick to move and to come into action; a lighter shot than the field batteries.',
  how:'Heavy siege guns and howitzers. Very slow to move, but they hit harder than anything else and smash walls in half the time.',
+ hg:'Indigenous companies drilled to fight in line with rifle-muskets, like the Six Nations militia and the Indian Home Guard regiments of the Civil War. They give a nation\'s army something that can hold open ground.',
+ ash:'Marksmen of the hunt formed into their own companies, after Company K of the 1st Michigan Sharpshooters: Ojibwe, Odawa and Potawatomi soldiers who served at the Wilderness and Petersburg. Long range from cover.',
+ mr:'Horsemen with carbines who ride to the fight and shoot mounted or on foot, like the Cherokee Mounted Rifles of the Civil War. Faster and harder-hitting than mounted warriors.',
+ met:'Métis hunters of the buffalo plains, who could reload at the gallop. Superb horsemen and marksmen, as the North-West Rebellion showed at Duck Lake and Fish Creek.',
+ cno:'Boatmen of the lakes and rivers. Weak in a fight, but an army with canoe brigades crosses any lake from shore to shore in its own boats, with no warships or steamers needed, and is hard to catch on the water. Kahnawake and Akwesasne boatmen were famous enough that the British hired them for the Nile in 1884.',
+ qor:'The volunteer rifle regiments raised in the Canadas after the Militia Act of 1855, such as the Queen\'s Own Rifles who fought at Ridgeway. Better trained than the sedentary militia, in rifle green.',
+ nwmp:'The North-West Mounted Police, raised in 1873 to keep order in the West. Few, steady, well armed and well mounted.',
  gen:'The general and his staff. His presence steadies the units near him; from him come the orders to Rally, to stand Steady and to Fire by volley. Lose him and the whole army is shaken.'};
 /* ---------------- custom battles: pick an era, two armies on a budget, and a battlefield from the map ----------------
 Built on the campaign's own battle generator. The campaign in memory is set aside while the field is laid out and put
@@ -2074,20 +2098,22 @@ const CERA={
  '1813':{n:'The War of 1812',sk:'1812',year:1813,season:1,f:['gb','lc','conf','us','ny','oh','ky'],sites:['ftgeorge','york','detroit','frenchtown','moraviantown','chateauguay','prescott','buffalo','kingston','burlingtonvt','montreal']},
  '1838':{n:'The rebellions of 1837 and 1838',sk:'1837',year:1838,season:3,f:['gb','lc','pat','us','ny','six','ojibwe'],sites:['sorel','chambly','chateauguay','montreal','prescott','york','delaware','kingston','burlington']},
  '1862':{n:'The Civil War',sk:'1861',year:1863,season:1,f:['us','ny','pa','oh','csa','gb','ojibwe'],sites:['richmond','petersburg','harrisburg','nashville','baltimore','washington','pittsburgh','cincinnati','wheeling','staunton']},
- '1866':{n:'The Fenian raids',sk:'1866',year:1866,season:1,f:['fen','gb','lc','us'],sites:['ftgeorge','buffalo','burlingtonvt','oxford','montreal','stjohns','prescott','burlington']}};
+ '1885':{n:'The last campaigns',sk:'1866',year:1885,fn:{gb:{name:'Canada',short:'Canadian'}},season:1,f:['gb','us','ojibwe','odawa','six'],sites:['sault','ftwilliam','michipicoten','nipigon','lapointe','mackinac','saginaw','greenbay','manistee']},
+ '1866':{n:'The Fenian raids',sk:'1866',year:1866,season:1,f:['fen','gb','lc','us','six'],sites:['ftgeorge','buffalo','burlingtonvt','oxford','montreal','stjohns','prescott','burlington']}};
 let customLast=null;
-function withTemp(sk,fn,yr){const keep=st,keepPB=pendingBattle;try{newGame('gb',sk);if(yr){st.year=yr;eraTech(yr)}return fn()}finally{st=keep;pendingBattle=keepPB}}
+const eraNames=(sk,yr)=>{/* names that changed after the start the era borrows */const E=Object.values(CERA).find(e=>e.sk===sk&&e.year===yr);if(E&&E.fn){Object.assign(st.fn,E.fn);refresh()}};
+function withTemp(sk,fn,yr){const keep=st,keepPB=pendingBattle;try{newGame('gb',sk);if(yr){st.year=yr;eraTech(yr);eraNames(sk,yr)}return fn()}finally{st=keep;pendingBattle=keepPB}}
 function customUnits(f){/* what this nation could field in this era, with its cost */const tr=F[f].troops,tk=st.fac[f]?st.fac[f].tech:[],techs=new Set(tr==='ind'?(st.fac.conf||{tech:[]}).tech.concat(tk):tk);
  return Object.entries(U).filter(([t,u])=>unitOK(f,t)&&(!u.tech||techs.has(u.tech))&&(!(tr==='ind'&&u.tech_ind)||techs.has(u.tech_ind))).map(([t,u])=>{const sg=sigOf(f);return{t,n:sg&&sg.t===t?sg.n+' ★':u.n,c:CPTS(t,f)}})}
 /* custom-battle points: fighting value from the tests, with a nation's signature troops dearer */
 /* Indigenous troops are worth most in the middle decades, with rifles and horses but before rifled muskets and breech-loaders */
-const BV={war:95,rw:115,chf:110},INDY=y=>y<1830?1:y<1849?1.12:y<1866?.95:.65,CPTS=(t,f)=>{const sg=f&&sigOf(f),y=st?st.year:1813;return Math.round((BV[t]||U[t].p*12)*(f&&F[f].troops==='ind'?INDY(y):1)*(sg&&sg.t===t?sg.p:1)/5)*5};
+const BV={war:95,rw:115,chf:110},INDY=y=>y<1830?1:y<1849?1.12:y<1866?.95:.9,CPTS=(t,f)=>{const sg=f&&sigOf(f),y=st?st.year:1813;return Math.round((BV[t]||U[t].p*12)*(f&&F[f].troops==='ind'?INDY(y):1)*(sg&&sg.t===t?sg.p:1)/5)*5};
 function eraTech(year){/* every nation has what its kind could have by this year */for(const f in st.fac){const tr=F[f]&&F[f].troops;if(!tr)continue;const want=D.TECH.filter(x=>x.y<=year&&(tr==='ind'?x.for==='ind':x.for==='state')).map(x=>x.id);st.fac[f].tech=[...new Set([...(st.fac[f].tech||[]),...want])].filter(t=>TECHI[t])}}
 function customInfo(era){const E=CERA[era];if(!E)return null;return withTemp(E.sk,()=>({n:E.n,year:E.year,
  f:E.f.filter(f=>F[f]).map(f=>({id:f,n:(st.fn[f]&&st.fn[f].name)||F[f].name,col:F[f].col,units:customUnits(f)})),
  sites:E.sites.filter(id=>SI[id]).map(id=>({id,n:SI[id].n,k:SI[id].k}))}),E.year)}
 function customFill(era,f,budget){/* a sensible army for the money: mostly foot, some guns, a little horse, the rest light troops, with a few of the nation's best */return withTemp(CERA[era].sk,()=>{const us=customUnits(f),by=t=>us.find(u=>u.t===t),pick=a=>{const c=a.map(by).filter(Boolean);return c.length?c[Math.floor(Math.random()*c.length)]:null},out=[];let left=budget;
- const main=['line','reg','war'].map(by).find(Boolean)||us[0],elite=pick(['gre','uct','zou','chf']),cheap=['can','mil','war'].map(by).find(Boolean),light=['lt','rif','shp','rw','sco'].map(by).filter(Boolean),gun=pick(['art','hart'])||pick(['rkt','how']),gun2=pick(['art','rkt','how','gat']),horse=pick(['cav','drg','rep','mi']);
+ const main=['line','reg','hg','war'].map(by).find(Boolean)||us[0],elite=pick(['gre','uct','zou','chf','hg','nwmp']),cheap=['can','mil','war'].map(by).find(Boolean),light=['ash','lt','rif','shp','rw','qor','sco'].map(by).filter(Boolean),gun=pick(['art','hart'])||pick(['rkt','how']),gun2=pick(['art','rkt','how','gat']),horse=pick(['cav','drg','rep','mi','mr','met','nwmp']);
  const want=[main,main,gun,light[0],elite||main,horse,cheap,light[1]||main,gun2||gun,main,cheap,light[0]].filter(Boolean);
  for(const u of want){if(out.length>=14)break;if(u.c<=left){out.push(u.t);left-=u.c}}
  while(out.length<14&&cheap&&cheap.c<=left){out.push(cheap.t);left-=cheap.c}
@@ -2095,7 +2121,7 @@ function customFill(era,f,budget){/* a sensible army for the money: mostly foot,
 const ORD=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 function customBattle(cfg){/* cfg: {era, site, a, b, ua, ub, role:'att'|'def'|'town', vet, diff} */const E=CERA[cfg.era];if(!E)return false;customLast=cfg;
  let sc,side;const keep=st,keepPB=pendingBattle;
- try{newGame(cfg.a==='gb'?'us':'gb',E.sk);st.year=E.year;st.season=E.season;st.mode='war';eraTech(E.year);
+ try{newGame(cfg.a==='gb'?'us':'gb',E.sk);st.year=E.year;st.season=E.season;st.mode='war';eraTech(E.year);eraNames(E.sk,E.year);
   for(const f of[cfg.a,cfg.b]){if(st.dead.includes(f))revive(f);if(F[f].troops==='ind'&&st.fac.conf)st.fac[f].tech=[...new Set([...(st.fac[f].tech||[]),...st.fac.conf.tech])]}
   const pool=E.sites.filter(id=>SI[id]),site=cfg.site&&SI[cfg.site]?cfg.site:pool[Math.floor(Math.random()*pool.length)];
   const mk=(f,list)=>{const cnt={};return{id:st.nid++,f,n:(GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Colonel'])[Math.floor(Math.random()*3)],title:'',at:site,from:site,mp:0,path:[],

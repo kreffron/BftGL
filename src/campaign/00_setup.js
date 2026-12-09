@@ -21,17 +21,32 @@ Object.assign(U,{
  how:{n:'Heavy guns',c:190,up:26,p:9,need:3,troops:['gb','us'],tech:'shrapnel',nf:['pat','fen']},
  eng:{n:'Engineers',c:80,up:10,p:5,need:2,troops:['gb','us'],tech:'pontoons',nf:['pat','fen']},
  rep:{n:'Repeating cavalry',c:170,up:20,p:11,need:3,troops:['us'],tech:'mountedinf',nf:['csa','fen']},
+ hg:{n:'Home Guard',c:90,up:12,p:9.5,need:2,troops:['ind'],tech:'homeguard'},
+ ash:{n:'Anishinaabe Sharpshooters',c:120,up:14,p:9.5,need:3,troops:['ind'],tech:'sharpind',only:['ojibwe','odawa','pota','miss']},
+ mr:{n:'Mounted rifles',c:130,up:15,p:10,need:2,troops:['ind'],tech:'mountedrifles'},
+ met:{n:'Métis buffalo hunters',c:140,up:16,p:10.5,need:3,troops:['ind'],tech:'mountedrifles',only:['ojibwe','odawa','pota','miss'],from:1869},
+ cno:{n:'Canoe brigade',c:45,up:5,p:5.5,need:1,troops:['ind'],only:['odawa','ojibwe','miss','pota','wyandot','six','conf','three']},
+ qor:{n:'Volunteer rifles',c:90,up:11,p:9,need:2,troops:['gb'],tech:'minie',only:['gb','lc','mar'],from:1855},
+ nwmp:{n:'Mounted Police',c:150,up:18,p:10,need:3,troops:['gb'],only:['gb'],from:1873},
  uct:{n:'U.S. Colored Troops',c:100,up:14,p:11,need:2,troops:['us'],tech:'conscription',nf:['csa','fen'],from:1863}});
 for(const[t,nf]of[['line',['pat']],['drg',['pat','fen']],['art',['pat','fen']],['zou',['pat']],['gat',['pat','fen']],['cav',['fen']]])U[t].nf=[...new Set([...(U[t].nf||[]),...nf])];
-const KGUN={art:1,gat:1,rkt:1,hart:1,how:1},KMIL={mil:1,can:1,war:1,sco:1,rw:1,chf:1},KHORSE={cav:1,drg:1,rep:1},KLIGHT={lt:1,rif:1,shp:1,mi:1,war:1,sco:1,rw:1,chf:1},KLINE={line:1,reg:1,can:1,mil:1,zou:1,gre:1,uct:1,eng:1};
-const unitOK=(f,t)=>{const u=U[t];if(!u||!F[f])return false;if(!u.troops.includes(F[f].troops))return false;if(u.nf&&u.nf.includes(f))return false;if(u.from&&st&&st.year<u.from)return false;return true};
+const KGUN={art:1,gat:1,rkt:1,hart:1,how:1},KMIL={mil:1,can:1,war:1,sco:1,rw:1,chf:1,cno:1},KHORSE={cav:1,drg:1,rep:1,mr:1,met:1,nwmp:1},KLIGHT={lt:1,rif:1,shp:1,mi:1,war:1,sco:1,rw:1,chf:1,ash:1,cno:1,qor:1},KLINE={line:1,reg:1,can:1,mil:1,zou:1,gre:1,uct:1,eng:1,hg:1};
+const unitOK=(f,t)=>{const u=U[t];if(!u||!F[f])return false;if(!u.troops.includes(F[f].troops))return false;if(u.only&&!u.only.includes(f))return false;if(u.nf&&u.nf.includes(f))return false;if(u.from&&st&&st.year<u.from)return false;return true};
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* the later decades: technologies that keep the Indigenous nations' armies developing */
+if(!D.TECH.some(t=>t.id==='indmuskets'))D.TECH.push(
+ {id:'indmuskets',n:'Rifle-muskets',cat:'Warriors',y:1855,c:200,req:['indrifles'],for:'ind',fx:{bat:{war:{rg:1.15,acc:1.15},cav:{acc:1.15},inf:{rg:1.4,acc:1.3}}},d:'Enfields and Springfields bought or taken: warriors and horsemen shoot further and straighter.'},
+ {id:'homeguard',n:'Home Guard companies',cat:'Warriors',y:1855,c:160,req:['indrifles'],for:'ind',fx:{bat:{inf:{mo:4}}},d:'Companies drilled to fight in line, like the Six Nations militia and the Indian Home Guard. Unlocks the Home Guard.'},
+ {id:'mountedrifles',n:'Mounted rifles',cat:'Warriors',y:1855,c:170,req:['horsebreed'],for:'ind',fx:{bat:{cav:{mo:4,acc:1.2}}},d:'Horsemen with carbines who fight mounted or on foot. Unlocks mounted rifles, and for the Anishinaabe nations the Métis buffalo hunters.'},
+ {id:'indbreech',n:'Breech-loaders',cat:'Warriors',y:1866,c:220,req:['indmuskets','homeguard'],for:'ind',fx:{bat:{inf:{rl:.6}}},d:'Converted Snider and Springfield breech-loaders for the Home Guard companies.'},
+ {id:'sharpind',n:'Sharpshooters',cat:'Warriors',y:1858,c:190,req:['indmuskets'],for:'ind',fx:{},d:'Marksmen of the hunt in companies of their own, like Company K of the Michigan Sharpshooters. Unlocks Anishinaabe Sharpshooters.'});
+{const r=D.TECH.find(t=>t.id==='indrepeat');if(r){r.y=1866;r.req=['indmuskets'];r.d='Henry and Winchester repeaters for the war parties and horsemen.'}}
 const TECHI={};for(const t of D.TECH)TECHI[t.id]=t;
 const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a,hostile=(a,b)=>!!st&&a!==b&&st.war.includes(pk(a,b)),allied=(a,b)=>a===b||!!st&&(st.ally.includes(pk(a,b))||!!BLOC(a)&&BLOC(a)===BLOC(b));
 const atWar=f=>st.war.some(p=>p.split('|').includes(f));
 for(const f in F){F[f].name0=F[f].name;F[f].short0=F[f].short}
 for(const s of D.S){s.n0=s.n;s.k0=s.k}
-const MEN=t=>({sco:200,rw:300,chf:300,gre:480,uct:480,eng:280,rep:320,rkt:80,hart:100,how:120,zou:480,shp:320,mi:400,gat:60,line:480,reg:480,lt:360,rif:400,can:440,mil:600,war:300,cav:320,drg:280,art:100,gen:40})[t]||400;
+const MEN=t=>({hg:440,ash:320,mr:360,met:320,cno:280,qor:440,nwmp:240,sco:200,rw:300,chf:300,gre:480,uct:480,eng:280,rep:320,rkt:80,hart:100,how:120,zou:480,shp:320,mi:400,gat:60,line:480,reg:480,lt:360,rif:400,can:440,mil:600,war:300,cav:320,drg:280,art:100,gen:40})[t]||400;
 const KN={village:'Village',town:'Town',city:'City',fort_wood:'Wooden fort',fort_earth:'Earthwork fort',fort_stone:'Stone fort',naval:'Naval yard',native:'Indigenous town'};
 const HOLD={fort_wood:1,fort_earth:2,fort_stone:3,city:2,naval:1};
 const INC0={village:5,town:15,city:36,fort_wood:4,fort_earth:4,fort_stone:5,naval:12,native:6};
