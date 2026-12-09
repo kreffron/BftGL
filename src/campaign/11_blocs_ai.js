@@ -128,7 +128,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
   const val=[1,2,4,7][s.t]+(D.P[PROV_OF[s.id]].cap===s.id?3:0)+(HOLD[s.k]?2:0);if(val<3&&th>have*2.5)continue;
   const c=free.filter(a=>!used.has(a)&&reach(a,s.id)!=null&&reach(a,s.id)<=1.05&&powerA(a)+have>=th*.9).sort((x,y)=>reach(x,s.id)-reach(y,s.id))[0];
   if(c){used.add(c);if(window.AISTAT)AISTAT.defend=(AISTAT.defend||0)+1;if(c.at!==s.id)await moveTo(c,s.id,PA.get(c))}}
- if(ind&&Math.random()<.15)return;/* the nations rest some seasons */
+ if(ind&&Math.random()<.15&&!st.scn)return;/* the nations rest some seasons */
  /* armies holding a threatened town stay unless the town can hold without them */
  if((window.AIX||{}).pin)for(const a of free){if(used.has(a)||st.own[a.at]!==f)continue;const th=threatTo(f,a.at);if(!th)continue;const rest=garPow(a.at)+st.armies.filter(b=>b!==a&&b.f===f&&b.at===a.at&&!used.has(b)).reduce((t,b)=>t+powerA(b),0);if(rest<th*1.1)used.add(a)}
  /* 4. strike: choose objectives and send enough strength to take them, together */
@@ -136,7 +136,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const n of new Set([...hostTowns,...st.armies.filter(b=>hostile(f,b.f)&&seenA(b)).map(b=>b.at)])){const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);
   if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
   const def=foe.reduce((t,b)=>t+powerA(b),0)+(ht?garPow(n):0),sup=threatTo(st.own[n]||'free',n)*0;/* nearby relief is judged by the defence of the town itself */
-  const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0)+(HOLD[s.k]&&s.k!=='city'?1:0):2)+(foe.length?3+foe.reduce((t,b)=>t+b.u.length,0)*.3:0);objs.push({n,def,val,fort:!!HOLD[s.k]&&ht&&!foe.length})}
+  const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0)+(HOLD[s.k]&&s.k!=='city'?1:0):2)+(foe.length?3+foe.reduce((t,b)=>t+b.u.length,0)*.3:0)+(scnGoal(f,n)&&ht?9:0);objs.push({n,def,val,fort:!!HOLD[s.k]&&ht&&!foe.length})}
  for(const a of free){if(used.has(a)||!st.armies.includes(a))continue;if(Object.values(st.siege).some(sg=>sg.by===a.id))continue;
   const P=paths(a),pw=powerA(a);let best=null,bs=0;
   for(const[n,cst]of Object.entries(P.dist)){if(n===a.at)continue;const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);if(!foe.length&&!ht)continue;

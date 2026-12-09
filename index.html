@@ -197,7 +197,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .ov[hidden]{display:none}
 .endp{width:min(900px,100%)!important}
 .rk{margin:0;font:600 12px/1 "Libre Franklin",sans-serif;letter-spacing:.04em;color:#e0b866}.rk.lose{color:#e9967f}
-.utd{margin:10px 0}.utd summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.utd{margin:10px 0}.cz{margin:.5em 0 .9em}.czb{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:.35em 0;background:#0003}.czb span{display:block}.czl{font-size:12px;opacity:.85}.czl .lg{margin-right:.9em;white-space:nowrap}.czl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}td.why{font-size:12px;opacity:.8}
+.utd summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .utw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.utw h3{margin:6px 0 4px;font-size:18px}
 .ut{width:100%;border-collapse:collapse;font-size:13px}.ut th{text-align:right;font-weight:600;color:var(--mute);padding:3px 6px;border-bottom:1px solid var(--line)}.ut th:first-child,.ut td:first-child{text-align:left}
 .ut td{padding:3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,.05)}.ut td:last-child{color:var(--mute)}.ut tr.lost td{color:var(--mute)}
@@ -373,6 +374,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 <script src="scenarios.js"></script>
 <script src="sim.js"></script>
 <script src="gfx.js"></script>
+<script src="sounds.js"></script>
 <script src="campdata.js"></script>
 <script src="camppieces.js"></script>
 <script src="campaign.js"></script>
@@ -394,7 +396,13 @@ const AU={c:null,on:false,m:null,nz:null,amb:null,drumT:0,
  init(){if(this.c)return;const C=window.AudioContext||window.webkitAudioContext;this.c=new C();this.m=this.c.createGain();this.m.gain.value=.8;this.m.connect(this.c.destination);
   const b=this.c.createBuffer(1,this.c.sampleRate*2,this.c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nz=b;
   const src=this.c.createBufferSource();src.buffer=b;src.loop=true;const f=this.c.createBiquadFilter();f.type='lowpass';f.frequency.value=330;const g=this.c.createGain();g.gain.value=.035;
-  const lfo=this.c.createOscillator(),lg=this.c.createGain();lfo.frequency.value=.09;lg.gain.value=.025;lfo.connect(lg).connect(g.gain);lfo.start();src.connect(f).connect(g).connect(this.m);src.start();this.amb=g},
+  const lfo=this.c.createOscillator(),lg=this.c.createGain();lfo.frequency.value=.09;lg.gain.value=.025;lfo.connect(lg).connect(g.gain);lfo.start();src.connect(f).connect(g).connect(this.m);src.start();this.amb=g;this.loadS()},
+ S:{},loadS(){/* the recorded-style samples: a real recording in sounds/ wins, otherwise the built-in one */const B=window.SNDB||{},c=this.c;
+  for(const k of Object.keys(B)){const own=()=>{const bin=atob(B[k]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer};
+   const dec=ab=>new Promise((ok,no)=>{try{const p=c.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}});
+   fetch('sounds/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(dec).catch(()=>dec(own())).then(b=>{this.S[k]=b}).catch(()=>{})}},
+ samp(k,gain,t,rate){/* play one of the samples, a little varied */const b=this.S[k];if(!b||!this.on)return false;const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate||(.92+Math.random()*.16);g.gain.value=gain;s.connect(g).connect(this.out||this.m);s.start(t||c.currentTime);return true},
+ pick(base,n){return base+(1+(Math.random()*n|0))},
  burst(len,freq,type,gain,t){if(!this.on)return;const c=this.c;t=t||c.currentTime;const s=c.createBufferSource();s.buffer=this.nz;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();
   g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(f).connect(g).connect(this.out||this.m);s.start(t,Math.random()*1.5);s.stop(t+len+.05)},
  tone(fr,t,dur,type,gain,fr2){if(!this.on)return;const c=this.c,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(fr2)o.frequency.exponentialRampToValueAtTime(fr2,t+dur);
@@ -402,13 +410,16 @@ const AU={c:null,on:false,m:null,nz:null,amb:null,drumT:0,
  att(x,y){return clamp(1-Math.hypot(x-cam.tx,y-cam.tz)/(2200+cam.dist),.06,1)*clamp(1.4-cam.dist/2600,.35,1)},
  place(x,y){/* where a sound comes from: left or right on screen, muffled and a little late with distance */const c=this.c;if(!c.createStereoPanner)return 0;const p=G.proj(x,G.HT(x,y)+4,y),pan=p?clamp(p[0]/CW*2-1,-1,1):0,e=G.eye||[cam.tx,0,cam.tz],d=Math.hypot(x-e[0],y-e[2]);
   const pn=c.createStereoPanner();pn.pan.value=pan*.85;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=clamp(16000*(1-d/4200),900,16000);f.connect(pn).connect(this.m);this.out=f;setTimeout(()=>{try{f.disconnect();pn.disconnect()}catch(e){}},3000);return clamp(d/3200,0,.45)},
- shot(u,big){if(!this.on)return;const a=this.att(u.x,u.y),dl=this.place(u.x,u.y),t=this.c.currentTime+dl;if(big===2){this.burst(1.2,260,'lowpass',.9*a,t);this.tone(55,t,.5,'sine',.5*a,35)}else if(big){this.burst(.9,380,'lowpass',.9*a,t);this.tone(60,t,.4,'sine',.35*a,40)}else{for(let i=0;i<4;i++)this.burst(.3,1300+Math.random()*600,'lowpass',.18*a,t+Math.random()*.25)}this.out=null},
- cheer(x,y){if(!this.on)return;const a=this.att(x,y),t=this.c.currentTime+this.place(x,y);for(let i=0;i<3;i++)this.burst(.7,600+i*250,'bandpass',.22*a,t+i*.06);this.out=null},
+ shot(u,big){if(!this.on)return;const a=this.att(u.x,u.y),dl=this.place(u.x,u.y),t=this.c.currentTime+dl;
+  if(big===2?this.samp(Math.random()<.5?'shell':this.pick('cannon',3),.95*a,t,.85+Math.random()*.15):big?this.samp(this.pick('cannon',3),.85*a,t):this.samp(u.men>45?this.pick('volley',2):this.pick('musket',3),(u.men>45?.75:.45)*a,t)){this.out=null;return}
+  if(big===2){this.burst(1.2,260,'lowpass',.9*a,t);this.tone(55,t,.5,'sine',.5*a,35)}else if(big){this.burst(.9,380,'lowpass',.9*a,t);this.tone(60,t,.4,'sine',.35*a,40)}else{for(let i=0;i<4;i++)this.burst(.3,1300+Math.random()*600,'lowpass',.18*a,t+Math.random()*.25)}this.out=null},
+ cheer(x,y){if(!this.on)return;const a=this.att(x,y),t=this.c.currentTime+this.place(x,y);if(this.samp('cheer',.6*a,t,.9+Math.random()*.2)){this.out=null;return}for(let i=0;i<3;i++)this.burst(.7,600+i*250,'bandpass',.22*a,t+i*.06);this.out=null},
  tick(dt){if(!this.on||!this.c)return;this.battleMus(dt);const day=TH.sc&&TH.sc.light!=='night',win=TH.sc&&TH.sc.season==='winter';
   if(day&&!win&&!naval()&&Math.random()<dt*.35){const t=this.c.currentTime,f=2400+Math.random()*1500;for(let i=0;i<2+Math.random()*3;i++)this.tone(f,t+i*.11,.08,'sine',.035,f*1.35)}
   if(!day&&Math.random()<dt*2){const t=this.c.currentTime;for(let i=0;i<3;i++)this.tone(4300,t+i*.05,.025,'square',.008)}
   if(naval()&&Math.random()<dt*.5)this.burst(1.6,500,'lowpass',.04);
-  if(S.phase==='battle'&&!paused&&!RP){this.drumT-=dt;if(this.drumT<=0){this.drumT=.42;const mv=S.units.filter(u=>u.side===S.PS&&u.state==='move'&&u.s.inf);if(mv.length){const a=this.att(mv[0].x,mv[0].y)*.8,t=this.c.currentTime;this.burst(.07,1900,'bandpass',.14*a,t);this.burst(.05,1900,'bandpass',.08*a,t+.12)}}}},
+  if(S.phase==='battle'&&!paused&&!RP){this.drumT-=dt;if(this.drumT<=0){this.drumT=.42;const mv=S.units.filter(u=>u.side===S.PS&&u.state==='move'&&u.s.inf);if(mv.length){const a=this.att(mv[0].x,mv[0].y)*.8,t=this.c.currentTime;if(!this.samp('drum',.22*a,t,1)){this.burst(.07,1900,'bandpass',.14*a,t);this.burst(.05,1900,'bandpass',.08*a,t+.12)}else this.samp('drum',.12*a,t+.12,1.05)}}
+   /* the clash of steel where men fight hand to hand */const mel=S.units.filter(u=>u.state==='melee'&&!u.gone);if(mel.length&&Math.random()<dt*Math.min(7,mel.length*1.6)){const u=mel[Math.random()*mel.length|0],a=this.att(u.x,u.y),t=this.c.currentTime+this.place(u.x,u.y);this.samp(this.pick('steel',3),.4*a,t);this.out=null}}},
  play(which){if(!this.on)return;const N={D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25};
   const YD=[['G4',1],['G4',1],['A4',1],['B4',1],['G4',1],['B4',1],['A4',1],['D4',1],['G4',1],['G4',1],['A4',1],['B4',1],['G4',2],['F#4',2],['G4',1],['G4',1],['A4',1],['B4',1],['C5',1],['B4',1],['A4',1],['G4',1],['F#4',1],['D4',1],['E4',1],['F#4',1],['G4',2],['G4',2]];
   const GS=[['G4',2],['G4',2],['A4',2],['F#4',3],['G4',1],['A4',2],['B4',2],['B4',2],['C5',2],['B4',3],['A4',1],['G4',2],['A4',2],['G4',2],['F#4',2],['G4',6],['D5',2],['D5',2],['D5',2],['D5',3],['C5',1],['B4',2],['C5',2],['C5',2],['C5',2],['C5',3],['B4',1],['A4',2],['B4',2],['C5',1],['B4',1],['A4',1],['G4',1],['B4',3],['C5',1],['D5',2],['E5',1],['C5',1],['B4',2],['A4',2],['G4',6]];
@@ -465,7 +476,7 @@ TH.hk.float=(x,y,t,c)=>{if(flo.length<40)flo.push({x,y,t,c,l:2});if(t==='Charge!
 TH.hk.decal=(x,y,u)=>G.decal(x,y,u);
 TH.hk.fire=(u,t,big)=>{if(!RP&&(seen(u)||seen(t)))G.fire(u,t,big);AU.shot(u,big)};
 TH.hk.end=w=>setTimeout(()=>showEnd(w),1600);
-TH.hk.event=(k,u)=>{if(k==='straggler'||k==='wounded'){if(!RP&&G.walker&&seen(u.u))G.walker(k,u);return}if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
+TH.hk.event=(k,u)=>{if(k==='sailor'){if(!RP&&G.sailorFall)G.sailorFall(u);return}if(k==='mine'){if(!RP){if(G.breach)G.breach(u.x,u.y);AU.shot(u,2)}return}if(k==='straggler'||k==='wounded'){if(!RP&&G.walker&&seen(u.u))G.walker(k,u);return}if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
 const verb=(n,a,b)=>n+(/(s|men|staff|militia|volunteers|troops)$/i.test(n)?a:b);
 
 /* ---------- sizing and camera ---------- */
@@ -782,8 +793,14 @@ function rateBattle(w){if(!w)return{k:'draw'};const l=w==='gb'?'us':'gb',lw=S.lo
  const pris=S.units.filter(u=>u.side===l&&u.surr).reduce((t,u)=>t+u.men,0);return{k,lw,ll,odds,pris,prisF:S.loss[l]?Math.min(.6,pris/S.loss[l]):0}}
 const RATE_W={heroic:'Heroic victory',decisive:'Decisive victory',close:'Close victory',pyrrhic:'Pyrrhic victory'},RATE_L={heroic:'Humiliating defeat',decisive:'Crushing defeat',close:'Close defeat',pyrrhic:'Valiant defeat'},
  RATE_D={heroic:'Outnumbered, and still the field was won.',decisive:'The enemy army is broken.',close:'The field is held, but the enemy will be back.',pyrrhic:'Won, at a price the army will feel for a long time.'};
+const WHY=[['musket','Musketry','#d8c27a'],['cannon','Cannon','#e0703a'],['gatling','Gatling guns','#b0503a'],['melee','Hand to hand','#c0c8d8'],['charge','Charges','#8ab4e8'],['broadside','Broadsides','#7a9ac0'],['straggled','Slipped away','#8a8a8a']];
+function causes(sd){/* a bar of what caused this side's losses */const K=(S.kc||{})[sd]||{},tot=WHY.reduce((a,[k])=>a+(K[k]||0),0);if(tot<1)return'';
+ const seg=WHY.filter(([k])=>K[k]>=.5).map(([k,n,c])=>`<span style="flex:${K[k]};background:${c}" title="${n}: ${Math.round(K[k])}"></span>`).join(''),leg=WHY.filter(([k])=>K[k]>=.5).map(([k,n,c])=>`<span class="lg"><i style="background:${c}"></i>${n} ${Math.round(K[k]/tot*100)}%</span>`).join(' ');
+ const wd=S.wnd&&S.wnd[sd]?` About ${S.wnd[sd]} of the fallen were wounded men who made their own way to the rear.`:'';
+ return`<div class="cz"><b style="color:${SIDE[sd].c}">${esc(SIDE[sd].n)}</b> lost ${Math.round(S.loss[sd])} men.${wd}<div class="czb">${seg}</div><div class="czl">${leg}</div></div>`}
+const topWhy=u=>{const b=u.kb||{};let k=null,v=0;for(const[w,n]of WHY)if((b[w]||0)>v){v=b[w];k=n}return k?k.toLowerCase():''};
 function unitRows(sd){return S.units.filter(u=>u.side===sd&&!u.s.ship||u.side===sd&&u.s.ship).map(u=>{const st=u.surr?'Surrendered':u.fled?'Fled':u.gone?'Destroyed':u.state==='rout'?'Routing':'Held';
- return`<tr class="${u.gone||u.state==='rout'?'lost':''}"><td>${esc(u.n)}</td><td>${Math.round(u.max)}</td><td>${Math.round(u.max-(u.gone&&!u.surr&&!u.fled?0:u.men))}</td><td>${Math.round(u.kills||0)}</td><td>${st}</td></tr>`}).join('')}
+ return`<tr class="${u.gone||u.state==='rout'?'lost':''}"><td>${esc(u.n)}</td><td>${Math.round(u.max)}</td><td>${Math.round(u.max-(u.gone&&!u.surr&&!u.fled?0:u.men))}</td><td>${Math.round(u.kills||0)}</td><td class="why">${topWhy(u)}</td><td>${st}</td></tr>`}).join('')}
 function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,me=w===side;const R=rateBattle(w);
  const gl_=Math.round(S.loss.gb/S.tot.gb*100),ul=Math.round(S.loss.us/S.tot.us*100);
  if(mode==='cbat'&&!S.cbatDone){S.cbatDone=1;CAMP.battleResult(w,R)}
@@ -791,10 +808,11 @@ function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,
  const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison/i.test(e.txt)).slice(0,14).map(e=>`<li>${fmt(e.t)}: ${esc(e.txt)}</li>`).join('');
  const best=side?S.units.filter(u=>u.side===side&&u.kills>1).sort((a,b)=>b.kills-a.kills).slice(0,3).map(u=>`${esc(u.n)} (${Math.round(u.kills)})`).join(', '):'';
  const head=!w?'A drawn fight':!side?`${SIDE[w].n}: ${RATE_W[R.k].toLowerCase()}`:me?RATE_W[R.k]:RATE_L[R.k];
- const tbl=sd=>`<div><h3 style="color:${SIDE[sd].c}">${esc(SIDE[sd].n)}</h3><table class="ut"><thead><tr><th>Unit</th><th>Men</th><th>Lost</th><th>Kills</th><th></th></tr></thead><tbody>${unitRows(sd)}</tbody></table></div>`;
+ const tbl=sd=>`<div><h3 style="color:${SIDE[sd].c}">${esc(SIDE[sd].n)}</h3><table class="ut"><thead><tr><th>Unit</th><th>Men</th><th>Lost</th><th>Kills</th><th>Mostly by</th><th></th></tr></thead><tbody>${unitRows(sd)}</tbody></table></div>`;
  ov.hidden=false;ov.innerHTML=`<div class="pan endp"><p class="rk rk-${R.k}${w&&side&&!me?' lose':''}">${!w?'':me||!side?'Victory':'Defeat'}</p><h2>${head}</h2>${w?`<p class="note">${me||!side?RATE_D[R.k]:''}</p>`:''}
  <p>${esc(SIDE.gb.n)} lost ${gl_}% of their ${sc.type==='naval'?'crews':'men'}, and ${esc(SIDE.us.n)} lost ${ul}%. The battle lasted ${fmt(S.clock)}.${R.pris>=10?` ${Math.round(R.pris)} men laid down their arms and were taken prisoner.`:''}</p>${chart()}
  ${best?`<p class="note">Most effective: ${best}.</p>`:''}
+ <details class="utd" open><summary>What caused the losses</summary>${causes('gb')}${causes('us')}</details>
  <details class="utd"${side?'':' open'}><summary>Unit by unit</summary><div class="utw">${tbl('gb')}${tbl('us')}</div></details>
  ${ev?`<details class="utd"><summary>How it went</summary><ol class="ev">${ev}</ol></details>`:''}<p class="note">${esc(sc.hist)}</p>
  <div class="btns"><button class="btn" data-rp="1">Watch replay</button>${mode==='cbat'?`<button class="btn ${side}" data-c="gcmap">Back to the campaign map</button>`:mode==='camp'?`<button class="btn ${side}" data-c="map">Back to the campaign</button>`:mode==='custom'?`<button class="btn" data-custom="again">Fight it again</button><button class="btn" data-custom="edit">Change the armies</button>`:`<button class="btn" data-again="1">Fight again</button>${side?`<button class="btn" data-swap="1">Switch sides</button>`:''}`}<button class="btn" data-a="menu">Menu</button></div></div>`;

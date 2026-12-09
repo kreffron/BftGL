@@ -40,14 +40,27 @@ const SCN={
  fenian:{n:'The Fenian raids',when:'Summer 1866 to summer 1867',sk:'1866',end:[1867,1],focus:'ftgeorge',pre:'fenians',season:1,
   d:'Irish veterans of the Civil War cross from Buffalo and Vermont to hold Canada hostage for Ireland. Ridgeway, Fort Erie and Pigeon Hill.',
   sides:{fen:{t:['ftgeorge','burlington','oxford','longpoint','stjohns','lacolle','sherbrooke'],need:2,g:'Hold any two Canadian towns when the year is out.'},
-   gb:{t:['ftgeorge','burlington','oxford','longpoint'],need:4,g:'Keep Fort George, Hamilton, Oxford and Long Point, and drive the raiders out.'}}}};
+   gb:{t:['ftgeorge','burlington','oxford','longpoint'],need:4,g:'Keep Fort George, Hamilton, Oxford and Long Point, and drive the raiders out.'}}},
+ northshore:{n:'1885: The North Shore',when:'Spring 1885 to summer 1886',sk:'1866',year:1885,end:[1886,1],focus:'michipicoten',season:0,setup:'north1885',
+  d:'In the spring of 1885 the Métis and Cree rose on the Saskatchewan, and Canada rushed its militia west along the half-built railway on Lake Superior\'s north shore, marching across the gaps on the ice. This is a what-if: the Anishinaabe of the north shore did not take up arms, but here they do, with Métis buffalo hunters riding beside them.',
+  sides:{gb:{nm:'the Dominion of Canada',t:['sault','ftwilliam','michipicoten','nipigon'],need:4,g:'Keep Sault Ste. Marie and Fort William, the ends of the north-shore line, and take Michipicoten and Nipigon.'},
+   ojibwe:{nm:'the Anishinaabe of the north shore',t:['michipicoten','nipigon','lapointe','ftwilliam','sault'],need:4,g:'Keep Michipicoten, Nipigon and La Pointe, and take Fort William or Sault Ste. Marie.'}}}};
+const SCNSET={north1885:()=>{/* the Dominion of 1885: its name, the century's technologies, the north-shore war and the columns sent west */
+ st.fn=st.fn||{};st.fn.gb={name:'Canada',short:'Canadian'};refresh();eraTech(1885);
+ st.ev=[...new Set([...st.ev,...EVENTS.map(e=>e.id)])];/* no other history happens in this short campaign */
+ declare('ojibwe','gb',true,true);st.fac.ojibwe.gold+=500;st.fac.gb.gold+=400;
+ spawn('gb','Otter','North-West Field Force','sault',[['qor',"Queen's Own Rifles",1],['qor','Royal Grenadiers',1],['gat','Gatling gun',1],['art','A Battery',1]]);
+ spawn('gb','Middleton','Railway column','ftwilliam',[['line','65th Mount Royal',.9],['qor','90th Winnipeg Rifles',1],['nwmp','North-West Mounted Police',1]]);
+ spawn('ojibwe','War chief of Michipicoten','Warriors of the north shore','michipicoten',[['hg','Home Guard',1],['ash','Sharpshooters',1],['ash','Sharpshooters',.9],['cno','Canoe brigade',1],['cno','Canoe brigade',1]]);
+ spawn('ojibwe','Métis captain','Métis horsemen','nipigon',[['met','Buffalo hunters',1],['met','Buffalo hunters',.9],['mr','Mounted rifles',1],['rw','Rifle warriors',1]])}};
 function startScenario(id,f){if(!SCN[id])return;openFor(()=>scnSetup(id,f))}
 async function scnSetup(id,f){const S_=SCN[id];{st=null;const keepA=window.CAMP_AUTO;
  try{window.CAMP_AUTO=1;newGame(f==='pat'||f==='fen'?(S_.pre==='rebellion'?'lc':'gb'):f,S_.sk);st.diff=1;if(S_.season!=null)st.season=S_.season;
-  if(S_.pre){const e=EVENTS.find(x=>x.id===S_.pre);if(e){st.ev.push(e.id);await e.run()}}}finally{window.CAMP_AUTO=keepA}
+  if(S_.year){st.year=S_.year}if(S_.pre){const e=EVENTS.find(x=>x.id===S_.pre);if(e){st.ev.push(e.id);await e.run()}}if(S_.setup&&SCNSET[S_.setup])SCNSET[S_.setup]()}finally{window.CAMP_AUTO=keepA}
  {if(st.dead.includes(f))revive(f);st.player=f;st.scn={id,f,end:S_.end};st.start=countProv();st.home=st.home||{...st.own};st.hist=[];histRec();
   const s=SI[S_.focus];if(s){cam.x=POS[s.id][0];cam.y=POS[s.id][1];cam.z=Math.max(cam.z,1.6)}fogKey='';sel=null;save();
   if(!ov)return;ov.hidden=false;ov.innerHTML='';ask(S_.n,`<p>${esc(S_.d)}</p><p><b>Your goal:</b> ${esc(S_.sides[f].g)}</p><p class="mut">${esc(S_.when)}. The campaign ends then, and you win if the goal is met.</p>`,[['ok','Begin','']]).then(()=>{ov.hidden=true;dirtyOver=true;panel()})}}}
+const scnGoal=(f,n)=>{/* in a short campaign each side goes after the towns in its goal */const sc=st&&st.scn;if(!sc)return false;const G=SCN[sc.id].sides[f];return!!(G&&G.t.includes(n))};
 function scenarioCheck(){/* true if this short campaign is over and handled */const sc=st.scn;if(!sc)return false;const S_=SCN[sc.id],G=S_.sides[sc.f],pl=st.player;
  const have=G.t.filter(id=>allied(st.own[id],pl)),over=st.year>sc.end[0]||st.year===sc.end[0]&&st.season>=sc.end[1],gone=!alive(pl)||!st.armies.some(a=>a.f===pl)&&!D.S.some(s=>st.own[s.id]===pl);
  if(!over&&!gone)return true;const win=!gone&&have.length>=G.need;
