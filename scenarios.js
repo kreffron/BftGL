@@ -39,7 +39,7 @@ const qPortage=[[2560,760],[2400,840],[2200,930],[2000,1030],[1850,1150],[1780,1
 const queenston={id:'queenston',name:'Queenston Heights',date:'13 October 1812',place:'Upper Canada, on the Niagara River',
  blurb:'American regulars have crossed the Niagara and seized the heights above Queenston. General Brock has fallen leading a counterattack up the slope. Now General Sheaffe brings up regulars and militia from the west, with Haudenosaunee warriors under John Norton, to retake the heights.',
  hist:'Historically a British victory. Many New York militia refused to cross the river, and the Americans on the heights were pushed back to the cliffs and surrendered, Winfield Scott among them.',
- win:'gb',attacker:'gb',defendUntil:1e9,vet:{us:2},works:{us:2},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'autumn',light:'afternoon',
+ win:'gb',attacker:'gb',defendUntil:1e9,vet:{us:2},works:{us:2},quality:{us:.9},gmo:{us:-10},/* cut off on the heights, short of cartridges, the militia would not cross */edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'autumn',light:'afternoon',
  water:(x,y)=>x>qRiver(y),
  height:(x,y)=>{const d=qRiver(y)-x;if(d<0)return -12;const p=sm(qEsc(x)-120,qEsc(x)+90,y);let h=6+roll(x,y)*.55+64*p;if(d<170)h=-3+(h+3)*sm(0,170,d);return h},
  swamps:[],
@@ -92,7 +92,7 @@ const lundy={id:'lundy',name:"Lundy's Lane",date:'25 July 1814',place:'Upper Can
  zones:{gb:[0,0,W,1050],us:[0,1500,W,H]},
  units:[
  ['gb','art','Royal Artillery battery',1520,760],['gb','art','Royal Artillery battery',1720,770],['gb','line','89th Foot',1620,640],['gb','line',"8th (King's) Foot",1250,800],
- ['gb','lt','Glengarry Light Infantry',2150,950],['gb','can','Incorporated Militia',2000,720],['gb','line','103rd Foot',1900,560],['gb','gen','Drummond and staff',1650,450,'all'],
+ ['gb','lt','Glengarry Light Infantry',2150,950],['gb','can','Incorporated Militia',2000,720],['gb','line','103rd Foot',1900,560],['gb','gen','Drummond and staff',1650,450,'all'],['gb','line',"Hercules Scott's column, Royal Scots and 104th",1300,120,null,null,{arr:420}],
  ['us','reg',"Scott's brigade, 9th and 22nd",1250,1700],['us','reg',"Scott's brigade, 11th and 25th",1600,1700],['us','reg','21st Infantry',1950,1750],['us','reg','1st and 23rd Infantry',2300,1750],
  ['us','mil',"Porter's volunteers",900,1800],['us','art','U.S. artillery',1650,1900],['us','gen','Brown and staff',1700,2020,'all']]};
 
@@ -122,7 +122,7 @@ const sLake=x=>260+40*Math.sin(x/500)+15*Math.sin(x/140);
 const stoney={id:'stoney',name:'Stoney Creek',date:'6 June 1813',place:'Upper Canada, at the head of Lake Ontario',
  blurb:"In the dark before dawn, Colonel Harvey leads about 700 British regulars, bayonets fixed, toward an American army more than twice their size, camped on Gage's farm beyond the creek. Surprise is everything. The Americans are asleep, but there are far more of them.",
  hist:'Historically a British success. In the confused night fighting both American generals, Chandler and Winder, were captured, and the Americans fell back toward the Niagara River.',
- win:'gb',attacker:'gb',defendUntil:1e9,vet:{gb:2},surprise:{us:70},works:{},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'summer',light:'night',night:1,
+ win:'gb',attacker:'gb',defendUntil:1e9,vet:{gb:2},surprise:{us:110},quality:{us:.85},gmo:{us:-8},/* a sleeping camp, both generals taken in the dark */works:{},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'summer',light:'night',night:1,
  water:(x,y)=>y<sLake(x),
  height:(x,y)=>{const l=sLake(x);if(y<l)return -10;let h=Math.max(.5,roll(x,y)*.5+6+18*Math.exp(-(((x-1850)/520)**2+((y-1000)/380)**2)));const d=y-l;if(d<80)h=.5+(h-.5)*d/80;const sd=Math.abs(x-(1300+60*Math.sin(y/300)));if(sd<40)h-=4*(1-sd/40);return h},
  swamps:[],woods:[[600,1400,220],[1000,650,180],[2350,1500,220],[2750,750,200],[1400,1850,180],[300,800,170]],
@@ -132,7 +132,7 @@ const stoney={id:'stoney',name:'Stoney Creek',date:'6 June 1813',place:'Upper Ca
  labels:[['Lake Ontario',1600,150],['Stoney Creek',1240,1500],["Gage's farm",1830,880]],
  zones:{gb:[0,400,1100,1900],us:[1500,500,2800,1700]},
  units:[
- ['gb','line',"8th (King's) Foot",700,900],['gb','line','49th Foot',750,1150],['gb','lt','49th light company',900,780,null,null,{men:70}],['gb','gen','Harvey and staff',400,1000,'all'],
+ ['gb','line',"8th (King's) Foot",700,900,null,null,{men:240}],['gb','line','49th Foot',750,1150,null,null,{men:300}],['gb','lt','49th light company',900,780,null,null,{men:70}],['gb','gen','Harvey and staff',400,1000,'all'],
  ['us','reg','5th Infantry',1700,850],['us','reg','25th Infantry',1750,1050],['us','reg','23rd Infantry',1900,1250],
  ['us','art','U.S. artillery',1650,950],['us','drg','2nd Light Dragoons',2300,1100],['us','gen','Chandler and Winder',2100,1050,'all']]};
 
@@ -219,7 +219,7 @@ const stdenis={id:'stdenis',name:'Saint-Denis',date:'23 November 1837',place:'Lo
  sides:{gb:{n:'British regulars',c:'#b5232b'},us:{n:'Patriotes',c:'#3a8a4a'}},
  blurb:"Colonel Gore's column has marched all night from Sorel through freezing rain and knee-deep mud to arrest the Patriote leaders. At Saint-Denis, Wolfred Nelson's men are waiting: a few hundred with muskets, the rest with pikes and pitchforks, holding the stone Saint-Germain house and the houses along the road. Across the river, more Patriotes are gathering at Saint-Antoine.",
  hist:"Historically a Patriote victory, the rebels' only one. After six hours Gore's exhausted regulars withdrew, leaving a howitzer stuck in the mud. Two days later the British won at Saint-Charles, and the rising in the Richelieu valley was over.",
- win:'us',attacker:'gb',defendUntil:360,works:{us:2},gmo:{gb:-12},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'autumn',light:'dawn',weather:'rain',
+ win:'us',attacker:'gb',defendUntil:360,works:{us:2},gmo:{gb:-16},quality:{gb:.75},holdHouses:1,/* a night march through freezing mud; the Patriotes fought from stone houses */edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'autumn',light:'dawn',weather:'rain',
  water:(x,y)=>x>sdRiver(y),height:(x,y)=>x>sdRiver(y)?-10:Math.max(.5,roll(x,y)*.35+5),
  swamps:[{x:1200,y:700,rx:380,ry:260,k:5,p:1},{x:900,y:1500,rx:300,ry:240,k:4,p:3}],
  woods:[[400,500,220],[300,1300,200],[600,1900,200],[1400,2050,180],[2300,2100,150]],
@@ -234,7 +234,7 @@ const stdenis={id:'stdenis',name:'Saint-Denis',date:'23 November 1837',place:'Lo
  ['gb','art','Royal Artillery howitzer',2120,200,null,null,{men:20}],['gb','drg','Royal Montreal Cavalry',1700,250,null,null,{men:20}],['gb','gen','Gore and staff',2150,110,'all'],
  ['us','mil','Patriotes in the Saint-Germain house',sdRoad(1010)+110,1030,null,null,{men:70,coat:'#5e4e36'}],['us','mil','Patriotes of Saint-Denis',sdRoad(1100)-120,1120,null,null,{men:130,coat:'#5e4e36'}],
  ['us','mil','Patriotes along the road',sdRoad(1250)+60,1250,null,null,{men:110,coat:'#6b5a3e'}],['us','mil','Men with pikes and pitchforks',sdRoad(1450)-80,1450,null,null,{men:140,coat:'#7a6a4a',vet:-1}],
- ['us','mil','Volunteers from Saint-Antoine',sdRoad(1750)+120,1750,null,null,{men:120,coat:'#6b5a3e',arr:240}],['us','gen','Nelson and staff',sdRoad(1350)-60,1380,'all']]};
+ ['us','mil','Volunteers from Saint-Antoine',sdRoad(1750)+120,1750,null,null,{men:120,coat:'#6b5a3e',arr:240}],['us','mil','Men from Saint-Ours',sdRoad(1850)+120,1850,null,null,{men:130,coat:'#6b5a3e',arr:400}],['us','gen','Nelson and staff',sdRoad(1350)-60,1380,'all']]};
 
 /* ---------------- Ridgeway, 2 June 1866 ---------------- */
 const rwRidge=x=>820+50*Math.sin(x/500),rwRoad=y=>1600+30*Math.sin(y/350);
@@ -242,7 +242,7 @@ const ridgeway={id:'ridgeway',name:'Ridgeway',date:'2 June 1866',place:'Canada W
  sides:{gb:{n:'Canadian militia',c:'#b5232b'},us:{n:'Fenians',c:'#2f7a3a'}},
  blurb:"General O'Neill's Fenians, most of them Union and Confederate veterans, crossed the Niagara in the night and hold Limestone Ridge. Lieutenant-Colonel Booker has come up by train with the Queen's Own Rifles and the 13th Battalion of Hamilton: brave, keen, and most of them under fire for the first time.",
  hist:"Historically a Fenian victory. The militia drove in the Fenian skirmishers, but a false alarm of cavalry made Booker form square; the veterans charged, and the militia broke. O'Neill withdrew across the river the next day, and the raids helped push the colonies toward Confederation.",
- win:'us',attacker:'gb',defendUntil:300,vet:{us:2},works:{us:1},edge:{gb:'s',us:'n'},face:{gb:-PI/2,us:PI/2},season:'summer',light:'dawn',
+ win:'us',attacker:'gb',defendUntil:300,vet:{us:2},works:{us:1},gmo:{gb:-14},quality:{gb:.85},/* green militia against veterans, and a false alarm of cavalry */edge:{gb:'s',us:'n'},face:{gb:-PI/2,us:PI/2},season:'summer',light:'dawn',
  tech:{gb:{inf:{rg:1.4,acc:1.35},light:{rg:1.25,acc:1.2}},us:{inf:{rg:1.4,acc:1.35},light:{rg:1.25,acc:1.2}}},
  water:()=>false,height:(x,y)=>Math.max(.5,roll(x,y)*.3+4+11*Math.exp(-(((y-rwRidge(x))/260)**2))),swamps:[],
  woods:[[600,700,260],[2600,650,280],[300,1300,200],[2900,1400,220],[1100,350,200],[2100,300,200],[800,1700,160]],

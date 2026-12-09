@@ -38,6 +38,17 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;margin:10px 0}#gc .vs .c{font:700 18px/1 sans-serif;color:#c9a24a;align-self:center}
 #gc .pick{display:grid;gap:8px;margin-top:10px}#gc .pick button{min-height:52px;border-radius:8px;border:1px solid #3a4a3e;background:transparent;text-align:left;padding:10px 14px;font-weight:600}
 #gc .pick small{display:block;font-weight:400;color:#c9c2b0}
+#gc .mbox.ppr{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;background:#ece5d3;color:var(--ink);border:1px solid #b9ab8c;border-radius:3px;padding:24px 30px 20px;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#gc .mbox.ppr h2{font-size:32px;margin-bottom:8px}#gc .mbox.ppr h3{font:400 19px "IM Fell English",Georgia,serif;margin:14px 0 6px}
+#gc .mbox.ppr .mut{color:var(--mut)}#gc .mbox.ppr .gk{margin:0;font-size:13px;color:var(--mut)}#gc .mbox.ppr .won{color:var(--ink)}#gc .mbox.ppr .lost{color:var(--acc)}
+#gc .mbox.ppr table{border-collapse:collapse;font-variant-numeric:tabular-nums}#gc .mbox.ppr td{border-bottom:1px solid var(--rule)}#gc .mbox.ppr .lst{width:100%;font-size:14px}#gc .mbox.ppr .lst td{padding:4px 6px}
+#gc .mbox.ppr input{font:14px "Libre Franklin",sans-serif;background:#f6f1e4;border:1px solid #8f8166;border-radius:3px;color:var(--ink)}
+#gc .mbox.ppr .slot{border-bottom:1px solid var(--rule);padding:9px 0}
+#gc .mbox.ppr .ab,#gc .mbox.ppr .pick button{font:600 14px "Libre Franklin",sans-serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;min-height:40px;padding:8px 14px;text-align:center}
+#gc .mbox.ppr .ab:hover,#gc .mbox.ppr .pick button:hover{background:rgba(36,32,26,.06)}#gc .mbox.ppr button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#gc .mbox.ppr .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
+#gc .mbox.ppr .pick button{text-align:left}#gc .mbox.ppr .pick small{color:var(--mut);font-weight:400}#gc .mbox.ppr .pick button:last-child{background:var(--ink);color:#ece5d3;border-color:var(--ink)}
+#gc .mbox.ppr.car{width:min(640px,100%)}
 #gc .tag{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 @media(max-width:760px){#gc aside{width:min(300px,calc(100% - 24px))}#gc aside.lp{width:min(340px,calc(100% - 24px))}#gc .rp{display:none}}`;document.head.appendChild(s)}
 function shell(){css();root=document.createElement('div');root.id='gc';root.hidden=true;root.innerHTML=`

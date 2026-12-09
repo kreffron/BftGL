@@ -1,6 +1,6 @@
 
 /* ---------------- panels ---------------- */
-function ask(title,html,btns){if(!ov||window.CAMP_AUTO){const ks=btns.map(b=>b[0]);return Promise.resolve(ks.includes('auto')?'auto':ks.includes('siege')?'siege':ks[0])}return new Promise(res=>{ov.hidden=false;ov.innerHTML=`<div class="mbox"><h2>${esc(title)}</h2>${html}<div class="pick">${btns.map(([k,l,s])=>`<button data-k="${k}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div></div>`;
+function ask(title,html,btns,cls){if(!ov||window.CAMP_AUTO){const ks=btns.map(b=>b[0]);return Promise.resolve(ks.includes('auto')?'auto':ks.includes('siege')?'siege':ks[0])}return new Promise(res=>{ov.hidden=false;ov.innerHTML=`<div class="mbox${cls?' '+cls:''}"><h2>${esc(title)}</h2>${html}<div class="pick">${btns.map(([k,l,s])=>`<button data-k="${k}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div></div>`;
  ov.querySelectorAll('button').forEach(b=>b.onclick=()=>{ov.hidden=true;ov.innerHTML='';res(b.dataset.k)})})}
 function header(){const pl=st.player,g=st.fac[pl],T=tf();root.querySelector('#gct').textContent=T>1?`${st.year}`:`${SEAS[st.season]} ${st.year}`;
  const foes=st.war.filter(p=>p.split('|').includes(pl)).map(p=>p.split('|').find(x=>x!==pl)),enemies=[];for(const b of['union','crown'])if(members(b).length>1&&members(b).every(m=>foes.includes(m)))enemies.push('the '+BN[b]);for(const f of foes)if(!enemies.includes('the '+BN[BLOC(f)]))enemies.push(F[f].short);if(enemies.length>4)enemies.splice(3,enemies.length,`${enemies.length-3} others`);
