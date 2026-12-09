@@ -40,7 +40,7 @@ const NAT={
  cherokee:{n:'Sequoyah\'s Syllabary',d:'Schools and a printing press: +25% research.',fx:{rp:1.25},sig:{t:'war',n:'Cherokee Riflemen',d:'Well-armed warriors with long rifles.',p:1.15,b:{acc:1.15,rg:1.1}}},
  chickasaw:{n:'The Unconquered',d:'+12% in their own country; mounted warriors cost 20% less.',fx:{home:.12,cavC:.8},sig:{t:'cav',n:'Chickasaw Horsemen',d:'Feared riders of the bluffs.',p:1.2,b:{mo:8}}},
  spain:{n:'The Old Colony',d:'Towns of their own people are calm; +10% when defending.',fx:{calm:2,def:1.1},sig:{t:'line',n:'Louisiana Regiment',d:'The colony\'s regulars.',p:1.1,b:{mo:6}}},
- csa:{n:'Southern Élan',d:'+8% in the attack.',fx:{att:1.08},sig:{t:'reg',n:'Stonewall Brigade',d:'Hard-marching infantry that will not give ground.',p:1.2,b:{mo:10,ml:1.1}}},
+ csa:{n:'Southern Élan',d:'+8% in the attack, and cavalry costs a fifth less.',fx:{att:1.08,cavC:.8},sig:{t:'reg',n:'Stonewall Brigade',d:'Hard-marching infantry that will not give ground.',p:1.2,b:{mo:10,ml:1.1}}},
  pat:{n:'Fils de la Liberté',d:'+20% manpower.',fx:{mp:1.2},sig:{t:'can',n:'Patriote Volunteers',d:'Rebels fighting for a republic.',p:1.15,b:{mo:8}}},
  fen:{n:'Veterans of the Civil War',d:'+8% in the attack and recruits cost 15% less.',fx:{att:1.08,trainC:.85},sig:{t:'reg',n:'Irish Republican Army',d:'Union and Confederate veterans under the green flag.',p:1.2,b:{mo:8,acc:1.08}}}};
 const nat=(f,k,d)=>{const n=NAT[f];return n&&n.fx&&n.fx[k]!=null?n.fx[k]:d};
@@ -66,13 +66,13 @@ function gen(a){if(!a.g){const h=HIST[a.n],r=Math.random();a.g={xp:HIST[a.n]?9:0
 const rankN=a=>{const tr=F[a.f]&&F[a.f].troops;return(RANKS[tr]||RANKS.us)[gen(a).rk]};
 const hasT=(a,t)=>!!a&&gen(a).tr.includes(t);
 function genMul(a,role,units){/* how much the commander adds to (or takes from) his army in battle */if(!a||!a.u)return 1;const g=gen(a);let m=(1+.03*g.rk)*nat(a.f,role==='att'?'att':'def',1)+(nat(a.f,'home',0)&&homeOf(a.at)===a.f?nat(a.f,'home',0):0);for(const t of g.tr){const T_=TRAITS[t];m+=(role==='att'?T_.att:T_.def)||0}
- const us=units||a.u,n=us.length||1;if(g.tr.includes('milit'))m+=.12*us.filter(u=>['mil','can','war'].includes(u.t)).length/n;if(g.tr.includes('gunner'))m+=.12*us.filter(u=>u.t==='art'||u.t==='gat').length/n;if(g.w>0)m*=.9;return m}
+ const us=units||a.u,n=us.length||1;if(g.tr.includes('milit'))m+=.12*us.filter(u=>KMIL[u.t]).length/n;if(g.tr.includes('gunner'))m+=.12*us.filter(u=>KGUN[u.t]).length/n;if(g.w>0)m*=.9;return m}
 function newCommander(a,why){retireGen(a,why||'fallen');if(isHuman(a.f)&&!window.CAMP_AUTO)postQ.push({k:'succ',id:a.id,old:a.n});const f=a.f,names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n)),old=a.n;a.n=names.find(x=>!used.has(x))||(names[st.nid%names.length]+' '+['II','III','IV'][st.nid%3]);a.g=null;gen(a);a.g.tr=[];return old}
 function genAfterBattle(W,L,ctx){/* experience, promotion, reputation, and the risk every commander runs */
  const give=(a,won)=>{if(!a||!st.armies.includes(a))return;const g=gen(a);g.xp+=won?2+(ctx.odds<.9?1:0):1;
   while(g.rk<3&&g.xp>=XPR[g.rk+1]){g.rk++;say(`${a.n} is promoted to ${rankN(a)}.`,a.f);onPromote(a)}
   if(g.tr.length<3){let pick=null;const n=a.u.length||1;
-   if(won&&Math.random()<.3){const opts=[ctx.att===a?'aggr':'steady'];if(a.u.filter(u=>['mil','can','war'].includes(u.t)).length/n>.5)opts.push('milit','milit');if(a.u.filter(u=>u.t==='art'||u.t==='gat').length>=2)opts.push('gunner');if(ctx.fort&&ctx.att===a)opts.push('engineer','engineer');if(a.u.filter(u=>['cav','drg','mi','war'].includes(u.t)).length/n>.4)opts.push('marcher');if(g.xp>=8)opts.push('beloved');pick=opts[Math.floor(Math.random()*opts.length)]}
+   if(won&&Math.random()<.3){const opts=[ctx.att===a?'aggr':'steady'];if(a.u.filter(u=>KMIL[u.t]).length/n>.5)opts.push('milit','milit');if(a.u.filter(u=>KGUN[u.t]).length>=2)opts.push('gunner');if(ctx.fort&&ctx.att===a)opts.push('engineer','engineer');if(a.u.filter(u=>(KHORSE[u.t]||['mi','war','sco'].includes(u.t))).length/n>.4)opts.push('marcher');if(g.xp>=8)opts.push('beloved');pick=opts[Math.floor(Math.random()*opts.length)]}
    else if(!won&&Math.random()<.22)pick=g.tr.includes('aggr')?null:'cautious';
    if(Math.random()<.02)pick='drink';
    if(pick&&!g.tr.includes(pick)&&!(pick==='cautious'&&g.tr.includes('aggr'))&&!(pick==='aggr'&&g.tr.includes('cautious'))){g.tr.push(pick);say(`${a.n} earns a name: ${TRAITS[pick].n.toLowerCase()}.`,a.f)}}

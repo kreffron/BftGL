@@ -215,13 +215,14 @@ const fk=()=>clamp(cam.dist/650,1,3.2);
 
 /* ---------- figures ---------- */
 const SKIN=hx('#d9a27a'),SKIN2=hx('#a8683f'),BLK=hx('#1b1a19'),MUS=hx('#3b2a1c'),WHITE=hx('#efe8d8'),GOLD=hx('#e8c35a'),PACK=hx('#2b2420'),STEEL=hx('#c9ccd0'),SASH=hx('#a3192a'),SAIL=hx('#ece6d6'),STRIPE=hx('#c9a44a');
-const LEGS={zou:'#b22234',shp:'#2f4a2f',mi:'#6f86a8',gat:'#6f86a8',line:'#d6cfbd',reg:'#cfcab8',mil:'#6b5a3c',can:'#cfc8b4',lt:'#2b3a2a',rif:'#5d4c34',war:'#8a6a40',cav:'#5d4c34',art:'#d6cfbd',gen:'#e6e0d0'};
-const HAT={zou:[1,.75,1,'#b22234'],shp:[1.2,.75,1.35,'#2f4a2f'],mi:[2,.5,2,'#2a2a2a'],line:[1.15,1.4,1.15,'#1b1a19'],reg:[1.15,1.4,1.15,'#1b1a19'],can:[1.15,1.3,1.15,'#1b1a19'],art:[1.15,1.4,1.15,'#1b1a19'],mil:[1.9,.5,1.9,'#4a3a28'],rif:[1.9,.5,1.9,'#3e3020'],lt:[1.3,.9,1.3,'#1f2a1f']};
+const WARK={war:1,sco:1,rw:1,chf:1};
+const LEGS={gre:'#d6cfbd',uct:'#6f86a8',eng:'#1d2a3a',rep:'#6f86a8',rkt:'#d6cfbd',hart:'#d6cfbd',how:'#d6cfbd',sco:'#8a6a40',rw:'#6a5a40',chf:'#7a3a2a',zou:'#b22234',shp:'#2f4a2f',mi:'#6f86a8',gat:'#6f86a8',line:'#d6cfbd',reg:'#cfcab8',mil:'#6b5a3c',can:'#cfc8b4',lt:'#2b3a2a',rif:'#5d4c34',war:'#8a6a40',cav:'#5d4c34',art:'#d6cfbd',gen:'#e6e0d0'};
+const HAT={gre:[1.2,2.1,1.2,'#1b1a19'],uct:[1.2,.75,1.35,'#2a3550'],eng:[1.15,1.3,1.15,'#1b1a19'],rep:[2,.5,2,'#2a2a2a'],rkt:[1.15,1.4,1.15,'#1b1a19'],hart:[1.3,1.6,1.3,'#1b1a19'],how:[1.15,1.4,1.15,'#1b1a19'],zou:[1,.75,1,'#b22234'],shp:[1.2,.75,1.35,'#2f4a2f'],mi:[2,.5,2,'#2a2a2a'],line:[1.15,1.4,1.15,'#1b1a19'],reg:[1.15,1.4,1.15,'#1b1a19'],can:[1.15,1.3,1.15,'#1b1a19'],art:[1.15,1.4,1.15,'#1b1a19'],mil:[1.9,.5,1.9,'#4a3a28'],rif:[1.9,.5,1.9,'#3e3020'],lt:[1.3,.9,1.3,'#1f2a1f']};
 let LOD=false;const Q={lod:1800,fx:1};function setQ(q){Q.lod=q==='low'?700:q==='medium'?1200:1800;Q.fx=q==='low'?.35:q==='medium'?.65:1}
 function man(u,x,z,yaw,i,coat,mv,rt,aim,kneel,load){const t=u.t,b=mv?Math.abs(Math.sin(time*9+i*1.7))*.5:0,kd=kneel?1.3:0,h=HT(x,z)+b,c=Math.cos(yaw),sn=Math.sin(yaw);
  if(LOD){put(dBox,x,h,z,yaw,1.4,5.3-kd,1.9,coat);return}
- put(dBox,x,h,z,yaw,1.1+kd*.8,2.4-kd,1.5,hx(u.legs||LEGS[t]));put(dBox,x,h+2.4-kd,z,yaw,1.3,2.5,1.9,coat);put(dSph,x,h+5.5-kd,z,yaw,.72,.8,.72,t==='war'?SKIN2:SKIN);
- if(t==='war')put(dBox,x-c*.3,h+5.9-kd,z-sn*.3,yaw,.2,1.8,.2,WHITE);else{const k=u.hat||HAT[t];if(k)put(dBox,x,h+5.9-kd+(k[1]<1?.1:0),z,yaw,k[0],k[1],k[2],hx(k[3]))}
+ put(dBox,x,h,z,yaw,1.1+kd*.8,2.4-kd,1.5,hx(u.legs||LEGS[t]));put(dBox,x,h+2.4-kd,z,yaw,1.3,2.5,1.9,coat);put(dSph,x,h+5.5-kd,z,yaw,.72,.8,.72,WARK[t]?SKIN2:SKIN);
+ if(WARK[t])put(dBox,x-c*.3,h+5.9-kd,z-sn*.3,yaw,.2,1.8,.2,WHITE);else{const k=u.hat||HAT[t];if(k)put(dBox,x,h+5.9-kd+(k[1]<1?.1:0),z,yaw,k[0],k[1],k[2],hx(k[3]))}
  if(t==='line'||t==='reg'||t==='can')put(dBox,x-c*1.1,h+2.7-kd,z-sn*1.1,yaw,.7,1.7,1.5,PACK);
  if(rt||t==='art')return;
  if(aim)put(dBox,x+c*2.4-sn*.6,h+4.3-kd,z+sn*2.4+c*.6,yaw,5.4,.3,.3,MUS);

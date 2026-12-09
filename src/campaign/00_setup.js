@@ -10,13 +10,28 @@ for(const[k,l]of Object.entries(D.L))for(const p of l.ports)(LAKE_OF[p]=LAKE_OF[
 const POS={};D.S.forEach(s=>POS[s.id]=[s.x,s.y]);
 for(let it=0;it<80;it++)for(let i=0;i<D.S.length;i++)for(let j=i+1;j<D.S.length;j++){const a=POS[D.S[i].id],b=POS[D.S[j].id],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.1;if(d<24){const m=(24-d)/2*.5;a[0]-=dx/d*m;a[1]-=dy/d*m;b[0]+=dx/d*m;b[1]+=dy/d*m}}
 const F=D.F,U=D.U,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* the full roster: units added for the later armies and the Indigenous nations, with who may raise them */
+Object.assign(U,{
+ sco:{n:'Scouts',c:35,up:4,p:4.5,need:1,troops:['ind']},
+ rw:{n:'Rifle warriors',c:60,up:7,p:8.5,need:2,troops:['ind'],tech:'indrifles'},
+ chf:{n:"War chief's band",c:110,up:12,p:9,need:3,troops:['ind'],tech:'prophet'},
+ gre:{n:'Grenadiers',c:120,up:16,p:11,need:3,troops:['gb'],nf:['pat']},
+ rkt:{n:'Congreve rockets',c:110,up:14,p:6,need:2,troops:['gb'],nf:['pat'],from:1806},
+ hart:{n:'Horse artillery',c:170,up:20,p:7.5,need:3,troops:['gb','us'],tech:'colleges',nf:['pat','fen']},
+ how:{n:'Heavy guns',c:190,up:26,p:9,need:3,troops:['gb','us'],tech:'shrapnel',nf:['pat','fen']},
+ eng:{n:'Engineers',c:80,up:10,p:5,need:2,troops:['gb','us'],tech:'pontoons',nf:['pat','fen']},
+ rep:{n:'Repeating cavalry',c:170,up:20,p:11,need:3,troops:['us'],tech:'mountedinf',nf:['csa','fen']},
+ uct:{n:'U.S. Colored Troops',c:100,up:14,p:11,need:2,troops:['us'],tech:'conscription',nf:['csa','fen'],from:1863}});
+for(const[t,nf]of[['line',['pat']],['drg',['pat','fen']],['art',['pat','fen']],['zou',['pat']],['gat',['pat','fen']],['cav',['fen']]])U[t].nf=[...new Set([...(U[t].nf||[]),...nf])];
+const KGUN={art:1,gat:1,rkt:1,hart:1,how:1},KMIL={mil:1,can:1,war:1,sco:1,rw:1,chf:1},KHORSE={cav:1,drg:1,rep:1},KLIGHT={lt:1,rif:1,shp:1,mi:1,war:1,sco:1,rw:1,chf:1},KLINE={line:1,reg:1,can:1,mil:1,zou:1,gre:1,uct:1,eng:1};
+const unitOK=(f,t)=>{const u=U[t];if(!u||!F[f])return false;if(!u.troops.includes(F[f].troops))return false;if(u.nf&&u.nf.includes(f))return false;if(u.from&&st&&st.year<u.from)return false;return true};
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TECHI={};for(const t of D.TECH)TECHI[t.id]=t;
 const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a,hostile=(a,b)=>!!st&&a!==b&&st.war.includes(pk(a,b)),allied=(a,b)=>a===b||!!st&&(st.ally.includes(pk(a,b))||!!BLOC(a)&&BLOC(a)===BLOC(b));
 const atWar=f=>st.war.some(p=>p.split('|').includes(f));
 for(const f in F){F[f].name0=F[f].name;F[f].short0=F[f].short}
 for(const s of D.S){s.n0=s.n;s.k0=s.k}
-const MEN=t=>({zou:480,shp:320,mi:400,gat:60,line:480,reg:480,lt:360,rif:400,can:440,mil:600,war:300,cav:320,drg:280,art:100,gen:40})[t]||400;
+const MEN=t=>({sco:200,rw:300,chf:300,gre:480,uct:480,eng:280,rep:320,rkt:80,hart:100,how:120,zou:480,shp:320,mi:400,gat:60,line:480,reg:480,lt:360,rif:400,can:440,mil:600,war:300,cav:320,drg:280,art:100,gen:40})[t]||400;
 const KN={village:'Village',town:'Town',city:'City',fort_wood:'Wooden fort',fort_earth:'Earthwork fort',fort_stone:'Stone fort',naval:'Naval yard',native:'Indigenous town'};
 const HOLD={fort_wood:1,fort_earth:2,fort_stone:3,city:2,naval:1};
 const INC0={village:5,town:15,city:36,fort_wood:4,fort_earth:4,fort_stone:5,naval:12,native:6};

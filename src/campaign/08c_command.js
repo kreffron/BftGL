@@ -25,7 +25,7 @@ function applyRating(R,W,L,sid){for(const b of W)if(b&&st.armies.includes(b))car
  if(mine==='w'&&!window.CAMP_AUTO&&l0&&l0.f){const left=L.reduce((t,b)=>t+(st.armies.includes(b)?menA(b):0),0),ll=clamp(R.ll||0,0,.95),lost=ll>0?left*ll/(1-ll):0,pf=R.prisF!=null&&R.prisF>0?R.prisF:R.k==='heroic'||R.k==='decisive'?.35:R.k==='close'?.15:.1;
   const n=Math.round(lost*pf/10)*10;if(n>=150)postQ.push({k:'pris',n,from:l0.f,sid})}}
 function traitOpts(a){const g=gen(a),n=a.u.length||1,pool=['steady','aggr','beloved','forager','marcher'];
- if(a.u.filter(u=>['mil','can','war'].includes(u.t)).length/n>.3)pool.push('milit');if(a.u.some(u=>u.t==='art'||u.t==='gat'))pool.push('gunner');pool.push('engineer');if(F[a.f].troops==='ind'||a.u.some(u=>['cav','war','mi'].includes(u.t)))pool.push('raider');
+ if(a.u.filter(u=>KMIL[u.t]).length/n>.3)pool.push('milit');if(a.u.some(u=>KGUN[u.t]))pool.push('gunner');pool.push('engineer');if(F[a.f].troops==='ind'||a.u.some(u=>(KHORSE[u.t]||['war','mi','sco'].includes(u.t))))pool.push('raider');
  const ok=t=>!g.tr.includes(t)&&!(t==='aggr'&&g.tr.includes('cautious'))&&!(t==='cautious'&&g.tr.includes('aggr'));const c=[...new Set(pool)].filter(ok);
  for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,2)}
 function onPromote(a){/* the player chooses; the computer's generals take one of the two at random */const g=gen(a);if(g.tr.length>=3)return;const o=traitOpts(a);if(!o.length)return;

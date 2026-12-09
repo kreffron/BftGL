@@ -7,8 +7,8 @@ const BLD={
  bar:{n:'Military',lv:['Muster ground','Depot','Barracks'],lvi:['Council house','Horse herds','War lodge'],d:'Each level unlocks better troops and one more company in training at once.',c:[50,140,300]}};
 const BMAX={village:{farm:3,mkt:1,wks:1,bar:2},town:{farm:3,mkt:2,wks:2,bar:3},city:{farm:3,mkt:3,wks:2,bar:3},native:{farm:2,mkt:1,wks:1,bar:3},naval:{farm:1,mkt:2,wks:2,bar:2},fort_wood:{farm:1,mkt:0,wks:1,bar:2},fort_earth:{farm:1,mkt:1,wks:1,bar:3},fort_stone:{farm:1,mkt:1,wks:2,bar:3}};
 const bl=(sid,b)=>(st.bld&&st.bld[sid]&&st.bld[sid][b])||0,bmax=(s,b)=>(BMAX[s.k]||BMAX.village)[b]||0;
-const catOf=t=>t==='art'||t==='gat'?'gun':t==='cav'||t==='drg'?'horse':t==='lt'||t==='rif'||t==='shp'||t==='mi'?'light':'line';
-const NEED={can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
+const catOf=t=>KGUN[t]?'gun':KHORSE[t]?'horse':KLIGHT[t]&&t!=='war'?'light':'line';
+const NEED={sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
 const MPG={village:20,town:36,city:62,native:30,naval:22,fort_wood:10,fort_earth:12,fort_stone:12};
 const mpTown=s=>((MPG[s.k]||20)+16*landF(s.id))*(1+.25*bl(s.id,'farm'));
 const bName=(f,b,lv)=>b==='bar'?(F[f]&&F[f].troops==='ind'?BLD.bar.lvi:BLD.bar.lv)[lv-1]:(F[f]&&F[f].troops==='ind'?BLD[b].ni:BLD[b].n);
@@ -25,14 +25,14 @@ function canBuild(f,sid,b){const s=SI[sid];if(st.own[sid]!==f)return 'Not yours'
 function startBuild(f,sid,b){if(canBuild(f,sid,b))return false;const c=buildCost(sid,b),lv=bl(sid,b)+1;st.fac[f].gold-=c;st.bq.push({f,sid,b,lv,left:lv>=3?2:1});if(f===st.player)say(`Work begins on ${bName(f,b,lv).toLowerCase()} at ${SI[sid].n}.`,f);return true}
 function trainable(f,s){/* every kind of troop this faction can ever raise here, with the reason it can't yet */
  if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;
- const kinds=tr==='ind'?['war','cav']:Object.entries(U).filter(([k,u])=>u.troops.includes(tr)&&k!=='war').map(([k])=>k);
+ const kinds=tr==='ind'?['war','cav','sco','rw','chf']:Object.entries(U).filter(([k,u])=>k!=='war'&&unitOK(f,k)).map(([k])=>k);
  return kinds.map(t=>{const u=U[t];let why='';const b=bl(s.id,'bar');
   if(tr==='ind'&&t==='cav'&&!has(f,'horse'))why='Research: Mounted warriors';else if(u.tech&&!has(f,u.tech))why=`Research: ${TECHI[u.tech]?TECHI[u.tech].n:u.tech}`;
-  else if(unr(s.id)>=60)why='Too restless to raise troops';else if(b<NEED[t])why=`Needs a ${bName(f,'bar',NEED[t]).toLowerCase()}`;else if((t==='art'||t==='gat')&&bl(s.id,'wks')<1)why=`Needs ${bName(f,'wks',1).toLowerCase()}`;
+  else if(unr(s.id)>=60)why='Too restless to raise troops';else if(b<NEED[t])why=`Needs a ${bName(f,'bar',NEED[t]).toLowerCase()}`;else if(KGUN[t]&&bl(s.id,'wks')<1)why=`Needs ${bName(f,'wks',1).toLowerCase()}`;
   else if(st.siege[s.id])why='Under siege';else if(st.train.filter(q=>q.sid===s.id).length>=Math.max(1,b))why='Training places full';
   else if(st.fac[f].gold<costOf(f,t))why='Not enough gold';else if((st.fac[f].mp||0)<MEN(t))why='Not enough men';return{t,why}})}
 function startTrain(f,sid,t){const s=SI[sid],o=trainable(f,s).find(x=>x.t===t);if(!o||o.why)return false;st.fac[f].gold-=costOf(f,t);st.fac[f].mp-=MEN(t);
- const tr=F[f].troops,nm={line:'Regiment of Foot',reg:'Infantry regiment',lt:'Light company',rif:'Rifle company',can:'Militia',mil:'Volunteers',war:'Warriors',cav:tr==='ind'?'Mounted warriors':'Mounted riflemen',drg:'Dragoons',art:'Battery',gat:'Gatling battery',zou:'Zouaves',shp:'Sharpshooters',mi:'Mounted infantry'}[t];
+ const tr=F[f].troops,nm={line:'Regiment of Foot',reg:'Infantry regiment',lt:'Light company',rif:'Rifle company',can:'Militia',mil:'Volunteers',war:'Warriors',cav:tr==='ind'?'Mounted warriors':'Mounted riflemen',drg:'Dragoons',art:'Battery',gat:'Gatling battery',zou:'Zouaves',shp:'Sharpshooters',mi:'Mounted infantry',sco:'Scouts',rw:'Rifle warriors',chf:'War band',gre:'Grenadier companies',uct:'U.S. Colored Infantry',eng:'Engineers',rep:'Cavalry',rkt:'Rocket troop',hart:'Horse battery',how:'Siege train'}[t];
  const sg=sigOf(f);st.train.push({f,sid,t,n:sg&&sg.t===t?`${sg.n} (${s.n})`:`${s.n} ${nm}`,left:TT[t]});if(f===st.player)say(`${U[t].n} begin training at ${s.n}.`,f);return true}
 function joinArmy(f,sid,unit){let a=armyAt(sid).find(x=>x.f===f&&x.u.length<12);
  if(!a){const names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n));let nm0=names.find(x=>!used.has(x));if(!nm0)nm0=names[st.nid%names.length]+' '+['II','III','IV','V'][st.nid%4];
@@ -59,4 +59,4 @@ function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!
   const opts=trainable(f,s).filter(o=>!o.why);if(!opts.length)continue;
   const have={},ht={};let nU=0;for(const x of st.armies)if(x.f===f)for(const u of x.u){const k=catOf(u.t);have[k]=(have[k]||0)+1;ht[u.t]=(ht[u.t]||0)+1;nU++}for(const q of st.train)if(q.f===f)ht[q.t]=(ht[q.t]||0)+1;
   const want={line:.6,light:.14,horse:.14,gun:.12},gap=t=>(want[catOf(t)]||0)-(have[catOf(t)]||0)/Math.max(1,nU);
-  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}
+  const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}

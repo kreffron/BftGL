@@ -9,9 +9,9 @@ function edgeBearing(sid,e){/* true compass bearing (radians) of the road leavin
  return Math.atan2(p[0]-s.x,-(p[1]-s.y))-((s.tr&&s.tr.gm)||0)}
 const RIVN=n=>n==='Saint Lawrence'?'St. Lawrence River':/Creek|River|Bayou|Canal/.test(n)?n:n==='R. des Outaouais'?'Ottawa River':n+' River';
 function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[f]&&F[f].troops;if(!tr||tr==='ind'||t==='gen')return{};const k={};
- if(tr==='us'&&f!=='csa'&&f!=='fen'){if(y>=1858){if(['reg','mil','rif','art','gat'].includes(t)){k.coat=t==='mil'&&y<1861?'#3a4560':'#2a3550';k.legs='#6f86a8';k.hat=[1.2,.75,1.35,'#2a3550']}if(t==='cav'||t==='drg'){k.coat='#2a3550';k.legs='#6f86a8';k.hat=[2,.5,2,'#1d1d1d']}}
+ if(tr==='us'&&f!=='csa'&&f!=='fen'){if(y>=1858){if(['reg','mil','rif','art','gat','uct','eng','hart','how'].includes(t)){k.coat=t==='mil'&&y<1861?'#3a4560':'#2a3550';k.legs='#6f86a8';k.hat=[1.2,.75,1.35,'#2a3550']}if(t==='cav'||t==='drg'||t==='rep'){k.coat='#2a3550';k.legs='#6f86a8';k.hat=[2,.5,2,'#1d1d1d']}}
   else if(y>=1833&&['reg','art'].includes(t)){k.coat='#2c3a5e';k.legs='#8a9ab8';k.hat=[1.25,.9,1.3,'#1b1a19']}}
- if(t==='zou')return k;if(f==='csa'){k.legs='#7a7466';if(t!=='art'&&t!=='gat')k.hat=[2.1,.5,2,'#5a4a36'];if(t==='mil')k.coat='#8a7a5a'}
+ if(t==='zou')return k;if(f==='csa'){k.legs='#7a7466';if(!KGUN[t])k.hat=[2.1,.5,2,'#5a4a36'];if(t==='mil')k.coat='#8a7a5a'}
  if(f==='fen'){k.hat=[1.2,.75,1.35,'#2f4a2f'];k.legs='#6f86a8'}
  if(tr==='gb'&&f!=='pat'){if(y>=1855){if(['line','art','gat'].includes(t)){k.legs='#2a2a30';k.hat=[1.1,1.1,1.15,'#1b1a19']}if(t==='can'){k.coat=y>=1860?'#2f3f2e':'#3a4a3a';k.legs='#2f3f2e';k.hat=[1.2,.9,1.25,'#1d261d']}if(t==='lt'||t==='rif'){k.coat='#2f3f2e';k.legs='#2f3f2e'}}
   else if(y>=1830&&t==='line'){k.legs='#2a2a30'}}
@@ -129,7 +129,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
  const landFix=(x,y)=>{const ok=(x,y)=>x>150&&y>150&&x<W-150&&y<H-150&&!water(x,y);x=clamp(x,150,W-150);y=clamp(y,150,H-150);if(ok(x,y))return[x,y];
   for(let r=40;r<1400;r+=40)for(let k=0;k<16;k++){const q=k/16*2*PI,xx=x+Math.cos(q)*r,yy=y+Math.sin(q)*r;if(ok(xx,yy))return[xx,yy]}return[x,y]};
  const place=(list,side,Fp,u,att)=>{const fac=att?a.f:defF,coats=F[fac].coats||{},v=[-u[1],u[0]];
-  const lines=list.filter(x=>['line','reg','can','mil','zou'].includes(x.u.t)),light=list.filter(x=>['lt','rif','war','shp','mi'].includes(x.u.t)),guns=list.filter(x=>x.u.t==='art'||x.u.t==='gat'),horse=list.filter(x=>['cav','drg'].includes(x.u.t));
+  const lines=list.filter(x=>KLINE[x.u.t]),light=list.filter(x=>KLIGHT[x.u.t]),guns=list.filter(x=>KGUN[x.u.t]),horse=list.filter(x=>KHORSE[x.u.t]);
   const put=(off,back,o)=>{const[x,y]=landFix(Fp[0]+v[0]*off-u[0]*back,Fp[1]+v[1]*off-u[1]*back);units.push([side,o.u.t,o.u.n,x,y,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(fac,o.u.t))]);map.push({i:units.length-1,u:o.u,att})};
   lines.forEach((o,i)=>put((i-(lines.length-1)/2)*240,0,o));
   light.forEach((o,i)=>put((i%2?1:-1)*(300+lines.length*120+Math.floor(i/2)*200),-40,o));
@@ -138,7 +138,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
  const defList=[...foes.flatMap(b=>b.u.map(u=>({u}))),...gar.map(u=>({u}))].slice(0,16),attList=a.u.map(u=>({u})).slice(0,14);
  if(fortPoly){const cx0=AX,cy0=AY,coats=F[defF].coats||{},tips=fortPoly.filter(([x,y])=>Math.hypot(x-cx0,y-cy0)>fortR*.8).map(([x,y])=>[cx0+(x-cx0)*.68,cy0+(y-cy0)*.68]);
   const tipsS=tips.slice().sort((p,q)=>q[1]-p[1]);let gk=0,ik=0;const angs=[PI/2,PI/2-.7,PI/2+.7,0,PI,PI/2-1.4,PI/2+1.4,-PI/2,-PI/2+.8,-PI/2-.8];
-  for(const o of defList){let x,y,f;if((o.u.t==='art'||o.u.t==='gat')&&gk<tipsS.length){[x,y]=tipsS[gk++];f=Math.atan2(y-cy0,x-cx0)}else{const q=angs[ik%angs.length],r=(fortKind==='wood'?.62:.55)*(fortR/1.3)+(ik>=angs.length?-30:0);ik++;x=cx0+Math.cos(q)*r;y=cy0+Math.sin(q)*r;f=q}
+  for(const o of defList){let x,y,f;if((KGUN[o.u.t])&&gk<tipsS.length){[x,y]=tipsS[gk++];f=Math.atan2(y-cy0,x-cx0)}else{const q=angs[ik%angs.length],r=(fortKind==='wood'?.62:.55)*(fortR/1.3)+(ik>=angs.length?-30:0);ik++;x=cx0+Math.cos(q)*r;y=cy0+Math.sin(q)*r;f=q}
    units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}}
  else place(defList,defS,FD,UD,false);place(attList,attS,FA,UA,true);if(ambushNow)for(const q of units){if(q[0]===defS)q[6]=R()<.5?0:Math.PI}
  /* reinforcements march on from their own edge of the field */

@@ -180,10 +180,10 @@ async function aiTurnOld(f){const g=st.fac[f],atw=atWar(f);
   if(!best){const threat=D.S.filter(s=>st.own[s.id]===f&&st.armies.some(b=>hostile(f,b.f)&&ADJ[s.id].some(e=>e.to===b.at)));if(threat.length&&P.dist[threat[0].id]!=null&&threat[0].id!==a.at)best=threat[0].id}
   if(!best)continue;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function costOf(f,t){return Math.round(U[t].c*fx(f,'cost',1)*((t==='can'||t==='mil')?fx(f,'milcost',1):1)*nat(f,'trainC',1)*(t==='cav'?nat(f,'cavC',1):1))}
-function recruitable(f,s){if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;if(s.k==='native')return tr==='ind'?['war'].concat(has(f,'horse')?['cav']:[]):[];
- if(tr==='ind')return['war'].concat(has(f,'horse')?['cav']:[]);
- return Object.entries(U).filter(([k,u])=>u.troops.includes(tr)&&s.t>=u.need&&k!=='war'&&!(k==='drg'&&s.k!=='city'&&s.t<3)&&!(u.tech&&!has(f,u.tech))).map(([k])=>k)}
+function costOf(f,t){return Math.round(U[t].c*fx(f,'cost',1)*((t==='can'||t==='mil')?fx(f,'milcost',1):1)*nat(f,'trainC',1)*(KHORSE[t]?nat(f,'cavC',1):1))}
+function recruitable(f,s){if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;const indK=()=>['war'].concat(has(f,'horse')?['cav']:[],has(f,'scouts')?['sco']:[],has(f,'indrifles')?['rw']:[]);if(s.k==='native')return tr==='ind'?indK():[];
+ if(tr==='ind')return indK();
+ return Object.entries(U).filter(([k,u])=>unitOK(f,k)&&s.t>=u.need&&k!=='war'&&!(k==='drg'&&s.k!=='city'&&s.t<3)&&!(u.tech&&!has(f,u.tech))).map(([k])=>k)}
 function recruit(f,sid,t,quiet){const g=st.fac[f],c=costOf(f,t);if(g.gold<c)return false;g.gold-=c;
  let a=armyAt(sid).find(x=>x.f===f&&x.u.length<12);
  if(!a){const names=GENS[f]||['Officer'],used=new Set(st.armies.map(x=>x.n));let nm0=names.find(x=>!used.has(x));if(!nm0)nm0=names[st.nid%names.length]+' '+['II','III','IV','V'][st.nid%4];a={id:st.nid++,f,n:nm0,title:'New command',at:sid,from:sid,u:[],mp:0,path:[]};st.armies.push(a)}

@@ -13,6 +13,7 @@ A Total War-style strategy game in the browser, set in the Great Lakes country f
 - **Generals:** engraved-style portraits, a record of every battle, appointing new generals from three candidates, and choosing successors.
 - **Encyclopedia:** every unit, nation, technology, battle, event and trait, linked from the game.
 - **An ending:** standings, the map then and now, your generals' careers and the turning points.
+- **Twenty-four kinds of unit:** besides the line, militia, light troops, horse and guns, Indigenous scouts, rifle warriors and war chiefs; British grenadiers and Congreve rockets; horse artillery, heavy guns and engineers; and in the Civil War, repeating cavalry and the U.S. Colored Troops. Each side has its own strengths and gaps.
 - **Ambushes:** on the campaign map an army can lie hidden and fall on an enemy column marching past; in battle, the Ambush order (V) keeps a unit hidden and holding its fire until the enemy is close.
 - **Saves:** ten campaign slots, an autosave each season, save files, and a single file of all your saves to keep as a backup.
 
@@ -69,6 +70,7 @@ then open http://localhost:8765 in Chrome, Edge or Firefox.
 - `tools/newbat.js 4` – the Saint-Denis (1837) and Ridgeway (1866) battles fought computer against computer.
 - `tools/cw61.js` – the 1861 start: how long the Confederacy lasts (`PL=us` or `PL=gb`, `RUNS`, `YRS`).
 - `tools/ev66.js` – plays 1866 to 1900 and checks that each late-century event fires.
+- `tools/cbal.js` – balance: computer against computer custom battles at equal points (`MODE=armies` with `M=1813:gb:us,...`, or `MODE=duel` with `P=1813:gb:gre:us:reg,...`; `N` runs each).
 - `tools/amb.js` – how often the computer sets and springs ambushes.
 
 `tests/browser/` holds screenshot checks that drive Chrome with Playwright (`npm install -g playwright`); screenshots go to `/tmp/shots`. Start the web server first; set `PORT` if it is not 8765. The newest:

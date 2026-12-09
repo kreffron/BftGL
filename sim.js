@@ -17,7 +17,7 @@ const T={
  rif:{lbl:'Riflemen',men:100,sp:25,rg:220,rl:20,acc:.1,ml:.8,mo:62,close:0,light:1,ammo:30,coat:'#6e5a38',trim:'#2a2118'},
  war:{lbl:'Warriors',men:90,sp:30,rg:180,rl:15,acc:.068,ml:1.2,mo:64,close:0,woods:1,light:1,ammo:28,coat:'#d08a42',trim:'#3a2414'},
  cav:{lbl:'Mounted riflemen',men:80,sp:58,rg:120,rl:18,acc:.05,ml:1.2,mo:64,close:0,horse:1,chg:1.8,ammo:12,coat:'#4e5a36',trim:'#222',horseC:'#5a3d26'},
- drg:{lbl:'Light dragoons',men:70,sp:62,rg:0,rl:99,acc:0,ml:1.45,mo:68,close:0,horse:1,chg:2.2,ammo:0,coat:'#2b3f6e',trim:'#e6e2d6',horseC:'#3e2a1c'},
+ drg:{lbl:'Light dragoons',men:80,sp:62,rg:0,rl:99,acc:0,ml:1.45,mo:68,close:0,horse:1,chg:2.2,ammo:0,coat:'#2b3f6e',trim:'#e6e2d6',horseC:'#3e2a1c'},
  art:{lbl:'Artillery',men:24,sp:10,rg:450,rl:16,acc:0,ml:.3,mo:55,close:1,gun:1,ammo:40,coat:'#22406e',trim:'#e6e2d6'},
  gen:{lbl:'General and staff',men:16,sp:56,rg:0,rl:99,acc:0,ml:1.1,mo:85,close:0,horse:1,gen:1,ammo:0,coat:'#1d1d1d',trim:'#e8c35a',horseC:'#3b2a1c'},
  ship:{lbl:'Ship',ship:1,men:150,sp:24,mo:80,masts:3,len:46,coat:'#3b2a1c'},
@@ -26,6 +26,16 @@ const T={
  shp:{lbl:'Sharpshooters',men:80,sp:24,rg:300,rl:18,acc:.16,ml:.7,mo:66,close:0,light:1,ammo:40,coat:'#2f4a2f',trim:'#1a1a1a'},
  mi:{lbl:'Mounted infantry',men:105,sp:36,rg:200,rl:15,acc:.09,ml:.9,mo:66,close:0,light:1,ammo:34,coat:'#3a4560',trim:'#d8c88a'},
  gat:{lbl:'Gatling gun',men:14,sp:15,rg:330,rl:4.5,acc:.1,ml:.4,mo:62,close:1,gun:1,gat:1,ammo:70,coat:'#2a3550',trim:'#e6e2d6'},
+ sco:{lbl:'Scouts',men:60,sp:34,rg:180,rl:15,acc:.07,ml:1,mo:60,close:0,woods:1,light:1,see:1,ammo:28,coat:'#9a6a3a',trim:'#3a2414'},
+ rw:{lbl:'Rifle warriors',men:90,sp:29,rg:225,rl:19,acc:.095,ml:1.05,mo:64,close:0,woods:1,light:1,ammo:34,coat:'#7a4a2a',trim:'#3a2414'},
+ chf:{lbl:"War chief's band",men:90,sp:30,rg:160,rl:15,acc:.07,ml:1.5,mo:82,close:0,woods:1,light:1,aura:'war',ammo:24,coat:'#a8432e',trim:'#e8c35a'},
+ gre:{lbl:'Grenadiers',men:120,sp:22,rg:160,rl:13,acc:.09,ml:1.45,mo:85,close:1,inf:1,ranks:2,gap:3.3,ammo:30,coat:'#c8262f',trim:'#efe4cc'},
+ uct:{lbl:'U.S. Colored Troops',men:120,sp:22,rg:170,rl:14,acc:.08,ml:1.05,mo:80,close:1,inf:1,ranks:2,gap:3.3,ammo:30,coat:'#2a3550',trim:'#e6e2d6'},
+ eng:{lbl:'Engineers',men:70,sp:22,rg:150,rl:16,acc:.06,ml:.9,mo:62,close:1,inf:1,ranks:2,gap:3.3,eng:1,ammo:24,coat:'#1d2a3a',trim:'#c8b070'},
+ rep:{lbl:'Repeating cavalry',men:90,sp:56,rg:170,rl:7,acc:.08,ml:1.2,mo:70,close:0,horse:1,chg:1.8,ammo:40,coat:'#2a3550',trim:'#e8c35a',horseC:'#4a3020'},
+ rkt:{lbl:'Congreve rockets',men:20,sp:14,rg:480,rl:22,acc:0,ml:.2,mo:52,close:1,gun:1,rkt:1,dmg:.45,shk:13,ammo:30,coat:'#22406e',trim:'#e6e2d6'},
+ hart:{lbl:'Horse artillery',men:24,sp:24,rg:380,rl:14,acc:0,ml:.35,mo:60,close:1,gun:1,dmg:.85,ammo:36,coat:'#2b3f6e',trim:'#e8c35a'},
+ how:{lbl:'Heavy guns',men:30,sp:7,rg:560,rl:26,acc:0,ml:.3,mo:56,close:1,gun:1,dmg:1.55,shk:7,wall:2.2,ammo:30,coat:'#22406e',trim:'#e6e2d6'},
  schr:{lbl:'Schooner',ship:1,men:40,sp:30,mo:80,masts:2,len:24,coat:'#4a3a2a'},
  bat:{lbl:'Shore battery',ship:1,fort:1,men:70,sp:0,mo:90,masts:0,len:34,coat:'#6a5a40'}
 };
@@ -105,8 +115,8 @@ function go(u,x,y,o={}){x=clamp(x,12,W-12);y=clamp(y,12,H-12);if(u.garIn)leaveHo
 const S={units:[],clock:0,loss:{gb:0,us:0},tot:{gb:0,us:0},phase:'menu',PS:'gb',AI:{gb:false,us:true},winner:null,aiT:0,visT:0,sc:null,opts:{},works:[],hs:[],wx:'clear',fog:true,diff:1,wind:0,tl:[],ev:[],rf:[],recT:0};
 const hk={msg(){},fire(){},float(){},decal(){},end(){},event(){}};
 const say=(t,side)=>{S.ev.push({t:S.clock,txt:t,side});hk.msg(t,side)};
-function techOf(side,t){const tc=SC.tech&&SC.tech[side];if(!tc)return null;const s=T[t],k=s.gun?'art':s.horse?'cav':t==='war'?'war':s.light?'light':s.inf?'inf':null;return k?tc[k]||null:null}
-function mk(spec,id){const[side,t,n,x,y,aura,face,ex={}]=spec;
+function techOf(side,t){const tc=SC.tech&&SC.tech[side];if(!tc)return null;const s=T[t],k=s.gun?'art':s.horse?'cav':s.woods?'war':s.light?'light':s.inf?'inf':null;return k?tc[k]||null:null}
+function mk(spec,id){const[side,t,n,x,y,aura0,face,ex={}]=spec;const aura=aura0||(T[t]&&T[t].aura)||null;
  const tm0=techOf(side,t),sg=SC.sig&&SC.sig[side]&&SC.sig[side][t],tm=sg?Object.assign({},tm0||{},{rg:((tm0&&tm0.rg)||1)*(sg.rg||1),acc:((tm0&&tm0.acc)||1)*(sg.acc||1),rl:((tm0&&tm0.rl)||1)*(sg.rl||1),ml:((tm0&&tm0.ml)||1)*(sg.ml||1),mo:((tm0&&tm0.mo)||0)+(sg.mo||0),dm:((tm0&&tm0.dm)||1)*(sg.dm||1)}):tm0,s=tm?Object.assign({},T[t],{rg:T[t].rg*(tm.rg||1),acc:T[t].acc*(tm.acc||1),rl:T[t].rl*(tm.rl||1),ml:T[t].ml*(tm.ml||1)}):T[t],o=S.opts,vet=((o.vet&&o.vet[side])||0)+((SC.vet&&SC.vet[side])||0)+(ex.vet||0),str=(o.str&&o.str[side])||1,ai=S.AI[side];
  const men=Math.max(8,Math.round((ex.men||s.men)*(s.gen||s.ship?1:str))),dmo=ai?[-6,0,6][S.diff]:0;
  const u={amb:ex.amb?1:0,hat:ex.hat||null,legs:ex.legs||null,arr:ex.arr||0,pend:0,id,side,t,s,n,x,y,a:face!=null?face:SC.face[side],men,max:men,mo:s.mo+vet*5+dmo,mob:s.mo+vet*5+dmo,vet,rl:rr(0,3),tx:null,ty:null,ta:null,tgt:null,chg:null,chgD:0,chgT:0,
@@ -169,8 +179,8 @@ function smokeStep(dt){if(!S.smk||naval())return;const g=S.smk,gw=S.smkW,gh=S.sm
  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const v=g[j*gw+i]*k;if(v<.004)continue;const di=wx>0?1:-1,dj=wy>0?1:-1,ax=Math.min(.5,Math.abs(wx)),ay=Math.min(.5,Math.abs(wy));
   const put=(p,q,w)=>{if(p<0||q<0||p>=gw||q>=gh)return;n[q*gw+p]+=v*w};put(i,j,(1-ax)*(1-ay));put(i+di,j,ax*(1-ay));put(i,j+dj,(1-ax)*ay);put(i+di,j+dj,ax*ay)}
  S.smk=n}
-function spotted(f,e){const d=Math.hypot(f.x-e.x,f.y-e.y);let r=650*visMul();const c=code(e.x,e.y);
- if(e.garIn)r=Math.min(r,130);else if(c===1||c===2||c===6||BEHIND(c))r=Math.min(r,(e.s.light||e.s.woods)?75:e.s.gun?200:170);
+function spotted(f,e){const d=Math.hypot(f.x-e.x,f.y-e.y);let r=650*visMul()*(f.s.see?1.4:1);const c=code(e.x,e.y);
+ if(e.garIn)r=Math.min(r,f.s.see?200:130);else if(c===1||c===2||c===6||BEHIND(c))r=Math.min(r,((e.s.light||e.s.woods)?75:e.s.gun?200:170)*(f.s.see?1.7:1));
  if(e.state==='move'||e.state==='melee')r*=1.7;if(S.clock-e.lastFire<5)r=Math.max(r,380*visMul()+80);if(e.s.horse&&e.state==='move')r=Math.max(r,260);
  {const sm=smokeLine(f,e);if(sm>.15)r=Math.max(90,r/(1+.9*sm))}
  if(e.amb)r*=.6;if(d>r)return false;if(d<(e.amb?60:110))return true;return los(f,e)<.75}
@@ -216,7 +226,7 @@ function routShock(u){for(const f of S.units){if(!live(f)||f===u||f.side!==u.sid
  if(u.aura==='all')f.mo-=12;else if(u.aura==='war'&&f.s.woods)f.mo-=18;else if(Math.hypot(f.x-u.x,f.y-u.y)<260)f.mo-=aura(f)?3.5:7;
  if(f.mo<=0)rout(f)}}
 function volley(u,t){if(S.wl&&S.wl.length){const X=wallsCrossed(u,t);if(X.length){const x=X[0];
-  if(u.s.gun&&!u.s.gat&&Math.random()<(x.dt>70?.85:.55)){const d0=Math.hypot(t.x-u.x,t.y-u.y),rf=clamp(1.25-.7*d0/rngOf(u),.4,1.2);u.ammo=Math.max(0,u.ammo-1);u.lastFire=S.clock;damageWall(x.w,10*rf*u.dm,u.side);hk.fire(u,{x:(x.w.x0+x.w.x1)/2,y:(x.w.y0+x.w.y1)/2},1);return}
+  if(u.s.gun&&!u.s.gat&&Math.random()<(x.dt>70?.85:.55)){const d0=Math.hypot(t.x-u.x,t.y-u.y),rf=clamp(1.25-.7*d0/rngOf(u),.4,1.2);u.ammo=Math.max(0,u.ammo-1);u.lastFire=S.clock;damageWall(x.w,10*rf*u.dm*(u.s.wall||1),u.side);hk.fire(u,{x:(x.w.x0+x.w.x1)/2,y:(x.w.y0+x.w.y1)/2},1);return}
   if((!u.s.gun||u.s.gat)&&x.dt>70)return;t._wc=WCOV[x.w.k]}}
  volley0(u,t);t._wc=null}
 function volley0(u,t){
@@ -227,7 +237,7 @@ function volley0(u,t){
  addSmoke(u.x+Math.cos(u.a)*25,u.y+Math.sin(u.a)*25,s.gun?(s.gat?.3:1.1):clamp(u.men/110,.15,1.1)*.85*(S.wx==='rain'?.6:1));
  const vx=u.vx>S.clock;u.vx=0;const amb=(S.fog&&S.clock-u.seen[t.side]>2.5)||!!u.amb,ambX=(u.amb?1.35:1)*(vx?1.4:1)*(u.stT>S.clock?1.1:1);if(u.amb){u.amb=0;for(const f of S.units)if(f.amb&&f.side===u.side&&live(f)&&Math.hypot(f.x-u.x,f.y-u.y)<420)f.ambSig=S.clock}u.ammo=Math.max(0,u.ammo-1);u.lastFire=S.clock;u.seen[t.side]=S.clock;
  if(s.gat){hit(t,(t.s.gun?.6:t.s.close&&!t.sk?3.4:t.sk?1:1.6)*rf*cov*(t.sq?1.5:1)*(1-.6*lf)*hi*nt*vet*rr(.7,1.3),u,3,0);hk.fire(u,t,0);return}
- if(s.gun){hit(t,(t.s.gun?2:t.s.close&&!t.sk?7:t.sk?2:3)*rf*cov*(t.sq?1.8:1)*(1-.6*lf)*hi*nt*vet*rr(.6,1.4),u,4.5,1);hk.fire(u,t,1);return}
+ if(s.gun){if(s.rkt&&rr(0,1)<.35){hk.fire(u,t,1);return}/* rockets fly wild */hit(t,(t.s.gun?2:t.s.close&&!t.sk?7:t.sk?2:3)*(s.dmg||1)*rf*cov*(t.sq?1.8:1)*(1-.6*lf)*hi*nt*vet*rr(.6,1.4),u,(s.shk||4.5)*(s.rkt&&t.s.horse?1.6:1),1);hk.fire(u,t,1);return}
  const acc=ambX*s.acc*(u.mo<30?.75:1)*((s.woods||s.light)&&(cs===1||cs===2||BEHIND(cs)||u.garIn)?1.2:1)*(u.sq?.4:1)*(u.sk?.8:1)*(u.garIn?Math.min(1,50/Math.max(1,u.men)):1)*(1-((s.woods||s.light)?.4:.7)*lf)*hi*nt*fat*vet;
  hit(t,Math.ceil(u.men)*acc*rf*cov*(t.sk?.55:loose(t)?.65:1)*(t.sq?1.25:1)*(t.s.gun?.5:t.s.gen?.35:1)*rr(.75,1.25),u,amb?11:vx?5:1.5,0);
  if(amb){hk.float(t.x,t.y,'Ambush!','#ffb070');hk.event('ambush',t)}hk.fire(u,t,0)}
@@ -607,8 +617,8 @@ function ordAttack(us,e,o={}){if(S.phase!=='battle')return;for(const u of us.fil
  if(!u.s.close&&!u.s.gun&&!u.s.light)charge(u,e);else{u.chg=null;u.tgt=e;if(u.garIn)continue;if(!u.sq&&!u.s.gun&&dTo(u.x,u.y,e)>rngOf(u)*.95){go(u,...approachPt(u,e,rngOf(u)*.8),{run:o.run})}else{u.tx=null;u.path=null}}}}
 function ordCharge(us){if(S.phase!=='battle')return;for(const u of us.filter(live)){if(naval()){const e=u.tgt&&live(u.tgt)?u.tgt:null;if(e){u.board=1}continue}if(u.s.gun)continue;const e=u.tgt&&live(u.tgt)&&vis(u.tgt,u.side)?u.tgt:nearest(u,900);if(e)charge(u,e)}}
 /* ---------------- digging in: from the 1850s a halted line throws up rifle pits ---------------- */
-const canDig=u=>!!SC.dig&&u.s.inf&&!u.s.gen&&!u.s.ship&&live(u)&&u.state!=='melee'&&!u.garIn&&!u.sq&&S.phase==='battle'&&(u.dug||0)<2;
-function ordDig(us){for(const u of us){if(u.dig){u.dig=0;continue}if(!canDig(u))continue;u.tx=u.chg=u.ta=null;u.path=null;u.q=[];u.run=false;u.dig=S.clock+(u.s.light?28:38)*(SC.dig===2?.8:1);hk.float(u.x,u.y,'Digging in','#e8d8b0')}}
+const canDig=u=>(!!SC.dig||!!u.s.eng)&&u.s.inf&&!u.s.gen&&!u.s.ship&&live(u)&&u.state!=='melee'&&!u.garIn&&!u.sq&&S.phase==='battle'&&(u.dug||0)<2;
+function ordDig(us){for(const u of us){if(u.dig){u.dig=0;continue}if(!canDig(u))continue;u.tx=u.chg=u.ta=null;u.path=null;u.q=[];u.run=false;u.dig=S.clock+(u.s.light?28:38)*(SC.dig===2?.8:1)*(u.s.eng?.5:1);hk.float(u.x,u.y,'Digging in','#e8d8b0')}}
 function finishDig(u){const c=Math.cos(u.a),sn=Math.sin(u.a),f=u.hd+12,l=u.hw+10,cx=u.x+c*f,cy=u.y+sn*f;const w={t:'earth',pit:1,side:u.side,x0:cx+sn*l,y0:cy-c*l,x1:cx-sn*l,y1:cy+c*l};
  S.works.push(w);markWork(w);buildPaths();u.dug=(u.dug||0)+1;u.fat=Math.min(1,u.fat+.15);hk.float(u.x,u.y,'Rifle pits dug','#e8d8b0');if(u.side===S.PS)say(u.n+' has dug in.',u.side)}
 function aiDig(me){if(!SC.dig)return;const def=SC.attacker!==me;

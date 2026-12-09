@@ -602,6 +602,12 @@ function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={units:[],n
  for(const[k,e]of Object.entries(E.EVLORE))C.events.push({id:k,n:e.n,sub:String(e.y),e});C.events.sort((a,b)=>a.e.y-b.e.y);
  for(const[k,t]of Object.entries(E.TRAITS))C.traits.push({id:k,n:t.n,sub:'',t});
  ENC={E,C};return ENC}
+const STR={gb:'Strengths: the steadiest line infantry, grenadiers, light infantry and Congreve rockets. Weaknesses: costly troops, fewer men to draw on, and no mounted riflemen.',
+ us:'Strengths: numbers of cheap volunteers, riflemen, mounted riflemen and horse artillery; in the Civil War, repeating cavalry and the U.S. Colored Troops. Weaknesses: volunteers break easily, and early regulars are fewer than the British.',
+ ind:'Strengths: fast, cheap, superb in woods and swamps, scouts that see furthest, ambushes, and war chiefs who inspire the warriors near them. Weaknesses: no guns at all, few men, and no line to hold open ground against a volley or a charge.',
+ csa:'Strengths: dash in the attack, cheaper and better cavalry, sharpshooters. Weaknesses: fewer men and factories than the Union, no repeating carbines.',
+ pat:'Strengths: local militia fighting from farms and churches. Weaknesses: no regulars, guns or cavalry worth the name.',
+ fen:'Strengths: hardened Civil War veterans and riflemen. Weaknesses: no heavy guns, engineers or base of supply; every loss is hard to replace.'};
 const ENCN={units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals' traits"};
 const encA=(cat,id,txt)=>`<a data-enc="${cat}:${id}">${esc(txt)}</a>`;
 function encArticle(cat,it){const{E}=ENC,U=E.U;
@@ -611,7 +617,7 @@ function encArticle(cat,it){const{E}=ENC,U=E.U;
    <div class="bars">${st('Men',T.men,150,T.men)}${st('Speed',T.sp,60,T.sp)}${T.rg?st('Range',T.rg,320,T.rg):''}${T.acc?st('Accuracy',T.acc,.2,Math.round(T.acc*100)):''}${T.rl&&T.rg?st('Reload',30/T.rl,3,T.rl+' s'):''}${st('Morale',T.mo,90,T.mo)}${st('Melee',T.ml||0,1.6,(T.ml||0).toFixed(2))}</div>
    ${u?`<dl><dt>Campaign cost</dt><dd>${u.c} gold, then ${u.up} a season</dd><dt>Needs</dt><dd>${u.tech?encA('tech',u.tech,(E.TECH.find(x=>x.id===u.tech)||{n:u.tech}).n):u.tech_ind?`${encA('tech',u.tech_ind,(E.TECH.find(x=>x.id===u.tech_ind)||{n:u.tech_ind}).n)} for Indigenous nations`:'Nothing; any '+(u.need>=2?'depot or barracks':'muster ground')}</dd><dt>Fielded by</dt><dd>${who}</dd></dl>`:''}`}
  if(cat==='nations'){const f=it.f,sig=f.nat&&f.nat.sig;return`<h3><span class="sw" style="background:${f.col}"></span>${esc(f.n)}</h3><p class="sub">${esc(it.sub)}${f.play&&f.play.length?' · playable from '+f.play.join(', '):''}</p><p>${esc(f.blurb||'')}</p>
-   <dl>${f.nat?`<dt>National trait</dt><dd><b>${esc(f.nat.n)}</b>: ${esc(f.nat.d)}</dd>`:''}${sig?`<dt>Signature troops</dt><dd><b>${esc(sig.n)}</b> (${encA('units',sig.t,(U[sig.t]||{n:sig.t}).n)}): ${esc(sig.d)}</dd>`:''}${f.aim?`<dt>Great aim</dt><dd><b>${esc(f.aim.n)}</b>: ${esc(f.aim.d)}</dd>`:''}<dt>Troops</dt><dd>${f.troops==='ind'?'Warriors and mounted warriors':f.troops==='gb'?'British-style regulars, light infantry, militia':'American-style regulars, volunteers, mounted riflemen'}</dd></dl>`}
+   <dl>${f.nat?`<dt>National trait</dt><dd><b>${esc(f.nat.n)}</b>: ${esc(f.nat.d)}</dd>`:''}${sig?`<dt>Signature troops</dt><dd><b>${esc(sig.n)}</b> (${encA('units',sig.t,(U[sig.t]||{n:sig.t}).n)}): ${esc(sig.d)}</dd>`:''}${f.aim?`<dt>Great aim</dt><dd><b>${esc(f.aim.n)}</b>: ${esc(f.aim.d)}</dd>`:''}<dt>Can raise</dt><dd>${(f.units||[]).map(t=>encA('units',t,U[t].n)).join(', ')}</dd>${STR[it.id]||STR[f.troops]?`<dt>In the field</dt><dd>${esc(STR[it.id]||STR[f.troops])}</dd>`:''}</dl>`}
  if(cat==='tech'){const t=it.t,un=Object.entries(U).filter(([k,u])=>u.tech===t.id||u.tech_ind===t.id),leads=E.TECH.filter(x=>(x.req||[]).includes(t.id));
   return`<h3>${esc(t.n)}</h3><p class="sub">${esc(t.cat)} · available from ${t.y} · ${t.c} research${t.for&&t.for!=='state'?' · '+(t.for==='ind'?'Indigenous nations':esc(t.for)):''}</p><p>${esc(t.d)}</p><dl>${(t.req||[]).length?`<dt>Needs</dt><dd>${t.req.map(r=>encA('tech',r,(E.TECH.find(x=>x.id===r)||{n:r}).n)).join(', ')}</dd>`:''}${un.length?`<dt>Unlocks</dt><dd>${un.map(([k,u])=>encA('units',k,u.n)).join(', ')}</dd>`:''}${leads.length?`<dt>Leads to</dt><dd>${leads.map(x=>encA('tech',x.id,x.n)).join(', ')}</dd>`:''}</dl>`}
  if(cat==='battles'){const sc=it.sc;return`<h3>${esc(sc.name)}</h3><p class="sub">${esc(sc.date)} · ${esc(sc.place||'')}</p><p>${esc(sc.blurb||'')}</p><p>${esc(sc.hist||'')}</p><button class="ebtn" data-encfight="${sc.id}">Fight this battle</button>`}
@@ -673,9 +679,9 @@ function cbInit(){if(cb)return;cb={era:'1813',site:'',a:'gb',b:'us',ua:[],ub:[],
 const cCost=(f,list)=>{const u=(cI(cb.era).f.find(x=>x.id===f)||{units:[]}).units;return list.reduce((t,k)=>t+((u.find(x=>x.t===k)||{c:0}).c),0)};
 function customHTML(){cbInit();const I=cI(cb.era),E=window.CAMP.CERA();
  const sel=(k,opts,v)=>`<select data-cb="${k}">${opts.map(([val,n])=>`<option value="${val}"${String(val)===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
- const side=(key,label)=>{const f=cb[key],list=key==='a'?cb.ua:cb.ub,F_=I.f.find(x=>x.id===f)||I.f[0],used=cCost(f,list),full=list.length>=12;
+ const side=(key,label)=>{const f=cb[key],list=key==='a'?cb.ua:cb.ub,F_=I.f.find(x=>x.id===f)||I.f[0],used=cCost(f,list),full=list.length>=14;
   return`<div class="cside"><div class="chead"><h3>${label}</h3>${sel(key,I.f.filter(x=>x.id!==cb[key==='a'?'b':'a']||x.id===f).map(x=>[x.id,x.n]),f)}</div>
-   <p class="cpts"><b>${used}</b> of ${cb.budget} points · ${list.length} of 12 units</p>
+   <p class="cpts"><b>${used}</b> of ${cb.budget} points · ${list.length} of 14 units</p>
    <div class="cadd">${F_.units.map(u=>`<button data-add="${key}" data-u="${u.t}"${full||used+u.c>cb.budget?' disabled':''}>${esc(u.n)} <span>${u.c}</span></button>`).join('')}</div>
    <ul class="croster">${list.map((t,i)=>`<li><span>${esc((F_.units.find(u=>u.t===t)||{n:t}).n)}</span><button data-rm="${key}" data-i="${i}" aria-label="Remove">×</button></li>`).join('')||'<li class="mut">No units yet. Add some above.</li>'}</ul>
    <div class="crow"><button class="lk" data-fill="${key}">Fill for me</button><button class="lk" data-clear="${key}">Clear</button></div></div>`};
@@ -694,7 +700,7 @@ function cbChange(k,v){if(k==='era'){cb.era=v;const I=cI(v);if(!I.f.some(x=>x.id
 function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titleEl.id='title';document.body.appendChild(titleEl);
   titleEl.addEventListener('change',e=>{const x=e.target.closest('[data-cb]');if(x)cbChange(x.dataset.cb,x.value)});
   titleEl.addEventListener('click',e=>{const c=e.target.closest('[data-add],[data-rm],[data-fill],[data-clear]');if(c){const d=c.dataset,K=(d.add||d.rm||d.fill||d.clear)==='a'?'ua':'ub',f=cb[(d.add||d.rm||d.fill||d.clear)];
-    if(d.add){if(cb[K].length<12&&cCost(f,cb[K])+((cI(cb.era).f.find(x=>x.id===f).units.find(u=>u.t===d.u)||{c:1e9}).c)<=cb.budget)cb[K].push(d.u)}else if(d.rm)cb[K].splice(+d.i,1);else if(d.fill)cb[K]=CAMP.customFill(cb.era,f,cb.budget);else cb[K]=[];
+    if(d.add){if(cb[K].length<14&&cCost(f,cb[K])+((cI(cb.era).f.find(x=>x.id===f).units.find(u=>u.t===d.u)||{c:1e9}).c)<=cb.budget)cb[K].push(d.u)}else if(d.rm)cb[K].splice(+d.i,1);else if(d.fill)cb[K]=CAMP.customFill(cb.era,f,cb.budget);else cb[K]=[];
     const y=titleEl.querySelector('.tcol').scrollTop;showTitle('custom');titleEl.querySelector('.tcol').scrollTop=y;return}
    const sp=e.target.closest('[data-scn]');if(sp){hideTitle();CAMP.startScenario(sp.dataset.scn,sp.dataset.f);return}
    const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
