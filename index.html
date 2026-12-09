@@ -193,14 +193,14 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #tips[hidden]{display:none}#tips b{display:block;font-size:12px;color:#7a5a20;font-weight:600}#tips button{margin-top:6px;min-height:34px;border:1px solid #bbb;background:#fff;border-radius:5px;padding:0 10px;color:#1b211c}
 #rp{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:8px;align-items:center;background:rgba(18,22,16,.9);color:#f2eee2;padding:8px 12px;border-radius:8px;z-index:3;width:min(620px,92%)}
 #rp[hidden]{display:none}#rp button{min-height:36px;border:1px solid #556;background:transparent;color:inherit;border-radius:5px;padding:0 10px}#rp input{flex:1}#rp span{font-variant-numeric:tabular-nums;min-width:3.2em}
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,18,13,.5);padding:16px;overflow:auto;z-index:4}
-.ov[hidden]{display:none}
+.ov{position:absolute;inset:0;display:grid;place-items:start center;background:rgba(12,18,13,.5);padding:16px;overflow:auto;z-index:4}
+.ov[hidden]{display:none}.ov>*{margin-block:auto}/* centred when it fits, scrolls from the top when it does not */
 .endp{width:min(900px,100%)!important}
 .rk{margin:0;font:600 12px/1 "Libre Franklin",sans-serif;letter-spacing:.04em;color:#e0b866}.rk.lose{color:#e9967f}
 .utd{margin:10px 0}.cz{margin:.5em 0 .9em}.czb{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:.35em 0;background:#0003}.czb span{display:block}.czl{font-size:12px;opacity:.85}.czl .lg{margin-right:.9em;white-space:nowrap}.czl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}td.why{font-size:12px;opacity:.8}
 
 /* the end of a battle: plain paper, dark ink, one muted accent */
-.pan.gzp{width:min(860px,100%)!important;padding:0;background:none;border:0;box-shadow:none}
+.pan.gzp{width:min(980px,100%)!important;padding:0;background:none;border:0;box-shadow:none}
 .gaz{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;color:var(--ink);background:#ece5d3;border:1px solid #b9ab8c;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:26px clamp(18px,4vw,40px) 22px;font:15px/1.5 "Libre Franklin",system-ui,sans-serif}
 .gaz .gk{margin:0;color:var(--mut);font-size:13px}
 .gaz .res{font:400 32px/1.1 "IM Fell English",Georgia,serif;margin:2px 0 8px}.gaz .res.lost{color:var(--acc)}
@@ -208,6 +208,22 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .gaz .sums{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin-bottom:16px}
 .gaz .sumh{margin:0 0 6px;font:400 18px "IM Fell English",Georgia,serif}.gaz .sumc dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
 .gaz .sumc dt{font-size:12px;color:var(--mut)}.gaz .sumc dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums}
+.gaz .vhd{text-align:center;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:16px}
+.gaz .vhd .res{font-size:40px;margin:4px 0 6px}.gaz .vhd .sm{margin:0 auto 12px;max-width:62ch}
+.gaz .bops{display:grid;gap:6px;max-width:620px;margin:0 auto}
+.gaz .bop{display:grid;grid-template-columns:128px 42px 1fr 42px;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.gaz .bop .bl{color:var(--mut);text-align:right}.gaz .bop .bv{font-weight:600}.gaz .bop .bv:last-child{text-align:left}.gaz .bop .bv:nth-child(2){text-align:right}
+.gaz .bb{position:relative;display:flex;height:12px;border:1px solid rgba(36,32,26,.35)}.gaz .bb i{display:block;height:100%}.gaz .bb b{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink)}
+.gaz .armies{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:18px}
+.gaz .army h3{margin:0;font:400 22px/1.15 "IM Fell English",Georgia,serif}.gaz .ach{margin:0 0 8px;color:var(--mut);font-size:13px}
+.gaz .ast{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 22px;margin:0 0 10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0}
+.gaz .ast dt{font-size:12px;color:var(--mut)}.gaz .ast dd{margin:0;font-size:20px;font-variant-numeric:tabular-nums}
+.gaz .ucs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:6px}
+.gaz .uc{display:grid;grid-template-columns:40px 1fr auto;grid-template-areas:"ic nm nm" "ic bar bar" "ic l k" "ic f f";column-gap:8px;row-gap:2px;align-items:center;background:#e4dcc6;border:1px solid #cbbd9c;border-radius:2px;padding:6px 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.gaz .uc svg{grid-area:ic;width:40px;height:28px;align-self:start;margin-top:2px}.gaz .uc .un{grid-area:nm;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gaz .uc .ub{grid-area:bar;height:5px;background:rgba(36,32,26,.13)}.gaz .uc .ub i{display:block;height:100%;background:var(--ink)}
+.gaz .uc .ul{grid-area:l;color:var(--mut)}.gaz .uc .uk{grid-area:k;text-align:right}.gaz .uc .uf{grid-area:f;color:var(--acc);font-size:12px}
+.gaz .uc.out{background:transparent}.gaz .uc.out svg{opacity:.45}
 .gaz .plate{margin:0 0 14px}.gaz .plate svg{width:100%;height:auto;display:block}.gaz .plate .grid line{stroke:rgba(36,32,26,.12);stroke-width:.7}.gaz .plate text{font:11px "Libre Franklin",sans-serif;fill:var(--mut)}.gaz .plate .lab{font-size:12px;font-weight:600}
 .gaz .plate figcaption{font-size:12px;color:var(--mut);margin-top:2px}
 .gaz .abs2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 10px}
@@ -225,7 +241,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .gaz .gnav{display:flex;flex-wrap:wrap;gap:8px}
 .gaz .gbtn{font:600 14px "Libre Franklin",sans-serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;padding:10px 14px;min-height:42px;cursor:pointer}
 .gaz .gbtn:hover{background:rgba(36,32,26,.06)}.gaz .gbtn.pri{background:var(--ink);color:#ece5d3;border-color:var(--ink)}.gaz .gbtn.pri:hover{background:#3a342b}.gaz .gbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media(max-width:640px){.gaz .sums,.gaz .abs2{grid-template-columns:1fr;gap:14px}.gaz .jr{columns:1}.gaz .res{font-size:27px}.gaz .sumc dd{font-size:19px}}
+@media(max-width:640px){.gaz .armies,.gaz .sums,.gaz .abs2{grid-template-columns:1fr;gap:14px}.gaz .jr{columns:1}.gaz .res,.gaz .vhd .res{font-size:29px}.gaz .bop{grid-template-columns:78px 36px 1fr 36px;font-size:12px}.gaz .sumc dd{font-size:19px}}
 .utd summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .utw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.utw h3{margin:6px 0 4px;font-size:18px}
 .ut{width:100%;border-collapse:collapse;font-size:13px}.ut th{text-align:right;font-weight:600;color:var(--mute);padding:3px 6px;border-bottom:1px solid var(--line)}.ut th:first-child,.ut td:first-child{text-align:left}
@@ -815,10 +831,27 @@ function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t
  return`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Fighting strength of both armies over time"><line x1="30" y1="${h-20}" x2="${w-10}" y2="${h-20}" stroke="#999"/><line x1="30" y1="14" x2="30" y2="${h-20}" stroke="#999"/>
  <polyline points="${pl('gb')}" fill="none" stroke="${SIDE.gb.c}" stroke-width="2.5"/><polyline points="${pl('us')}" fill="none" stroke="${SIDE.us.c}" stroke-width="2.5"/>
  <text x="34" y="12" font-size="11" fill="currentColor">Fighting strength</text><text x="${w-10}" y="${h-6}" font-size="11" text-anchor="end" fill="currentColor">${fmt(T)}</text><text x="30" y="${h-6}" font-size="11" fill="currentColor">0:00</text></svg>`}
+/* the odds before the battle. A unit is worth its recruiting points (the campaign's balance sheet), scaled by
+   strength, veterancy and difficulty; the chance of victory is a logistic in the log of the two armies' worth,
+   with the defender's edge. For the twelve historical battles the base chance is measured instead: the computer
+   fought each one against itself ten times, and the result is shrunk toward even. */
+let PTS=null;const ptsOf=t=>{if(!PTS){try{PTS=CAMP.encData().U}catch(e){PTS={}}}return PTS[t]&&PTS[t].p};
+const ODDS_K=4.5,ODDS_D=1.1,ODDS0={detroit:.83,queenston:.25,frenchtown:.92,stoney:.08,beaver:.67,thames:.08,crysler:.83,chippawa:.17,lundy:.25,stdenis:.92,ridgeway:.75,lakeerie:.13}/* chance the British side wins, AI against AI */;
+function fval(u,now,raw){const s=u.s;if(s.gen)return 0;const full=TH.T&&TH.T[u.t]?TH.T[u.t].men:u.max,pt=ptsOf(u.t)||(s.ship?full*.06*(s.fort?1.4:1):full*.08);
+ const frac=now?(u.gone||u.surr||u.fled||u.struck?0:(s.ship&&u.hmax?Math.max(.05,u.hull/u.hmax):u.men/full)*(u.state==='rout'?.15:1)):raw?1:u.max/full;
+ return pt*frac*(raw?1:(u.dm||1)*(1+.05*(u.vet||0)))}
+function powerOf(sd,now,raw){let v=S.units.filter(u=>u.side===sd).reduce((a,u)=>a+fval(u,now,raw),0);const sc=TH.sc;
+ if(!now&&!raw&&S.wl&&S.wl.length&&sc.attacker&&sc.attacker!==sd)v*=1.35;/* behind walls */
+ if(!now&&!raw){const n=(S.works||[]).filter(w=>w.side===sd&&!w.pit).length;v*=1+Math.min(.25,.04*n)}return v}
+const oddsOf=sd=>{const o=sd==='gb'?'us':'gb',sc=TH.sc,L=x=>Math.log(Math.max(.01,x)),hist=ODDS0[sc.id]!=null&&mode!=='custom'&&mode!=='cbat';
+ let z=hist?L(ODDS0[sc.id]/(1-ODDS0[sc.id]))*(sd==='gb'?1:-1)+ODDS_K*(L(powerOf(sd)/powerOf(o))-L(powerOf(sd,0,1)/powerOf(o,0,1)))
+  :ODDS_K*L(powerOf(sd)/powerOf(o))+(sc.attacker?(sc.attacker===sd?-ODDS_D:ODDS_D):0);
+ return 1/(1+Math.exp(-z))};
 /* how the battle went: decisive, close, pyrrhic or heroic, judged from the winner's side */
-function rateBattle(w){if(!w)return{k:'draw'};const l=w==='gb'?'us':'gb',lw=S.loss[w]/Math.max(1,S.tot[w]),ll=S.loss[l]/Math.max(1,S.tot[l]),odds=S.tot[w]/Math.max(1,S.tot[l]);
- const k=odds<.7&&ll>.25?'heroic':lw>=.45||lw>=ll*.9?'pyrrhic':ll>=.5||ll>=lw*3?'decisive':'close';
- const pris=S.units.filter(u=>u.side===l&&u.surr).reduce((t,u)=>t+u.men,0);return{k,lw,ll,odds,pris,prisF:S.loss[l]?Math.min(.6,pris/S.loss[l]):0}}
+function rateBattle(w){if(!w)return{k:'draw'};const l=w==='gb'?'us':'gb',lw=S.loss[w]/Math.max(1,S.tot[w]),ll=S.loss[l]/Math.max(1,S.tot[l]),odds=oddsOf(w),pw=powerOf(w,1),pl=powerOf(l,1),Aw=pw+pl?pw/(pw+pl):1;
+ /* heroic: won against the odds; pyrrhic: won at a ruinous price; decisive: the enemy army is broken; close: anything less */
+ const k=odds<.33&&(ll>.25||Aw>.7)?'heroic':lw>=.45||lw>=ll*.9?'pyrrhic':Aw>=.85||ll>=.5||ll>=lw*3?'decisive':'close';
+ const pris=S.units.filter(u=>u.side===l&&u.surr).reduce((t,u)=>t+u.men,0);return{k,lw,ll,odds,Aw,pris,prisF:S.loss[l]?Math.min(.6,pris/S.loss[l]):0}}
 const RATE_W={heroic:'Heroic victory',decisive:'Decisive victory',close:'Close victory',pyrrhic:'Pyrrhic victory'},RATE_L={heroic:'Humiliating defeat',decisive:'Crushing defeat',close:'Close defeat',pyrrhic:'Valiant defeat'},
  RATE_D={heroic:'Outnumbered, and still the field was won.',decisive:'The enemy army is broken.',close:'The field is held, but the enemy will be back.',pyrrhic:'Won, at a price the army will feel for a long time.'};
 const WHY=[['musket','Musketry','#d8c27a'],['cannon','Cannon','#e0703a'],['gatling','Gatling guns','#b0503a'],['melee','Hand to hand','#c0c8d8'],['charge','Charges','#8ab4e8'],['broadside','Broadsides','#7a9ac0'],['straggled','Slipped away','#8a8a8a']];
@@ -858,24 +891,47 @@ function plate(){/* a diagram after Playfair: the strength of the two armies thr
   ${(()=>{let yg=py(last.gb,'gb')-6,yu=py(last.us,'us')-6;if(Math.abs(yg-yu)<15){if(yg<yu)yu=yg+15;else yg=yu+15}yg=Math.max(Tp+12,Math.min(h-B-4,yg));yu=Math.max(Tp+12,Math.min(h-B-4,yu));return`<text class="lab" x="${px(T)-6}" y="${yg}" text-anchor="end" style="fill:${cg}">${esc(SIDE.gb.n)}</text><text class="lab" x="${px(T)-6}" y="${yu}" text-anchor="end" style="fill:${cu}">${esc(SIDE.us.n)}</text>`})()}
   <line x1="${L}" y1="${h-B}" x2="${w-R}" y2="${h-B}" stroke="${INK}" stroke-width="1"/></svg>
   <figcaption>Fighting strength through the battle, as a share of each army</figcaption></figure>`}
-function gazette(w,R,side,me){/* the end of a battle: a plain account, the losses of each army, and how they fell */const sc=TH.sc,when=sc.date||'',at=sc.name||sc.place||'the field';
- const view=side||w||'gb',other=view==='gb'?'us':'gb',pris=Math.round(R.pris||0),dur=S.clock<300?'a short, sharp':S.clock<900?'a hard':'a long and stubborn';
+function verdict(w,R,view){/* the headline, how likely it was, and how close it came, from one side's chair */
+ const p=oddsOf(view),o=view==='gb'?'us':'gb',aV=powerOf(view,1),eV=powerOf(o,1),A=aV+eV?aV/(aV+eV):.5,won=w===view;
+ const title=!w?(A>.6?'Draw, in your favour':A<.4?'Draw, against you':'Drawn battle'):won?RATE_W[R.k]:RATE_L[R.k];
+ const pct=Math.round(p*100),you=!!S.PS,nm=esc(SIDE[view].n);
+ const before=p>=.8?`${you?'You were':nm+' were'} heavily favoured`:p>=.6?`The odds favoured ${you?'you':nm}`:p>.4?'The armies were evenly matched':p>.2?`The odds were against ${you?'you':nm}`:`${you?'You were':nm+' were'} badly outmatched`;
+ const after=!w?(Math.abs(A-.5)<.1?'Neither side could carry the field, and little separates them now.':A>.5?'Neither side carried the field, but yours is the stronger army now.':'Neither side carried the field, and the enemy is the stronger army now.')
+  :won?(A>.85?'The enemy army is broken.':A>.65?'The field is yours, with strength to spare.':A>.5?'The field is yours, but only just.':'The field is yours, though the enemy still has more fight left in it.')
+  :(A<.15?'Your army is broken.':A<.35?'The enemy holds the field, and your army is badly hurt.':A<.5?'The enemy holds the field, but it was close.':'The enemy holds the field, though your army has more fight left than theirs.');
+ const ownL=S.loss[view]/Math.max(1,S.tot[view]),cost=won&&ownL>=.35?` It cost ${S.PS?'you':nm} ${Math.round(ownL*100)}% of ${S.PS?'your':'their'} men.`:'';
+ const wL=w?S.loss[w]/Math.max(1,S.tot[w]):0,paid=w&&!won&&wL>=.45?` The enemy paid for it with ${Math.round(wL*100)}% of their men.`:'';
+ const surp=w&&((won&&p<.35)||(!won&&p>.65))?(won?' A result few would have predicted.':' An upset.'):'';
+ return{title,lost:w&&!won,line:`${before}. ${after}${cost}${paid}${surp}`,p,A}}
+function bop(lbl,v,view,o){/* a balance of power bar: one side's share against the other's */const a=Math.round(v*100);
+ return`<div class="bop"><span class="bl">${lbl}</span><span class="bv" style="color:${inkC(SIDE[view].c)}">${a}%</span><span class="bb" role="img" aria-label="${lbl}: ${esc(SIDE[view].n)} ${a} percent, ${esc(SIDE[o].n)} ${100-a} percent"><i style="width:${a}%;background:${inkC(SIDE[view].c)}"></i><i style="width:${100-a}%;background:${inkC(SIDE[o].c)}"></i><b></b></span><span class="bv" style="color:${inkC(SIDE[o].c)}">${100-a}%</span></div>`}
+function ucard(u){/* one unit, as on the battle cards: what is left of it and what it did */const s=u.s,left=u.gone&&!u.surr&&!u.fled?0:Math.round(u.men),mx=Math.round(u.max),k=Math.round(u.kills||0);
+ const fate=u.surr?'Surrendered':u.fled?'Left the field':u.struck?(s.fort?'Silenced':'Struck colours'):u.gone?'Destroyed':u.state==='rout'?'Routing':'';
+ const pc=s.ship&&u.hmax?Math.round(Math.max(0,u.hull)/u.hmax*100):Math.round(left/Math.max(1,mx)*100);
+ return`<li class="uc${fate?' out':''}"><svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg><span class="un">${esc(u.n)}</span>
+  <span class="ub"><i style="width:${pc}%"></i></span><span class="ul">${s.ship?pc+'% hull':left+' of '+mx}</span><span class="uk">${k?k+(k===1?' kill':' kills'):'No kills'}</span>${fate?`<span class="uf">${fate}</span>`:''}</li>`}
+function armyCol(sd,mine){const{T}=retRows(sd),ch=chiefOf(sd),us=S.units.filter(u=>u.side===sd).sort((a,b)=>(b.s.gen?1:0)-(a.s.gen?1:0));
+ return`<section class="army"><h3 style="color:${inkC(SIDE[sd].c)}">${esc(SIDE[sd].n)}</h3><p class="ach">${mine?'Your army':'Enemy'}${ch?`, under ${esc(ch)}`:''}</p>
+  <dl class="ast"><div><dt>Engaged</dt><dd>${T[0]}</dd></div><div><dt>Lost</dt><dd>${T[1]+T[2]+T[3]}</dd></div><div><dt>Enemy struck down</dt><dd>${T[4]}</dd></div></dl>
+  <ul class="ucs">${us.map(ucard).join('')}</ul></section>`}
+function gazette(w,R,side,me){/* the end of a battle, laid out like a Total War result: verdict and balance of power, the two armies, then the timeline */
+ const sc=TH.sc,when=sc.date||'',at=sc.name||sc.place||'the field';
+ const view=side||w||'gb',other=view==='gb'?'us':'gb',V=verdict(w,R,view),pris=Math.round(R.pris||0);
  const best=S.units.filter(u=>u.side===view&&u.kills>1&&!u.s.gen).sort((a,b)=>b.kills-a.kills)[0];
- const TC=t=>t.replace(/\b\w/g,c=>c.toUpperCase()),head=!w?'A Drawn Action':!side?`${esc(SIDE[w].n)}: ${TC(RATE_W[R.k])}`:TC(me?RATE_W[R.k]:RATE_L[R.k]);
- const sum=!w?`Neither side could keep the field at ${esc(at)} after ${dur} fight.`:`${esc(SIDE[w].n)} held the field at ${esc(at)} after ${dur} fight.${w===view?' '+esc(RATE_D[R.k]):''}`;
- const extra=`${pris>=10?` ${pris} men were taken prisoner.`:''}${best?` The ${esc(best.n)} did the most damage.`:''}`;
- const tot=sd=>{const r=retRows(sd).T;return`<div class="sumc"><p class="sumh" style="color:${inkC(SIDE[sd].c)}">${esc(SIDE[sd].n)}</p><dl><div><dt>Engaged</dt><dd>${r[0]}</dd></div><div><dt>Killed</dt><dd>${r[1]}</dd></div><div><dt>Wounded</dt><dd>${r[2]}</dd></div><div><dt>Missing</dt><dd>${r[3]}</dd></div></dl></div>`};
+ const head=side?V.title:w?`${esc(SIDE[w].n)}: ${RATE_W[R.k]}`:V.title.replace(/, (in your favour|against you)$/,'');
+ const extra=`${pris>=10?`${pris} ${!side?'':w===side?'enemy ':'of your '}men were taken prisoner. `:''}${best?`The ${esc(best.n)} did the most damage.`:''}`;
  const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison|mine|repulsed/i.test(e.txt)).slice(0,16).map(e=>`<li><span class="tm">${fmt(e.t)}</span> ${esc(e.txt)}</li>`).join('');
  const btn=(a,t,p)=>`<button class="gbtn${p?' pri':''}" ${a}>${t}</button>`;
  const nav=`${mode==='cbat'?btn('data-c="gcmap"','Back to the campaign map',1):mode==='camp'?btn('data-c="map"','Back to the campaign',1):mode==='custom'?btn('data-custom="again"','Fight it again',1)+btn('data-custom="edit"','Change the armies'):btn('data-again="1"','Fight again',1)+(side?btn('data-swap="1"','Switch sides'):'')}${btn('data-rp="1"','Watch the replay')}${btn('data-a="menu"','Menu')}`;
  return`<article class="gaz" aria-label="Result of the battle">
-  <p class="gk">${esc(at)}${when?`, ${esc(when)}`:''}</p>
-  <h2 class="res${w&&side&&!me?' lost':''}">${head}</h2>
-  <p class="sm">${sum}${extra}</p>
-  <div class="sums">${tot(view)}${tot(other)}</div>
+  <header class="vhd"><p class="gk">${esc(at)}${when?`, ${esc(when)}`:''}</p>
+  <h2 class="res${V.lost?' lost':''}">${head}</h2>
+  <p class="sm">${V.line}${extra?' '+extra:''}</p>
+  <div class="bops">${bop('Chance of victory',V.p,view,other)}${bop('Strength at the end',V.A,view,other)}</div></header>
+  <div class="armies">${armyCol(view,!!side)}${armyCol(other,false)}</div>
   ${plate()}
   <div class="abs2">${abstract(view)}${abstract(other)}</div>
-  <details class="gd"><summary>Losses by regiment</summary><div class="retw">${retTable(view)}</div><div class="retw">${retTable(other)}</div></details>
+  <details class="gd"><summary>Full returns by regiment</summary><div class="retw">${retTable(view)}</div><div class="retw">${retTable(other)}</div></details>
   ${ev?`<details class="gd"><summary>How the battle went</summary><ol class="jr">${ev}</ol></details>`:''}
   ${sc.hist?`<p class="hist">${esc(sc.hist)}</p>`:''}
   <nav class="gnav">${nav}</nav></article>`}
