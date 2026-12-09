@@ -251,7 +251,7 @@ const LADDER=u=>!!(SC&&SC.wallSide&&u.side!==SC.wallSide&&u.s.inf&&!u.s.horse&&!
 const SOLSLOW=[1,1,1,1,.65,1,1,.7,.4,.3,1,.2,.7,.7,.15,1];
 function solStep(u,dt){const A=u.sol;if(!A||u.gone)return;let n=A.length;
  if(u.garIn){const h=SC.houses[u.gar];if(h)for(const o of A){o.x=h[0];o.y=h[1];o.foe=null}return}
- if(!u.s.gun&&!u.s.gen&&u.state!=='rout'&&u.mo<30&&n>8&&S.phase==='battle'){const p=(30-Math.max(0,u.mo))/30*.004*dt;for(let k=0;k<3;k++)if(srnd()<p*n/3){const j=srnd()*A.length|0,o=A[j];if(o.foe)continue;A[j]=A[A.length-1];A.pop();u.men=A.length;S.loss[u.side]+=1;{const K=S.kc||(S.kc={gb:{},us:{}});K[u.side].straggled=(K[u.side].straggled||0)+1}shape(u);const[ex,ey]=exitPt(u);hk.event('straggler',{x:o.x,y:o.y,a:o.a,u,tx:ex,ty:ey})}}
+ if(!u.s.gun&&!u.s.gen&&u.state!=='rout'&&u.mo<30&&n>8&&S.phase==='battle'){const p=(30-Math.max(0,u.mo))/30*.004*dt;for(let k=0;k<3;k++)if(srnd()<p*n/3){const j=srnd()*A.length|0,o=A[j];if(o.foe)continue;A[j]=A[A.length-1];A.pop();u.men=A.length;S.loss[u.side]+=1;{const K=S.kc||(S.kc={gb:{},us:{}});K[u.side].straggled=(K[u.side].straggled||0)+1;u.strag=(u.strag||0)+1}shape(u);const[ex,ey]=exitPt(u);hk.event('straggler',{x:o.x,y:o.y,a:o.a,u,tx:ex,ty:ey})}}
  n=A.length;
  const s=u.s,vb=s.sp*tm(u)*(u.state==='rout'?(s.horse?1.05:1.2):u.chg?(s.horse?1.4:1.25):u.run?(s.horse?1.35:1.5):1)*(1-.3*u.fat),c=Math.cos(u.a),sn=Math.sin(u.a);
  for(let i=0;i<n;i++){const o=A[i];if(o.down>S.clock){o.mv=0;continue}let tx,ty,fa=u.a;
@@ -289,7 +289,7 @@ function solSep(lv){/* men shoulder each other aside; a flat grid of linked list
 function nearFoe(o,units,r){/* the nearest living man of these units within r */const G=S.sg;if(!G)return null;const cw=G.cw,ch=G.ch,cx=Math.floor(o.x/SOLC)+1,cy=Math.floor(o.y/SOLC)+1,k=Math.ceil(r/SOLC);let b=null,bd=r*r;
  for(let j=Math.max(0,cy-k);j<=Math.min(ch-1,cy+k);j++)for(let i=Math.max(0,cx-k);i<=Math.min(cw-1,cx+k);i++)for(let q=G.head[j*cw+i];q>=0;q=G.next[q]){const p=G.all[q];if(p.dead||p.u===o.u||!units.includes(p.u))continue;const d=(p.x-o.x)**2+(p.y-o.y)**2;if(d<bd){bd=d;b=p}}return b}
 function pickVictim(t,x,y){/* the shooter's man: the nearest of a handful he could see */const A=t.sol;let b=null,bd=1e18;for(let k=0;k<9;k++){const q=A[srnd()*A.length|0];if(!q||q.dead)continue;const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;b=q}}if(!b)b=A.find(q=>!q.dead)||null;return b}
-function killSol(t,list,src,shock,gun){/* these men fall where they stand, or limp to the rear; the last man steps into the gap */let n=0,ex=null;for(const o of list){if(o.dead===2)continue;o.dead=2;n++;if(!t.s.gun&&srnd()<.22){S.wnd=S.wnd||{gb:0,us:0};S.wnd[t.side]++;if(!ex)ex=exitPt(t);hk.event('wounded',{x:o.x,y:o.y,a:o.a,u:t,tx:ex[0],ty:ex[1]})}else hk.decal(o.x,o.y,t)}
+function killSol(t,list,src,shock,gun){/* these men fall where they stand, or limp to the rear; the last man steps into the gap */let n=0,ex=null;for(const o of list){if(o.dead===2)continue;o.dead=2;n++;if(!t.s.gun&&srnd()<.22){S.wnd=S.wnd||{gb:0,us:0};S.wnd[t.side]++;t.wnd=(t.wnd||0)+1;if(!ex)ex=exitPt(t);hk.event('wounded',{x:o.x,y:o.y,a:o.a,u:t,tx:ex[0],ty:ex[1]})}else hk.decal(o.x,o.y,t)}
  if(n&&t.sol){const A=t.sol;for(let i=0;i<A.length;i++)if(A[i].dead===2){A[i]=A[A.length-1];A.pop();i--}}
  hitN(t,n,src,shock,gun)}
 function gunShot(u,t,mul,shock){/* roundshot ploughs a lane, a shell bursts, canister sprays a cone */const s=u.s,A=t.sol;
