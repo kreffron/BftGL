@@ -15,10 +15,11 @@ const RATE={heroic:{w:'Heroic victory',l:'humiliating defeat'},decisive:{w:'Deci
 let battleRating=null,battleOdds=null,postQ=[];
 function rateAuto(aWin,lossA,lossD,pA,pD){const lw=aWin?lossA:lossD,ll=aWin?lossD:lossA,odds=aWin?pA/Math.max(1,pD):pD/Math.max(1,pA);
  return{k:odds<.7&&ll>.25?'heroic':lw>=.45||lw>=ll*.9?'pyrrhic':ll>=.5||ll>=lw*3?'decisive':'close',lw,ll,odds}}
-function applyRating(R,W,L,sid){if(!R||!R.k||R.k==='draw')return;const w0=W.find(b=>st.armies.includes(b)),l0=L[0];
+function applyRating(R,W,L,sid){for(const b of W)if(b&&st.armies.includes(b))careerAdd(b,1,sid,R&&R.k);for(const b of L)if(b&&st.armies.includes(b))careerAdd(b,0,sid,R&&R.k);if(!R||!R.k||R.k==='draw')return;const w0=W.find(b=>st.armies.includes(b)),l0=L[0];
  if(w0&&(R.k==='decisive'||R.k==='heroic')){const g=gen(w0);g.xp+=R.k==='heroic'?2:1}
  st.ww=st.ww||{};if(R.k==='pyrrhic'&&w0)st.ww[w0.f]=clamp((st.ww[w0.f]||0)+6,0,100);if((R.k==='decisive'||R.k==='heroic')&&l0&&l0.f)st.ww[l0.f]=clamp((st.ww[l0.f]||0)+4,0,100);
  const pl=st.player,mine=W.some(b=>b.f===pl)?'w':L.some(b=>b&&b.f===pl)?'l':null;
+ if(mine&&R.k!=='close')tpAdd(`${mine==='w'?RATE[R.k].w:RATE[R.k].l[0].toUpperCase()+RATE[R.k].l.slice(1)} at ${SI[sid].n}`,pl);
  if(mine)say(`${mine==='w'?RATE[R.k].w:RATE[R.k].l[0].toUpperCase()+RATE[R.k].l.slice(1)} at ${SI[sid].n}.`,pl);
  /* prisoners: only the player decides; a share of the loser's dead and missing were taken */
  if(mine==='w'&&!window.CAMP_AUTO&&l0&&l0.f){const left=L.reduce((t,b)=>t+(st.armies.includes(b)?menA(b):0),0),ll=clamp(R.ll||0,0,.95),lost=ll>0?left*ll/(1-ll):0,pf=R.prisF!=null&&R.prisF>0?R.prisF:R.k==='heroic'||R.k==='decisive'?.35:R.k==='close'?.15:.1;
@@ -30,8 +31,9 @@ function traitOpts(a){const g=gen(a),n=a.u.length||1,pool=['steady','aggr','belo
 function onPromote(a){/* the player chooses; the computer's generals take one of the two at random */const g=gen(a);if(g.tr.length>=3)return;const o=traitOpts(a);if(!o.length)return;
  if(isHuman(a.f)&&!window.CAMP_AUTO)postQ.push({k:'trait',id:a.id,o});else{g.tr.push(o[Math.floor(Math.random()*o.length)])}}
 async function afterBattle(){while(postQ.length){const q=postQ.shift();
+ if(q.k==='succ'){const a=st.armies.find(x=>x.id===q.id);if(a)await chooseSuccessor(a,q.old,'fallen');continue}
  if(q.k==='trait'){const a=st.armies.find(x=>x.id===q.id);if(!a)continue;const g=gen(a);if(g.tr.length>=3)continue;
-  const k=await ask(`${a.n} is promoted`,`<p>${esc(a.n)} is now ${esc(rankN(a))}. What kind of commander is he becoming?</p>`,q.o.map(t=>[t,TRAITS[t].n,TRAITS[t].d]));
+  const k=await ask(`${a.n} is promoted`,`<div style="float:right;margin:0 0 6px 12px">${portrait(a.n,a.f,64)}</div><p>${esc(a.n)} is now ${esc(rankN(a))}. What kind of commander is he becoming?</p>`,q.o.map(t=>[t,TRAITS[t].n,TRAITS[t].d]));
   if(TRAITS[k]&&!g.tr.includes(k)){g.tr.push(k);say(`${a.n} earns a name: ${TRAITS[k].n.toLowerCase()}.`,a.f)}}
  else if(q.k==='pris'){const pl=st.player,o=q.from;if(!F[o])continue;
   const k=await ask('Prisoners',`<p>About ${q.n} ${esc(F[o].short)} soldiers laid down their arms at ${esc(SI[q.sid].n)}. What is to be done with them?</p>`,

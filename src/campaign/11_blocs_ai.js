@@ -8,7 +8,7 @@ const isLead=f=>!!BLOC(f)&&leaderOf(BLOC(f))===f;
 function leaveBloc(f,quiet){const b=BLOC(f);if(!b)return;st.bloc[f]=null;for(const m of members(b)){st.ally=st.ally.filter(p=>p!==pk(f,m))}if(!quiet)say(`${F[f].name} breaks with the ${BN[b]}.`,f);dirtyOver=true}
 function joinBloc(f,b){st.bloc[f]=b;const L=leaderOf(b);for(const m of members(b))if(m!==f){makePeace(f,m,true,true);ally(f,m)}
  if(L&&L!==f)for(const p of st.war.slice()){const[x,y]=p.split('|');const o=x===L?y:y===L?x:null;if(o&&o!==f&&!hostile(f,o))declare(f,o,true,true)}}
-function declare(a,b,quiet,noProp){if(a===b||hostile(a,b))return;if(BLOC(a)&&BLOC(a)===BLOC(b))leaveBloc(a);if(traded(a,b)){endTrade(a,b);if(!quiet&&(a===st.player||b===st.player))say(`War ends the trade agreement between the ${F[a].short} and the ${F[b].short}.`,a)}
+function declare(a,b,quiet,noProp){if(a===b||hostile(a,b))return;if(!noProp&&st&&(a===st.player||b===st.player))tpAdd(`War between the ${F[a].short} and the ${F[b].short}`,true);if(BLOC(a)&&BLOC(a)===BLOC(b))leaveBloc(a);if(traded(a,b)){endTrade(a,b);if(!quiet&&(a===st.player||b===st.player))say(`War ends the trade agreement between the ${F[a].short} and the ${F[b].short}.`,a)}
  const p=pk(a,b);st.ally=st.ally.filter(x=>x!==p);st.war.push(p);st.warSince[p]=st.turn;st.warStart=st.warStart||{};st.warStart[p]=countProv();dirtyOver=true;
  if(a===st.player||b===st.player)for(const x of st.armies)x.mp=Math.min(x.mp,mpOf(x));
  if(!noProp){/* a bloc defends any member that is attacked; it goes to war with a member only when its leader declares */
@@ -18,7 +18,7 @@ function declare(a,b,quiet,noProp){if(a===b||hostile(a,b))return;if(BLOC(a)&&BLO
   if(!quiet){const n1=s1.length>1?`The ${BN[A]}`:F[a].name,n2=s2.length>1?`the ${BN[B]}`:F[b].name;say(`${n1} and ${n2} are at war.`,a)}
   if(st.player!==a&&st.player!==b&&(s1.includes(st.player)||s2.includes(st.player)))say(`Your ${BN[BLOC(st.player)]==='Crown'?'colony':'state'} is called to war with the rest of the ${BN[BLOC(st.player)]}.`,st.player)}
  else if(!quiet)say(`${F[a].name} and ${F[b].name} are at war.`,a)}
-function makePeace(a,b,quiet,noProp){const p=pk(a,b);if(!st.war.includes(p))return;st.war=st.war.filter(x=>x!==p);delete st.warSince[p];for(const[sid,sg]of Object.entries(st.siege)){const s=st.armies.find(x=>x.id===sg.by);if(s&&(s.f===a||s.f===b))delete st.siege[sid]}
+function makePeace(a,b,quiet,noProp){const p=pk(a,b);if(!st.war.includes(p))return;if(!noProp&&(a===st.player||b===st.player))tpAdd(`Peace between the ${F[a].short} and the ${F[b].short}`,true);st.war=st.war.filter(x=>x!==p);delete st.warSince[p];for(const[sid,sg]of Object.entries(st.siege)){const s=st.armies.find(x=>x.id===sg.by);if(s&&(s.f===a||s.f===b))delete st.siege[sid]}
  if(!noProp){const A=BLOC(a),B=BLOC(b),s1=A&&isLead(a)?members(A):[a],s2=B&&isLead(b)?members(B):[b];
   for(const x of s1)for(const y of s2)if(x!==y)makePeace(x,y,true,true);
   for(const[f,o]of[[a,b],[b,a]]){const bl=BLOC(f);if(bl&&!isLead(f)){const L=leaderOf(bl);if(L&&hostile(L,o))leaveBloc(f)}}}

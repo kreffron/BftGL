@@ -106,11 +106,11 @@ async function treaty(from,to,ids,gold,txt){if(!alive(from)||!alive(to)||hostile
  else yes=Math.random()<.8;
  if(yes){for(const id of ids){delete st.sn[id];delete st.sk[id]}cede(ids,from,to,gold);addGrudge(from,to,1);say(`The ${F[from].short} sign a treaty ceding ${ids.map(i=>SI[i].n).join(' and ')}.`,to)}
  else{say(`The ${F[from].short} refuse to sell their land.`,from);st.fac[to].grudge=(st.fac[to].grudge||0)+1}}
-async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(st.ev.includes(e.id))continue;let ok=false;try{ok=e.when()}catch(x){}if(!ok)continue;st.ev.push(e.id);await e.run();refresh();dirtyOver=true}}
+async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(st.ev.includes(e.id))continue;let ok=false;try{ok=e.when()}catch(x){}if(!ok)continue;st.ev.push(e.id);if(EVLORE[e.id])tpAdd(EVLORE[e.id].n,true);await e.run();refresh();dirtyOver=true}}
 
 /* ---------------- end of the war, or the century ---------------- */
 function score(f){const c=countProv();return(c[f]||0)*10+st.fac[f].tech.length*6+Math.round(Math.min(st.fac[f].gold,5000)/100)+Math.round(powerF(f)/20)+(st.mode==='century'?aimBonus(f)+Math.max(0,((c[f]||0)-(st.start[f]||0))*4):0)}
-function checkEnd(){if(st.done)return;const pl=st.player,ownA=id=>allied(st.own[id],pl);let msg=null,win=null;
+function checkEnd(){if(st.done)return;if(st.scn){scenarioCheck();return}const pl=st.player,ownA=id=>allied(st.own[id],pl);let msg=null,win=null;
  if(!st.armies.some(a=>a.f===pl)&&!D.S.some(s=>st.own[s.id]===pl)){const others=Object.keys(F).filter(f=>f!==pl&&f!=='free'&&alive(f)&&(D.S.some(s=>st.own[s.id]===f)));
   if(st.mode==='century'&&others.length){setTimeout(async()=>{const k=await ask('Your cause is lost',`<p>${esc(F[pl].name)} has no towns and no armies left. You can carry on the century as another power.</p>`,others.slice(0,8).map(f=>[f,F[f].name,''])) ;if(!F[k]){st.done={win:false,msg:'Your cause is lost.'};save();return}st.player=k;st.fac[k].res=null;sel=null;refresh();panel();save()},400);if(ov&&!window.CAMP_AUTO)return}msg='Your cause is lost.';win=false}
  const end=D.START[st.skey].end,over=st.year>end[0]||st.year===end[0]&&st.season>=end[1];
@@ -123,4 +123,4 @@ function checkEnd(){if(st.done)return;const pl=st.player,ownA=id=>allied(st.own[
    win=!!met||me>was;msg=`Peace is signed at Ghent. ${ap?`Your war aim, ${ap.A.n}: ${met?'achieved':'not achieved'} (${ap.have.length} of ${ap.t.length}). `:''}Your side holds ${me} regions, against ${was} when the campaign began.`}}
  else if(!msg&&over){const rank=Object.keys(F).filter(f=>alive(f)&&f!=='free').map(f=>[f,score(f)]).sort((a,b)=>b[1]-a[1]);const i=rank.findIndex(r=>r[0]===pl),ap=aimProg(pl),aimed=ap&&(ap.done||st.aims&&st.aims[pl]);
   win=i===0||!!aimed;msg=`${aimed?`Your great aim, ${ap.A.n}, is met. `:''}The century ends. ${rank.slice(0,5).map(([f,s],k)=>`${k+1}. ${F[f].name} (${s})`).join(', ')}. You finish ${i+1}${(i+1)%100>10&&(i+1)%100<14?'th':['th','st','nd','rd'][(i+1)%10]||'th'}.`}
- if(msg){st.done={win,msg};const dn=st.done;save();setTimeout(()=>ask(win?'Victory':'Defeat',`<p>${esc(msg)}</p><p class="mut">You can keep playing on this map, or start a new campaign from the menu.</p>`,[['hist','See how it unfolded','Replay the map from the first turn.'],['ok','Carry on','']]).then(k=>{dn.ack=1;save();if(k==='hist')setTimeout(showHistory,50)}),400)}}
+ if(msg){st.done={win,msg};const dn=st.done;save();setTimeout(()=>showEnding(win,msg).then(()=>{dn.ack=1;save()}),400)}}

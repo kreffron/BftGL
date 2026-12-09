@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16232b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Great Lakes">
 <title>Battle for the Great Lakes</title>
 <meta name="claude:search" content="A 3D real-time tactics game in the style of Total War about the War of 1812 on the Great Lakes, drawn like painted miniatures on a tabletop. A grand campaign map from Lake Superior to Cape Breton with provinces, roads, fleets, sieges and playable British, American and Indigenous factions. Ten battles, from Detroit and Queenston Heights to Beaver Dams, Crysler's Farm, Chippawa and Lundy's Lane, plus a sailing battle on Lake Erie with wind and broadsides. Includes fog of war and ambushes, garrisoned houses, earthworks and forts, weather, campaigns, replays, a tutorial and an AI-versus-AI watch mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +84,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #title .croster li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.06);padding:2px 0}#title .croster li.mut{grid-column:1/-1;color:#8f8a78;border:0}
 #title .croster button{background:none;border:0;color:#a39c88;font-size:16px;cursor:pointer;padding:0 4px;line-height:1}#title .croster button:hover{color:#e9967f}
 #title .crow{display:flex;gap:16px;align-items:center}#title .lk{background:none;border:0;color:#d9cfb5;font:inherit;font-size:13px;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(217,207,181,.4)}
-#title .cgo{margin-top:16px}#title .cbtn{font:600 15px "Libre Franklin",sans-serif;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:10px 20px;cursor:pointer}#title .cbtn:disabled{opacity:.4;cursor:default}#title .cgo .tback{margin:0}
+#title .cgo{margin-top:16px}
+#title .cpick{display:block;width:100%;text-align:left;font:inherit;color:#ece4cf;background:#22343e;border:1px solid #3b4f5a;border-radius:8px;padding:8px 10px;margin-top:6px;cursor:pointer}#title .cpick:hover{border-color:#c9a24a}#title .cpick small{display:block;color:#b9b19a;font-size:12.5px;margin-top:2px}#title .cpick .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}#title .cbtn{font:600 15px "Libre Franklin",sans-serif;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:10px 20px;cursor:pointer}#title .cbtn:disabled{opacity:.4;cursor:default}#title .cgo .tback{margin:0}
 @media (max-width:760px){#title .tshade{background:rgba(22,35,43,.9)}#title .tcol{justify-content:flex-start;padding-top:28px;overflow:auto}}
 @media (prefers-reduced-motion:reduce){#title .tmap,#title h1{animation:none}}
 </style>
@@ -95,6 +103,33 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #keyref kbd{display:inline-block;min-width:1.4em;text-align:center;padding:0 5px;border:1px solid #5d6f78;border-bottom-width:2px;border-radius:4px;background:#24343d;color:var(--ink);font:600 12px/1.6 "Libre Franklin",system-ui,sans-serif}
 #keyref .kf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
 #keyref .kf button{font:inherit;font-size:14px;padding:6px 14px;border:1px solid var(--line);background:transparent;border-radius:6px}
+</style>
+<style>
+/* ---------- the encyclopedia ---------- */
+#enc{position:fixed;inset:0;z-index:60;background:rgba(10,16,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:"Libre Franklin",system-ui,sans-serif}
+#enc[hidden]{display:none}
+#enc .ep{width:min(1180px,100%);height:min(820px,100%);background:#17242c;color:#ebe5d3;border:1px solid #33434c;border-radius:12px;display:grid;grid-template-columns:200px 260px 1fr;grid-template-rows:auto 1fr;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#enc header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #33434c}
+#enc header h2{margin:0;font:400 28px/1 "IM Fell English",Georgia,serif;flex:1}
+#enc input{font:inherit;font-size:14px;background:#22343e;border:1px solid #3b4f5a;color:#ebe5d3;border-radius:6px;padding:7px 10px;width:min(280px,40vw)}
+#enc header button{font:inherit;background:none;border:1px solid #3b4f5a;color:#ebe5d3;border-radius:6px;padding:6px 12px;cursor:pointer}
+#enc nav,#enc .el{overflow:auto;border-right:1px solid #33434c;padding:8px}
+#enc nav button,#enc .el button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;background:none;border:0;border-left:3px solid transparent;color:#d9d2bd;padding:7px 10px;border-radius:0 6px 6px 0;cursor:pointer}
+#enc nav button{font-size:15px}#enc nav button span{float:right;color:#8f8a78;font-size:12px;margin-top:2px}
+#enc nav button.on,#enc .el button.on{border-left-color:#c9a24a;background:rgba(201,162,74,.1);color:#f0d9a0}
+#enc nav button:hover,#enc .el button:hover{background:rgba(255,255,255,.05)}
+#enc .el button small{display:block;color:#8f8a78;font-size:12px}
+#enc article{overflow:auto;padding:18px 24px 24px;line-height:1.55;max-width:none}
+#enc article h3{font:400 30px/1.1 "IM Fell English",Georgia,serif;margin:0 0 4px;color:#f3ecd8}
+#enc article .sub{color:#a3a99f;font-size:14px;margin:0 0 12px}
+#enc article p{max-width:62ch}
+#enc article a{color:#e9c98a;cursor:pointer}
+#enc dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:14px;margin:12px 0;max-width:520px}#enc dt{color:#a3a99f}#enc dd{margin:0}
+#enc .bars{display:grid;grid-template-columns:120px 1fr 44px;gap:5px 10px;align-items:center;font-size:13px;max-width:520px;margin:10px 0}
+#enc .bars i{display:block;height:7px;border-radius:4px;background:#2c3c45;overflow:hidden}#enc .bars i b{display:block;height:100%;background:#c9a24a}
+#enc .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+#enc .ebtn{font:600 14px "Libre Franklin",sans-serif;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;margin-top:8px}
+@media (max-width:820px){#enc .ep{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr}#enc nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid #33434c;padding:4px}#enc nav button{width:auto;white-space:nowrap}#enc nav button span{display:none}#enc .el{max-height:28vh;border-right:0;border-bottom:1px solid #33434c}}
 </style>
 </head>
 <body>
@@ -206,7 +241,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
   <button id="snd">Sound off</button>
   <button class="fsb" id="fsbat">Full screen</button>
  </div></details>
- <button id="keyb" title="Every key and mouse control (?)">Controls</button>
+ <button id="keyb" title="Every key and mouse control (?)">Controls</button><button id="encb" title="Units, nations, technologies, battles and events">Encyclopedia</button>
 </div>
 <div class="field" id="field">
  <canvas id="cv"></canvas>
@@ -251,6 +286,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .help ul{margin:6px 0;padding-left:1.2em}.help li{margin:3px 0}
 #nogl{padding:24px;color:#222}
 </style>
+<div id="enc" hidden role="dialog" aria-modal="true" aria-label="Encyclopedia"><div class="ep"><header><h2>Encyclopedia</h2><input id="encq" type="search" placeholder="Search" aria-label="Search the encyclopedia"><button id="encx">Close</button></header><nav id="encn"></nav><div class="el" id="encl"></div><article id="enca"></article></div></div>
 <div id="keyref" hidden role="dialog" aria-modal="true" aria-labelledby="keyrefh"><div class="kp">
 <h2 id="keyrefh">Battle controls</h2>
 <div class="ks">
@@ -265,6 +301,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 <dt><kbd>T</kbd></dt><dd>Trees: full, thinned or hidden</dd>
 </dl></section>
 <section><h3>Selecting</h3><dl>
+<dt><kbd>L</kbd> or double-click a card</dt><dd>Follow the unit with the camera</dd>
 <dt>Click</dt><dd>Select a unit</dd>
 <dt><kbd>Shift</kbd> + click</dt><dd>Add or remove a unit</dd>
 <dt>Drag</dt><dd>Select everything in a box</dd>
@@ -502,7 +539,7 @@ function rosterTick(){if(!S.PS)return;const now=S.clock;
  alrEl._g=grp}
 alrEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ids=(alrEl._g||{})[b.dataset.k]||[];if(!ids.length)return;sel.clear();for(const i of ids)if(!S.units[i].gone)sel.add(i);const u=S.units[ids[0]];cam.tx=u.x;cam.tz=u.y;clampCam();hud()});
 roslEl.addEventListener('click',e=>{const r=e.target.closest('.r');if(!r)return;const id=+r.dataset.id,u=S.units[id];if(!u||u.gone)return;if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else{if(sel.size===1&&sel.has(id)){cam.tx=u.x;cam.tz=u.y;clampCam()}sel.clear();sel.add(id)}hud()});
-roslEl.addEventListener('dblclick',e=>{const r=e.target.closest('.r');if(!r)return;const u=S.units[+r.dataset.id];if(u){cam.tx=u.x;cam.tz=u.y;clampCam()}});
+roslEl.addEventListener('dblclick',e=>{const r=e.target.closest('.r');if(!r)return;const u=S.units[+r.dataset.id];if(u&&!u.gone&&S.phase!=='menu'){setFollow(u.id);return}if(u){cam.tx=u.x;cam.tz=u.y;clampCam()}});
 $('rosh').addEventListener('click',()=>{rosOpen=!rosOpen;roslEl.hidden=!rosOpen;$('rosh').textContent=rosOpen?'Your army ▾':'Your army ▸';$('rosh').setAttribute('aria-expanded',rosOpen)});
 const selU=()=>[...sel].map(i=>S.units[i]).filter(u=>u&&!u.gone);
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
@@ -514,7 +551,7 @@ function hud(){
   const[mi,fi]=el.querySelectorAll('.mb b');mi.style.width=(u.gone?0:clamp(u.mo/80,0,1)*100)+'%';mi.style.background=u.mo>45?'#5f9b4b':u.mo>25?'#d1a52c':'#c9462e';fi.style.width=((1-u.fat)*100)+'%';
   el.querySelector('.cs').textContent=TH.status(u);el.classList.toggle('sel',sel.has(u.id));el.classList.toggle('rout',u.state==='rout');el.classList.toggle('gone',!!u.gone)}
  const ms=selU().filter(TH.live),sl=$('sl'),dep=S.phase==='deploy',nv=naval(),wl=S.PS?TH.workLeft(S.PS):0;
- const line=(a,b)=>{sl.textContent=a;const sm=document.createElement('small');sm.textContent=b;sl.appendChild(sm)};
+ const line=(a,b)=>{sl.textContent=a;if(ms.length===1&&!RP){const l=document.createElement('a');l.href='#';l.dataset.enc='units:'+ms[0].t;l.textContent=' about';l.style.cssText='font-size:12px;color:#e0b866;margin-left:6px';sl.appendChild(l)}const sm=document.createElement('small');sm.textContent=b;sl.appendChild(sm)};
  if(RP)line('Replay','Watching the battle again. Use the controls at the bottom of the field.');
  else if(!S.PS)line('Watching the AI fight','Both sides are under computer command. Use the camera to follow the action.');
  else if(placing==='bridge')line('Laying a pontoon bridge','Drag from one bank across the water to the other. During the battle, start it near your own troops; it takes a while to lay.');else if(placing)line(placing==='earth'?'Placing an earthwork':'Placing an abatis','Drag inside your zone to draw it, or click to place one facing the enemy. '+wl+' left.');
@@ -554,10 +591,56 @@ function tutTick(){if(!tut)return;const s=TUT[tut.i];if(!s){tipsEl.hidden=true;r
 /* ---------- menus ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cond=s=>s.type==='naval'?'sailing battle':s.light==='night'?'night':s.weather==='rain'?'rain':s.season==='winter'?'winter dawn':'daylight';
+/* ---------- the encyclopedia ---------- */
+let ENC=null,encCat='units',encId=null;
+function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={units:[],nations:[],tech:[],battles:[],events:[],traits:[]};
+ const tk={gb:'British and colonial',us:'American',ind:'Indigenous'};
+ for(const t of[...Object.keys(U),'gen']){const T=TH.T[t];if(!T)continue;C.units.push({id:t,n:U[t]?U[t].n:T.lbl,sub:U[t]?U[t].troops.map(x=>tk[x]).join(', '):'Every army',t})}
+ for(const[k,f]of Object.entries(E.F))C.nations.push({id:k,n:f.n,sub:f.troops==='ind'?'Indigenous nation':f.bloc==='crown'?'British North America':k==='csa'?'Confederacy':k==='pat'?'Rebels':k==='fen'?'Fenian Brotherhood':k==='spain'?'Spain':'United States',f});
+ for(const t of E.TECH)C.tech.push({id:t.id,n:t.n,sub:`${t.cat}, from ${t.y}`,t});
+ for(const sc of SCEN.list)C.battles.push({id:sc.id,n:sc.name,sub:sc.date,sc});
+ for(const[k,e]of Object.entries(E.EVLORE))C.events.push({id:k,n:e.n,sub:String(e.y),e});C.events.sort((a,b)=>a.e.y-b.e.y);
+ for(const[k,t]of Object.entries(E.TRAITS))C.traits.push({id:k,n:t.n,sub:'',t});
+ ENC={E,C};return ENC}
+const ENCN={units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals' traits"};
+const encA=(cat,id,txt)=>`<a data-enc="${cat}:${id}">${esc(txt)}</a>`;
+function encArticle(cat,it){const{E}=ENC,U=E.U;
+ if(cat==='units'){const T=TH.T[it.id],u=U[it.id],st=(l,v,mx,txt)=>`<span>${l}</span><i><b style="width:${Math.round(Math.min(1,v/mx)*100)}%"></b></i><span>${txt}</span>`;
+  const who=u?Object.entries(E.F).filter(([k,f])=>u.troops.includes(f.troops)&&!(f.troops==='ind'&&u.tech_ind&&false)).map(([k,f])=>encA('nations',k,f.n)).slice(0,10).join(', '):'';
+  return`<h3>${esc(it.n)}</h3><p class="sub">${esc(it.sub)}</p><p>${esc(E.UNLORE[it.id]||'')}</p>
+   <div class="bars">${st('Men',T.men,150,T.men)}${st('Speed',T.sp,60,T.sp)}${T.rg?st('Range',T.rg,320,T.rg):''}${T.acc?st('Accuracy',T.acc,.2,Math.round(T.acc*100)):''}${T.rl&&T.rg?st('Reload',30/T.rl,3,T.rl+' s'):''}${st('Morale',T.mo,90,T.mo)}${st('Melee',T.ml||0,1.6,(T.ml||0).toFixed(2))}</div>
+   ${u?`<dl><dt>Campaign cost</dt><dd>${u.c} gold, then ${u.up} a season</dd><dt>Needs</dt><dd>${u.tech?encA('tech',u.tech,(E.TECH.find(x=>x.id===u.tech)||{n:u.tech}).n):u.tech_ind?`${encA('tech',u.tech_ind,(E.TECH.find(x=>x.id===u.tech_ind)||{n:u.tech_ind}).n)} for Indigenous nations`:'Nothing; any '+(u.need>=2?'depot or barracks':'muster ground')}</dd><dt>Fielded by</dt><dd>${who}</dd></dl>`:''}`}
+ if(cat==='nations'){const f=it.f,sig=f.nat&&f.nat.sig;return`<h3><span class="sw" style="background:${f.col}"></span>${esc(f.n)}</h3><p class="sub">${esc(it.sub)}${f.play&&f.play.length?' · playable from '+f.play.join(', '):''}</p><p>${esc(f.blurb||'')}</p>
+   <dl>${f.nat?`<dt>National trait</dt><dd><b>${esc(f.nat.n)}</b>: ${esc(f.nat.d)}</dd>`:''}${sig?`<dt>Signature troops</dt><dd><b>${esc(sig.n)}</b> (${encA('units',sig.t,(U[sig.t]||{n:sig.t}).n)}): ${esc(sig.d)}</dd>`:''}${f.aim?`<dt>Great aim</dt><dd><b>${esc(f.aim.n)}</b>: ${esc(f.aim.d)}</dd>`:''}<dt>Troops</dt><dd>${f.troops==='ind'?'Warriors and mounted warriors':f.troops==='gb'?'British-style regulars, light infantry, militia':'American-style regulars, volunteers, mounted riflemen'}</dd></dl>`}
+ if(cat==='tech'){const t=it.t,un=Object.entries(U).filter(([k,u])=>u.tech===t.id||u.tech_ind===t.id),leads=E.TECH.filter(x=>(x.req||[]).includes(t.id));
+  return`<h3>${esc(t.n)}</h3><p class="sub">${esc(t.cat)} · available from ${t.y} · ${t.c} research${t.for&&t.for!=='state'?' · '+(t.for==='ind'?'Indigenous nations':esc(t.for)):''}</p><p>${esc(t.d)}</p><dl>${(t.req||[]).length?`<dt>Needs</dt><dd>${t.req.map(r=>encA('tech',r,(E.TECH.find(x=>x.id===r)||{n:r}).n)).join(', ')}</dd>`:''}${un.length?`<dt>Unlocks</dt><dd>${un.map(([k,u])=>encA('units',k,u.n)).join(', ')}</dd>`:''}${leads.length?`<dt>Leads to</dt><dd>${leads.map(x=>encA('tech',x.id,x.n)).join(', ')}</dd>`:''}</dl>`}
+ if(cat==='battles'){const sc=it.sc;return`<h3>${esc(sc.name)}</h3><p class="sub">${esc(sc.date)} · ${esc(sc.place||'')}</p><p>${esc(sc.blurb||'')}</p><p>${esc(sc.hist||'')}</p><button class="ebtn" data-encfight="${sc.id}">Fight this battle</button>`}
+ if(cat==='events'){const e=it.e;return`<h3>${esc(e.n)}</h3><p class="sub">${e.y}</p><p>${esc(e.d)}</p>`}
+ if(cat==='traits')return`<h3>${esc(it.n)}</h3><p class="sub">A general's trait</p><p>${esc(it.t.d)}</p><p class="mut">Generals earn traits in battle and choose one at each promotion.</p>`;return''}
+function encRender(){const{C}=encBuild(),q=$('encq').value.trim().toLowerCase();
+ $('encn').innerHTML=Object.entries(ENCN).map(([k,n])=>`<button data-cat="${k}" class="${k===encCat&&!q?'on':''}">${n}<span>${C[k].length}</span></button>`).join('');
+ const list=q?Object.entries(C).flatMap(([k,a])=>a.filter(x=>(x.n+' '+x.sub).toLowerCase().includes(q)).map(x=>[k,x])):C[encCat].map(x=>[encCat,x]);
+ if(!encId||!list.some(([k,x])=>x.id===encId&&k===encCat))if(list.length){encCat=list[0][0];encId=list[0][1].id}
+ $('encl').innerHTML=list.map(([k,x])=>`<button data-it="${k}:${x.id}" class="${k===encCat&&x.id===encId?'on':''}">${esc(x.n)}${x.sub?`<small>${esc(x.sub)}</small>`:''}</button>`).join('')||'<p class="mut" style="padding:10px">Nothing matches.</p>';
+ const it=C[encCat].find(x=>x.id===encId);$('enca').innerHTML=it?encArticle(encCat,it):'';$('enca').scrollTop=0}
+function openEnc(cat,id){encBuild();if(cat&&ENCN[cat]){encCat=cat;encId=id||null}$('encq').value='';$('enc').hidden=false;encRender();const b=$('encl').querySelector('.on');if(b)b.scrollIntoView({block:'nearest'});$('encq').focus({preventScroll:true})}
+$('encx').onclick=()=>{$('enc').hidden=true};$('enc').addEventListener('click',e=>{if(e.target.id==='enc'){$('enc').hidden=true;return}const c=e.target.closest('[data-cat]');if(c){encCat=c.dataset.cat;encId=null;$('encq').value='';encRender();return}
+ const it=e.target.closest('[data-it]');if(it){const[k,i]=it.dataset.it.split(':');encCat=k;encId=i;encRender();return}
+ const f=e.target.closest('[data-encfight]');if(f){$('enc').hidden=true;const sc=SCL.find(x=>x.id===f.dataset.encfight);if(sc){hideTitle();ov.hidden=false;brief(sc,sc.sides?Object.keys(sc.sides)[0]:'gb',{})}}});
+$('encq').addEventListener('input',()=>{encId=null;encRender()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-enc]');if(!a)return;e.preventDefault();const[k,i]=a.dataset.enc.split(':');openEnc(k,i)});
+document.addEventListener('keydown',e=>{if(!$('enc').hidden&&e.key==='Escape'){$('enc').hidden=true;e.stopPropagation()}},true);
+window.GL=window.GL||{};window.GL.enc=openEnc;
 /* ---------- full screen ---------- */
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-const fsCan=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)&&document.fullscreenEnabled!==false;
-function toggleFS(){try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+const fsApi=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)&&document.fullscreenEnabled!==false;
+const standalone=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);
+const isIOS=()=>/iPhone|iPod/.test(navigator.userAgent)||(/iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&!fsApi());
+const fsCan=()=>!standalone()&&(fsApi()||isIOS());
+function fsHelp(){const d=document.createElement('div');d.id='fshelp';d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(10,16,20,.75);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Libre Franklin",sans-serif';
+ d.innerHTML=`<div style="background:#17242c;color:#ebe5d3;border:1px solid #33434c;border-radius:12px;padding:20px 22px;max-width:420px;line-height:1.5"><h2 style="margin:0 0 8px;font:400 26px 'IM Fell English',Georgia,serif">Full screen on this device</h2><p style="margin:0 0 10px">Safari on iPhone does not let websites go full screen. Add the game to your home screen instead, and it opens like an app with no browser bars:</p><ol style="margin:0 0 12px;padding-left:1.3em"><li>Tap the Share button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open the game from its new icon.</li></ol><p style="margin:0 0 12px;color:#a3a99f;font-size:14px">Your saved games stay in Safari's storage, so a home-screen copy starts with its own saves. Download a save file from Saves to move a campaign across.</p><button style="font:inherit;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:8px 16px">Got it</button></div>`;
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('button'))d.remove()});document.body.appendChild(d)}
+function toggleFS(){if(!fsApi()){fsHelp();return}try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function fsLabels(){const t=fsOn()?'Exit full screen':'Full screen';for(const b of document.querySelectorAll('.fsb'))b.textContent=t}
 document.addEventListener('fullscreenchange',fsLabels);document.addEventListener('webkitfullscreenchange',fsLabels);
 window.GL=window.GL||{};window.GL.fs=toggleFS;window.GL.fsCan=fsCan;window.GL.fsOn=fsOn;
@@ -569,18 +652,20 @@ function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():n
  if(view==='learn')body=`<h2>Learn to play</h2><ul class="tmenu">${item('tutc','Your first campaign','Command Brock on the Niagara in 1812: a town, an army, a siege and a treaty, step by step. About fifteen minutes.',true)}${item('tutb','Battle drill at the Thames','Learn to give orders in a 3D battle, commanding the British with tips as you go.')}</ul><button class="tback" data-t="home">Back</button>`;
  else if(view==='about')body=`<h2>About the game</h2><div class="tabout"><p>Battle for the Great Lakes is a strategy game of the Great Lakes country from 1800 to 1900, with battles fought in 3D on ground built from the real terrain.</p><p>The battles and the campaign are loosely based on history: numbers are scaled down and units are simplified. The map is drawn from Natural Earth data, which is in the public domain. The music is original fife-and-drum tunes in the style of the period.</p><p>Saved games stay in this browser.</p></div><button class="tback" data-t="home">Back</button>`;
  else if(view==='custom')body=customHTML();
+ else if(view==='short'){const SC=CAMP.SCN();body=`<h2>Short campaigns</h2><p class="tlede" style="margin-bottom:14px">A small corner of the map, a fixed span of seasons, and one goal. Each plays in an evening.</p><div class="cgrid">${Object.entries(SC).map(([k,v])=>`<div class="cside"><div class="chead"><h3>${esc(v.n)}</h3></div><p class="cpts">${esc(v.when)}</p><p style="font-size:14px;line-height:1.5;color:#d9cfb5;margin:6px 0 10px">${esc(v.d)}</p>${Object.entries(v.sides).map(([f,sd])=>`<button class="cpick" data-scn="${k}" data-f="${f}"><span class="sw" style="background:${sd.col}"></span><b>Play as ${esc(sd.name)}</b><small>${esc(sd.g)}</small></button>`).join('')}</div>`).join('')}</div><div class="crow cgo"><button class="tback" data-t="home">Back</button></div>`}
  else body=`<h1>Battle for the Great Lakes</h1><div class="trule" aria-hidden="true"><i></i><b></b><i></i></div>
   <p class="tlede">A century of war and rivalry from Lake Superior to Cape Breton, 1800 to 1900.</p>
   <ul class="tmenu">${ci?item('cont','Continue',`${esc(ci.name)}, ${esc(ci.when)}, turn ${ci.turn}${ci.two?', two players':''}.`,true):''}
   ${item('gc','Grand campaign','Lead a state, a colony or a nation through the century, starting in 1800, 1812, 1837, 1861 or 1866.',!ci)}
+  ${item('short','Short campaigns','Four turning points, each over in five to ten seasons, from the Niagara in 1812 to the Fenian raids.')}
   ${item('camp','The War of 1812 in battles',camp?`Continue as the ${camp.side==='gb'?'British':'Americans'}, battle ${Math.min(camp.res.length+1,cs.length)} of ${cs.length}.`:'Fight the war in order as one side, in five battles or all ten.')}
   ${item('single','Single battle','Any of twelve battles, from Detroit in 1812 to Ridgeway in 1866.')}
   ${item('custom','Custom battle','Choose the era, both armies and the ground, and fight the computer.')}
   ${item('learn','Learn to play','A guided first campaign, or a battle drill.')}
   ${window.CAMP&&CAMP.slotCount&&CAMP.slotCount()?item('slots','Load a campaign',`${CAMP.slotCount()} saved campaign${CAMP.slotCount()>1?'s':''} in this browser, or a save file.`):''}
   ${hasSave()?item('load','Load saved battle','Pick up the battle you saved.'):''}</ul>
-  <div class="tfoot">${fsCan()?`<button data-t="fs" class="fsb">${fsOn()?'Exit full screen':'Full screen'}</button>`:''}<button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="about">About</button></div>`;
- return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div><div class="tcol${view==='custom'?' wide':''}">${body}</div>`}
+  <div class="tfoot">${fsCan()?`<button data-t="fs" class="fsb">${fsOn()?'Exit full screen':'Full screen'}</button>`:''}<button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="enc">Encyclopedia</button><button data-t="about">About</button></div>`;
+ return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div><div class="tcol${view==='custom'||view==='short'?' wide':''}">${body}</div>`}
 /* ---------- custom battle builder ---------- */
 let cb=null;const cInfo={};
 const cI=era=>cInfo[era]||(cInfo[era]=CAMP.customInfo(era));
@@ -611,10 +696,12 @@ function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titl
   titleEl.addEventListener('click',e=>{const c=e.target.closest('[data-add],[data-rm],[data-fill],[data-clear]');if(c){const d=c.dataset,K=(d.add||d.rm||d.fill||d.clear)==='a'?'ua':'ub',f=cb[(d.add||d.rm||d.fill||d.clear)];
     if(d.add){if(cb[K].length<12&&cCost(f,cb[K])+((cI(cb.era).f.find(x=>x.id===f).units.find(u=>u.t===d.u)||{c:1e9}).c)<=cb.budget)cb[K].push(d.u)}else if(d.rm)cb[K].splice(+d.i,1);else if(d.fill)cb[K]=CAMP.customFill(cb.era,f,cb.budget);else cb[K]=[];
     const y=titleEl.querySelector('.tcol').scrollTop;showTitle('custom');titleEl.querySelector('.tcol').scrollTop=y;return}
+   const sp=e.target.closest('[data-scn]');if(sp){hideTitle();CAMP.startScenario(sp.dataset.scn,sp.dataset.f);return}
    const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
-   if(k==='home'||k==='learn'||k==='about'||k==='custom'){showTitle(k);return}
+   if(k==='home'||k==='learn'||k==='about'||k==='custom'||k==='short'){showTitle(k);return}
    if(k==='cgo'){hideTitle();CAMP.customBattle({era:cb.era,site:cb.site,a:cb.a,b:cb.b,ua:cb.ua.slice(),ub:cb.ub.slice(),role:cb.role,vet:cb.vet,diff:cb.diff});return}
    if(k==='fs'){toggleFS();return}
+   if(k==='enc'){openEnc();return}
    if(k==='snd'){AU.setPref((AU.pref()+1)%3);if(AU.on&&AU.tune)AU.tune(0);showTitle();return}
    hideTitle();
    if(k==='cont')CAMP.continueSaved();else if(k==='gc')CAMP.open();else if(k==='tutc')CAMP.startTutorial();else if(k==='slots')CAMP.openSaves();
@@ -663,7 +750,7 @@ function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===si
  const camp_=opts.mode==='camp'||opts.mode==='cbat',nv=sc.type==='naval';
  ov.innerHTML=`<div class="pan"><h2>${esc(sc.name)}</h2><p class="note">${esc(sc.date)} · ${esc(sc.place)}</p><p>${esc(sc.blurb)}</p>
  <p><b>You command ${opts.mode==='cbat'||opts.mode==='custom'?'the '+esc(SIDE[side].n):sc.sides?'the '+esc(sc.sides[side].n):side==='gb'?'the British and allies':'the Americans'}${nv?'.':sc.attacker===side?', and you must attack.':', and you must hold.'}</b><br><span class="note">Your force: ${cnt(mine)}.<br>Enemy: ${cnt(theirs)}.${(sc.works&&sc.works[side])?'<br>You may build '+sc.works[side]+' fieldworks before the battle.':''}</span></p>
- ${opts.note?`<p class="note">${esc(opts.note)}</p>`:''}
+ ${opts.note?`<p class="note">${esc(opts.note)}</p>`:''}${SCL.some(x=>x.id===sc.id)?`<p class="note"><a data-enc="battles:${sc.id}" href="#">Read about this battle</a> · <a data-enc="units:line" href="#">About the troops</a></p>`:''}
  <div class="optrow"><label>Difficulty <select id="o-diff">${["Easy","Normal","Hard"].map((n,i)=>`<option value="${i}" ${(opts.diff!=null?opts.diff:1)===i?"selected":""}>${n}</option>`).join("")}</select></label>
  ${camp_||nv?'':`<label>Weather <select id="o-wx"><option value="hist">As it was (${esc(sc.weather||'clear')})</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label><label><input type="checkbox" id="o-fog" checked> Fog of war</label>`}</div>
  <div class="btns"><button class="btn ${side}" data-go="1">To the field</button>${opts.mode==='cbat'?'<button class="btn" data-c="gcauto">Auto-resolve instead</button>':opts.mode==='custom'?'<button class="btn" data-custom="edit">Back</button>':'<button class="btn" data-a="menu">Back</button>'}</div></div>`;
@@ -737,6 +824,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist*=Math.exp(e.deltaY*.0012);clampCam()},{passive:false});
 cv.addEventListener('pointerdown',e=>{const p=pos(e);ptrs.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(ptrs.size===2){drag=null;const[a,b]=[...ptrs.values()];gest={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,an:Math.atan2(b[1]-a[1],b[0]-a[0])};return}
+ if(follow&&(e.button===1||e.altKey))stopFollow();
  if(e.button===1){e.preventDefault();drag={rot:1,sx:p[0],sy:p[1],yaw:cam.yaw,pitch:cam.pitch};return}
  if(e.altKey||S.phase==='menu'||!S.PS||RP){drag={pan:1,sx:p[0],sy:p[1],g:G.ground(p[0],p[1])};return}
  drag={b:e.button,sx:p[0],sy:p[1],cx:p[0],cy:p[1],g:G.ground(p[0],p[1]),box:0,sh:e.shiftKey}});
@@ -766,6 +854,7 @@ cv.addEventListener('pointerup',e=>{if(endPtr(e))return;if(!drag)return;const d=
  hud()});
 const mmGo=e=>{const r=mm.getBoundingClientRect();cam.tx=(e.clientX-r.left)/r.width*W;cam.tz=(e.clientY-r.top)/r.height*H;clampCam()};
 let mmDown=false;mm.addEventListener('pointerdown',e=>{mmDown=true;try{mm.setPointerCapture(e.pointerId)}catch(_){}mmGo(e)});mm.addEventListener('pointermove',e=>{if(mmDown)mmGo(e)});mm.addEventListener('pointerup',()=>{mmDown=false});
+cardsEl.addEventListener('dblclick',e=>{const b=e.target.closest('.card');if(!b)return;const u=S.units[+(b.dataset.id||b.dataset.u||-1)];if(u)setFollow(u.id)});
 cardsEl.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id,u=S.units[id];if(u.gone)return;
  if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else{if(sel.size===1&&sel.has(id)){cam.tx=u.x;cam.tz=u.y;clampCam()}sel.clear();sel.add(id)}hud()});
 $('mn').addEventListener('click',showMenu);
@@ -800,15 +889,22 @@ function abHud(){const el=$('gab');if(!el)return;const ok=S.phase==='battle'&&S.
  for(const b of el.querySelectorAll('[data-ab]')){const k=b.dataset.ab,l=TH.abil.left(S.PS,k),n={rally:'Rally',steady:'Steady',volley:'Volley'}[k];b.disabled=l!==0;b.textContent=l===0?`${n} (${ABK[k]})`:`${n} ${Math.ceil(l)}s`}}
 function useAbility(k){if(S.PS&&TH.abil.use(S.PS,k))abHud()}
 $('gab').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(b)useAbility(b.dataset.ab)});
+/* ---------- the follow camera: ride behind one unit at ground level ---------- */
+let follow=null;
+function setFollow(id){const u=id!=null?S.units[id]:null;if(!u||u.gone||S.phase==='menu'){follow=null;return}follow={id,dist0:cam.dist,pitch0:cam.pitch};cam.dist=Math.min(cam.dist,170);TH.hk.msg(`Following ${u.n}. Press L or Esc, or move the camera, to stop.`,u.side)}
+function stopFollow(){if(!follow)return;cam.dist=Math.max(cam.dist,follow.dist0*.7);cam.pitch=Math.max(cam.pitch,.55);follow=null}
+function followTick(rdt){if(!follow)return;const u=S.units[follow.id];if(!u||u.gone||S.phase==='menu'||RP){stopFollow();return}
+ const a=u.a,tx=u.x+Math.cos(a)*90,tz=u.y+Math.sin(a)*90,k=Math.min(1,rdt*2.5),yaw=-(a+PI/2);
+ cam.tx+=(tx-cam.tx)*k;cam.tz+=(tz-cam.tz)*k;cam.yaw+=TH.adiff(yaw,cam.yaw)*Math.min(1,rdt*1.8);cam.pitch+=(.3-cam.pitch)*k;clampCam()}
 function keyRef(on){const el=$('keyref');el.hidden=on==null?!el.hidden:!on;if(!el.hidden)$('keyrefx').focus()}
-$('keyb').onclick=()=>keyRef();$('keyrefx').onclick=()=>keyRef(false);$('keyref').addEventListener('click',e=>{if(e.target.id==='keyref')keyRef(false)});
+$('keyb').onclick=()=>keyRef();$('encb').onclick=()=>openEnc();$('keyrefx').onclick=()=>keyRef(false);$('keyref').addEventListener('click',e=>{if(e.target.id==='keyref')keyRef(false)});
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;const k=e.key.toLowerCase();
  if(k==='?'||(k==='/'&&e.shiftKey)){e.preventDefault();keyRef();return}if(!$('keyref').hidden){if(k==='escape')keyRef(false);return}
  if((PK[k]||k==='z'||k==='x')&&!e.ctrlKey&&!e.metaKey){keys.add(k);e.preventDefault();return}
  if(S.phase==='menu')return;
  if(/^[1-9]$/.test(k)&&S.PS){if(e.ctrlKey||e.metaKey){e.preventDefault();saveGroup(k)}else if(groups[k]){sel=new Set(groups[k].ids.filter(i=>!S.units[i].gone));const now=performance.now();
   if(lastKey.k===k&&now-lastKey.t<400){const us=selU();if(us.length){cam.tx=us.reduce((a,u)=>a+u.x,0)/us.length;cam.tz=us.reduce((a,u)=>a+u.y,0)/us.length;clampCam()}}lastKey={k,t:now};hud()}return}
- if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrgv'.includes(k)&&k.length===1)act(k);else if(k==='y')useAbility('rally');else if(k==='u')useAbility('steady');else if(k==='i')useAbility('volley')});
+ if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape'&&follow)stopFollow();else if(k==='l'){if(follow)stopFollow();else{const us=selU();if(us.length)setFollow(us[0].id)}}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrgv'.includes(k)&&k.length===1)act(k);else if(k==='y')useAbility('rally');else if(k==='u')useAbility('steady');else if(k==='i')useAbility('volley')});
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function setPause(p){paused=p;$('pz').textContent=p?'Resume':'Pause';if(p&&tut)tut.paused=true}
@@ -818,7 +914,8 @@ size();TH.start(curSc,'gb');W=TH.W;H=TH.H;G.scene(curSc);S.phase='menu';cam.tx=1
 let last=performance.now(),hudT=0,fr=0;
 function loop(t){const rdt0=(t-last)/1000,rdt=Math.min(.05,rdt0);last=t;
  if(S.phase==='battle'&&!paused&&!fpsChecked&&rdt0>0&&rdt0<1){fpsLog.push(rdt0);if(fpsLog.length>=30&&fpsLog.reduce((a,b)=>a+b,0)>=6){const avg=fpsLog.reduce((a,b)=>a+b,0)/fpsLog.length;fpsChecked=true;let man=false;try{man=localStorage.getItem('gl_q_manual')==='1'}catch(e){}if(avg>1/22&&GQ!=='low'&&!man){const nq=GQ==='high'?'medium':'low';setGQ(nq,false);TH.hk.msg(`The battle was running slowly (${Math.round(1/avg)} frames a second), so graphics are now set to ${nq}. Change it with the Quality button.`,S.PS||'us')}}}
- if(keys.size){let f=0,r=0;for(const k of keys){const v=PK[k];if(v){r+=v[0];f+=v[1]}}const sp=cam.dist*1.1*rdt;cam.tx+=(-Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*r)*sp;cam.tz+=(-Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*r)*sp;
+ followTick(rdt);
+ if(keys.size){if(follow)stopFollow();let f=0,r=0;for(const k of keys){const v=PK[k];if(v){r+=v[0];f+=v[1]}}const sp=cam.dist*1.1*rdt;cam.tx+=(-Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*r)*sp;cam.tz+=(-Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*r)*sp;
   if(keys.has('z'))cam.yaw+=1.4*rdt;if(keys.has('x'))cam.yaw-=1.4*rdt;clampCam()}
  if(S.phase==='menu')cam.yaw+=rdt*.04;
  const run=!paused&&!RP&&(S.phase==='battle'||S.phase==='over');const dt=run?rdt*spd:0;
