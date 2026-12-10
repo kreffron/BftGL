@@ -98,6 +98,7 @@ function advice0(){const pl=st.player,g=st.fac[pl],out=[],mine=D.S.filter(s=>st.
   else if(has(pl,'railways')){let best=null,bv=0;for(let r=0;r<D.R.length;r++){const R=D.R[r];if(st.own[R.a]!==pl||st.own[R.b]!==pl||whyNoRail(pl,r)||g.gold<railCost(r)+200)continue;const v=SI[R.a].t+SI[R.b].t-R.mi/200;if(v>bv){bv=v;best=r}}if(best!=null)add(4,`A railway from ${SI[D.R[best].a].n} to ${SI[D.R[best].b].n} would speed your armies and bring trade (${railCost(best)} gold).`,()=>selectS(D.R[best].a))}}
  for(const s of mine){const gn=growNeed(s.id);if(gn&&gn.miss.length===1&&g.gold>=150){add(3,`${s.n} would grow into a ${gn.g.to} with ${gn.miss[0]}.`,()=>selectS(s.id));break}}
  const ap=aimProg(pl);if(ap&&ap.A.k!=='keep'&&!ap.done&&st.mode==='century'){const miss=ap.t.filter(id=>!ap.have.includes(id));if(miss.length)add(2,`Great aim, ${ap.A.n}: ${ap.have.length} of ${ap.t.length} held. Still needed: ${miss.slice(0,3).map(id=>SI[id].n).join(', ')}${miss.length>3?'…':''}.`,()=>showNation())}
+ agAdvice(add);
  return out.sort((a,b)=>b.p-a.p).slice(0,5)}
 let advActs=[];
 function advisorHTML(){if(!st)return'';const pl=st.player;advActs=[];let h='';

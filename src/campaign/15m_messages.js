@@ -18,8 +18,9 @@ const MK={/* kind: label, icon (24 x 24, drawn in ink) */
  naval:['On the water','<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 10h8M5 14a7 7 0 0 0 14 0M5 14l-1 2M19 14l1 2"/>'],
  other:['News','<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/>'],
  abroad:['News from abroad','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],
+ agent:['Agents','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
  done:['Decision made','<path d="M12 3 20 7v6c0 4-3 7-8 8-5-1-8-4-8-8V7zM8 12l3 3 5-6"/>']};
-const REPK={'Generals':'gen','Battles and sieges':'battle','Unrest':'unrest','Diplomacy':'dip','Research':'res','Building and growth':'build','On the water':'naval','Other news':'other'};
+const REPK={'Agents':'agent','Generals':'gen','Battles and sieges':'battle','Unrest':'unrest','Diplomacy':'dip','Research':'res','Building and growth':'build','On the water':'naval','Other news':'other'};
 const dqIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${(MK[k]||MK.other)[1]}</svg>`;
 const whenNow=()=>tf()>1?`${st.year}`:`${SEAS[st.season]} ${st.year}`;
 function msgAdd(m){if(!st)return null;st.msgs=st.msgs||[];m.id=st.mid=(st.mid||0)+1;m.turn=st.turn;m.f=m.f||st.player;m.when=m.when||whenNow();m.read=!!m.read;st.msgs.push(m);
@@ -62,7 +63,7 @@ function recordAsk(title,html,btns,k){/* a decision answered in a pop-up while t
  const l=(btns.find(x=>x[0]===k)||[])[1]||'';msgAdd({k:'done',t:title,html:`${html}<p class="chose">You chose: ${esc(l)}.</p>`,read:true})}
 function repToQ(R){/* the season's report, filed as one message for each kind of news */
  msgAdd({k:'report',t:R.label,read:false});const by={};for(const[g,L]of[['mine',R.mine],['near',R.near]])for(const x of L){const k=REPK[repKind(x.t)[1]]||'other';(by[k]=by[k]||[]).push({t:x.t,sid:x.sid,g})}
- for(const k of['battle','dip','unrest','gen','naval','res','build','other'])if(by[k])msgAdd({k,t:(t=>t.charAt(0).toUpperCase()+t.slice(1))(by[k][0].t.replace(/\.$/,'').slice(0,70))+(by[k].length>1?`, and ${by[k].length-1} more`:''),h:by[k].length>1?MK[k][0]:(t=>t.charAt(0).toUpperCase()+t.slice(1))(by[k][0].t.replace(/\.$/,'')),lines:by[k],when:R.label});
+ for(const k of['battle','dip','agent','unrest','gen','naval','res','build','other'])if(by[k])msgAdd({k,t:(t=>t.charAt(0).toUpperCase()+t.slice(1))(by[k][0].t.replace(/\.$/,'').slice(0,70))+(by[k].length>1?`, and ${by[k].length-1} more`:''),h:by[k].length>1?MK[k][0]:(t=>t.charAt(0).toUpperCase()+t.slice(1))(by[k][0].t.replace(/\.$/,'')),lines:by[k],when:R.label});
  if(R.far.length)msgAdd({k:'abroad',t:`${R.nFar} report${R.nFar>1?'s':''} from abroad`,h:'News from abroad',lines:R.far.map(x=>({t:x.t,sid:x.sid})),when:R.label})}
 function qAfterTurn(){/* the turn is over: open the first decision waiting, or else the first world event */
  if(window.CAMP_AUTO||!ov||!ov.hidden||st.done)return;const d=myPend()[0];if(d)return openDec(d);

@@ -47,6 +47,7 @@ async function aiAmbitions(){if(st.mode!=='century')return;st.cool=st.cool||{};l
    if(BLOC(f)==='union'&&F[t].troops==='ind'){ag*=st.year>=1825&&st.year<=1865?1.5:1;why='land'}
    if(ind&&BLOC(t)==='union'){ag=grudge(f,t)?.25+.2*grudge(f,t):.05;why='grudge'}
    if(lead&&tb){ag*=.35;why='bloc'}
+   if(t===st.player)ag*=1-.25*gw(f,t);/* your presents and good talk keep the peace with you */
    if(st.year>1803&&t===leaderF()&&t!==f){ag*=2.2;why='balance'}
    const ratio=(strength(f)+(B&&lead?members(B).filter(m=>m!==f).reduce((s,m)=>s+strength(m)*.7,0):0))/Math.max(1,effStrength(t));
    const need=why==='grudge'?1.15:why==='balance'?1.05:1.4;if(ratio<need)continue;
@@ -62,13 +63,13 @@ async function aiAmbitions(){if(st.mode!=='century')return;st.cool=st.cool||{};l
   const cand=D.S.filter(s=>st.own[s.id]==='free'&&ADJ[s.id].some(e=>st.own[e.to]===f));if(!cand.length)continue;const s=cand[Math.floor(Math.random()*cand.length)],price=landPrice(s,f);if(g.gold<price+300)continue;
   g.gold-=price;giveTo([s.id],f);say(F[f].troops==='ind'?`The people of ${s.n} join the ${F[f].name}.`:`${F[f].name} buys ${s.n} by treaty.`,f)}}
 const landPrice=(s,f)=>{f=f||(st&&st.player);return Math.round((150+garBase(s)*.6+INC[s.k]*8)*(st?nat(f,'treaty',1)*fx(f,'treaty',1):1))};
-async function aiTrade(){if(Math.random()>.35)return;const fs=Object.keys(F).filter(f=>f!=='free'&&alive(f)&&!(st.hot&&st.hot.includes(f))&&D.S.some(s=>st.own[s.id]===f));const a=fs[Math.floor(Math.random()*fs.length)],b=fs[Math.floor(Math.random()*fs.length)];if(!a||!b||a===b||hostile(a,b)||traded(a,b)||trades(a)>=4||trades(b)>=4||grudge(a,b)>1||grudge(b,a)>1)return;
- if(b===st.player||a===st.player){const o=a===st.player?b:a;if(atWar(st.player)&&Math.random()<.5)return;const k=await ask('A trade proposal',`<p>${esc(F[o].name)} propose a trade agreement: 8% more income for both of you until either goes to war with the other.</p>`,[['yes','Agree',''],['no','Decline','']]);if(k==='yes'){addTrade(a,b);say(`A trade agreement with the ${F[o].short}.`,st.player)}return}
+async function aiTrade(){const wt=Object.keys(F).find(o=>o!=='free'&&alive(o)&&envoyWaiting(o,'trade'));if(Math.random()>.35&&!wt)return;const fs=Object.keys(F).filter(f=>f!=='free'&&alive(f)&&!(st.hot&&st.hot.includes(f))&&D.S.some(s=>st.own[s.id]===f));const a=wt||fs[Math.floor(Math.random()*fs.length)],b=wt?st.player:fs[Math.floor(Math.random()*fs.length)];if(wt&&(hostile(a,b)||traded(a,b))){envoyDone(wt);return}if(!a||!b||a===b||hostile(a,b)||traded(a,b)||trades(a)>=4||trades(b)>=4||grudge(a,b)>1||grudge(b,a)>1)return;
+ if(b===st.player||a===st.player){const o=a===st.player?b:a;if(atWar(st.player)&&Math.random()<.5&&!envoyWaiting(o,'trade'))return;if(!envoyReady(o,'trade'))return;envoyDone(o);const k=await ask('A trade proposal',`<p>${esc(F[o].name)} propose a trade agreement: 8% more income for both of you until either goes to war with the other.</p>`,[['yes','Agree',''],['no','Decline','']]);if(k==='yes'){addTrade(a,b);say(`A trade agreement with the ${F[o].short}.`,st.player)}return}
  addTrade(a,b)}
 async function aiDiplomacy(){await aiTrade();for(const p of st.war.slice()){if(!st.war.includes(p))continue;const[a,b]=p.split('|');const age=st.turn-(st.warSince[p]||0),pl=st.player;
   const sep=[a,b].some(f=>BLOC(f)&&!isLead(f)&&hostile(leaderOf(BLOC(f)),f===a?b:a));if(sep)continue;
   if(a===pl||b===pl){/* an AI enemy that is losing, or tired, may offer the player peace */const o=a===pl?b:a;if(age<6||(st.peaceAsk&&st.peaceAsk[o]||0)>st.turn)continue;
-   const pc=peaceChance(o);if(Math.random()>pc*.5)continue;st.peaceAsk=st.peaceAsk||{};st.peaceAsk[o]=st.turn+6;
+   const pc=peaceChance(o),waiting=envoyWaiting(o,'peace');if(!waiting&&Math.random()>pc*.5)continue;if(!envoyReady(o,'peace')){st.peaceAsk=st.peaceAsk||{};st.peaceAsk[o]=st.turn+1;continue}st.peaceAsk=st.peaceAsk||{};st.peaceAsk[o]=st.turn+6;envoyDone(o);
    const ws=warScore(o,pl),g=ws<-.25?Math.min(Math.round(st.fac[o].gold*.5/50)*50,400):ws>.3?Math.min(Math.round(st.fac[pl].gold*.4/50)*50,400):0,term=ws<-.25&&g>=100?{k:'theypay',g,txt:`They will pay you ${g} gold.`}:ws>.3&&g>=100?{k:'youpay',g,txt:`They want ${g} gold from you.`}:{k:'even',txt:'Each side keeps what it holds.'};
    const k=await ask('An offer of peace',`<p>${esc(F[o].name)} ${BLOC(o)&&isLead(o)?'and the rest of the '+BN[BLOC(o)]+' ':''}offer${BLOC(o)&&isLead(o)?'':'s'} peace. ${term.txt}</p>`,[['yes','Accept',''],['no','Fight on','']]);if(k==='yes')applyTerms(o,term);continue}
   const w=st.warStart&&st.warStart[p],now=countProv(),gainA=w?(now[a]||0)-(w[a]||0):0,gainB=w?(now[b]||0)-(w[b]||0):0,collapse=[a,b].some(f=>w&&(w[f]||0)>=3&&(now[f]||0)<=(w[f]||0)*.4);

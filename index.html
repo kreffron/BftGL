@@ -106,7 +106,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 </style>
 <style>
 /* ---------- the encyclopedia ---------- */
-#enc{position:fixed;inset:0;z-index:60;background:rgba(10,16,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:"Libre Franklin",system-ui,sans-serif}
+#enc{position:fixed;inset:0;z-index:70;background:rgba(10,16,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:"Libre Franklin",system-ui,sans-serif}
 #enc[hidden]{display:none}
 #enc .ep{width:min(1180px,100%);height:min(820px,100%);background:#ece5d3;color:#24201a;border:1px solid #b9ab8c;border-radius:3px;display:grid;grid-template-columns:200px 260px 1fr;grid-template-rows:auto 1fr;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #enc header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #cdbf9f}
@@ -687,7 +687,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const cond=s=>s.type==='naval'?'sailing battle':s.light==='night'?'night':s.weather==='rain'?'rain':s.season==='winter'?'winter dawn':'daylight';
 /* ---------- the encyclopedia ---------- */
 let ENC=null,encCat='units',encId=null;
-function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={units:[],nations:[],tech:[],battles:[],events:[],traits:[]};
+function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={units:[],nations:[],tech:[],battles:[],events:[],traits:[],agents:[]};
  const tk={gb:'British and colonial',us:'American',ind:'Indigenous'};
  for(const t of[...Object.keys(U),'gen']){const T=TH.T[t];if(!T)continue;C.units.push({id:t,n:U[t]?U[t].n:T.lbl,sub:U[t]?U[t].troops.map(x=>tk[x]).join(', '):'Every army',t})}
  for(const[k,f]of Object.entries(E.F))C.nations.push({id:k,n:f.n,sub:f.troops==='ind'?'Indigenous nation':f.bloc==='crown'?'British North America':k==='csa'?'Confederacy':k==='pat'?'Rebels':k==='fen'?'Fenian Brotherhood':k==='spain'?'Spain':'United States',f});
@@ -695,6 +695,7 @@ function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={units:[],n
  for(const sc of SCEN.list)C.battles.push({id:sc.id,n:sc.name,sub:sc.date,sc});
  for(const[k,e]of Object.entries(E.EVLORE))C.events.push({id:k,n:e.n,sub:String(e.y),e});C.events.sort((a,b)=>a.e.y-b.e.y);
  for(const[k,t]of Object.entries(E.TRAITS))C.traits.push({id:k,n:t.n,sub:'',t});
+ if(E.AG){for(const[k,a]of Object.entries(E.AG.types))C.agents.push({id:k,n:{env:'Envoys',spy:'Spies',trd:'Traders'}[k],sub:`${a.c} gold`,a});C.agents.push({id:'traits',n:"Agents' traits",sub:'Earned in play'})}
  ENC={E,C};return ENC}
 const STR={gb:'Strengths: the steadiest line infantry, grenadiers, light infantry and Congreve rockets. Weaknesses: costly troops, fewer men to draw on, and no mounted riflemen. After 1855 the Canadas add volunteer rifle regiments, and from 1873 the Mounted Police.',
  us:'Strengths: numbers of cheap volunteers, riflemen, mounted riflemen and horse artillery; in the Civil War, repeating cavalry and the U.S. Colored Troops. Weaknesses: volunteers break easily, and early regulars are fewer than the British. Strongest late in the century.',
@@ -702,9 +703,14 @@ const STR={gb:'Strengths: the steadiest line infantry, grenadiers, light infantr
  csa:'Strengths: dash in the attack, cheaper and better cavalry, sharpshooters. Weaknesses: fewer men and factories than the Union, no repeating carbines.',
  pat:'Strengths: local militia fighting from farms and churches. Weaknesses: no regulars, guns or cavalry worth the name.',
  fen:'Strengths: hardened Civil War veterans and riflemen. Weaknesses: no heavy guns, engineers or base of supply; every loss is hard to replace.'};
-const ENCN={units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals' traits"};
+const ENCN={units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals' traits",agents:'Agents'};
 const encA=(cat,id,txt)=>`<a data-enc="${cat}:${id}">${esc(txt)}</a>`;
 function encArticle(cat,it){const{E}=ENC,U=E.U;
+ if(cat==='agents'){if(it.id==='traits')return`<h3>Agents' traits</h3><p class="sub">Earned in play, as generals earn theirs</p><dl>${Object.values(E.AG.traits).map(t=>`<dt>${esc(t.n)}</dt><dd>${esc(t.d)}</dd>`).join('')}</dl>`;
+  const a=it.a,how={env:'Stand in a foreign town to improve relations (old grievances fade first, then goodwill grows). An envoy in or next to a nation\'s towns makes trade, alliance and peace with it likelier. At an Indigenous town an envoy can give presents at the council: goodwill is certain, and with enough of it the nation may take your side. In an enemy town, an envoy can try to buy over the garrison, more easily where unrest is high. The computer\'s offers of peace and trade now come by envoy, and you can turn an envoy out of your towns.',
+   spy:'Stand in a town to learn its owner\'s plans, stir up unrest, sabotage, or where unrest is already high, incite a revolt. Spies see farther than any army. A spy can unmask foreign agents in the same town, and a spy left in one of your own towns makes enemy agents there both less effective and likelier to be caught.',
+   trd:'Settle in a foreign town at peace with you and gold comes home every season: more from towns with markets, and most from the fur trade in Indigenous towns, though enemy armies nearby may rob a trader on the frontier. Two nations\' traders in the same town compete, and in time one squeezes the other out. A long stay warms relations with the town\'s owner. War sends a trader home.'}[it.id];
+  return`<h3>${esc(it.n)}</h3><p class="sub">${a.c} gold to recruit, up to three of each</p><p>${esc(a.lore)}</p><p>${esc(how)}</p><p class="sub">Every nation starts with one envoy, one spy and one trader. Any agent in a foreign town can be found out: spies are hanged, the others sent home.</p>`}
  if(cat==='units'){const T=TH.T[it.id],u=U[it.id],st=(l,v,mx,txt)=>`<span>${l}</span><i><b style="width:${Math.round(Math.min(1,v/mx)*100)}%"></b></i><span>${txt}</span>`;
   const who=u?Object.entries(E.F).filter(([k,f])=>u.troops.includes(f.troops)&&!(f.troops==='ind'&&u.tech_ind&&false)).map(([k,f])=>encA('nations',k,f.n)).slice(0,10).join(', '):'';
   return`<svg class="eic" viewBox="0 0 40 28" aria-hidden="true">${icon({s:T,side:'gb',t:it.id})}</svg><h3>${esc(it.n)}</h3><p class="sub">${esc(it.sub)}</p><p>${esc(E.UNLORE[it.id]||'')}</p>
@@ -999,7 +1005,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(d.b){const sc=SCL.find(s=>s.id===d.b);if(d.side==='ai')launch(sc,'ai',{diff:1});else brief(sc,d.side,{})}
  else if(d.again)brief(curSc,S.PS||'gb',{});else if(d.swap)brief(curSc,S.AI.gb?'gb':'us',{});else if(d.rp)startReplay()});
 
-window.GL={launch,brief,menu:showMenu};
+window.GL=Object.assign(window.GL||{},{launch,brief,menu:showMenu});/* keep enc and fs, set earlier */
 /* ---------- save, load, replay ---------- */
 function saveGame(){try{localStorage.setItem('gl1812_save',JSON.stringify({mode,camp:mode==='camp',data:TH.save()}));TH.hk.msg('Battle saved in this browser.',S.PS)}catch(e){TH.hk.msg('Could not save in this browser.',S.PS)}hud()}
 function loadGame(){let o=null;try{o=JSON.parse(localStorage.getItem('gl1812_save'))}catch(e){}if(!o)return;const sc=TH.restore(o.data);W=TH.W;H=TH.H;if(!sc)return;curSc=sc;G.scene(sc);sel.clear();flo=[];placing=null;ov.hidden=true;mode=o.mode==='camp'&&camp?'camp':'single';tut=null;buildCards();focusArmy(S.PS||'gb');setPause(true);
