@@ -85,10 +85,10 @@ function lateStart(S0){/* what a later start inherits from the years before it *
  for(const[a,b]of S0.trade||[])if(alive(a)&&alive(b))addTrade(a,b);
  if(S0.unrestSouth)for(const s of D.S)if(['VA','NC','SC','GA','TN','AL','MS'].includes(s.st)&&BLOC(st.own[s.id])==='union')st.unrest[s.id]=S0.unrestSouth}
 function refresh(){/* names, kinds and faction titles that change over the game */
- for(const s of D.S){s.n=st.sn[s.id]||s.n0;s.k=st.sk[s.id]||s.k0;if(s.t0==null)s.t0=s.t;s.t=(st.tt&&st.tt[s.id])||s.t0}
+ for(const s of D.S){s.n=st.sn[s.id]||s.n0;s.k=st.sk[s.id]||s.k0;if(s.t0==null)s.t0=s.t;s.t=(st.tt&&st.tt[s.id])||s.t0}if(st.lv)settleSync();
  for(const f in F){F[f].name=(st.fn[f]&&st.fn[f].name)||F[f].name0;F[f].short=(st.fn[f]&&st.fn[f].short)||F[f].short0}need=true}
 const alive=f=>!st.dead.includes(f);
-function garBase(s){return (st&&st.gx&&st.gx[s.id]||0)+Math.max(s.g,{village:120,town:400,city:1200,native:200,naval:300,fort_wood:150,fort_earth:250,fort_stone:300}[s.k]||100)}
+function garBase(s){return (st&&st.gx&&st.gx[s.id]||0)+(st&&st.bld&&STYPE(s)!=='fort'?[0,60,120,250,400][bl(s.id,'def')]||0:0)+Math.max(s.g,{village:120,town:400,city:1200,native:200,naval:300,fort_wood:150,fort_earth:250,fort_stone:300}[s.k]||100)}
 function save(){try{localStorage.setItem('gl1812_grand',JSON.stringify(st));save.warned=0;keepSaves()}catch(e){if(!save.warned&&st){save.warned=1;say('The game could not save itself: this browser has run out of room for saves. Open Saves to delete old ones, or download a save file.',st.player)}}}
 function load(){try{const s=JSON.parse(localStorage.getItem('gl1812_grand')||'null');return s&&s.v===3?s:null}catch(e){return null}}
 function say(t,f){need=true;if(!st)return;if(repBuf)repBuf.push({t,f});st.log.unshift({t,f,turn:st.turn});st.log.length=Math.min(st.log.length,60);toast.push({t,f,l:5})}
@@ -109,7 +109,7 @@ const fleetPow=(l,f)=>st.ships?shipsOf(l,f).reduce((t,s)=>t+shipPow(s),0)*fx(f,'
 function lakeCtl(l){let best=null,bp=0,second=0;for(const f in st.fleet[l]){const p=fleetPow(l,f);if(p>bp){second=bp;bp=p;best=f}else if(p>second)second=p}return bp>second?best:null}
 function income(f){return Math.round(income0(f)*(income0(f)>0?aiMul(f):1))}
 function income0(f){let g=(D.SUB[f]||0)*(st.fn[f]&&st.fn[f].sub||1),nT=0;for(const s of D.S)if(st.own[s.id]===f){nT++;if(!st.siege[s.id])g+=townIncome(s)*unrF(s.id)*blockF(s.id)}g/=1+Math.max(0,nT-20)*.015;g*=fx(f,'inc',1)*nat(f,'inc',1)*tradeF(f)*wwInc(f)*govInc(f);for(const a of st.armies)if(a.f===f)for(const u of a.u)g-=U[u.t].up;for(const q of st.train||[])if(q.f===f)g-=U[q.t].up*.5;return Math.round(g)}
-function rpOf(f){let r=2+fx(f,'rp',0);for(const s of D.S)if(st.own[s.id]===f)r+=(s.k==='city'?1.2:s.t>=2?.4:0)+.6*bl(s.id,'wks');return Math.round(r*nat(f,'rp',1))}
+function rpOf(f){let r=2+fx(f,'rp',0);for(const s of D.S)if(st.own[s.id]===f)r+=rpTown(s);return Math.round(r*nat(f,'rp',1))}
 function techCost(t){const y=st.year,d=t.y-y;return Math.round(t.c*(d>0?1+d*.06:Math.max(.5,1+d*.02)))}
 function techOpen(f,t){const tr=F[f].troops;return(t.for==='ind')===(tr==='ind')&&!has(f,t.id)&&t.req.every(r=>has(f,r))}
 
@@ -159,9 +159,9 @@ function apos(a){/* keep the army's map position in step with its anchor (anythi
 const inField=a=>!!(apos(a).fld);
 /* the country: how slow each region is off the roads, this year */
 let TMY=-1,TM=null;
-function terrMul(){if(TM&&TMY===st.year)return TM;TMY=st.year;TM=new Float32Array(D.P.length);
+function terrMul(){if(TM&&TMY===st.year+'|'+BLDV)return TM;TMY=st.year+'|'+BLDV;TM=new Float32Array(D.P.length);
  D.P.forEach((p,i)=>{const s=SI[p.cap],tr=(s&&s.tr)||{};let fo=tr.fo!=null?tr.fo:.6;const clear=clamp((st.year-(tr.y0||1790))/90,0,.75);fo*=1-clear;
-  TM[i]=1.45+fo*1.6+(tr.wet?1.1:0)+(tr.hl?.45:0)+(tr.ro||0)*.5});return TM}
+  TM[i]=(1.45+fo*1.6+(tr.wet?1.1:0)+(tr.hl?.45:0)+(tr.ro||0)*.5)/(1+.12*bl(p.cap,'road'))});return TM}
 function countryName(c){const p=provAtCell(c);if(p==null)return'water';const s=SI[D.P[p].cap],tr=(s&&s.tr)||{},fo=(tr.fo!=null?tr.fo:.6)*(1-clamp((st.year-(tr.y0||1790))/90,0,.75));
  return tr.wet?'wetland':tr.hl?'hill country':fo>.6?'deep forest':fo>.35?'woods and clearings':'farmland'}
 /* the search: Dijkstra over the grid with roads, lake crossings and enemy zones */
@@ -390,6 +390,30 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:22px;padding:4px 2px;cursor:pointer}
 #gc .mapw.hasq .lp{left:66px}
 #gc .mbox{position:relative}
+#gc .stl{padding:18px 30px 18px 22px}
+#gc .stl h3{margin:14px 0 6px}
+#gc .stl .kv{display:flex;flex-direction:column;align-items:flex-end;min-width:96px;font-size:12px;color:var(--mut)}
+#gc .stl .kv b{font:600 20px 'Libre Franklin',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#gc .stl .taxr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0 2px;padding:8px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+#gc .stl .taxr>span:first-child{font-weight:600;margin-right:4px}
+#gc .stl .taxr .ab{padding:5px 10px;min-width:0}
+#gc .stl .taxr .ab.on{background:#3d5a80;color:#f4efe2;border-color:#2c4566}
+#gc .stl .stg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
+@media (max-width:820px){#gc .stl .stg{grid-template-columns:1fr}}
+#gc .stl .sch{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+#gc .stl .sch .ab{width:100%;text-align:left;font-size:13px;line-height:1.3}
+#gc .stl .pp{margin-left:8px;display:inline-flex;gap:3px;vertical-align:middle}
+#gc .stl .pp i{width:9px;height:9px;border-radius:50%;border:1px solid #8f8166;display:inline-block}
+#gc .stl .pp i.on{background:#3d5a80;border-color:#2c4566}
+#gc .stl .pp i.q{background:#c9b98f}
+#gc .stl .pp i.lk{border-style:dotted;opacity:.55}
+#gc .stl .brk{width:100%;font-size:13px}
+#gc .stl .brk td{padding:2px 0}
+#gc .stl .brk td:last-child{text-align:right;white-space:nowrap}
+#gc .stl .brk .tot td{border-top:1px solid var(--rule);font-weight:600;padding-top:4px}
+#gc .stl .bq{margin:0;padding-left:20px;font-size:14px}
+#gc .stl .bq li{margin:3px 0}
+#gc .stl .xq{border:0;background:none;color:var(--acc);font-size:16px;cursor:pointer;padding:0 4px}
 #gc .fbc{position:absolute;z-index:7;max-width:280px;background:#ece5d3;color:#24201a;border:1px solid #b9ab8c;border-radius:3px;padding:8px 11px;font-size:13px;line-height:1.4;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
 #gc .mbox .mx:hover{background:rgba(36,32,26,.08)}#gc .mbox .mx:focus-visible{outline:2px solid #6e2a1f}
 #gc .mbox.msg{width:min(600px,100%)}#gc .mbox .rl{display:flex;justify-content:space-between;gap:12px;padding:6px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.4}
@@ -491,18 +515,18 @@ async function arrive(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),
  if(foes.length){await battle(a,foes,sid,town);return}
  if(town&&a.f===st.player&&F[a.f].troops==='ind'&&garUnits(sid).length){const k=await ask(`${s.n}`,`<p>Your warriors reach ${esc(s.n)}, held by about ${st.gar[sid]} ${esc(F[st.own[sid]].short)}.</p>`,[['attack','Attack and take it',''],['raid','Raid and withdraw','Burn what you can, take their gold, and slip away before they can fight back.']]);if(k==='raid'){raid(a,sid);return}}
  else if(town&&a.land&&garUnits(sid).length){/* a landing party may strike and sail away again */
-  if(a.f===st.player){if(HOLD[s.k]){/* the fort prompt below offers the raid */}else{const k=await ask(`Landing at ${s.n}`,`<p>Your boats come ashore at ${esc(s.n)}, held by about ${st.gar[sid]} ${esc(F[st.own[sid]].short)}.</p>`,[['attack','Land and attack',landCover(a)==='guns'?'Your warships cover the landing.':'No warships cover the landing: the attack goes in at a disadvantage.'],['raid','Raid and re-embark',`Burn the stores, carry off what gold you can, and sail back to ${a.from&&SI[a.from]?SI[a.from].n:'the boats'}.`]]);if(k==='raid'){raid(a,sid);return}}}
-  else{const gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(HOLD[s.k]?1.6:1.15)*landMul(a);/* (water landings) */if(powerA(a)<gp*1.1&&a.from&&allied(st.own[a.from],a.f)){if(window.AISTAT)AISTAT.raid=(AISTAT.raid||0)+1;raid(a,sid);return}}}
- else if(town&&a.f!==st.player&&isInd(a.f)&&garUnits(sid).length){/* warriors strike a strong place and slip away */const gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(HOLD[s.k]?1.6:1.15);if(powerA(a)<gp*1.3&&a.from&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(b=>hostile(b.f,a.f))){if(window.AISTAT)AISTAT.iraid=(AISTAT.iraid||0)+1;raid(a,sid);return}}
+  if(a.f===st.player){if(holdOf(s.id)){/* the fort prompt below offers the raid */}else{const k=await ask(`Landing at ${s.n}`,`<p>Your boats come ashore at ${esc(s.n)}, held by about ${st.gar[sid]} ${esc(F[st.own[sid]].short)}.</p>`,[['attack','Land and attack',landCover(a)==='guns'?'Your warships cover the landing.':'No warships cover the landing: the attack goes in at a disadvantage.'],['raid','Raid and re-embark',`Burn the stores, carry off what gold you can, and sail back to ${a.from&&SI[a.from]?SI[a.from].n:'the boats'}.`]]);if(k==='raid'){raid(a,sid);return}}}
+  else{const gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(holdOf(s.id)?1.6:1.15)*landMul(a);/* (water landings) */if(powerA(a)<gp*1.1&&a.from&&allied(st.own[a.from],a.f)){if(window.AISTAT)AISTAT.raid=(AISTAT.raid||0)+1;raid(a,sid);return}}}
+ else if(town&&a.f!==st.player&&isInd(a.f)&&garUnits(sid).length){/* warriors strike a strong place and slip away */const gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(holdOf(s.id)?1.6:1.15);if(powerA(a)<gp*1.3&&a.from&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(b=>hostile(b.f,a.f))){if(window.AISTAT)AISTAT.iraid=(AISTAT.iraid||0)+1;raid(a,sid);return}}
  if(town){const gu=garUnits(sid);
   if(!gu.length){capture(sid,a.f);return}
   {const sg=st.siege[sid],by=sg&&st.armies.find(b=>b.id===sg.by);if(by&&by.at===sid&&by.f!==a.f&&!hostile(by.f,a.f)&&allied(by.f,a.f)&&a.f!==st.player){say(`${a.n} joins the siege of ${s.n}.`,a.f);return}}
-  if(HOLD[s.k]){/* fortified: siege or storm */
-   const pl=a.f===st.player,choice=pl?await ask(`${s.n}`,`<p>${esc(KN[s.k])}, held by the ${esc(F[st.own[sid]].short)} with about ${st.gar[sid]} men. A siege takes ${HOLD[s.k]} season${HOLD[s.k]>1?'s':''} if nobody relieves them. Or you can storm the walls now.</p>`,[['siege','Lay siege','Dig in and starve them out. Your army stays here.'],['storm','Storm it',a.land?(landCover(a)==='guns'?'Fight for the walls now, under the guns of your warships.':'Fight for the walls now, straight from the boats and with no warships to cover you.'):'Fight for the walls now, on the battlefield or by auto-resolve.'],...(a.land&&a.from&&allied(st.own[a.from],a.f)?[['raid','Raid and re-embark',`Burn the stores, carry off what gold you can, and sail back to ${SI[a.from].n}.`]]:[])]):(powerA(a)>gu.reduce((t,u)=>t+powerU(u),0)*2.6?'storm':'siege');
+  if(holdOf(s.id)){/* fortified: siege or storm */
+   const pl=a.f===st.player,choice=pl?await ask(`${s.n}`,`<p>${esc(KN[s.k])}, held by the ${esc(F[st.own[sid]].short)} with about ${st.gar[sid]} men. A siege takes ${holdOf(s.id)} season${holdOf(s.id)>1?'s':''} if nobody relieves them. Or you can storm the walls now.</p>`,[['siege','Lay siege','Dig in and starve them out. Your army stays here.'],['storm','Storm it',a.land?(landCover(a)==='guns'?'Fight for the walls now, under the guns of your warships.':'Fight for the walls now, straight from the boats and with no warships to cover you.'):'Fight for the walls now, on the battlefield or by auto-resolve.'],...(a.land&&a.from&&allied(st.own[a.from],a.f)?[['raid','Raid and re-embark',`Burn the stores, carry off what gold you can, and sail back to ${SI[a.from].n}.`]]:[])]):(powerA(a)>gu.reduce((t,u)=>t+powerU(u),0)*2.6?'storm':'siege');
    if(choice==='raid'){raid(a,sid);return}
    if(choice==='siege'){st.siege[sid]=st.siege[sid]&&st.armies.some(b=>b.id===st.siege[sid].by&&b.at===sid&&!hostile(b.f,a.f))?{...st.siege[sid],by:a.id}:{by:a.id,t:0,f:a.f};dirtyOver=true;say(`${a.n} lays siege to ${s.n}.`,a.f);return}}
   await battle(a,[],sid,true)}}
-function capture(sid,f){const s=SI[sid],old=st.own[sid];if((s.k==='city'||s.k==='fort_stone'||HOLD[s.k]>=2)&&(f===st.player||old===st.player||allied(f,st.player)||allied(old,st.player)))tpAdd(`${(st.sn&&st.sn[sid])||s.n} falls to the ${F[f].short}`,true);if(f===st.player)sfx('capture');else if(old===st.player)sfx('loss');addGrudge(old,f,1);st.own[sid]=f;setUnrest(sid,f,'capture');if(st.bld[sid])for(const b of['bar','mkt','wks'])if(Math.random()<.5)st.bld[sid][b]=Math.max(0,st.bld[sid][b]-1);st.bq=st.bq.filter(q=>q.sid!==sid);st.gar[sid]=Math.round((s.g||100)*.2);delete st.siege[sid];dirtyOver=true;
+function capture(sid,f){const s=SI[sid],old=st.own[sid];if((s.k==='city'||s.k==='fort_stone'||holdOf(s.id)>=2)&&(f===st.player||old===st.player||allied(f,st.player)||allied(old,st.player)))tpAdd(`${(st.sn&&st.sn[sid])||s.n} falls to the ${F[f].short}`,true);if(f===st.player)sfx('capture');else if(old===st.player)sfx('loss');addGrudge(old,f,1);st.own[sid]=f;setUnrest(sid,f,'capture');if(st.bld[sid])for(const b of['bar','mkt','wks'])if(Math.random()<.5)st.bld[sid][b]=Math.max(0,st.bld[sid][b]-1);st.bq=st.bq.filter(q=>q.sid!==sid);st.gar[sid]=Math.round((s.g||100)*.2);delete st.siege[sid];dirtyOver=true;
  say(`${s.n} falls to the ${F[f].short}${old?` (taken from the ${F[old].short})`:''}.`,f);
  for(const b of armyAt(sid))if(hostile(b.f,f))retreat(b,null)}
 function retreat(b,avoidFrom){const opts=ADJ[b.at].map(e=>e.to).filter(n=>!armyAt(n).some(x=>hostile(x.f,b.f))&&!hostile(b.f,st.own[n]));
@@ -513,13 +537,13 @@ function autoResolve(A,B,defMul,aAI,bAI,gA=1,gB=1){const k=[.9,1,1.1][dif()],pa=
  const aWin=pa>=pb,r=Math.min(pa,pb)/Math.max(pa,pb,.01);return{aWin,lw:clamp(.12+.3*r,.1,.45),ll:clamp(.5+.25*r,.42,.8)}}
 function applyLoss(units,frac){for(const u of units)u.s=Math.max(0,u.s*(1-frac*rnd(.6,1.3)));return units.filter(u=>u.s>.12)}
 async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defenders = enemy armies here + garrison if the settlement is theirs */
- const s=SI[sid],gar=atTown?garUnits(sid):[],D_=foes[0]||null,defF=D_?D_.f:st.own[sid],fort=atTown&&HOLD[s.k]&&s.k!=='city'?s.k:null;
+ const s=SI[sid],gar=atTown?garUnits(sid):[],D_=foes[0]||null,defF=D_?D_.f:st.own[sid],fort=atTown&&holdOf(sid)?fortKindOf(sid):null;
  const pl=st.player,involved=a.f===pl||defF===pl||foes.some(b=>b.f===pl);
  const defUnits=[...foes.flatMap(b=>b.u.map(u=>({u,b}))),...gar.map(u=>({u,b:null}))];
  const near=(f0,ex)=>st.armies.filter(b=>b!==a&&!ex.includes(b)&&b.u.length&&allied(b.f,f0)&&ADJ[sid].some(e=>e.to===b.at&&e.k!=='lake')&&!Object.values(st.siege).some(sg=>sg.by===b.id)&&!armyAt(b.at).some(x=>hostile(x.f,b.f))).slice(0,2);
  const reA=near(a.f,[]),reD=near(defF,foes);
- const brk=fort?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(HOLD[s.k]||1)*.9):0)):0;
- const defMul=meetMul*(ambushNow?.55:1)*(foes.some(entrenched)&&!fort?1.3:1)*(foes.some(forcedNow)?.8:1)*1.15*(fort?1+([1,1.35,1.6,1.9][HOLD[s.k]]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a);
+ const brk=fort?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(holdOf(s.id)||1)*.9):0)):0;
+ const defMul=meetMul*(ambushNow?.55:1)*(foes.some(entrenched)&&!fort?1.3:1)*(foes.some(forcedNow)?.8:1)*1.15*(fort?1+([1,1.35,1.6,1.9][holdOf(s.id)]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a);
  let res=null;
  if(involved){sfx('battle');const iAtt=a.f===pl;const mine=iAtt?a:D_,their=iAtt?(D_||{n:`${s.n} garrison`,f:defF}):a;
   const list=(arr)=>arr.map(u=>`${esc(u.n)} <span class="mut">${Math.round(u.s*100)}%</span>`).join('<br>');
@@ -552,7 +576,7 @@ function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){cons
  spoils(aWin?[a,...reA]:foes.length?foes:reD,aWin?[a,...reA]:[a],aWin?foes:[a],aWin);
  if(gar.length){const before=st.gar[sid];st.gar[sid]=Math.round(before*(1-lossD*rnd(.8,1.2)));if(aWin)st.gar[sid]=0}
  {const pl=st.player,mine=a.f===pl?'att':foes.some(b=>b.f===pl)||st.own[sid]===pl?'def':null;if(mine)ptLog('result',{at:s.n,att:mine==='att',win:(mine==='att')===aWin,how:fieldFin?'field':lastHow||'auto'});lastHow=null}
- const W=aWin?[a]:foes,L=aWin?foes:[a];for(const w of W)for(const u of w.u){u.h=(u.h||[]);if(!u.h.includes(s.n))u.h.push(s.n);if(u.h.length>6)u.h.shift()}genAfterBattle(W,L,{att:a,sid,fort:!!HOLD[s.k]&&atTown,field:fieldFin,odds:powerA(a)/Math.max(1,foes.reduce((t,b)=>t+powerA(b),0)+gar.reduce((t,u)=>t+powerU(u),0))*(aWin?1:1/Math.max(.01,1))});for(const w of W)for(const u of w.u)if(Math.random()<.35)u.v=Math.min(3,(u.v||0)+1);for(const l of L)for(const u of l.u)if(Math.random()<.12)u.v=Math.min(3,(u.v||0)+1);
+ const W=aWin?[a]:foes,L=aWin?foes:[a];for(const w of W)for(const u of w.u){u.h=(u.h||[]);if(!u.h.includes(s.n))u.h.push(s.n);if(u.h.length>6)u.h.shift()}genAfterBattle(W,L,{att:a,sid,fort:!!holdOf(s.id)&&atTown,field:fieldFin,odds:powerA(a)/Math.max(1,foes.reduce((t,b)=>t+powerA(b),0)+gar.reduce((t,u)=>t+powerU(u),0))*(aWin?1:1/Math.max(.01,1))});for(const w of W)for(const u of w.u)if(Math.random()<.35)u.v=Math.min(3,(u.v||0)+1);for(const l of L)for(const u of l.u)if(Math.random()<.12)u.v=Math.min(3,(u.v||0)+1);
  for(const x of[a,...foes])if(!x.u.length){st.armies=st.armies.filter(y=>y!==x);say(`${x.n}'s army has been destroyed.`,x.f);if(sel===x)sel=null}
  const dn=foes[0]?foes[0].n:`the ${s.n} garrison`;
  say(aWin?`${a.n} defeats ${dn} at ${s.n}.`:`${dn} beats off ${a.n} at ${s.n}.`,aWin?a.f:(foes[0]?foes[0].f:st.own[sid]));
@@ -589,7 +613,7 @@ function spoils(W,Wl,L,aWin){/* the winner hauls off abandoned guns */const lost
 const aWinFor=(att,aWin)=>att?aWin:!aWin;
 function resume(){if(pendingBattle)autoPending();resetSideNames();open(true)}
 function autoPending(){const p=pendingBattle;if(!p)return;pendingBattle=null;resetSideNames();if(p.naval){autoNaval(p.l,p.A,p.B);p.res();return}const defU=[...p.foes.flatMap(b=>b.u),...p.gar],s=SI[p.sid];
- const w7=b=>b.u.map(u=>({t:u.t,s:u.s*.7,v:u.v}));const r=autoResolve([...p.a.u,...(p.reA||[]).flatMap(w7)],[...defU,...(p.reD||[]).flatMap(w7)],1.15*(p.atTown&&HOLD[s.k]?1.5:p.atTown?1.15:1),p.a.f!==st.player,p.a.f===st.player,genMul(p.a,'att'),p.foes[0]?genMul(p.foes[0],'def'):1);finishBattle(p.a,p.foes,p.gar,p.sid,r.aWin,r.aWin?r.lw:r.ll,r.aWin?r.ll:r.lw,p.atTown,p.reA||[],p.reD||[]);p.res()}
+ const w7=b=>b.u.map(u=>({t:u.t,s:u.s*.7,v:u.v}));const r=autoResolve([...p.a.u,...(p.reA||[]).flatMap(w7)],[...defU,...(p.reD||[]).flatMap(w7)],1.15*(p.atTown&&holdOf(s.id)?1.5:p.atTown?1.15:1),p.a.f!==st.player,p.a.f===st.player,genMul(p.a,'att'),p.foes[0]?genMul(p.foes[0],'def'):1);finishBattle(p.a,p.foes,p.gar,p.sid,r.aWin,r.aWin?r.lw:r.ll,r.aWin?r.ll:r.lw,p.atTown,p.reA||[],p.reD||[]);p.res()}
 
 const SCW=3200,SCH=2200;
 /* ---------------- battlefields from the real ground ---------------- */
@@ -750,7 +774,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
   dig:yr>=1861?2:yr>=1855?1:0,
   sig:{[attS]:sigOf(a.f)?{[sigOf(a.f).t]:sigOf(a.f).b}:null,[defS]:sigOf(defF)?{[sigOf(defF).t]:sigOf(defF).b}:null},
   quality:{[attS]:genMul(a,'att'),[defS]:foes[0]?genMul(foes[0],'def'):1},gmo:{[attS]:hasT(a,'beloved')?6:0,[defS]:(foes[0]&&hasT(foes[0],'beloved')?6:0)-(ambushNow?14:0)-(foes.some(forcedNow)?8:0)},
-  W,H,pontoons:{[attS]:has(a.f,'pontoons')?2:0,[defS]:has(defF,'pontoons')?1:0},zones:{[defS]:ZD,[attS]:ZA},units,_map:map,walls,gates:fortGates,ditch:fortDitch||[],wallK:fortKind,wallSide:fortPoly?defS:null,fortC:fortPoly?[AX,AY]:null,fortR,wallDmg:fortPoly?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(HOLD[s.k]||1)*.9):0)):0,
+  W,H,pontoons:{[attS]:has(a.f,'pontoons')?2:0,[defS]:has(defF,'pontoons')?1:0},zones:{[defS]:ZD,[attS]:ZA},units,_map:map,walls,gates:fortGates,ditch:fortDitch||[],wallK:fortKind,wallSide:fortPoly?defS:null,fortC:fortPoly?[AX,AY]:null,fortR,wallDmg:fortPoly?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(holdOf(sid)||1)*.9):0)):0,
   landing:amphib?attS:null,ambush:indAmb?indAmb:undefined,ambushT:indAmb?240:0};
  return sc}
 
@@ -861,7 +885,7 @@ async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(myPend().lengt
  for(const a of st.armies.filter(a=>a.f===st.player&&a.path&&a.path.length))await march(a);
  for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);aiAmbush();await afterBattle();
  await navalBattles();
- upkeep(T);unrestTurn(T);growth(T);research(T);await nationsTurn(T);await politicsTurn(T);agEnsure();agTurn();aiAgents();aiAgitators();
+ upkeep(T);unrestTurn(T);research(T);await nationsTurn(T);await politicsTurn(T);agEnsure();agTurn();aiAgents();aiAgitators();
  if(T>1){st.year++;st.season=1}else{st.season=(st.season+1)%4;if(st.season===0)st.year++}st.turn++;
  for(const a of st.armies){a.mp=mpOf(a);a.sup=supplyOf(a).k}
  sieges();await aiDiplomacy();await aiAmbitions();
@@ -1107,28 +1131,164 @@ function setUnrest(sid,f,how){st.unrest=st.unrest||{};st.hy=st.hy||{};st.hy[sid]
  let u=how==='capture'?55:how==='treaty'?25:40;if(ppl(homeOf(sid))==='ind'&&F[f].troops!=='ind')u+=15;if(s.k==='city')u+=10;st.unrest[sid]=Math.min(95,u)}
 /* a great realm finds its conquests harder to hold: beyond 25 regions, occupied towns grow restless faster */
 const overreach=(o,n)=>Math.max(0,((n||countProv())[o]||0)-25)*.06;
-function unrestTurn(T){st.unrest=st.unrest||{};st.hy=st.hy||{};st.home=st.home||{...st.own};const nOwn=countProv();
+function unrestTurn(T){st.unrest=st.unrest||{};st.hy=st.hy||{};st.home=st.home||{...st.own};const cache={n:countProv(),cap:{}};for(const f in F)if(alive(f))cache.cap[f]=seatOf(f);
  for(const s of D.S){const sid=s.id,o=st.own[sid];if(!o||o==='free'){delete st.unrest[sid];continue}let u=unr(sid);
   /* after long, quiet rule the town comes to think of itself as the owner's */
   if(!kin(sid,o)&&st.hy[sid]!=null&&st.year-st.hy[sid]>=15&&u<25){st.home[sid]=o}
-  if(!u&&kin(sid,o))continue;
-  const occ=!kin(sid,o),h=homeOf(sid),held=armyAt(sid).filter(a=>allied(a.f,o));
-  let d=-4+(occ?5:0)+(occ&&alive(h)&&hostile(h,o)?3:0)+(occ&&ppl(h)==='ind'&&F[o].troops!=='ind'?3:0)+(st.siege[sid]?5:0)+(occ?overreach(o,nOwn):0)+Math.max(0,ww(o)-60)*.05+govUnrest(o);
-  d-=(nat(o,'calm',0)+fx(o,'calm',0))*(kin(sid,o)?1:.5)+(ppl(h)==='ind'?nat(o,'calmInd',0):0);d-=Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0));d-=3*Math.min(1,(st.gar[sid]||0)/garBase(s));
+  const d=orderParts(sid,cache).d;if(!u&&d<=0)continue;const h=homeOf(sid),held=armyAt(sid).filter(a=>allied(a.f,o));
   u=clamp(u+d*T,0,100);st.unrest[sid]=Math.round(u);
   if(u>=70&&!held.length&&!st.siege[sid]&&Math.random()<Math.min(.6,(u-65)/100*T)){
    const to=alive(h)&&h!==o&&hostile(h,o)?h:'free';const was=o;st.own[sid]=to;st.ht=st.ht||{};st.ht[sid]=st.turn;st.gar[sid]=Math.round(garBase(s)*.4);st.unrest[sid]=15;st.hy[sid]=st.year;dirtyOver=true;refresh();
    const v=/s$/.test(s.n)?'rise':'rises';say(`${s.n} ${v} against the ${F[was].short}${to==='free'?' and declares itself free':` and goes back to the ${F[to].short}`}.`,was);if(to!=='free')say(`${s.n} ${v} and returns to us.`,to);addGrudge(was,to,1)}}}
-/* ---------- towns grow: farms, markets and peace turn villages into towns and towns into cities ---------- */
-const GROWN={village:{to:'town',need:{farm:2,mkt:1},pts:16},town:{to:'city',need:{farm:3,mkt:2,wks:1},pts:28}};
-function growNeed(sid){const s=SI[sid],g=GROWN[s.k];if(!g)return null;const miss=Object.entries(g.need).filter(([b,lv])=>bl(sid,b)<lv).map(([b,lv])=>`${BLD[b].n.toLowerCase()} ${lv}`);return{g,miss}}
-function growPts(sid){const o=st.own[sid];let p=1;if(!atWar(o))p++;if(ADJ[sid].some(e=>e.k==='road'&&railOn(e)))p++;if(LAKE_OF[sid]&&!blockBy(sid))p+=.5;return p}
-function growth(T){st.gp=st.gp||{};st.tt=st.tt||{};
- for(const s of D.S){const sid=s.id,o=st.own[sid];if(!o||o==='free'||F[o].troops==='ind'&&s.k!=='village')continue;const gn=growNeed(sid);if(!gn)continue;
-  if(gn.miss.length||unr(sid)>=20||st.siege[sid]){continue}
-  st.gp[sid]=(st.gp[sid]||0)+growPts(sid)*T;
-  if(st.gp[sid]>=gn.g.pts){st.gp[sid]=0;const was=s.k;st.sk[sid]=gn.g.to;st.tt[sid]=Math.max(s.t,gn.g.to==='city'?3:2);refresh();st.gar[sid]=Math.max(st.gar[sid]||0,Math.round(garBase(SI[sid])*.4));dirtyOver=true;
-   say(`${s.n} has grown from a ${was} into a ${gn.g.to}.`,o)}}}
+/* towns grow: see 09b_settle.js (population and levels) */
+const growNeed=()=>null;
+/* ---------------- settlements, in the manner of Medieval II ----------------
+Every settlement has a population that grows each season. Farms, churches, inns, roads and markets, peace, settlers arriving and
+low taxes make it grow; war, unrest, high taxes and crowding slow it. When enough people live there, building the next level of the
+core building (the town hall, or the council fire in an Indigenous town) raises the settlement a level: village, town, large town,
+city, large city. Each level lets every other building chain rise higher. Forts rise by their defences instead: wooden, earthwork,
+stone. Twelve building chains, a queue of up to four buildings in each settlement, a tax rate for each, and public order worked out
+from parts the player can read. */
+const STYPE=s=>s.k==='native'?'ind':s.k==='naval'?'naval':/^fort_/.test(s.k)?'fort':'civ';
+const LVN={civ:['Village','Town','Large town','City','Large city'],ind:['Camp','Village','Town'],fort:['Wooden fort','Earthwork fort','Stone fort'],naval:['Naval yard']};
+const POPT={civ:[0,1500,5000,15000,40000],ind:[0,600,2000]};/* people needed for each level */
+const POP0={civ:[700,2600,7000,19000,46000],ind:[320,1000,2600],fort:[220,380,600],naval:[3200]};/* a typical settlement of each level */
+const LVKIND=['village','town','town','city','city'],LVT=[1,1,2,2,3],FORTK=['fort_wood','fort_earth','fort_stone'];
+const QMAX=4;
+const BLD={
+ hall:{n:'Town hall',lv:['Village green','Town hall','Courthouse','City hall','Capitol'],lvi:['Camp fire','Council fire','Great council fire'],d:'The heart of the settlement. Each level raises it to the next size once enough people live here, and lets every other building rise higher.',c:[0,150,320,620,1000],t:[0,2,2,3,3]},
+ def:{n:'Defences',lv:['Stockade','Blockhouse','Earthwork fort','Masonry fort'],lvi:['Palisade','Fortified town'],lvf:['Wooden fort','Earthwork fort','Stone fort'],d:'Walls an enemy must besiege or storm. Stronger works hold out longer, add to the garrison and are harder to storm.',df:'The fort itself. Each level rebuilds it stronger: it holds out longer, keeps a bigger garrison and allows more buildings.',c:[90,220,420,700],t:[1,2,2,3]},
+ farm:{n:'Farms',lv:['Clearings','Mixed farms','Improved farms','Model farms'],lvi:['Gardens','Cornfields','Fields and orchards'],d:'Each level: growth +0.12% a season, recruits +20%, income +8%.',c:[60,130,240,400]},
+ road:{n:'Roads',lv:['Cart tracks','Turnpike','Plank roads','Macadam roads'],d:'Each level: armies cross this district 12% faster, income +5%, growth +0.05% a season.',c:[60,140,260,420]},
+ mkt:{n:'Markets',lv:['Trading post','Market','Exchange','Bank'],lvi:['Trading post','Trade house'],d:'Each level: income +30%, growth +0.04% a season.',c:[80,170,320,500]},
+ port:{n:'Docks',lv:['Landing','Wharf','Shipyard','Docks'],d:'Only beside a lake or river. Each level: income +12%, and blockades cost less. A shipyard can build warships for the lake.',c:[90,200,380,550]},
+ church:{n:'Churches and schools',lv:['Meeting house','Church','Academy','College'],lvi:['Medicine lodge','Great lodge'],d:'Each level: unrest −1.2 a season (half that among a conquered people), growth +0.06% a season. An academy adds half a point of research, a college a point and a half.',c:[70,160,300,520]},
+ inn:{n:'Taverns and inns',lv:['Tavern','Inn','Hotel'],d:'Each level: income +8%, growth +0.05% a season.',c:[60,150,300]},
+ bar:{n:'Military',lv:['Muster ground','Depot','Barracks','Garrison'],lvi:['Council house','Horse herds','War lodge'],d:'Each level unlocks better troops, one more company in training at once and more companies ready to raise.',c:[50,140,300,480]},
+ art:{n:'Artillery',lv:['Gun park','Arsenal','Foundry'],d:'Guns are raised only where there is a gun park. Horse artillery, siege trains and Gatlings need an arsenal.',c:[90,220,420]},
+ stab:{n:'Stables',lv:['Horse lines','Stables','Remount depot'],d:'Horsemen are raised only where there are horse lines. Each level adds horsemen ready to raise.',c:[70,170,320]},
+ wks:{n:'Mills and works',lv:['Mill','Ironworks','Factory'],lvi:['Smithy'],d:'Each level: +0.6 research, income +5%.',c:[100,230,420]}};
+const CHAINS=['hall','def','farm','road','mkt','port','church','inn','bar','art','stab','wks'];
+/* how high each chain may rise at each level of the settlement */
+const GATE={civ:{hall:[1,2,3,4,5],def:[1,1,2,3,4],farm:[2,3,3,4,4],road:[1,2,3,3,4],mkt:[1,2,3,4,4],port:[1,2,3,4,4],church:[1,2,2,3,4],inn:[1,1,2,3,3],bar:[1,2,3,3,4],art:[0,1,2,3,3],stab:[1,1,2,3,3],wks:[1,1,2,3,3]},
+ ind:{hall:[1,2,3],def:[1,1,2],farm:[2,3,3],mkt:[1,1,2],church:[1,1,2],bar:[2,3,3],wks:[0,1,1]},
+ fort:{def:[2,3,3],farm:[1,1,1],road:[1,1,2],mkt:[1,1,1],port:[1,1,1],church:[1,1,1],inn:[1,1,1],bar:[2,3,4],art:[1,2,3],stab:[1,2,2],wks:[1,1,2]}};
+const TAXN=['Low','Normal','High','Very high'],TAXI=[.75,1,1.25,1.5],TAXG=[.0015,0,-.0015,-.003],TAXO=[-1.5,0,2.5,5.5];
+const bl=(sid,b)=>(st.bld&&st.bld[sid]&&st.bld[sid][b])||0;
+const waterside=sid=>!!(LAKE_OF[sid]&&LAKE_OF[sid].length);
+function lvGuess(s){const ty=STYPE(s);if(ty==='civ')return s.k==='village'?1:s.k==='town'?(s.t>=2?3:2):(s.t>=3?5:4);if(ty==='ind')return s.t>=2?3:2;if(ty==='fort')return FORTK.indexOf(s.k)+1;return 1}
+const lvOf=sid=>(st.lv&&st.lv[sid])||lvGuess(SI[sid]);
+const lvName=sid=>{const L=LVN[STYPE(SI[sid])];return L[Math.min(L.length,lvOf(sid))-1]};
+const popRef=s=>{const P=POP0[STYPE(s)];return P[Math.min(P.length,lvOf(s.id))-1]};
+const popOf=sid=>(st.pop&&st.pop[sid])||popRef(SI[sid]);
+const popF=s=>clamp(Math.sqrt(popOf(s.id)/popRef(s)),.6,1.7);
+const taxOf=sid=>(st.tax&&st.tax[sid]!=null)?st.tax[sid]:1;
+const qOf=sid=>st.bq.filter(q=>q.sid===sid);
+function qLv(sid,b){/* the level a chain will have once the queue here is done */let v=bl(sid,b);for(const q of st.bq)if(q.sid===sid&&q.b===b)v=Math.max(v,q.lv);return v}
+function gateLv(sid,withQ){const ty=STYPE(SI[sid]);if(ty==='naval')return 3;return withQ?Math.max(lvOf(sid),ty==='fort'?qLv(sid,'def'):qLv(sid,'hall')):lvOf(sid)}
+function bcap(sid,b,withQ){/* the highest level chain b may reach here now */const s=SI[sid],ty=STYPE(s),T=GATE[ty==='naval'?'civ':ty];if(ty==='naval'&&b==='hall')return 0;const row=T[b];if(!row)return 0;
+ if(b==='port'&&!waterside(sid))return 0;return row[Math.min(row.length,gateLv(sid,withQ))-1]}
+function bmax(s,b){/* the highest it can ever reach in this kind of settlement */const ty=STYPE(s),T=GATE[ty==='naval'?'civ':ty];if(ty==='naval'&&b==='hall')return 0;const row=T[b];if(!row)return 0;if(b==='port'&&!waterside(s.id))return 0;
+ return Math.min(Math.max(...row),(BLD[b].c||[]).length)}
+function bName(f,b,lv,sid){const B=BLD[b];if(!lv)return B.n;const ty=sid?STYPE(SI[sid]):null;if(b==='def'&&ty==='fort')return B.lvf[lv-1];
+ const ind=ty?ty==='ind'||b==='bar'&&F[f]&&F[f].troops==='ind':F[f]&&F[f].troops==='ind';const L=(ind&&B.lvi)||B.lv;return L[Math.min(L.length,lv)-1]}
+const holdOf=sid=>{const s=SI[sid],d=bl(sid,'def'),ty=STYPE(s);return Math.max(HOLD[s.k]||0,ty==='ind'?d:ty==='fort'?0:[0,1,1,2,3][d]||0)};
+function fortKindOf(sid){const s=SI[sid],ty=STYPE(s),d=bl(sid,'def');if(ty==='fort')return s.k;if(!d)return HOLD[s.k]&&s.k!=='city'?s.k:null;return ty==='ind'?FORTK[Math.min(1,d-1)]:['fort_wood','fort_wood','fort_earth','fort_stone'][d-1]}
+function buildCost(sid,b){const lv=qLv(sid,b)+1;return Math.round((BLD[b].c[lv-1]||9999)*nat(st.own[sid],'bldC',1))}
+const buildTime=(b,lv)=>(BLD[b].t&&BLD[b].t[lv-1])||[1,1,2,2,3][lv-1]||3;
+function canBuild(f,sid,b){const s=SI[sid];if(st.own[sid]!==f)return 'Not yours';if(st.siege[sid])return 'Under siege';const mx=bmax(s,b);if(!mx)return b==='port'?'Not beside navigable water':`Not possible in a ${lvName(sid).toLowerCase()}`;
+ const lv=qLv(sid,b);if(lv>=mx)return lv>bl(sid,b)?'Already queued':'Fully built';const ty=STYPE(s);
+ if(b==='hall'){const need=POPT[ty][lv];if(popOf(sid)<need)return `Needs ${need.toLocaleString('en-US')} people`}
+ else if(lv>=bcap(sid,b,true)){const L=LVN[ty==='naval'?'civ':ty],T=GATE[ty==='naval'?'civ':ty][b];let k=T.findIndex(x=>x>lv);return k<0?'Fully built':`Needs a ${L[k].toLowerCase()}`}
+ if(qOf(sid).length>=QMAX)return 'Building queue full';if(st.fac[f].gold<buildCost(sid,b))return 'Not enough gold';return ''}
+function startBuild(f,sid,b){if(canBuild(f,sid,b))return false;const c=buildCost(sid,b),lv=qLv(sid,b)+1;st.fac[f].gold-=c;st.bq.push({f,sid,b,lv,left:buildTime(b,lv),c});
+ if(f===st.player)say(`${qOf(sid).length>1?'Queued':'Work begins on'} ${bName(f,b,lv,sid).toLowerCase()} at ${SI[sid].n}.`,f);return true}
+function cancelBuild(f,q){const i=st.bq.indexOf(q);if(i<0||q.f!==f)return;/* later items of the same chain depend on this one */
+ const drop=st.bq.filter(x=>x.sid===q.sid&&x.b===q.b&&x.lv>=q.lv),first=qOf(q.sid)[0];
+ for(const x of drop){const started=x===first&&x.left<buildTime(x.b,x.lv);st.fac[f].gold+=Math.round((x.c||0)*(started?.5:1));st.bq.splice(st.bq.indexOf(x),1)}}
+let BLDV=0;/* bumps when buildings change, so cached travel costs are worked out again */
+function setLevel(sid,lv){const s=SI[sid],ty=STYPE(s);st.lv[sid]=lv;
+ if(ty==='civ'){st.sk[sid]=LVKIND[lv-1];st.tt[sid]=LVT[lv-1]}else if(ty==='ind'){st.tt[sid]=[1,1,2][lv-1]}else if(ty==='fort'){st.sk[sid]=FORTK[lv-1]}
+ refresh();st.gar[sid]=Math.max(st.gar[sid]||0,Math.round(garBase(SI[sid])*.4));dirtyOver=true}
+function buildDone(q){const sid=q.sid;st.bld[sid][q.b]=Math.max(st.bld[sid][q.b]||0,q.lv);BLDV++;const s=SI[sid],ty=STYPE(s);
+ if(q.b==='hall'&&(ty==='civ'||ty==='ind')&&q.lv>lvOf(sid)){const was=lvName(sid);setLevel(sid,q.lv);say(`${s.n} has grown from a ${was.toLowerCase()} into a ${lvName(sid).toLowerCase()}.`,q.f)}
+ else if(q.b==='def'&&ty==='fort'&&q.lv>lvOf(sid)){setLevel(sid,q.lv);if(q.f===st.player)say(`${s.n} is rebuilt as ${/^[AEIOU]/.test(lvName(sid))?'an':'a'} ${lvName(sid).toLowerCase()}.`,q.f)}
+ else if(q.f===st.player)say(`${bName(q.f,q.b,q.lv,sid)} completed at ${s.n}.`,q.f);if(q.f===st.player)sfx('build')}
+function buildWorks(T){const seen=new Set();
+ for(const q of st.bq.slice()){if(st.own[q.sid]!==q.f){st.bq.splice(st.bq.indexOf(q),1);continue}if(seen.has(q.sid)||st.siege[q.sid])continue;seen.add(q.sid);
+  q.left-=T;if(q.left>0)continue;st.bq.splice(st.bq.indexOf(q),1);buildDone(q)}}
+/* ---- income, recruits, research ---- */
+const INCB=sid=>.08*bl(sid,'farm')+.3*bl(sid,'mkt')+.05*bl(sid,'road')+.12*bl(sid,'port')+.08*bl(sid,'inn')+.05*bl(sid,'wks');
+function townIncome(s){const id=s.id;return(INC[s.k]*(s.t>=2?1.2:1)+3.5*landF(id)+transInc(id))*popF(s)*TAXI[taxOf(id)]*(1+INCB(id))}
+const mpTown=s=>((MPG[s.k]||20)+16*landF(s.id))*popF(s)*(1+.2*bl(s.id,'farm'))*(taxOf(s.id)===3?.9:1);
+const rpTown=s=>(s.k==='city'?1.2:s.t>=2?.4:0)+.6*bl(s.id,'wks')+[0,0,0,.5,1.5][bl(s.id,'church')];
+/* ---- population ---- */
+function growthParts(sid){const s=SI[sid],o=st.own[sid],ty=STYPE(s),P=[],add=(n,v)=>{if(Math.abs(v)>=.0001)P.push([n,v])};
+ add('Natural increase',ty==='ind'?.0008:ty==='fort'?.0005:.0015);
+ add(BLD.farm.n,(ty==='ind'?.0008:.0012)*bl(sid,'farm'));add(BLD.church.n,.0006*bl(sid,'church'));add(BLD.inn.n,.0005*bl(sid,'inn'));add(BLD.road.n,.0005*bl(sid,'road'));add(BLD.mkt.n,.0004*bl(sid,'mkt'));
+ if(ty!=='ind'&&ty!=='fort')add('Settlers arriving',st.year<1815?.0015:st.year<1870?.003:.0015);
+ add('Land around it',(landF(sid)-1)*.001);
+ if(o&&o!=='free'){add(`${TAXN[taxOf(sid)]} taxes`,TAXG[taxOf(sid)]);if(atWar(o))add('War',-.001)}
+ let r=P.reduce((t,p)=>t+p[1],0);const mul=[];
+ const nx=POPT[ty]&&POPT[ty][lvOf(sid)];if(nx&&popOf(sid)>=nx&&r>0){mul.push(['Crowding: needs a bigger '+(ty==='ind'?'council fire':'town hall'),.35])}
+ else if(ty==='civ'&&lvOf(sid)>=5&&r>0)mul.push(['A great city grows slowly',clamp(60000/popOf(sid),.3,1)]);
+ if(ty==='fort'&&popOf(sid)>=1200&&r>0)mul.push(['Room inside the fort',.3]);
+ const u=unr(sid);if(u>=20&&r>0)mul.push(['Unrest',1-u/100]);if(st.siege[sid])mul.push(['Under siege',0]);
+ for(const[,m]of mul)r*=m;return{r,P,mul}}
+function popTurn(T){st.pop=st.pop||{};for(const s of D.S){const g=growthParts(s.id).r;st.pop[s.id]=Math.max(80,Math.round(popOf(s.id)*(1+g*T)))}}
+function seatOf(f){/* the seat of government: a capital the nation holds, else its biggest settlement */let b=null,bs=-1;for(const s of D.S){if(st.own[s.id]!==f)continue;const z=(/^Capital/.test(s.note||'')?1e7:0)+popOf(s.id);if(z>bs){bs=z;b=s.id}}return b}
+/* ---- public order: the change in unrest each season, in parts ---- */
+function orderParts(sid,cache){const s=SI[sid],o=st.own[sid],P=[],add=(n,v)=>{if(Math.abs(v)>=.05)P.push([n,v])};if(!o||o==='free')return{d:0,P};
+ const occ=!kin(sid,o),h=homeOf(sid),held=armyAt(sid).filter(a=>allied(a.f,o)),nOwn=(cache&&cache.n)||countProv();
+ add('Settled life',-4);if(occ)add('Foreign rule',5);if(occ&&alive(h)&&hostile(h,o))add(`The ${F[h].short} still at war with us`,3);if(occ&&ppl(h)==='ind'&&F[o].troops!=='ind')add('A people not our own',3);
+ if(st.siege[sid])add('Under siege',5);if(occ)add('Realm too large to hold',overreach(o,nOwn));add('War-weariness',Math.max(0,ww(o)-60)*.05);add('Government',govUnrest(o));
+ add('National character and policies',-(nat(o,'calm',0)+fx(o,'calm',0))*(kin(sid,o)?1:.5)-(ppl(h)==='ind'?nat(o,'calmInd',0):0));
+ add('Troops in the town',-Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0)));add('Garrison',-3*Math.min(1,(st.gar[sid]||0)/garBase(s)));
+ add(`${TAXN[taxOf(sid)]} taxes`,TAXO[taxOf(sid)]);add(BLD.church.n,-1.2*bl(sid,'church')*(kin(sid,o)?1:.5));
+ if(F[o].troops!=='ind'){const cap=cache&&cache.cap?cache.cap[o]:seatOf(o);if(cap&&cap!==sid)add('Distance from the capital',Math.min(3,Math.hypot(SI[cap].x-s.x,SI[cap].y-s.y)/350))}
+ const ty=STYPE(s),nx=POPT[ty]&&POPT[ty][lvOf(sid)];if(nx&&popOf(sid)>=nx*1.3)add('Crowding',2.5);
+ return{d:P.reduce((t,p)=>t+p[1],0),P}}
+/* ---- start of a game, and older saves ---- */
+function settleSync(){/* a settlement whose kind changed by treaty or event takes the level that kind implies */for(const s of D.S){const ty=STYPE(s),lv=st.lv[s.id];if(!lv)continue;
+ const bad=ty==='civ'?LVKIND[lv-1]!==s.k:ty==='ind'?lv>3:ty==='fort'?FORTK[lv-1]!==s.k:lv!==1;if(!bad)continue;const n=lvGuess(s);st.lv[s.id]=n;const b=st.bld&&st.bld[s.id];if(b){if(ty==='civ'||ty==='ind')b.hall=n;if(ty==='fort')b.def=n}}}
+function bld0(s){const k=s.k,ty=STYPE(s),lv=lvGuess(s),w=waterside(s.id),b={farm:1,mkt:0,wks:0,bar:0,hall:0,def:0,road:0,port:0,church:0,inn:0,art:0,stab:0};
+ if(k==='native'){b.bar=1}else if(k==='village'){}else if(k==='town'){b.bar=1;b.mkt=1}else if(k==='city'){b.bar=2;b.mkt=2;b.farm=2;b.wks=1}else if(k==='naval'){b.bar=1;b.mkt=1;b.wks=1;b.farm=0}else{b.bar=k==='fort_wood'?1:2;b.farm=0}
+ if(ty==='civ'||ty==='ind')b.hall=lv;if(ty==='fort')b.def=lv;
+ if(ty==='civ'||ty==='naval'){b.road=lv>=4?2:lv>=2?1:0;b.church=lv>=4?2:lv>=2?1:0;b.inn=lv>=2?1:0;if(w)b.port=k==='naval'?3:lv>=4?2:lv>=2?1:0}
+ if(ty==='fort')b.road=1;if(b.wks>=1&&ty!=='ind')b.art=1;if(b.bar>=2&&ty!=='ind')b.stab=1;
+ for(const x in b)b[x]=Math.min(b[x],bmax(s,x));if(ty==='civ'||ty==='ind')b.hall=lv;if(ty==='fort')b.def=lv;return b}
+function popInit(s){return Math.round(popRef(s)*(.8+.2*landF(s.id))*(.9+((s.x*7+s.y*13)%20)/100))}
+function initBuildings(){st.bld={};st.lv={};st.pop={};st.tax={};for(const s of D.S){st.lv[s.id]=lvGuess(s);st.bld[s.id]=bld0(s);st.pop[s.id]=popInit(s)}}
+function settleMigrate(){/* a save from before settlements had people: fill in what is missing, keep what was built */
+ st.lv=st.lv||{};st.tax=st.tax||{};const np=!st.pop;st.pop=st.pop||{};st.bld=st.bld||{};
+ for(const s of D.S){const sid=s.id;if(!st.lv[sid])st.lv[sid]=lvGuess(s);const b0=bld0(s),b=st.bld[sid]=st.bld[sid]||{};for(const k of CHAINS)if(b[k]==null)b[k]=b0[k];if(STYPE(s)==='civ'||STYPE(s)==='ind')b.hall=Math.max(b.hall||0,st.lv[sid]);if(STYPE(s)==='fort')b.def=Math.max(b.def||0,st.lv[sid]);
+  if(np||!st.pop[sid])st.pop[sid]=popInit(s)}
+ for(const q of st.bq)if(q.c==null)q.c=0}
+/* ---- the computer builds and sets taxes ---- */
+function aiTax(f){for(const s of D.S){if(st.own[s.id]!==f)continue;const u=unr(s.id),g=st.fac[f].gold;st.tax=st.tax||{};
+ st.tax[s.id]=u>=45?0:u<4&&kin(s.id,f)&&g<600&&!st.siege[s.id]?2:1}}
+function aiBuild(f){const g=st.fac[f],atw=atWar(f),mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);if(!mine.length)return;aiTax(f);
+ const reserve=atw?140:220,ind=F[f].troops==='ind';let n=0;const want=[],hasAny=b=>mine.some(x=>bl(x.id,b)>=1),front=new Set();
+ if(atw)for(const s of mine)if(ADJ[s.id].some(e=>hostile(f,st.own[e.to])))front.add(s.id);
+ for(const s of mine){const id=s.id,w=1+lvOf(id)*.5*(STYPE(s)==='fort'?.6:1),q=qOf(id).length;if(q>=2)continue;const W=(b,v)=>{if(!canBuild(f,id,b))want.push([id,b,v*w-q*2])};
+  W('hall',14);W('farm',atw?2:4.5);W('mkt',atw?2.5:5.5);W('road',1.6);W('port',2.4);W('church',unr(id)>=15?7:1.5);W('inn',1.4);W('wks',2);
+  W('bar',!mine.some(x=>bl(x.id,'bar')>=2)?10:bl(id,'bar')<1?(atw?6:3):atw?3:1);
+  if(!ind){W('art',hasAny('art')?(atw?1.6:.8):8);W('stab',hasAny('stab')?(atw?1.2:.6):6)}
+  W('def',front.has(id)?(lvOf(id)>=3?5:3):.5)}
+ want.sort((a,b)=>b[2]-a[2]+Math.random()*2-1);
+ for(const[sid,b]of want){if(n>=2)break;if(g.gold-buildCost(sid,b)<reserve)continue;if(startBuild(f,sid,b))n++}}
+/* ---- recruitment pools: companies ready to raise, refilling each season (as in Medieval II) ----
+Each kind of troop comes from its own building: foot from the military buildings, light troops from the better ones, horsemen from
+the stables, guns from the artillery. Militia and volunteers are raised from the people at large and need no pool. */
+const POOLK=['line','light','horse','gun'],POOLN={line:'Foot',light:'Light troops',horse:'Horsemen',gun:'Guns'},NOPOOL={mil:1,can:1,hg:1};
+function poolCap(sid){const ind=STYPE(SI[sid])==='ind'||F[st.own[sid]]&&F[st.own[sid]].troops==='ind',b=bl(sid,'bar');
+ if(ind)return{line:b?b+1:0,light:b,horse:b>=2?b-1:0,gun:bl(sid,'wks')};
+ return{line:b?b+(lvOf(sid)>=4?1:0):0,light:Math.max(0,b-1),horse:bl(sid,'stab'),gun:bl(sid,'art')}}
+function poolOf(sid){st.pool=st.pool||{};const c=poolCap(sid);if(!st.pool[sid])st.pool[sid]={...c};const p=st.pool[sid];for(const k of POOLK)p[k]=Math.min(c[k],p[k]==null?c[k]:p[k]);return p}
+const poolRate=(sid,k)=>.3+.1*(k==='horse'?bl(sid,'stab'):k==='gun'?bl(sid,'art'):bl(sid,'bar'));
+function poolTurn(T){for(const s of D.S){const o=st.own[s.id];if(!o||o==='free')continue;const p=poolOf(s.id),c=poolCap(s.id);for(const k of POOLK)p[k]=Math.min(c[k],p[k]+poolRate(s.id,k)*T*(unr(s.id)>=40?.5:1))}}
+const poolNeed=t=>NOPOOL[t]?null:catOf(t);
+
 /* ---------- named ships: every warship has a name, a hull that carries its damage, and a crew that learns ---------- */
 const KP={ship:1.5,brig:1,schr:.5,gun:.8},KN_={ship:'ship-rigged sloop',brig:'brig',schr:'schooner',gun:'gunboat'};
 function shipName(f){const used=new Set((st.ships||[]).filter(x=>x.f===f).map(x=>x.n)),L=SHIPN[f]||SHIPN[BLOC(f)==='crown'||F[f].troops==='gb'?'gb':'us']||SHIPN.us;let n=L.find(x=>!used.has(x));if(!n){let i=2;const b=L[st.nid%L.length];while(used.has(b+' '+['II','III','IV','V','VI'][i-2]||b+i))i++;n=b+' '+(['II','III','IV','V','VI'][i-2]||i)}return n}
@@ -1141,12 +1301,12 @@ const yardOn=(l,f)=>D.L[l].ports.some(p=>allied(st.own[p],f)&&!st.siege[p]);
 function repairShips(T){for(const s of st.ships){if(s.hp>=1)continue;s.hp=Math.min(1,s.hp+(yardOn(s.l,s.f)?.25:.05)*T)}}
 const theL=l=>(D.L[l].river?'the ':'')+D.L[l].n;
 const RIVK=['town','city','naval','fort_wood','fort_earth','fort_stone'];
-const canYard=(sid,f,l)=>st.own[sid]===f&&!st.siege[sid]&&(D.L[l].river?has(f,'steamboats')&&RIVK.includes(SI[sid].k):SI[sid].k==='naval');
+const canYard=(sid,f,l)=>st.own[sid]===f&&!st.siege[sid]&&(D.L[l].river?has(f,'steamboats')&&RIVK.includes(SI[sid].k):SI[sid].k==='naval'||bl(sid,'port')>=3);
 const shipCost=(l,f)=>Math.round((D.L[l].river?180:250)*nat(f||st.player,'shipC',1));
-function batCount(l,f,weak){/* shore guns that can bear: on a river every fortified landing; on a lake only the harbour a beaten squadron shelters under */const own=D.L[l].ports.filter(p=>allied(st.own[p],f)&&!st.siege[p]&&(HOLD[SI[p].k]||SI[p].t>=2||SI[p].k==='naval'));return D.L[l].river?Math.min(2,own.length):weak&&own.length?1:0}
+function batCount(l,f,weak){/* shore guns that can bear: on a river every fortified landing; on a lake only the harbour a beaten squadron shelters under */const own=D.L[l].ports.filter(p=>allied(st.own[p],f)&&!st.siege[p]&&(holdOf(p)||SI[p].t>=2||SI[p].k==='naval'));return D.L[l].river?Math.min(2,own.length):weak&&own.length?1:0}
 /* ---------- blockades: a hostile squadron in command of the water strangles a port's trade ---------- */
 function blockBy(sid){const o=st.own[sid];if(!o)return null;for(const l of LAKE_OF[sid]||[]){const c=lakeCtl(l);if(c&&hostile(c,o))return{l,by:c}}return null}
-const blockF=sid=>blockBy(sid)?Math.max(.45,.65-.05*bl(sid,'mkt')):1;
+const blockF=sid=>blockBy(sid)?Math.min(.9,Math.max(.45,.65-.05*bl(sid,'mkt'))+.06*bl(sid,'port')):1;
 function nextKind(f,l){if(D.L[l].river)return'gun';const mine=shipsOf(l,f),big=mine.filter(s=>s.k==='ship').length;return mine.length>=2&&big<Math.ceil(mine.length/3)?'ship':'brig'}
 function sinkOrTake(s,by){/* a beaten ship goes down, or is taken and sails on under new colours */if(by&&Math.random()<.4){const old=s.f;s.f=by;s.hp=.35;s.v=0;s.prize=old;return'taken'}s.hp=0;return'sunk'}
 function upkeep(T){works(T);for(const f in F){if(!alive(f))continue;const inc=income(f),g0=st.fac[f].gold,g1=g0+inc*(T>1&&inc>0?2:T);st.fac[f].gold=inc>0&&g1>goldCap(f)?Math.max(g0,goldCap(f)):g1;if(st.fac[f].gold<0){/* unpaid troops desert */const own=st.armies.filter(a=>a.f===f);for(const a of own)for(const u of a.u)u.s*=.92;st.fac[f].gold=0;if(f===st.player)say('The treasury is empty and unpaid men are deserting.',f)}}
@@ -1164,7 +1324,7 @@ function research(T){for(const f in F){if(!alive(f)||f==='free')continue;const g
  if(!g.res)continue;g.rp+=rpOf(f)*T;const t=TECHI[g.res],c=techCost(t);
  if(g.rp>=c){g.rp-=c;g.tech.push(t.id);g.res=null;if(f===st.player){say(`Research complete: ${t.n}.`,f);sfx('research')}else if(hostile(f,st.player)&&['minie','breech','ironclads','railways'].includes(t.id))say(`Word comes that the ${F[f].short} have mastered ${t.n.toLowerCase()}.`,f)}}}
 function sieges(){for(const[sid,sg]of Object.entries(st.siege)){let a=st.armies.find(x=>x.id===sg.by);if(!a||a.at!==sid||!hostile(a.f,st.own[sid])){const f0=a?a.f:sg.f,nb=st.armies.find(x=>x.at===sid&&hostile(x.f,st.own[sid])&&f0&&(x.f===f0||allied(x.f,f0)));if(nb){sg.by=nb.id;a=nb}else{delete st.siege[sid];dirtyOver=true;continue}}
- sg.t+=(hasT(a,'engineer')?1.5:1)+(a.u.some(u=>u.t==='eng')?.35:0)+(a.u.some(u=>u.t==='how')?.35:0);st.gar[sid]=Math.round(st.gar[sid]*.85);const need=HOLD[SI[sid].k]||1;
+ sg.t+=(hasT(a,'engineer')?1.5:1)+(a.u.some(u=>u.t==='eng')?.35:0)+(a.u.some(u=>u.t==='how')?.35:0);st.gar[sid]=Math.round(st.gar[sid]*.85);const need=holdOf(sid)||1;
  if(sg.t>=need){say(`Starved and cut off, the garrison of ${SI[sid].n} surrenders.`,a.f);capture(sid,a.f)}}}
 async function navalBattles(){for(const l in st.fleet){const fl=st.fleet[l],fs=Object.keys(fl).filter(f=>fl[f]>0&&alive(f));
  for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++){const A=fs[i],B=fs[j];if(!hostile(A,B)||!(fl[A]>0&&fl[B]>0))continue;if(tutTruce()&&(A===st.player||B===st.player))continue;
@@ -1305,7 +1465,7 @@ async function aiTurn(f){return st.aiOld&&st.aiOld[f]?aiTurnOld(f):aiTurnNew(f)}
 function aiMerge(f){for(const s of D.S){const here=st.armies.filter(a=>a.f===f&&a.at===s.id&&!Object.values(st.siege).some(sg=>sg.by===a.id));if(here.length<2)continue;
  here.sort((a,b)=>b.u.length-a.u.length);const main=here[0];for(const o of here.slice(1)){while(o.u.length&&main.u.length<12)main.u.push(o.u.shift());if(!o.u.length)st.armies=st.armies.filter(x=>x!==o)}}}
 function threatTo(f,sid){/* enemy power that could reach this town next turn */let p=0;for(const b of st.armies){if(!hostile(f,b.f)||!seenA(b))continue;const s=SI[sid],o=SI[b.at];if(b.at===sid||ADJ[sid].some(e=>e.to===b.at)||Math.hypot(s.x-o.x,s.y-o.y)<120)p+=powerA(b)}return p}
-const garPow=sid=>garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(HOLD[SI[sid].k]?1.6:1.15);
+const garPow=sid=>garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(holdOf(sid)?1.6:1.15);
 async function moveTo(a,dest,P,stage){const r=route(a,dest,P);if(!r)return false;a.path=stage&&r.steps.length>1?r.steps.slice(0,-1):r.steps;const was=a.at;await march(a);need=true;
  if(root&&!root.hidden&&a.at!==was&&hostile(a.f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40);return true}
 const D2on=f=>{const X=window.AIX||{};return!(X.nodef2&&(!X.nd||X.nd.includes(f)))};
@@ -1320,7 +1480,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l],yard=lk.ports.find(p=>canYard(p,f,l));if(!yard)continue;if(lk.river&&!atw&&Math.random()<.85)continue;const building=st.build.filter(b=>b.lake===l&&b.f===f).length;
   const foe=Object.keys(fl).filter(o=>o!==f&&(hostile(o,f)||BLOC(o)&&BLOC(o)!==BLOC(f))).reduce((t,o)=>Math.max(t,fleetPow(l,o)),0);
   if(g.gold>=shipCost(l,f)+80&&fleetPow(l,f)+building<=foe+1&&(atw||Math.random()<.25)){g.gold-=shipCost(l,f);st.build.push({lake:l,f,t:Math.max(1,2-fx(f,'ship',0)),k:nextKind(f,l)})}}
- for(const[sid,sg]of Object.entries(st.siege)){const a=st.armies.find(x=>x.id===sg.by);if(!a||a.f!==f)continue;const prog=sg.t/(HOLD[SI[sid].k]||1),gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0);if(prog>=.34&&powerA(a)>gp*(2.2-1.4*prog)){st.breach=st.breach||{};st.breach[sid]=Math.min(.9,prog*.9);delete st.siege[sid];await battle(a,armyAt(sid).filter(b=>hostile(f,b.f)),sid,true)}}
+ for(const[sid,sg]of Object.entries(st.siege)){const a=st.armies.find(x=>x.id===sg.by);if(!a||a.f!==f)continue;const prog=sg.t/(holdOf(sid)||1),gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0);if(prog>=.34&&powerA(a)>gp*(2.2-1.4*prog)){st.breach=st.breach||{};st.breach[sid]=Math.min(.9,prog*.9);delete st.siege[sid];await battle(a,armyAt(sid).filter(b=>hostile(f,b.f)),sid,true)}}
  if(!(window.AIX||{}).nomerge)aiMerge(f);
  const ind=F[f].troops==='ind',mine=D.S.filter(s=>st.own[s.id]===f);
  const free=st.armies.filter(x=>x.f===f&&!Object.values(st.siege).some(sg=>sg.by===x.id));if(!free.length)return;
@@ -1330,7 +1490,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  /* 1. armies in danger fall back on a fort or a friend */
  for(const a of free){if(!(window.AIX||{}).retreat)break;const here=SI[a.at],mine_=st.own[a.at]===f,danger=threatTo(f,a.at)-(mine_?garPow(a.at):0);if(danger<=powerA(a)*1.4)continue;
   const opts=Object.entries(PA.get(a).dist).filter(([n,c])=>allied(st.own[n],f)&&c<=mpOf(a)&&threatTo(f,n)<powerA(a)+garPow(n)+st.armies.filter(b=>b.f===f&&b.at===n&&b!==a).reduce((t,b)=>t+powerA(b),0)).map(([n])=>n);
-  if(!opts.length)continue;opts.sort((x,y)=>(HOLD[SI[y].k]||0)+(armyAt(y).some(b=>b.f===f)?2:0)-(HOLD[SI[x].k]||0)-(armyAt(x).some(b=>b.f===f)?2:0));
+  if(!opts.length)continue;opts.sort((x,y)=>(holdOf(y)||0)+(armyAt(y).some(b=>b.f===f)?2:0)-(holdOf(x)||0)-(armyAt(x).some(b=>b.f===f)?2:0));
   if(opts[0]!==a.at){used.add(a);(window.AISTAT||{}).retreat=((window.AISTAT||{}).retreat||0)+1;await moveTo(a,opts[0],PA.get(a))}}
  /* 2. refit: worn-out armies go home to a barracks town */
  for(const a of free){if((window.AIX||{}).norefit)break;if(used.has(a))continue;const avg=a.u.reduce((t,u)=>t+u.s,0)/a.u.length;if(avg>=.55||!atw&&avg>=.75)continue;
@@ -1344,7 +1504,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
    const b=border.sort((x,y)=>(bl(y.id,'bar')+SI[y.id].t)-(bl(x.id,'bar')+SI[x.id].t))[0];if(b.id!==a.at)await moveTo(a,b.id,PA.get(a))}return}
  /* 3. defend: a threatened town gets the nearest army that can stop the threat */
  for(const s of mine){if(!(window.AIX||{}).defend)break;const th=threatTo(f,s.id);if(!th)continue;const have=garPow(s.id)+st.armies.filter(b=>b.f===f&&b.at===s.id).reduce((t,b)=>t+powerA(b),0);if(have>=th*1.1)continue;
-  const val=[1,2,4,7][s.t]+(D.P[PROV_OF[s.id]].cap===s.id?3:0)+(HOLD[s.k]?2:0);if(val<3&&th>have*2.5)continue;
+  const val=[1,2,4,7][s.t]+(D.P[PROV_OF[s.id]].cap===s.id?3:0)+(holdOf(s.id)?2:0);if(val<3&&th>have*2.5)continue;
   const c=free.filter(a=>!used.has(a)&&reach(a,s.id)!=null&&reach(a,s.id)<=1.05&&powerA(a)+have>=th*.9).sort((x,y)=>reach(x,s.id)-reach(y,s.id))[0];
   if(c){used.add(c);if(window.AISTAT)AISTAT.defend=(AISTAT.defend||0)+1;if(c.at!==s.id)await moveTo(c,s.id,PA.get(c))}}
  if(ind&&Math.random()<.15&&!st.scn)return;/* the nations rest some seasons */
@@ -1355,12 +1515,12 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const n of new Set([...hostTowns,...st.armies.filter(b=>hostile(f,b.f)&&seenA(b)).map(b=>b.at)])){const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);
   if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
   const def=foe.reduce((t,b)=>t+powerA(b),0)+(ht?garPow(n):0),sup=threatTo(st.own[n]||'free',n)*0;/* nearby relief is judged by the defence of the town itself */
-  const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0)+(HOLD[s.k]&&s.k!=='city'?1:0):2)+(foe.length?3+foe.reduce((t,b)=>t+b.u.length,0)*.3:0)+(scnGoal(f,n)&&ht?9:0);objs.push({n,def,val,fort:!!HOLD[s.k]&&ht&&!foe.length})}
+  const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0)+(holdOf(s.id)&&s.k!=='city'?1:0):2)+(foe.length?3+foe.reduce((t,b)=>t+b.u.length,0)*.3:0)+(scnGoal(f,n)&&ht?9:0);objs.push({n,def,val,fort:!!holdOf(s.id)&&ht&&!foe.length})}
  for(const a of free){if(used.has(a)||!st.armies.includes(a))continue;if(Object.values(st.siege).some(sg=>sg.by===a.id))continue;
   const P=paths(a),pw=powerA(a);let best=null,bs=0;
   for(const[n,cst]of Object.entries(P.dist)){if(n===a.at)continue;const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);if(!foe.length&&!ht)continue;
    const reachT=cst/Math.max(1,mpOf(a));if(reachT>(ind?1.4:2))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
-   const fort=ht&&HOLD[s.k]&&s.k!=='city',dmul=1.15*(fort?[1,1.35,1.6,1.9][HOLD[s.k]]:ht?1.15:1)*(st.season===3?1.05:1),gr=ht?garUnits(n).reduce((t,u)=>t+powerU(u),0):0;
+   const fort=ht&&holdOf(s.id)&&s.k!=='city',dmul=1.15*(fort?[1,1.35,1.6,1.9][holdOf(s.id)]:ht?1.15:1)*(st.season===3?1.05:1),gr=ht?garUnits(n).reduce((t,u)=>t+powerU(u),0):0;
    const exact=!(window.AIX||{}).oldodds,siege=exact&&fort&&!foe.length,def=exact?(siege?gr*.5:(foe.reduce((t,b)=>t+powerA(b),0)+gr)*dmul/1.25*1.15):foe.reduce((t,b)=>t+powerA(b),0)+(ht?garPow(n):0);
    /* friends already heading there, or close enough to join in */
    const help=st.armies.filter(b=>b!==a&&b.f===f&&b.path&&b.path.length&&b.path[b.path.length-1].to===n).reduce((t,b)=>t+powerA(b),0);
@@ -1374,7 +1534,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
   for(const a of free){if(used.has(a)||!st.armies.includes(a)||st.own[a.at]!==f||unr(a.at)<60||a.u.length>5)continue;if(st.armies.some(b=>b!==a&&b.f===f&&b.at===a.at&&used.has(b)))continue;used.add(a);if(window.AISTAT)AISTAT.police=(AISTAT.police||0)+1}
   /* an army already standing in a threatened town stays if the town falls without it */
   for(const a of free){if(used.has(a)||!st.armies.includes(a)||!allied(st.own[a.at],f))continue;const th=threatTo(f,a.at);if(!th)continue;const rest=hv(a.at);if(rest<th*1.05&&powerA(a)+rest>=th*.7){used.add(a);if(window.AISTAT)AISTAT.hold=(AISTAT.hold||0)+1}}
-  const thr=mine.map(s=>({s,th:threatTo(f,s.id)})).filter(o=>o.th>0).map(o=>({...o,have:hv(o.s.id),val:[1,2,4,7][o.s.t]+(D.P[PROV_OF[o.s.id]].cap===o.s.id?4:0)+(HOLD[o.s.k]?2:0)+(bl(o.s.id,'bar')+bl(o.s.id,'mkt'))})).filter(o=>o.have<o.th*1.05).sort((x,y)=>y.val-x.val);
+  const thr=mine.map(s=>({s,th:threatTo(f,s.id)})).filter(o=>o.th>0).map(o=>({...o,have:hv(o.s.id),val:[1,2,4,7][o.s.t]+(D.P[PROV_OF[o.s.id]].cap===o.s.id?4:0)+(holdOf(o.s.id)?2:0)+(bl(o.s.id,'bar')+bl(o.s.id,'mkt'))})).filter(o=>o.have<o.th*1.05).sort((x,y)=>y.val-x.val);
   for(const o of thr){const c=free.filter(a=>!used.has(a)&&st.armies.includes(a)&&reach(a,o.s.id)!=null&&reach(a,o.s.id)<=1&&powerA(a)+o.have>=o.th*.85).sort((x,y)=>powerA(x)-powerA(y))[0];
    if(c){used.add(c);if(window.AISTAT)AISTAT.defend=(AISTAT.defend||0)+1;if(c.at!==o.s.id)await moveTo(c,o.s.id,PA.get(c))}}}
  /* weak armies with nothing to do join the strongest army nearby */
@@ -1394,7 +1554,7 @@ async function aiTurnOld(f){const g=st.fac[f],atw=atWar(f);
   const P=paths(a),pw=powerA(a);let best=null,bs=0;
   for(const[n,c]of Object.entries(P.dist)){if(n===a.at)continue;const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)),ht=hostile(f,st.own[n]);if(!foe.length&&!ht)continue;
    const reachT=c/Math.max(1,mpOf(a));if(reachT>(F[f].troops==='ind'?1.4:2))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
-   const def=foe.reduce((t,b)=>t+powerA(b),0)+(ht?garUnits(n).reduce((t,u)=>t+powerU(u),0)*(HOLD[s.k]?1.6:1.15):0);if(pw<def*1.25)continue;
+   const def=foe.reduce((t,b)=>t+powerA(b),0)+(ht?garUnits(n).reduce((t,u)=>t+powerU(u),0)*(holdOf(s.id)?1.6:1.15):0);if(pw<def*1.25)continue;
    const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0);const sc=val/(1+reachT)*Math.min(2,pw/(def+1));if(sc>bs){bs=sc;best=n}}
   if(!best){const threat=D.S.filter(s=>st.own[s.id]===f&&st.armies.some(b=>hostile(f,b.f)&&ADJ[s.id].some(e=>e.to===b.at)));if(threat.length&&P.dist[threat[0].id]!=null&&threat[0].id!==a.at)best=threat[0].id}
   if(!best)continue;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}}
@@ -1410,59 +1570,31 @@ function recruit(f,sid,t,quiet){const g=st.fac[f],c=costOf(f,t);if(g.gold<c)retu
  a.u.push({t,n:`${SI[sid].n} ${nm}`,s:.7,v:0});a.mp=0;if(!quiet)say(`${U[t].n} raised at ${SI[sid].n}.`,f);return a}
 
 /* ---------------- buildings, manpower and training ---------------- */
-const BLD={
- farm:{n:'Farms',ni:'Fields and hunting grounds',d:'Manpower +25% and income +10% here, per level.',c:[60,130,240]},
- mkt:{n:'Market',ni:'Trading post',d:'Income +35% here, per level.',c:[80,170,320]},
- wks:{n:'Mills and forges',ni:'Smithy',d:'+1 research per level. Guns need a forge.',c:[100,230]},
- bar:{n:'Military',lv:['Muster ground','Depot','Barracks'],lvi:['Council house','Horse herds','War lodge'],d:'Each level unlocks better troops and one more company in training at once.',c:[50,140,300]}};
-const BMAX={village:{farm:3,mkt:1,wks:1,bar:2},town:{farm:3,mkt:2,wks:2,bar:3},city:{farm:3,mkt:3,wks:2,bar:3},native:{farm:2,mkt:1,wks:1,bar:3},naval:{farm:1,mkt:2,wks:2,bar:2},fort_wood:{farm:1,mkt:0,wks:1,bar:2},fort_earth:{farm:1,mkt:1,wks:1,bar:3},fort_stone:{farm:1,mkt:1,wks:2,bar:3}};
-const bl=(sid,b)=>(st.bld&&st.bld[sid]&&st.bld[sid][b])||0,bmax=(s,b)=>(BMAX[s.k]||BMAX.village)[b]||0;
 const catOf=t=>KGUN[t]?'gun':KHORSE[t]?'horse':KLIGHT[t]&&t!=='war'?'light':'line';
 const NEED={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:2,chf:3,gre:3,uct:2,eng:2,rep:3,rkt:2,hart:3,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:3,rif:3,drg:3,gat:3,zou:3,shp:3,mi:2},TT={hg:2,ash:2,mr:2,met:2,cno:1,qor:2,nwmp:2,sco:1,rw:1,chf:2,gre:2,uct:2,eng:2,rep:2,rkt:2,hart:2,how:3,can:1,mil:1,war:1,line:2,reg:2,cav:2,art:2,lt:2,rif:2,drg:2,gat:2,zou:2,shp:2,mi:2};
 const MPG={village:20,town:36,city:62,native:30,naval:22,fort_wood:10,fort_earth:12,fort_stone:12};
-const mpTown=s=>((MPG[s.k]||20)+16*landF(s.id))*(1+.25*bl(s.id,'farm'));
-const bName=(f,b,lv)=>b==='bar'?(F[f]&&F[f].troops==='ind'?BLD.bar.lvi:BLD.bar.lv)[lv-1]:(F[f]&&F[f].troops==='ind'?BLD[b].ni:BLD[b].n);
 function mpGrowth(f){let g=0;for(const s of D.S)if(st.own[s.id]===f&&!st.siege[s.id])g+=mpTown(s)*(1-.8*unr(s.id)/100);return Math.round(g*(F[f].troops==='ind'?1.15:1)*nat(f,'mp',1)*fx(f,'pop',1))}
 const mpCap=f=>mpGrowth(f)*6+400;
 const mpG=f=>Math.round(mpGrowth(f)*aiMul(f));
-function initBuildings(){st.bld={};for(const s of D.S){const k=s.k,b={farm:1,mkt:0,wks:0,bar:0};
- if(k==='native'){b.bar=1}else if(k==='village'){}else if(k==='town'){b.bar=1;b.mkt=1}else if(k==='city'){b.bar=2;b.mkt=2;b.farm=2;b.wks=1}else if(k==='naval'){b.bar=1;b.mkt=1;b.wks=1;b.farm=0}else{b.bar=k==='fort_wood'?1:2;b.farm=0}
- for(const x in b)b[x]=Math.min(b[x],bmax(s,x));st.bld[s.id]=b}}
-function townIncome(s){return(INC[s.k]*(s.t>=2?1.2:1)+3.5*landF(s.id)+transInc(s.id))*(1+.1*bl(s.id,'farm')+.35*bl(s.id,'mkt'))}
-function buildCost(sid,b){const lv=bl(sid,b)+1;return Math.round(BLD[b].c[lv-1]*nat(st.own[sid],'bldC',1))}
-function canBuild(f,sid,b){const s=SI[sid];if(st.own[sid]!==f)return 'Not yours';if(st.siege[sid])return 'Under siege';const lv=bl(sid,b);if(lv>=bmax(s,b))return lv?'Fully built':`Not possible in a ${KN[s.k].toLowerCase()}`;
- if(st.bq.some(q=>q.sid===sid))return 'Already building here';if(st.fac[f].gold<buildCost(sid,b))return 'Not enough gold';return ''}
-function startBuild(f,sid,b){if(canBuild(f,sid,b))return false;const c=buildCost(sid,b),lv=bl(sid,b)+1;st.fac[f].gold-=c;st.bq.push({f,sid,b,lv,left:lv>=3?2:1});if(f===st.player)say(`Work begins on ${bName(f,b,lv).toLowerCase()} at ${SI[sid].n}.`,f);return true}
 function trainable(f,s){/* every kind of troop this faction can ever raise here, with the reason it can't yet */
  if(!s||st.own[s.id]!==f)return[];const tr=F[f].troops;
  const kinds=tr==='ind'?['war','cav',...Object.keys(U).filter(k=>k!=='war'&&k!=='cav'&&unitOK(f,k))]:Object.entries(U).filter(([k,u])=>k!=='war'&&unitOK(f,k)).map(([k])=>k);
  return kinds.map(t=>{const u=U[t];let why='';const b=bl(s.id,'bar');
   if(tr==='ind'&&t==='cav'&&!has(f,'horse'))why='Research: Mounted warriors';else if(u.tech&&!has(f,u.tech))why=`Research: ${TECHI[u.tech]?TECHI[u.tech].n:u.tech}`;
-  else if(unr(s.id)>=60)why='Too restless to raise troops';else if(b<NEED[t])why=`Needs a ${bName(f,'bar',NEED[t]).toLowerCase()}`;else if(KGUN[t]&&bl(s.id,'wks')<1)why=`Needs ${bName(f,'wks',1).toLowerCase()}`;
-  else if(st.siege[s.id])why='Under siege';else if(st.train.filter(q=>q.sid===s.id).length>=Math.max(1,b))why='Training places full';
+  else if(unr(s.id)>=60)why='Too restless to raise troops';else if(b<NEED[t])why=`Needs a ${bName(f,'bar',NEED[t]).toLowerCase()}`;else if(KGUN[t]&&tr!=='ind'&&bl(s.id,'art')<(t==='hart'||t==='how'||t==='gat'?2:1))why=`Needs ${(t==='hart'||t==='how'||t==='gat'?'an arsenal':'a gun park')}`;else if(KGUN[t]&&tr==='ind'&&bl(s.id,'wks')<1)why=`Needs ${bName(f,'wks',1,s.id).toLowerCase()}`;else if(KHORSE[t]&&tr!=='ind'&&bl(s.id,'stab')<1)why='Needs horse lines';
+  else if(st.siege[s.id])why='Under siege';else if(st.train.filter(q=>q.sid===s.id).length>=Math.max(1,b))why='Training places full';else if(poolNeed(t)&&poolOf(s.id)[poolNeed(t)]<1){const k=poolNeed(t),c=poolCap(s.id)[k];why=c?`No ${POOLN[k].toLowerCase()} ready: next in ${Math.ceil((1-poolOf(s.id)[k])/poolRate(s.id,k))} season${Math.ceil((1-poolOf(s.id)[k])/poolRate(s.id,k))>1?'s':''}`:`No ${POOLN[k].toLowerCase()} raised here`}
   else if(st.fac[f].gold<costOf(f,t))why='Not enough gold';else if((st.fac[f].mp||0)<MEN(t))why='Not enough men';return{t,why}})}
-function startTrain(f,sid,t){const s=SI[sid],o=trainable(f,s).find(x=>x.t===t);if(!o||o.why)return false;st.fac[f].gold-=costOf(f,t);st.fac[f].mp-=MEN(t);
+function startTrain(f,sid,t){const s=SI[sid],o=trainable(f,s).find(x=>x.t===t);if(!o||o.why)return false;if(poolNeed(t))poolOf(sid)[poolNeed(t)]-=1;st.fac[f].gold-=costOf(f,t);st.fac[f].mp-=MEN(t);
  const tr=F[f].troops,nm={line:'Regiment of Foot',reg:'Infantry regiment',lt:'Light company',rif:'Rifle company',can:'Militia',mil:'Volunteers',war:'Warriors',cav:tr==='ind'?'Mounted warriors':'Mounted riflemen',drg:'Dragoons',art:'Battery',gat:'Gatling battery',zou:'Zouaves',shp:'Sharpshooters',mi:'Mounted infantry',hg:'Home Guard',ash:'Sharpshooters',mr:'Mounted rifles',met:'Buffalo hunters',cno:'Canoe brigade',qor:'Volunteer rifles',nwmp:'Mounted Police',sco:'Scouts',rw:'Rifle warriors',chf:'War band',gre:'Grenadier companies',uct:'U.S. Colored Infantry',eng:'Engineers',rep:'Cavalry',rkt:'Rocket troop',hart:'Horse battery',how:'Siege train'}[t];
  const sg=sigOf(f);st.train.push({f,sid,t,n:sg&&sg.t===t?`${sg.n} (${s.n})`:`${s.n} ${nm}`,left:TT[t]});if(f===st.player)say(`${U[t].n} begin training at ${s.n}.`,f);return true}
 function joinArmy(f,sid,unit){let a=armyAt(sid).find(x=>x.f===f&&x.u.length<12);
  if(!a){const names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n));let nm0=names.find(x=>!used.has(x));if(!nm0)nm0=names[st.nid%names.length]+' '+['II','III','IV','V'][st.nid%4];
   a={id:st.nid++,f,n:nm0,title:'New command',at:sid,from:sid,u:[],mp:0,path:[]};st.armies.push(a)}a.u.push(unit);return a}
 function works(T){/* buildings finish, recruits finish training, manpower grows */transportWorks(T);payTick(T);
- for(const q of st.bq.slice()){q.left-=T;if(q.left>0)continue;st.bq.splice(st.bq.indexOf(q),1);if(st.own[q.sid]!==q.f)continue;st.bld[q.sid][q.b]=Math.max(st.bld[q.sid][q.b],q.lv);if(q.f===st.player){say(`${bName(q.f,q.b,q.lv)} completed at ${SI[q.sid].n}.`,q.f);sfx('build')}}
+ buildWorks(T);popTurn(T);poolTurn(T);
  for(const q of st.train.slice()){q.left-=T;if(q.left>0)continue;st.train.splice(st.train.indexOf(q),1);if(st.own[q.sid]!==q.f){st.fac[q.f].mp+=MEN(q.t)*.5;continue}
   const b=bl(q.sid,'bar');joinArmy(q.f,q.sid,{t:q.t,n:q.n,s:Math.min(1,.8+.07*b),v:q.t==='war'&&b>=3?1:0});if(q.f===st.player)say(`${q.n} have finished training.`,q.f)}
  for(const f in F){if(!alive(f)||f==='free')continue;const g=st.fac[f];g.mp=Math.min(mpCap(f),(g.mp||0)+mpG(f)*Math.min(T,2))}}
-function aiBuild(f){const g=st.fac[f],atw=atWar(f),mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);if(!mine.length)return;
- const reserve=atw?140:220;let n=0;
- const want=[];for(const s of mine){const w=(s.k==='city'?3:s.t>=2?2:1);
-  if(!mine.some(x=>bl(x.id,'bar')>=2)&&bmax(s,'bar')>=2&&bl(s.id,'bar')<2)want.push([s.id,'bar',10*w]);
-  if(bl(s.id,'bar')<1&&bmax(s,'bar')>=1)want.push([s.id,'bar',atw?6:3]);
-  if(bl(s.id,'mkt')<bmax(s,'mkt'))want.push([s.id,'mkt',(atw?2:5)*w]);
-  if(bl(s.id,'farm')<bmax(s,'farm'))want.push([s.id,'farm',(atw?2:4)*w]);
-  if(bl(s.id,'wks')<bmax(s,'wks'))want.push([s.id,'wks',2*w]);
-  if(atw&&bl(s.id,'bar')<bmax(s,'bar'))want.push([s.id,'bar',4*w])}
- want.sort((a,b)=>b[2]-a[2]+Math.random()*2-1);
- for(const[sid,b]of want){if(n>=2)break;if(g.gold-buildCost(sid,b)<reserve)continue;if(startBuild(f,sid,b))n++}}
 const LATE_ELITE={ash:1,met:1,nwmp:1,qor:1};/* the computer should use the later specialists it has unlocked */
 function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);const units=st.armies.filter(a=>a.f===f).reduce((t,a)=>t+a.u.length,0)+st.train.filter(q=>q.f===f).length;
  const cap=(atw?Math.max(6,Math.round(mine.length*1.2)):Math.max(3,Math.round(mine.length/3)))+Math.floor(Math.max(0,g.gold-800)/500);let tries=0;
@@ -1991,7 +2123,7 @@ const gw=(f,t)=>(st.gw&&st.gw[f]&&st.gw[f][t])||0;
 function addGw(f,t,n){st.gw=st.gw||{};st.gw[f]=st.gw[f]||{};st.gw[f][t]=clamp((st.gw[f][t]||0)+n,0,3)}
 function envoyNear(pl,f){/* an envoy of pl in, or next to, a town of f */return agOf(pl).some(g=>g.t==='env'&&!g.fld&&(st.own[g.at]===f||ADJ[g.at].some(e=>st.own[e.to]===f)))}
 const envBonus=(pl,f)=>(envoyNear(pl,f)?.15:0)+gw(f,pl)*.05;
-function bribePrice(sid){return Math.round(150+(st.gar[sid]||0)*1.1+(HOLD[skind(sid)]||0)*120+(SZ[skind(sid)]||1)*30)}
+function bribePrice(sid){return Math.round(150+(st.gar[sid]||0)*1.1+(holdOf(sid)||0)*120+(SZ[skind(sid)]||1)*30)}
 function agActs(g){const sid=g.at,o=st.own[sid],out=[];if(g.fld||!o||o===g.f||g.act===st.turn)return out;const guard=agHere(sid).some(x=>x.t==='spy'&&x.f===o),xp=g.xp*.05+tMod(g)-(guard?.15:0),gd=guard?` A ${F[o].short} spy is watching here (−15%).`:'';
  if(g.t==='env'){out.push({k:'talk',n:'Improve relations',c:40,p:clamp(.7+xp-(hostile(o,g.f)?.25:0),.1,.95),d:`The ${F[o].short} think better of you: old grievances fade, and treaties come easier.${gd}`});
   if(F[o].troops==='ind'&&o!=='free')out.push({k:'gifts',n:'Give presents at the council',c:120,p:1,d:`Cloth, kettles, guns and powder. Goodwill is certain; with enough of it the ${F[o].short} may stand with you in war.`});
@@ -2182,7 +2314,7 @@ function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');con
  ov.querySelector('[data-k="close"]').onclick=()=>{ov.hidden=true;ov.innerHTML='';panel()};{const h=ov.querySelector('[data-k="hist"]');if(h)h.onclick=showHistory}}
 /* ---------- the guide: a first-turns checklist, then an advisor who points at the next decision ---------- */
 const GUIDE=[['res','Choose something to research','Research makes your troops, towns and ships better. Open Research and pick one.'],
- ['build','Build or upgrade in a town','Click one of your towns: farms add recruits, markets add gold, military buildings unlock better troops.'],
+ ['build','Build or upgrade in a town','Click one of your towns, then Buildings and taxes: queue buildings, set the tax rate, and see what makes the town grow.'],
  ['train','Train a unit','In the same town panel, train troops. They join an army there in a season or two.'],
  ['march','March an army','Click an army, then click a town or any open ground. The shaded area is how far it reaches this season. Keep it within reach of friendly towns, or it will go hungry.'],
  ['nation','Look at your great aim','The Nation button shows what victory means for you and how close you are.'],
@@ -2202,13 +2334,13 @@ function advice0(){const pl=st.player,g=st.fac[pl],out=[],mine=D.S.filter(s=>st.
  /* new troops unlocked */st.seenU=st.seenU||{};
  const shown=new Set();for(const s of mine){for(const o of trainable(pl,s)){if(o.why)continue;if(st.seenU[o.t]==null)st.seenU[o.t]=st.turn<=1?1:st.turn+3;const v=st.seenU[o.t];if(v===1||st.turn>=v||shown.has(o.t))continue;shown.add(o.t);const sg=sigOf(pl),nm=sg&&sg.t===o.t?sg.n:U[o.t].n;add(6,`${s.n} can train ${nm} now.`,()=>{st.seenU[o.t]=1;selectS(s.id)})}}
  /* money in the bank and nothing building */
- if(g.gold>=350&&!st.bq.some(q=>q.f===pl)){let best=null,bv=0;for(const s of mine)for(const b of['mkt','farm','bar','wks']){if(canBuild(pl,s.id,b))continue;const v=(b==='mkt'?3:b==='farm'?2.2:b==='bar'?1.6:1.4)*(1+(s.t||0)*.4)-(growNeed(s.id)&&growNeed(s.id).miss.length===1&&growNeed(s.id).miss[0].startsWith(BLD[b].n.toLowerCase())?-2:0);if(v>bv){bv=v;best=[s,b]}}
-  if(best)add(5,`You have ${g.gold} gold. ${bName(pl,best[1],bl(best[0].id,best[1])+1)} at ${best[0].n} would pay for itself.`,()=>selectS(best[0].id))}
+ if(g.gold>=350&&!st.bq.some(q=>q.f===pl)){let best=null,bv=0;for(const s of mine)for(const b of['mkt','farm','bar','wks','church','road']){if(canBuild(pl,s.id,b))continue;const v=(b==='mkt'?3:b==='farm'?2.2:b==='bar'?1.6:b==='church'&&unr(s.id)>=15?3:1.4)*(1+(s.t||0)*.4);if(v>bv){bv=v;best=[s,b]}}
+  if(best)add(5,`You have ${g.gold} gold. ${bName(pl,best[1],qLv(best[0].id,best[1])+1,best[0].id)} at ${best[0].n} would pay for itself.`,()=>selectS(best[0].id))}
  if(g.gold>=500&&!st.train.some(q=>q.f===pl)&&atWar(pl)){const s=mine.find(s=>trainable(pl,s).some(o=>!o.why));if(s)add(5,`At war with ${g.gold} gold and no one in training. ${s.n} can raise troops.`,()=>selectS(s.id))}
  if(ww(pl)>=60&&atWar(pl))add(6,`Your people are weary of war (${ww(pl)}): income is down and the towns are restless. Peace would let them recover.`,()=>showNation());
  if(!worksOf(pl).length){const cn=CANALS.find(c=>!whyNoCanal(pl,c)&&g.gold>=c.c+150);if(cn)add(4,`You hold the whole route of the ${cn.n}. Digging it would bring trade to ${cn.p.length} towns.`,()=>selectS(cn.p.find(id=>st.own[id]===pl)));
   else if(has(pl,'railways')){let best=null,bv=0;for(let r=0;r<D.R.length;r++){const R=D.R[r];if(st.own[R.a]!==pl||st.own[R.b]!==pl||whyNoRail(pl,r)||g.gold<railCost(r)+200)continue;const v=SI[R.a].t+SI[R.b].t-R.mi/200;if(v>bv){bv=v;best=r}}if(best!=null)add(4,`A railway from ${SI[D.R[best].a].n} to ${SI[D.R[best].b].n} would speed your armies and bring trade (${railCost(best)} gold).`,()=>selectS(D.R[best].a))}}
- for(const s of mine){const gn=growNeed(s.id);if(gn&&gn.miss.length===1&&g.gold>=150){add(3,`${s.n} would grow into a ${gn.g.to} with ${gn.miss[0]}.`,()=>selectS(s.id));break}}
+ for(const s of mine){if(bmax(s,'hall')&&!canBuild(pl,s.id,'hall')){const ty=STYPE(s);add(4,`${s.n} has people enough to become a ${LVN[ty][lvOf(s.id)].toLowerCase()}: build its ${bName(pl,'hall',qLv(s.id,'hall')+1,s.id).toLowerCase()}.`,()=>openSettle(s.id));break}}
  const ap=aimProg(pl);if(ap&&ap.A.k!=='keep'&&!ap.done&&st.mode==='century'){const miss=ap.t.filter(id=>!ap.have.includes(id));if(miss.length)add(2,`Great aim, ${ap.A.n}: ${ap.have.length} of ${ap.t.length} held. Still needed: ${miss.slice(0,3).map(id=>SI[id].n).join(', ')}${miss.length>3?'…':''}.`,()=>showNation())}
  agAdvice(add);
  return out.sort((a,b)=>b.p-a.p).slice(0,5)}
@@ -2244,7 +2376,7 @@ const NSLOT=10,slotKey=i=>'gl_slot_'+i;
 function slotInfo(i){try{const s=JSON.parse(localStorage.getItem(slotKey(i))||'null');return s&&s.st?s:null}catch(e){return null}}
 const GONE={queenston:'ftgeorge',lewiston:'ftniagara'};/* towns folded into a neighbour when the Niagara regions were enlarged */
 function regone(o){if(typeof o==='string')return GONE[o]||o;if(Array.isArray(o))return o.map(regone);if(o&&typeof o==='object'){for(const k of Object.keys(o)){if(GONE[k]){delete o[k];continue}o[k]=regone(o[k])}}return o}
-function migrate(s){/* bring an older save up to date */s=regone(s);st=s;refresh();seedRails();if(!st.hist){st.hist=[];histRec()}if(!st.fog){st.fog={exp:{},mem:{}}}fogKey='';if(!st.ships)initShips();if(!st.home){st.home={...st.own};st.unrest={};st.hy={}}markSig();return st}
+function migrate(s){/* bring an older save up to date */s=regone(s);st=s;refresh();seedRails();if(!st.hist){st.hist=[];histRec()}if(!st.fog){st.fog={exp:{},mem:{}}}fogKey='';if(!st.ships)initShips();if(!st.home){st.home={...st.own};st.unrest={};st.hy={}}settleMigrate();markSig();return st}
 function sumOf(s){const f=s.player;return`${(s.fn&&s.fn[f]&&s.fn[f].name)||(F[f]&&F[f].name0)||f} · ${s.mode==='war'?SEAS[s.season]+' '+s.year:s.year} · turn ${s.turn}`}
 function loadState(s,from){if(!s||s.v!==3||!s.own||!s.fac){alert0('That file is not a saved game from this campaign.');return false}migrate(JSON.parse(JSON.stringify(s)));save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;sel=null;selS=null;focusStart();panel();say(`Game loaded${from?' from '+from:''}.`,st.player);return true}
 function dlJSON(name,obj){const blob=new Blob([JSON.stringify(obj)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -2302,11 +2434,11 @@ function panel(){need=true;if(!root||!st)return;agEnsure();if(selG&&!st.ag.inclu
   ${(()=>{const sp=supplyOf(a),r=attrition(a,sp,1);return`<p style="margin-top:8px;color:${sp.k==='cut'?'#e08a6a':r?'#d9b56a':'#9cc48a'}">${supTxt(sp)}${r?` · loses about ${Math.round(r*100)}% a season${st.season===3?' in winter':''}`:''}</p>`})()}
   ${a.fm===st.turn?`<p style="margin-top:8px;color:#e9c98a">Forcing the march this season: half again as far, but it will not attack, and it fights tired if caught.</p>`:''}${a.ent!=null?`<p style="margin-top:8px;color:#9cc0d8">${a.ent<st.turn?`Entrenched at ${esc(SI[a.at].n)}: much stronger in defence until it moves.`:`Digging in at ${esc(SI[a.at].n)}. The works will be ready next season.`}</p>`:''}
   ${a.amb!=null?`<p style="margin-top:8px;color:#e9c98a">Lying in ambush near ${esc(SI[a.at].n)}. Hidden from the enemy. The next enemy army to march into this region or a neighbouring one by land may be caught on the march. Marching ends the ambush.</p>`:''}
-  ${sg?`<p class="mut" style="margin-top:8px">Besieging ${esc(SI[sg[0]].n)}: season ${sg[1].t+1} of ${HOLD[SI[sg[0]].k]}.</p>`:''}
+  ${sg?`<p class="mut" style="margin-top:8px">Besieging ${esc(SI[sg[0]].n)}: season ${sg[1].t+1} of ${holdOf(sg[0])}.</p>`:''}
   ${mine?`<p class="mut" style="margin-top:8px">${a.path&&a.path.length?`Marching on to ${esc(SI[a.path[a.path.length-1].to].n)}.${(()=>{const s=a.path.find(x=>x.lake&&crossRisk(x.lake,a.f)>0);return s?` <b style="color:#e9c98a">Enemy warships on ${esc(theL(s.lake))}: about ${Math.round(crossRisk(s.lake,a.f)*100)}% chance the transports are caught.</b>`:''})()}`:`Click anywhere on land to march there, a town to go to it, or an enemy army to attack it. Roads are fastest; forest, wetland and hills are slow going. The shaded area is how far it can go this season.${waterInfo(a)?' '+waterInfo(a):''}`}</p>
   <div class="grid2">${sg?'<button class="ab" data-x="storm">Storm the walls</button><button class="ab" data-x="lift">Lift the siege</button>':''}<button class="ab" data-x="stop" ${a.path&&a.path.length?'':'disabled'}>Cancel march</button><button class="ab" data-x="town" ${inField(a)?'disabled title="Recruits join an army in a town"':''}>Recruit here</button><button class="ab" data-x="fm" ${a.fm===st.turn||(a.ent==null&&a.mp>0)?'':'disabled'} title="Half again as far this season, but the army cannot attack and fights tired if caught">${a.fm===st.turn?'Normal march':'Forced march'}</button><button class="ab" data-x="ent" ${a.ent!=null||!hostile(a.f,st.own[a.at])&&a.fm!==st.turn?'':'disabled'} title="Dig in here: much stronger in defence from next season, until the army moves">${a.ent!=null?'Leave the works':'Entrench'}</button><button class="ab" data-x="amb" ${a.amb!=null||canAmbush(a)?'':'disabled'} title="Hide here and fall on the next enemy army that marches into this region or a neighbouring one">${a.amb!=null?'Leave the ambush':'Lie in ambush'}</button><button class="ab" data-x="scout" ${a.scT===st.turn||st.fac[a.f].gold<SCOUT_C?'disabled':''} title="See twice as far until next turn">${a.scT===st.turn?'Scouts are out':`Send out scouts (${SCOUT_C} gold)`}</button></div>`:''}`;
   L.querySelectorAll('[data-x]').forEach(b=>b.onclick=async e=>{if(e&&e.preventDefault)e.preventDefault();const x=b.dataset.x;if(x==='career'){await showCareer(a)}else if(x==='repl'){busy=true;try{await replaceGeneral(a)}finally{busy=false}}else if(x==='stop')a.path=[];else if(x==='amb')setAmbush(a,a.amb==null);else if(x==='fm')setForced(a,a.fm!==st.turn);else if(x==='ent')setEntrench(a,a.ent==null);else if(x==='scout')sendScouts(a);else if(x==='town'){selS=a.at;sel=null}else if(x==='lift'){delete st.siege[sg[0]];dirtyOver=true;say(`${a.n} lifts the siege of ${SI[sg[0]].n}.`,a.f)}
-   else if(x==='storm'){busy=true;st.breach=st.breach||{};st.breach[sg[0]]=Math.min(.9,sg[1].t/(HOLD[SI[sg[0]].k]||1)*.9);delete st.siege[sg[0]];await battle(a,armyAt(sg[0]).filter(b=>hostile(a.f,b.f)),sg[0],true);busy=false}panel();save()})}
+   else if(x==='storm'){busy=true;st.breach=st.breach||{};st.breach[sg[0]]=Math.min(.9,sg[1].t/(holdOf(sg[0])||1)*.9);delete st.siege[sg[0]];await battle(a,armyAt(sg[0]).filter(b=>hostile(a.f,b.f)),sg[0],true);busy=false}panel();save()})}
  else if(selS&&fogSt(selS)!=='v'&&!(st.own[selS]===st.player)){const fs=fogSt(selS),m=(st.fog&&st.fog.mem[selS])||{};L.hidden=false;L.innerHTML=fs==='u'?`<h2>Unexplored country</h2><p class="mut">No one in your service has seen this land. March an army near it to find out who holds it.</p>`:`<h2>${esc(m.n||SI[selS].n)}</h2><div class="mut">${esc(KN[m.k||SI[selS].k])}${m.o?' · '+esc(F[m.o].name):''}</div><p class="mut" style="margin-top:8px">Last seen in ${m.y||st.year}. Nothing is known of it since: its garrison, buildings and any armies there are out of sight. Bring an army within reach to see it again.</p>${spyHTML(selS,st.player)}`;wireSpy(L,st.player,selS)}
  else if(selS){const s=SI[selS],o=st.own[selS],mine=o===st.player,pv=D.P[PROV_OF[selS]],lakes=(LAKE_OF[selS]||[]),pl=st.player;
   const pips=(lv,mx)=>`<span style="letter-spacing:2px;color:#e9c98a">${'●'.repeat(lv)}<span style="color:#6a6256">${'○'.repeat(Math.max(0,mx-lv))}</span></span>`;
@@ -2314,17 +2446,18 @@ function panel(){need=true;if(!root||!st)return;agEnsure();if(selG&&!st.ag.inclu
   const bRow=b=>{const lv=bl(selS,b),mx=bmax(s,b);if(!mx)return'';const why=mine?canBuild(pl,selS,b):'x',nx=lv+1;
    return`<div class="bld"><div><b>${esc(lv?bName(o,b,lv):b==='bar'?'No military buildings':'No '+bName(o,b,1).toLowerCase())}</b> ${pips(lv,mx)}<div class="mut" style="font-size:12px">${esc(BLD[b].d)}</div></div>
     ${mine&&lv<mx?`<button class="ab" data-b="${b}" ${why?'disabled':''} title="${esc(why)}">${esc(lv?'Upgrade':'Build')}: ${esc(bName(o,b,nx))}<br><span class="mut">${buildCost(selS,b)} gold · ${nx>=3?2:1} season${nx>=3?'s':''}${why&&why!=='Not enough gold'?' · '+esc(why):''}</span></button>`:''}</div>`};
-  L.hidden=false;L.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><span style="width:10px;height:40px;background:${F[o].col};border-radius:3px"></span><div><h2>${esc(s.n)}</h2><div class="mut">${esc(KN[s.k])}${s.t?' · tier '+s.t:''} · ${esc(F[o].name)}</div></div></div>
+  L.hidden=false;L.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><span style="width:10px;height:40px;background:${F[o].col};border-radius:3px"></span><div><h2>${esc(s.n)}</h2><div class="mut">${esc(lvName(selS))} · ${popOf(selS).toLocaleString('en-US')} people · ${esc(F[o].name)}</div></div></div>
   <p class="mut" style="margin-top:6px">${esc(s.note||'')}${s.note?'. ':''}${landF(selS)>1.3?'Wide lands around it.':landF(selS)<.7?'Little land of its own.':'A middling share of land.'}</p>
   <div class="grow"><span>Garrison</span><span style="text-align:right">${st.gar[selS]||0}</span><span></span></div>
   <div class="grow"><span>Income</span><span style="text-align:right">${Math.round(townIncome(s)*unrF(selS)*blockF(selS))}</span><span class="mut">gold a season</span></div>
   <div class="grow"><span>Men</span><span style="text-align:right">${Math.round(mpTown(s))}</span><span class="mut">recruits a season</span></div>
-  ${(()=>{const gn=growNeed(selS);if(!gn||!mine)return'';const p=Math.round((st.gp&&st.gp[selS])||0);return`<div class="grow"><span>Growth</span><span style="text-align:right">${p}/${gn.g.pts}</span><span class="gbar"><i style="width:${Math.min(100,p/gn.g.pts*100)}%;background:#8fb0d8"></i></span></div><p class="mut" style="font-size:12px;margin:2px 0 6px">${gn.miss.length?`To grow into a ${gn.g.to} it needs ${gn.miss.join(' and ')}.`:unr(selS)>=20?'Too restless to grow.':`Grows into a ${gn.g.to} in time: about ${Math.max(1,Math.ceil((gn.g.pts-p)/growPts(selS)))} seasons. Peace, railways and open water speed it.`}</p>`})()}
+  ${(()=>{const g=growthParts(selS).r,ty=STYPE(s),nx=POPT[ty]&&POPT[ty][lvOf(selS)];return`<div class="grow"><span>Growth</span><span style="text-align:right">${pct(g,1)}</span><span class="mut">a season${nx&&popOf(selS)>=nx?' · ready to grow':''}</span></div>`})()}
+  ${mine?`<div class="grow"><span>Taxes</span><span style="text-align:right">${TAXN[taxOf(selS)]}</span><span></span></div>`:''}
   ${(()=>{const u=unr(selS);if(!u)return'';const h=homeOf(selS);return`<div class="grow"><span>Unrest</span><span style="text-align:right;color:${u>=60?'#e08a6a':u>=30?'#d9b56a':'#9cc48a'}">${u}</span><span class="gbar"><i style="width:${u}%;background:${u>=60?'#c0583f':u>=30?'#d1a52c':'#6fae5a'}"></i></span></div><p class="mut" style="font-size:12px;margin:2px 0 6px">${h!==o&&!kin(selS,o)?`The people still look to the ${esc(F[h].short)}. `:''}Income and recruits ${u>=60?'are down by':'down by'} ${Math.round(70*u/100)}%.${!kin(selS,o)&&overreach(o)>0?' Your realm is so large that conquered towns settle more slowly.':''}${u>=60?' No troops can be raised here.':''}${u>=70?' <b style="color:#e08a6a">Likely to revolt unless an army holds it.</b>':' An army in the town and a full garrison calm it.'}</p>`})()}
   ${pressHTML(selS)}
   ${(()=>{const b=blockBy(selS);return b?`<p style="color:#e9c98a;font-size:13px;margin:4px 0">Blockaded: the ${esc(F[b.by].short)} squadron commands ${esc(theL(b.l))}. Trade income down ${Math.round((1-blockF(selS))*100)}%.</p>`:''})()}
   ${st.siege[selS]?`<p style="color:#e9c98a">Under siege.</p>`:''}
-  <h3>Buildings</h3>${['bar','farm','mkt','wks'].map(bRow).join('')}${bq?`<p class="mut">Building ${esc(bName(o,bq.b,bq.lv).toLowerCase())}: ${bq.left} season${bq.left>1?'s':''} left.</p>`:''}
+  <h3>Buildings</h3><p style="font-size:13px;margin:0 0 6px">${CHAINS.filter(b=>bl(selS,b)).map(b=>esc(bName(o,b,bl(selS,b),selS))).join(', ')||'<span class="mut">None</span>'}</p>${bq?`<p class="mut" style="font-size:13px">Building ${esc(bName(o,bq.b,bq.lv,selS).toLowerCase())}: ${bq.left} season${bq.left>1?'s':''} left${qOf(selS).length>1?`, then ${qOf(selS).length-1} more`:''}.</p>`:''}${mine?`<button class="ab" data-set="1" style="width:100%">Buildings and taxes<br><span class="mut">Build, queue, set taxes, see what drives growth and order</span></button>`:''}
   ${mine?(()=>{const w=canAppoint(pl,selS);return`<h3>Generals</h3><button class="ab" data-appoint="1" ${w?'disabled':''} title="${esc(w||'Choose from three officers; a new army forms here')}">Appoint a general<br><span class="mut">${w?esc(w):`from ${GEN_COST[0]} gold · ${st.armies.filter(x=>x.f===pl).length} of ${armyCap(pl)} armies`}</span></button>`})():''}
   ${mine?`<h3>Train troops</h3><div class="grid2">${trainable(pl,s).map(({t,why})=>`<button class="ab" data-r="${t}" ${why?'disabled':''} title="${esc(why)}">${esc(sigOf(pl)&&sigOf(pl).t===t?sigOf(pl).n+' ★':t==='cav'&&F[o].troops==='ind'?'Mounted warriors':U[t].n)}<br><span class="mut">${why&&!/gold|men/.test(why)?esc(why):`${costOf(pl,t)} gold · ${MEN(t)} men · ${TT[t]} season${TT[t]>1?'s':''}`}</span></button>`).join('')}</div>
    ${tq.length?`<p class="mut" style="margin-top:6px">In training: ${tq.map(q=>`${esc(q.n)} (${Math.max(1,q.left)} season${q.left>1?'s':''})`).join(', ')}.</p>`:`<p class="mut" style="margin-top:6px">Recruits join an army here when trained. Better military buildings unlock better troops, more places in training, and stronger recruits${F[o].troops==='ind'?'; a war lodge trains seasoned warriors':''}.</p>`}`:''}
@@ -2334,13 +2467,49 @@ function panel(){need=true;if(!root||!st)return;agEnsure();if(selG&&!st.ag.inclu
   L.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(startTrain(pl,selS,b.dataset.r)){panel();save()}});
   L.querySelectorAll('[data-appoint]').forEach(b=>b.onclick=async()=>{busy=true;try{await appointGeneral(pl,selS)}finally{busy=false}panel();save()});
   L.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const pr=landPrice(s),g=st.fac[pl];if(g.gold<pr)return;st.buyT=st.buyT||{};if(Math.random()<.65){g.gold-=pr;giveTo([selS],pl);say(F[pl].troops==='ind'?`The people of ${s.n} join you.`:`${s.n} is yours by treaty.`,pl)}else{st.buyT[selS]=st.turn+4;say(`The people of ${s.n} turn down your offer.`,pl)}panel();save()});
-  L.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(startBuild(pl,selS,b.dataset.b)){panel();save()}});
+  L.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSettle(selS));
   L.querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>{const g=st.fac[pl],l=b.dataset.ship,cost=shipCost(l,pl);if(g.gold<cost)return;g.gold-=cost;st.build.push({lake:l,f:pl,t:Math.max(1,2-fx(pl,'ship',0))||2,k:nextKind(pl,l)});say(`Keel laid at ${s.n}.`,pl);panel();save()})}
  else L.hidden=true;
  const RP=root.querySelector('#gcrp');RP.innerHTML=`${advisorHTML()}<h2>Control of the lakes</h2>${Object.entries(D.L).map(([k,l])=>{const fl=st.fleet[k],fs=Object.keys(fl).filter(f=>fl[f]>0),t=fs.reduce((s,f)=>s+fleetPow(k,f),0)||1,b=st.build.filter(x=>x.lake===k);
   return`<div class="lake"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(l.n)}</b><span class="mut">${fs.length?fs.map(f=>`${fl[f]} ${esc(F[f].short)}`).join(' · '):'no warships'}</span></div><div class="gbar">${fs.map(f=>`<i style="width:${fleetPow(k,f)/t*100}%;background:${F[f].col}"></i>`).join('')}</div>${(()=>{const n=l.ports.filter(p=>{const b=blockBy(p);return b&&b.l===k}).length;return n?`<div class="mut" style="font-size:12px">${n} port${n>1?'s':''} blockaded</div>`:''})()}${(()=>{const mine=st.ships?shipsOf(k,st.player):[];return mine.length?`<div style="font-size:12px;margin-top:3px;line-height:1.5">${mine.map(s=>`<span title="${esc(KN_[s.k])}${s.prize?', taken from the '+esc(F[s.prize].short):''} · hull ${Math.round(s.hp*100)}%${s.v?' · veteran crew':''}" style="white-space:nowrap;margin-right:8px;cursor:help"><b style="color:${s.hp>.7?'#9cc48a':s.hp>.4?'#d9b56a':'#e08a6a'}">●</b> ${esc(s.n)}${s.v?` <span style="color:#e9c98a">${'★'.repeat(s.v)}</span>`:''}</span>`).join('')}</div>`:''})()}${b.length?`<span class="mut">${b.map(x=>F[x.f].short).join(', ')} keel${b.length>1?'s':''} on the slip</span>`:''}</div>`}).join('')}
   <p class="mut">Whoever has the stronger squadron on a lake controls it, and their armies can cross it between any two ports. With steamboats, transports can also cross water that no enemy squadron commands. In winter the Great Lakes freeze and nobody crosses. Squadrons on the same lake fight at the end of each season. Damaged ships mend in a friendly port; crews who win become veterans; ships that strike may be taken as prizes.</p>
   <h3>Dispatches</h3><ol style="margin:0;padding-left:18px;font-size:13px">${st.log.slice(0,7).map(l=>`<li>${esc(l.t)}</li>`).join('')}</ol>`;wireAdvisor(RP)}
+/* ---------------- the settlement screen ----------------
+Everything about one settlement in one place, as in Medieval II's settlement details: its people and how fast they grow, public
+order and what makes it, income, the tax rate, every building chain with what can be built next, and the building queue. */
+const pct=(v,d=1)=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(d)+'%';
+const sgn=(v,d=1)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d);
+function settleRows(sid){const s=SI[sid],o=st.own[sid],pl=st.player,mine=o===pl,ty=STYPE(s);
+ return CHAINS.filter(b=>bmax(s,b)).map(b=>{const lv=bl(sid,b),ql=qLv(sid,b),mx=bmax(s,b),cap=Math.max(lv,bcap(sid,b,true)),why=mine?canBuild(pl,sid,b):'x',nx=ql+1;
+  const pips=Array.from({length:mx},(_,i)=>`<i class="${i<lv?'on':i<ql?'q':i<cap?'':'lk'}" title="${esc(bName(o,b,i+1,sid))}"></i>`).join('');
+  const desc=b==='def'&&ty==='fort'?BLD.def.df:BLD[b].d;
+  const act=!mine||ql>=mx?'':`<button class="ab" data-b="${b}" ${why?'disabled':''} title="${esc(why||desc)}">${esc(bName(o,b,nx,sid))}<br><span class="mut">${why&&why!=='Not enough gold'?esc(why):`${buildCost(sid,b)} gold · ${buildTime(b,nx)} season${buildTime(b,nx)>1?'s':''}`}</span></button>`;
+  return`<div class="sch"><div><b>${esc(BLD[b].n)}</b><span class="pp">${pips}</span><div>${lv?esc(bName(o,b,lv,sid)):'<span class="mut">None</span>'}${ql>lv?` <span class="mut">→ ${esc(bName(o,b,ql,sid))} queued</span>`:''}</div><div class="mut" style="font-size:12px">${esc(desc)}</div></div>${act}</div>`}).join('')}
+function brk(rows,tot,unit){return`<table class="brk">${rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${tot}${unit||''}</td></tr></table>`}
+function settleHTML(sid){const s=SI[sid],o=st.own[sid],pl=st.player,mine=o===pl,ty=STYPE(s),g=growthParts(sid),op=orderParts(sid),u=unr(sid),pop=popOf(sid),nx=POPT[ty]&&POPT[ty][lvOf(sid)];
+ const inc0=INC[s.k]*(s.t>=2?1.2:1)+3.5*landF(sid)+transInc(sid),incT=townIncome(s)*unrF(sid)*blockF(sid);
+ const q=qOf(sid),tax=taxOf(sid);
+ return`<div class="mbox stl" style="width:min(1060px,100%)">
+ <div style="display:flex;gap:12px;align-items:center"><span style="width:10px;height:44px;background:${F[o]?F[o].col:'#888'};border-radius:3px"></span><div style="flex:1"><h2 style="margin:0">${esc(s.n)}</h2><div class="mut">${esc(lvName(sid))} · ${esc(F[o]?F[o].name:'Free')}${st.siege[sid]?' · <b style="color:#9a3a22">under siege</b>':''}</div></div>
+  <div class="kv"><span>People</span><b>${pop.toLocaleString('en-US')}</b><span class="mut">${nx?`${nx.toLocaleString('en-US')} for a ${LVN[ty][lvOf(sid)].toLowerCase()}`:''}</span></div>
+  <div class="kv"><span>Growth</span><b>${pct(g.r,2)}</b><span class="mut">a season</span></div>
+  <div class="kv"><span>Unrest</span><b style="color:${u>=60?'#9a3a22':u>=30?'#8a6a1a':'#3d6b2f'}">${u}</b><span class="mut">${op.d>0.05?'rising '+sgn(op.d):op.d<-0.05&&u?'falling '+sgn(op.d):'steady'}</span></div>
+  <div class="kv"><span>Income</span><b>${Math.round(incT)}</b><span class="mut">gold a season</span></div></div>
+ ${mine?`<div class="taxr"><span>Taxes</span>${TAXN.map((n,i)=>`<button class="ab${i===tax?' on':''}" data-tax="${i}" title="Income ${pct(TAXI[i]-1,0)}, growth ${pct(TAXG[i],1)} a season, unrest ${sgn(TAXO[i])} a season">${n}</button>`).join('')}<span class="mut">Income ${pct(TAXI[tax]-1,0)} · growth ${pct(TAXG[tax],1)} · unrest ${sgn(TAXO[tax])} a season</span></div>`:''}
+ <div class="stg"><div><h3>Buildings</h3>${settleRows(sid)}</div>
+ <div><h3>Building queue <span class="mut" style="font:13px 'Libre Franklin',sans-serif">${q.length} of ${QMAX}</span></h3>${q.length?`<ol class="bq">${q.map((x,i)=>`<li><b>${esc(bName(x.f,x.b,x.lv,sid))}</b> <span class="mut">${i?`${x.left} season${x.left>1?'s':''} once begun`:`${x.left} season${x.left>1?'s':''} left`}</span>${mine?` <button class="xq" data-q="${st.bq.indexOf(x)}" title="Cancel: ${i||x.left>=buildTime(x.b,x.lv)?'full refund':'half refunded, work has begun'}">×</button>`:''}</li>`).join('')}</ol>`:'<p class="mut">Nothing building. Buildings are built one after another, and paid for when queued.</p>'}
+ <h3>Population growth</h3>${brk(g.P.map(([n,v])=>[n,pct(v,2)]).concat(g.mul.map(([n,m])=>[n,'×'+m.toFixed(2)])),pct(g.r,2),' a season')}
+ <h3>Unrest each season</h3>${brk(op.P.map(([n,v])=>[n,sgn(v)]),sgn(op.d))}<p class="mut" style="font-size:12px;margin:4px 0">Unrest cuts income and recruits, stops growth, and at 70 a town without troops may revolt.</p>
+ <h3>Income</h3>${brk([['Trade and land',Math.round(inc0)],['People',`×${popF(s).toFixed(2)}`],['Buildings',`×${(1+INCB(sid)).toFixed(2)}`],[`${TAXN[tax]} taxes`,`×${TAXI[tax].toFixed(2)}`],...(u?[['Unrest',`×${unrF(sid).toFixed(2)}`]]:[]),...(blockF(sid)<1?[['Blockade',`×${blockF(sid).toFixed(2)}`]]:[])],Math.round(incT),' gold')}
+ ${mine?`<h3>Ready to raise</h3><p style="font-size:13px;margin:0">${POOLK.filter(k=>poolCap(sid)[k]).map(k=>`${POOLN[k]} <b>${Math.floor(poolOf(sid)[k])}</b> of ${poolCap(sid)[k]}`).join(' · ')||'<span class="mut">Nothing: build military buildings to raise troops here.</span>'}</p><p class="mut" style="font-size:12px;margin:2px 0 0">Companies refill a little each season; militia and volunteers need none.</p>`:''}
+ <p class="mut" style="font-size:12px;margin:6px 0 0">Recruits ${Math.round(mpTown(s))} a season · research ${rpTown(s).toFixed(1)} · garrison ${st.gar[sid]||0} of ${garBase(s)}${holdOf(sid)?` · holds out ${holdOf(sid)} season${holdOf(sid)>1?'s':''} under siege`:''}</p></div></div>
+ <div class="pick"><button data-k="close">Close</button></div></div>`}
+function openSettle(sid){if(!sid||!st.own[sid])return;selS=sid;sel=null;ov.hidden=false;ov.innerHTML=settleHTML(sid);if(typeof ovDecorate==='function')ovDecorate();
+ const re=()=>{save();openSettle(sid);panel()};
+ ov.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(startBuild(st.player,sid,b.dataset.b))re()});
+ ov.querySelectorAll('[data-tax]').forEach(b=>b.onclick=()=>{st.tax=st.tax||{};st.tax[sid]=+b.dataset.tax;re()});
+ ov.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{cancelBuild(st.player,st.bq[+b.dataset.q]);re()});
+ ov.querySelector('[data-k="close"]').onclick=()=>{ov.hidden=true;ov.innerHTML='';panel()}}
 /* ---------------- dispatches: the column of messages down the left of the map ----------------
 As in Medieval II, each turn's news arrives as a column of icons on the left of the map, one icon for each kind of news:
 battles, diplomacy, unrest, generals, research, building, the lakes, news from abroad, world events, and decisions still
@@ -2539,7 +2708,7 @@ const TUT=[
  {t:'Welcome to the Niagara',d:()=>`It is autumn 1812. You command ${esc(F[st.player].name0)}, and General Brock holds Fort George at the mouth of the Niagara River. Across the water the Americans hold Fort Niagara.<br><br>Drag the map to move it, and scroll or pinch to zoom. The small map in the corner jumps anywhere you click.`,next:1,at:{sid:'ftgeorge'}},
  {t:'Your town',d:()=>`Click <b>Fort George</b>, the town marked on the map.`,at:{sid:'ftgeorge'},ok:()=>selS==='ftgeorge'},
  {t:'Train a unit',d:()=>`The panel on the left shows what Fort George earns and holds. Gold pays for everything; recruits (men) come from the land around your towns.<br><br>Under <b>Train troops</b>, choose a unit. It will join your army here in a season or two.`,at:{el:'#gcl'},ok:()=>st.train.some(q=>q.f===st.player),keep:()=>{if(selS!=='ftgeorge'&&!sel){selS='ftgeorge'}}},
- {t:'Build',d:()=>`Towns grow with buildings. Farms add recruits, markets add gold, barracks and workshops unlock better troops.<br><br>Queue one building in Fort George.`,at:{el:'#gcl'},ok:()=>st.bq.some(q=>q.f===st.player),keep:()=>{if(selS!=='ftgeorge'&&!sel){selS='ftgeorge'}}},
+ {t:'Build',d:()=>`Every settlement has people, and they grow each season. When there are enough, a bigger town hall raises it a level (village, town, city) and lets every other building rise higher.<br><br>Click <b>Buildings and taxes</b> and queue one building in Fort George. Buildings are built one after another; the screen also shows what drives growth, unrest and income, and sets the tax rate.`,at:{el:'#gcl'},ok:()=>st.bq.some(q=>q.f===st.player),keep:()=>{if(selS!=='ftgeorge'&&!sel){selS='ftgeorge'}}},
  {t:'Research',d:()=>`Research makes troops, towns and ships better over time. Open <b>Research</b> at the top and choose something.`,at:{el:'#gcres'},ok:()=>!!st.fac[st.player].res},
  {t:'Your army',d:()=>`Now the army. Click <b>Brock's army</b>, the figure standing beside Fort George.`,at:{army:1},ok:()=>sel&&sel===tutBrock()},
  {t:'Reading an army',d:()=>`The panel lists each unit and its strength, the general and his traits, and how far the army can march this season.<br><br><b>Supply</b> matters: an army far from friendly towns goes hungry, and winter is harder still.`,at:{el:'#gcl'},next:1},
@@ -2780,7 +2949,7 @@ function labelPlan(){const z=cam.z,key=Math.round(z*20)+'|'+Math.round(cam.x/40)
  const r=cv.getBoundingClientRect(),hw=r.width/2/z+80,hh=r.height/2/z+40,placed=[],out=new Set(),pl=st.player;
  const cand=[];for(const s of D.S){const fs=fogSt(s.id);if(fs==='u')continue;const[px,py]=POS[s.id];if(Math.abs(px-cam.x)>hw||Math.abs(py-cam.y)>hh)continue;
   const t=s.t||0,must=selS===s.id||hoverN===s.id,ok=must||z>2.2||t>=3&&z<.8&&z>.45;if(!ok)continue;
-  const o=st.own[s.id],pr=(must?1e4:0)+t*100+(o===pl?60:0)+(s.k==='city'?30:0)+(HOLD[s.k]?10:0);cand.push({s,px,py,pr})}
+  const o=st.own[s.id],pr=(must?1e4:0)+t*100+(o===pl?60:0)+(s.k==='city'?30:0)+(holdOf(s.id)?10:0);cand.push({s,px,py,pr})}
  cand.sort((a,b)=>b.pr-a.pr);
  for(const c of cand){const w=(c.s.n.length*7.4+22)/z,h=20/z,x0=c.px-w/2,y0=c.py+24*ks()-h/2;
   if(c.pr<1e4&&placed.some(b=>x0<b[2]&&x0+w>b[0]&&y0<b[3]&&y0+h>b[1]))continue;placed.push([x0,y0,x0+w,y0+h]);out.add(c.s.id)}
@@ -2958,4 +3127,4 @@ function openSaves(){openFor(()=>{st=null;showSaves(true)})}
 function slotCount(){let n=0;for(let i=1;i<=NSLOT;i++)if(slotInfo(i))n++;return n}
 function startTutorial(){openFor(()=>{st=null;newGame('gb','1812');st.diff=0;tutSetup();save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;focusStart();sel=null;panel()})}
 function savedInfo(){const sv=load();if(!sv||!F[sv.player]||sv.done&&!sv.done.ack)return null;const nm=(sv.fn&&sv.fn[sv.player]&&sv.fn[sv.player].name)||F[sv.player].name0;return{name:nm,when:sv.mode==='war'?`${SEAS[sv.season].toLowerCase()} ${sv.year}`:String(sv.year),turn:sv.turn,two:!!(sv.hot&&sv.hot.length>1)}}
-return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
+return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},fortKindOf,holdOf,meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();

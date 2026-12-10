@@ -10,7 +10,7 @@ await p.click('[data-p="tut"]');await W(2500);await shot('00');
 await p.click('#tutc [data-t="next"]');await shot('01');
 await p.evaluate(()=>CAMP._test.selectS('ftgeorge'));await W(900);await shot('02');
 await p.click('#gcl [data-r]');await W(900);await shot('03');
-await p.click('#gcl [data-b]:not([disabled])');await W(900);await shot('04');
+await p.click('#gcl [data-set]');await W(900);await shot('03a');await p.click('#gcm [data-b]:not([disabled])');await W(700);await shot('03b');await p.click('#gcm [data-k="close"]');await W(500);await shot('04');
 await p.click('#gcres');await W(600);await p.click('#gcm [data-t]:not([disabled])');await W(600);
 await p.evaluate(()=>{const o=document.querySelector('#gcm');const c=o.querySelector('[data-k="close"]');if(c)c.click()});await W(900);await shot('05');
 await p.evaluate(()=>{const s=CAMP._st();CAMP._test.selectA(s.armies.find(a=>a.tutB))});await W(900);await shot('06');

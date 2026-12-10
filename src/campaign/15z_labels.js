@@ -6,7 +6,7 @@ function labelPlan(){const z=cam.z,key=Math.round(z*20)+'|'+Math.round(cam.x/40)
  const r=cv.getBoundingClientRect(),hw=r.width/2/z+80,hh=r.height/2/z+40,placed=[],out=new Set(),pl=st.player;
  const cand=[];for(const s of D.S){const fs=fogSt(s.id);if(fs==='u')continue;const[px,py]=POS[s.id];if(Math.abs(px-cam.x)>hw||Math.abs(py-cam.y)>hh)continue;
   const t=s.t||0,must=selS===s.id||hoverN===s.id,ok=must||z>2.2||t>=3&&z<.8&&z>.45;if(!ok)continue;
-  const o=st.own[s.id],pr=(must?1e4:0)+t*100+(o===pl?60:0)+(s.k==='city'?30:0)+(HOLD[s.k]?10:0);cand.push({s,px,py,pr})}
+  const o=st.own[s.id],pr=(must?1e4:0)+t*100+(o===pl?60:0)+(s.k==='city'?30:0)+(holdOf(s.id)?10:0);cand.push({s,px,py,pr})}
  cand.sort((a,b)=>b.pr-a.pr);
  for(const c of cand){const w=(c.s.n.length*7.4+22)/z,h=20/z,x0=c.px-w/2,y0=c.py+24*ks()-h/2;
   if(c.pr<1e4&&placed.some(b=>x0<b[2]&&x0+w>b[0]&&y0<b[3]&&y0+h>b[1]))continue;placed.push([x0,y0,x0+w,y0+h]);out.add(c.s.id)}

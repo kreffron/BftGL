@@ -27,9 +27,9 @@ function apos(a){/* keep the army's map position in step with its anchor (anythi
 const inField=a=>!!(apos(a).fld);
 /* the country: how slow each region is off the roads, this year */
 let TMY=-1,TM=null;
-function terrMul(){if(TM&&TMY===st.year)return TM;TMY=st.year;TM=new Float32Array(D.P.length);
+function terrMul(){if(TM&&TMY===st.year+'|'+BLDV)return TM;TMY=st.year+'|'+BLDV;TM=new Float32Array(D.P.length);
  D.P.forEach((p,i)=>{const s=SI[p.cap],tr=(s&&s.tr)||{};let fo=tr.fo!=null?tr.fo:.6;const clear=clamp((st.year-(tr.y0||1790))/90,0,.75);fo*=1-clear;
-  TM[i]=1.45+fo*1.6+(tr.wet?1.1:0)+(tr.hl?.45:0)+(tr.ro||0)*.5});return TM}
+  TM[i]=(1.45+fo*1.6+(tr.wet?1.1:0)+(tr.hl?.45:0)+(tr.ro||0)*.5)/(1+.12*bl(p.cap,'road'))});return TM}
 function countryName(c){const p=provAtCell(c);if(p==null)return'water';const s=SI[D.P[p].cap],tr=(s&&s.tr)||{},fo=(tr.fo!=null?tr.fo:.6)*(1-clamp((st.year-(tr.y0||1790))/90,0,.75));
  return tr.wet?'wetland':tr.hl?'hill country':fo>.6?'deep forest':fo>.35?'woods and clearings':'farmland'}
 /* the search: Dijkstra over the grid with roads, lake crossings and enemy zones */

@@ -70,7 +70,7 @@ function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');con
  ov.querySelector('[data-k="close"]').onclick=()=>{ov.hidden=true;ov.innerHTML='';panel()};{const h=ov.querySelector('[data-k="hist"]');if(h)h.onclick=showHistory}}
 /* ---------- the guide: a first-turns checklist, then an advisor who points at the next decision ---------- */
 const GUIDE=[['res','Choose something to research','Research makes your troops, towns and ships better. Open Research and pick one.'],
- ['build','Build or upgrade in a town','Click one of your towns: farms add recruits, markets add gold, military buildings unlock better troops.'],
+ ['build','Build or upgrade in a town','Click one of your towns, then Buildings and taxes: queue buildings, set the tax rate, and see what makes the town grow.'],
  ['train','Train a unit','In the same town panel, train troops. They join an army there in a season or two.'],
  ['march','March an army','Click an army, then click a town or any open ground. The shaded area is how far it reaches this season. Keep it within reach of friendly towns, or it will go hungry.'],
  ['nation','Look at your great aim','The Nation button shows what victory means for you and how close you are.'],
@@ -90,13 +90,13 @@ function advice0(){const pl=st.player,g=st.fac[pl],out=[],mine=D.S.filter(s=>st.
  /* new troops unlocked */st.seenU=st.seenU||{};
  const shown=new Set();for(const s of mine){for(const o of trainable(pl,s)){if(o.why)continue;if(st.seenU[o.t]==null)st.seenU[o.t]=st.turn<=1?1:st.turn+3;const v=st.seenU[o.t];if(v===1||st.turn>=v||shown.has(o.t))continue;shown.add(o.t);const sg=sigOf(pl),nm=sg&&sg.t===o.t?sg.n:U[o.t].n;add(6,`${s.n} can train ${nm} now.`,()=>{st.seenU[o.t]=1;selectS(s.id)})}}
  /* money in the bank and nothing building */
- if(g.gold>=350&&!st.bq.some(q=>q.f===pl)){let best=null,bv=0;for(const s of mine)for(const b of['mkt','farm','bar','wks']){if(canBuild(pl,s.id,b))continue;const v=(b==='mkt'?3:b==='farm'?2.2:b==='bar'?1.6:1.4)*(1+(s.t||0)*.4)-(growNeed(s.id)&&growNeed(s.id).miss.length===1&&growNeed(s.id).miss[0].startsWith(BLD[b].n.toLowerCase())?-2:0);if(v>bv){bv=v;best=[s,b]}}
-  if(best)add(5,`You have ${g.gold} gold. ${bName(pl,best[1],bl(best[0].id,best[1])+1)} at ${best[0].n} would pay for itself.`,()=>selectS(best[0].id))}
+ if(g.gold>=350&&!st.bq.some(q=>q.f===pl)){let best=null,bv=0;for(const s of mine)for(const b of['mkt','farm','bar','wks','church','road']){if(canBuild(pl,s.id,b))continue;const v=(b==='mkt'?3:b==='farm'?2.2:b==='bar'?1.6:b==='church'&&unr(s.id)>=15?3:1.4)*(1+(s.t||0)*.4);if(v>bv){bv=v;best=[s,b]}}
+  if(best)add(5,`You have ${g.gold} gold. ${bName(pl,best[1],qLv(best[0].id,best[1])+1,best[0].id)} at ${best[0].n} would pay for itself.`,()=>selectS(best[0].id))}
  if(g.gold>=500&&!st.train.some(q=>q.f===pl)&&atWar(pl)){const s=mine.find(s=>trainable(pl,s).some(o=>!o.why));if(s)add(5,`At war with ${g.gold} gold and no one in training. ${s.n} can raise troops.`,()=>selectS(s.id))}
  if(ww(pl)>=60&&atWar(pl))add(6,`Your people are weary of war (${ww(pl)}): income is down and the towns are restless. Peace would let them recover.`,()=>showNation());
  if(!worksOf(pl).length){const cn=CANALS.find(c=>!whyNoCanal(pl,c)&&g.gold>=c.c+150);if(cn)add(4,`You hold the whole route of the ${cn.n}. Digging it would bring trade to ${cn.p.length} towns.`,()=>selectS(cn.p.find(id=>st.own[id]===pl)));
   else if(has(pl,'railways')){let best=null,bv=0;for(let r=0;r<D.R.length;r++){const R=D.R[r];if(st.own[R.a]!==pl||st.own[R.b]!==pl||whyNoRail(pl,r)||g.gold<railCost(r)+200)continue;const v=SI[R.a].t+SI[R.b].t-R.mi/200;if(v>bv){bv=v;best=r}}if(best!=null)add(4,`A railway from ${SI[D.R[best].a].n} to ${SI[D.R[best].b].n} would speed your armies and bring trade (${railCost(best)} gold).`,()=>selectS(D.R[best].a))}}
- for(const s of mine){const gn=growNeed(s.id);if(gn&&gn.miss.length===1&&g.gold>=150){add(3,`${s.n} would grow into a ${gn.g.to} with ${gn.miss[0]}.`,()=>selectS(s.id));break}}
+ for(const s of mine){if(bmax(s,'hall')&&!canBuild(pl,s.id,'hall')){const ty=STYPE(s);add(4,`${s.n} has people enough to become a ${LVN[ty][lvOf(s.id)].toLowerCase()}: build its ${bName(pl,'hall',qLv(s.id,'hall')+1,s.id).toLowerCase()}.`,()=>openSettle(s.id));break}}
  const ap=aimProg(pl);if(ap&&ap.A.k!=='keep'&&!ap.done&&st.mode==='century'){const miss=ap.t.filter(id=>!ap.have.includes(id));if(miss.length)add(2,`Great aim, ${ap.A.n}: ${ap.have.length} of ${ap.t.length} held. Still needed: ${miss.slice(0,3).map(id=>SI[id].n).join(', ')}${miss.length>3?'…':''}.`,()=>showNation())}
  agAdvice(add);
  return out.sort((a,b)=>b.p-a.p).slice(0,5)}
@@ -132,7 +132,7 @@ const NSLOT=10,slotKey=i=>'gl_slot_'+i;
 function slotInfo(i){try{const s=JSON.parse(localStorage.getItem(slotKey(i))||'null');return s&&s.st?s:null}catch(e){return null}}
 const GONE={queenston:'ftgeorge',lewiston:'ftniagara'};/* towns folded into a neighbour when the Niagara regions were enlarged */
 function regone(o){if(typeof o==='string')return GONE[o]||o;if(Array.isArray(o))return o.map(regone);if(o&&typeof o==='object'){for(const k of Object.keys(o)){if(GONE[k]){delete o[k];continue}o[k]=regone(o[k])}}return o}
-function migrate(s){/* bring an older save up to date */s=regone(s);st=s;refresh();seedRails();if(!st.hist){st.hist=[];histRec()}if(!st.fog){st.fog={exp:{},mem:{}}}fogKey='';if(!st.ships)initShips();if(!st.home){st.home={...st.own};st.unrest={};st.hy={}}markSig();return st}
+function migrate(s){/* bring an older save up to date */s=regone(s);st=s;refresh();seedRails();if(!st.hist){st.hist=[];histRec()}if(!st.fog){st.fog={exp:{},mem:{}}}fogKey='';if(!st.ships)initShips();if(!st.home){st.home={...st.own};st.unrest={};st.hy={}}settleMigrate();markSig();return st}
 function sumOf(s){const f=s.player;return`${(s.fn&&s.fn[f]&&s.fn[f].name)||(F[f]&&F[f].name0)||f} · ${s.mode==='war'?SEAS[s.season]+' '+s.year:s.year} · turn ${s.turn}`}
 function loadState(s,from){if(!s||s.v!==3||!s.own||!s.fac){alert0('That file is not a saved game from this campaign.');return false}migrate(JSON.parse(JSON.stringify(s)));save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;sel=null;selS=null;focusStart();panel();say(`Game loaded${from?' from '+from:''}.`,st.player);return true}
 function dlJSON(name,obj){const blob=new Blob([JSON.stringify(obj)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}

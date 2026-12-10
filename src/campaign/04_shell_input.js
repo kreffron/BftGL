@@ -62,6 +62,30 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:22px;padding:4px 2px;cursor:pointer}
 #gc .mapw.hasq .lp{left:66px}
 #gc .mbox{position:relative}
+#gc .stl{padding:18px 30px 18px 22px}
+#gc .stl h3{margin:14px 0 6px}
+#gc .stl .kv{display:flex;flex-direction:column;align-items:flex-end;min-width:96px;font-size:12px;color:var(--mut)}
+#gc .stl .kv b{font:600 20px 'Libre Franklin',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#gc .stl .taxr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0 2px;padding:8px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+#gc .stl .taxr>span:first-child{font-weight:600;margin-right:4px}
+#gc .stl .taxr .ab{padding:5px 10px;min-width:0}
+#gc .stl .taxr .ab.on{background:#3d5a80;color:#f4efe2;border-color:#2c4566}
+#gc .stl .stg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
+@media (max-width:820px){#gc .stl .stg{grid-template-columns:1fr}}
+#gc .stl .sch{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+#gc .stl .sch .ab{width:100%;text-align:left;font-size:13px;line-height:1.3}
+#gc .stl .pp{margin-left:8px;display:inline-flex;gap:3px;vertical-align:middle}
+#gc .stl .pp i{width:9px;height:9px;border-radius:50%;border:1px solid #8f8166;display:inline-block}
+#gc .stl .pp i.on{background:#3d5a80;border-color:#2c4566}
+#gc .stl .pp i.q{background:#c9b98f}
+#gc .stl .pp i.lk{border-style:dotted;opacity:.55}
+#gc .stl .brk{width:100%;font-size:13px}
+#gc .stl .brk td{padding:2px 0}
+#gc .stl .brk td:last-child{text-align:right;white-space:nowrap}
+#gc .stl .brk .tot td{border-top:1px solid var(--rule);font-weight:600;padding-top:4px}
+#gc .stl .bq{margin:0;padding-left:20px;font-size:14px}
+#gc .stl .bq li{margin:3px 0}
+#gc .stl .xq{border:0;background:none;color:var(--acc);font-size:16px;cursor:pointer;padding:0 4px}
 #gc .fbc{position:absolute;z-index:7;max-width:280px;background:#ece5d3;color:#24201a;border:1px solid #b9ab8c;border-radius:3px;padding:8px 11px;font-size:13px;line-height:1.4;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
 #gc .mbox .mx:hover{background:rgba(36,32,26,.08)}#gc .mbox .mx:focus-visible{outline:2px solid #6e2a1f}
 #gc .mbox.msg{width:min(600px,100%)}#gc .mbox .rl{display:flex;justify-content:space-between;gap:12px;padding:6px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.4}

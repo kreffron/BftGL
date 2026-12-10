@@ -11,12 +11,12 @@ const yardOn=(l,f)=>D.L[l].ports.some(p=>allied(st.own[p],f)&&!st.siege[p]);
 function repairShips(T){for(const s of st.ships){if(s.hp>=1)continue;s.hp=Math.min(1,s.hp+(yardOn(s.l,s.f)?.25:.05)*T)}}
 const theL=l=>(D.L[l].river?'the ':'')+D.L[l].n;
 const RIVK=['town','city','naval','fort_wood','fort_earth','fort_stone'];
-const canYard=(sid,f,l)=>st.own[sid]===f&&!st.siege[sid]&&(D.L[l].river?has(f,'steamboats')&&RIVK.includes(SI[sid].k):SI[sid].k==='naval');
+const canYard=(sid,f,l)=>st.own[sid]===f&&!st.siege[sid]&&(D.L[l].river?has(f,'steamboats')&&RIVK.includes(SI[sid].k):SI[sid].k==='naval'||bl(sid,'port')>=3);
 const shipCost=(l,f)=>Math.round((D.L[l].river?180:250)*nat(f||st.player,'shipC',1));
-function batCount(l,f,weak){/* shore guns that can bear: on a river every fortified landing; on a lake only the harbour a beaten squadron shelters under */const own=D.L[l].ports.filter(p=>allied(st.own[p],f)&&!st.siege[p]&&(HOLD[SI[p].k]||SI[p].t>=2||SI[p].k==='naval'));return D.L[l].river?Math.min(2,own.length):weak&&own.length?1:0}
+function batCount(l,f,weak){/* shore guns that can bear: on a river every fortified landing; on a lake only the harbour a beaten squadron shelters under */const own=D.L[l].ports.filter(p=>allied(st.own[p],f)&&!st.siege[p]&&(holdOf(p)||SI[p].t>=2||SI[p].k==='naval'));return D.L[l].river?Math.min(2,own.length):weak&&own.length?1:0}
 /* ---------- blockades: a hostile squadron in command of the water strangles a port's trade ---------- */
 function blockBy(sid){const o=st.own[sid];if(!o)return null;for(const l of LAKE_OF[sid]||[]){const c=lakeCtl(l);if(c&&hostile(c,o))return{l,by:c}}return null}
-const blockF=sid=>blockBy(sid)?Math.max(.45,.65-.05*bl(sid,'mkt')):1;
+const blockF=sid=>blockBy(sid)?Math.min(.9,Math.max(.45,.65-.05*bl(sid,'mkt'))+.06*bl(sid,'port')):1;
 function nextKind(f,l){if(D.L[l].river)return'gun';const mine=shipsOf(l,f),big=mine.filter(s=>s.k==='ship').length;return mine.length>=2&&big<Math.ceil(mine.length/3)?'ship':'brig'}
 function sinkOrTake(s,by){/* a beaten ship goes down, or is taken and sails on under new colours */if(by&&Math.random()<.4){const old=s.f;s.f=by;s.hp=.35;s.v=0;s.prize=old;return'taken'}s.hp=0;return'sunk'}
 function upkeep(T){works(T);for(const f in F){if(!alive(f))continue;const inc=income(f),g0=st.fac[f].gold,g1=g0+inc*(T>1&&inc>0?2:T);st.fac[f].gold=inc>0&&g1>goldCap(f)?Math.max(g0,goldCap(f)):g1;if(st.fac[f].gold<0){/* unpaid troops desert */const own=st.armies.filter(a=>a.f===f);for(const a of own)for(const u of a.u)u.s*=.92;st.fac[f].gold=0;if(f===st.player)say('The treasury is empty and unpaid men are deserting.',f)}}
@@ -34,7 +34,7 @@ function research(T){for(const f in F){if(!alive(f)||f==='free')continue;const g
  if(!g.res)continue;g.rp+=rpOf(f)*T;const t=TECHI[g.res],c=techCost(t);
  if(g.rp>=c){g.rp-=c;g.tech.push(t.id);g.res=null;if(f===st.player){say(`Research complete: ${t.n}.`,f);sfx('research')}else if(hostile(f,st.player)&&['minie','breech','ironclads','railways'].includes(t.id))say(`Word comes that the ${F[f].short} have mastered ${t.n.toLowerCase()}.`,f)}}}
 function sieges(){for(const[sid,sg]of Object.entries(st.siege)){let a=st.armies.find(x=>x.id===sg.by);if(!a||a.at!==sid||!hostile(a.f,st.own[sid])){const f0=a?a.f:sg.f,nb=st.armies.find(x=>x.at===sid&&hostile(x.f,st.own[sid])&&f0&&(x.f===f0||allied(x.f,f0)));if(nb){sg.by=nb.id;a=nb}else{delete st.siege[sid];dirtyOver=true;continue}}
- sg.t+=(hasT(a,'engineer')?1.5:1)+(a.u.some(u=>u.t==='eng')?.35:0)+(a.u.some(u=>u.t==='how')?.35:0);st.gar[sid]=Math.round(st.gar[sid]*.85);const need=HOLD[SI[sid].k]||1;
+ sg.t+=(hasT(a,'engineer')?1.5:1)+(a.u.some(u=>u.t==='eng')?.35:0)+(a.u.some(u=>u.t==='how')?.35:0);st.gar[sid]=Math.round(st.gar[sid]*.85);const need=holdOf(sid)||1;
  if(sg.t>=need){say(`Starved and cut off, the garrison of ${SI[sid].n} surrenders.`,a.f);capture(sid,a.f)}}}
 async function navalBattles(){for(const l in st.fleet){const fl=st.fleet[l],fs=Object.keys(fl).filter(f=>fl[f]>0&&alive(f));
  for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++){const A=fs[i],B=fs[j];if(!hostile(A,B)||!(fl[A]>0&&fl[B]>0))continue;if(tutTruce()&&(A===st.player||B===st.player))continue;

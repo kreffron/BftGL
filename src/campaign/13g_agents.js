@@ -59,7 +59,7 @@ const gw=(f,t)=>(st.gw&&st.gw[f]&&st.gw[f][t])||0;
 function addGw(f,t,n){st.gw=st.gw||{};st.gw[f]=st.gw[f]||{};st.gw[f][t]=clamp((st.gw[f][t]||0)+n,0,3)}
 function envoyNear(pl,f){/* an envoy of pl in, or next to, a town of f */return agOf(pl).some(g=>g.t==='env'&&!g.fld&&(st.own[g.at]===f||ADJ[g.at].some(e=>st.own[e.to]===f)))}
 const envBonus=(pl,f)=>(envoyNear(pl,f)?.15:0)+gw(f,pl)*.05;
-function bribePrice(sid){return Math.round(150+(st.gar[sid]||0)*1.1+(HOLD[skind(sid)]||0)*120+(SZ[skind(sid)]||1)*30)}
+function bribePrice(sid){return Math.round(150+(st.gar[sid]||0)*1.1+(holdOf(sid)||0)*120+(SZ[skind(sid)]||1)*30)}
 function agActs(g){const sid=g.at,o=st.own[sid],out=[];if(g.fld||!o||o===g.f||g.act===st.turn)return out;const guard=agHere(sid).some(x=>x.t==='spy'&&x.f===o),xp=g.xp*.05+tMod(g)-(guard?.15:0),gd=guard?` A ${F[o].short} spy is watching here (−15%).`:'';
  if(g.t==='env'){out.push({k:'talk',n:'Improve relations',c:40,p:clamp(.7+xp-(hostile(o,g.f)?.25:0),.1,.95),d:`The ${F[o].short} think better of you: old grievances fade, and treaties come easier.${gd}`});
   if(F[o].troops==='ind'&&o!=='free')out.push({k:'gifts',n:'Give presents at the council',c:120,p:1,d:`Cloth, kettles, guns and powder. Goodwill is certain; with enough of it the ${F[o].short} may stand with you in war.`});

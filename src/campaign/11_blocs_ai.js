@@ -87,7 +87,7 @@ async function aiTurn(f){return st.aiOld&&st.aiOld[f]?aiTurnOld(f):aiTurnNew(f)}
 function aiMerge(f){for(const s of D.S){const here=st.armies.filter(a=>a.f===f&&a.at===s.id&&!Object.values(st.siege).some(sg=>sg.by===a.id));if(here.length<2)continue;
  here.sort((a,b)=>b.u.length-a.u.length);const main=here[0];for(const o of here.slice(1)){while(o.u.length&&main.u.length<12)main.u.push(o.u.shift());if(!o.u.length)st.armies=st.armies.filter(x=>x!==o)}}}
 function threatTo(f,sid){/* enemy power that could reach this town next turn */let p=0;for(const b of st.armies){if(!hostile(f,b.f)||!seenA(b))continue;const s=SI[sid],o=SI[b.at];if(b.at===sid||ADJ[sid].some(e=>e.to===b.at)||Math.hypot(s.x-o.x,s.y-o.y)<120)p+=powerA(b)}return p}
-const garPow=sid=>garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(HOLD[SI[sid].k]?1.6:1.15);
+const garPow=sid=>garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(holdOf(sid)?1.6:1.15);
 async function moveTo(a,dest,P,stage){const r=route(a,dest,P);if(!r)return false;a.path=stage&&r.steps.length>1?r.steps.slice(0,-1):r.steps;const was=a.at;await march(a);need=true;
  if(root&&!root.hidden&&a.at!==was&&hostile(a.f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40);return true}
 const D2on=f=>{const X=window.AIX||{};return!(X.nodef2&&(!X.nd||X.nd.includes(f)))};
@@ -102,7 +102,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l],yard=lk.ports.find(p=>canYard(p,f,l));if(!yard)continue;if(lk.river&&!atw&&Math.random()<.85)continue;const building=st.build.filter(b=>b.lake===l&&b.f===f).length;
   const foe=Object.keys(fl).filter(o=>o!==f&&(hostile(o,f)||BLOC(o)&&BLOC(o)!==BLOC(f))).reduce((t,o)=>Math.max(t,fleetPow(l,o)),0);
   if(g.gold>=shipCost(l,f)+80&&fleetPow(l,f)+building<=foe+1&&(atw||Math.random()<.25)){g.gold-=shipCost(l,f);st.build.push({lake:l,f,t:Math.max(1,2-fx(f,'ship',0)),k:nextKind(f,l)})}}
- for(const[sid,sg]of Object.entries(st.siege)){const a=st.armies.find(x=>x.id===sg.by);if(!a||a.f!==f)continue;const prog=sg.t/(HOLD[SI[sid].k]||1),gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0);if(prog>=.34&&powerA(a)>gp*(2.2-1.4*prog)){st.breach=st.breach||{};st.breach[sid]=Math.min(.9,prog*.9);delete st.siege[sid];await battle(a,armyAt(sid).filter(b=>hostile(f,b.f)),sid,true)}}
+ for(const[sid,sg]of Object.entries(st.siege)){const a=st.armies.find(x=>x.id===sg.by);if(!a||a.f!==f)continue;const prog=sg.t/(holdOf(sid)||1),gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0);if(prog>=.34&&powerA(a)>gp*(2.2-1.4*prog)){st.breach=st.breach||{};st.breach[sid]=Math.min(.9,prog*.9);delete st.siege[sid];await battle(a,armyAt(sid).filter(b=>hostile(f,b.f)),sid,true)}}
  if(!(window.AIX||{}).nomerge)aiMerge(f);
  const ind=F[f].troops==='ind',mine=D.S.filter(s=>st.own[s.id]===f);
  const free=st.armies.filter(x=>x.f===f&&!Object.values(st.siege).some(sg=>sg.by===x.id));if(!free.length)return;
@@ -112,7 +112,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  /* 1. armies in danger fall back on a fort or a friend */
  for(const a of free){if(!(window.AIX||{}).retreat)break;const here=SI[a.at],mine_=st.own[a.at]===f,danger=threatTo(f,a.at)-(mine_?garPow(a.at):0);if(danger<=powerA(a)*1.4)continue;
   const opts=Object.entries(PA.get(a).dist).filter(([n,c])=>allied(st.own[n],f)&&c<=mpOf(a)&&threatTo(f,n)<powerA(a)+garPow(n)+st.armies.filter(b=>b.f===f&&b.at===n&&b!==a).reduce((t,b)=>t+powerA(b),0)).map(([n])=>n);
-  if(!opts.length)continue;opts.sort((x,y)=>(HOLD[SI[y].k]||0)+(armyAt(y).some(b=>b.f===f)?2:0)-(HOLD[SI[x].k]||0)-(armyAt(x).some(b=>b.f===f)?2:0));
+  if(!opts.length)continue;opts.sort((x,y)=>(holdOf(y)||0)+(armyAt(y).some(b=>b.f===f)?2:0)-(holdOf(x)||0)-(armyAt(x).some(b=>b.f===f)?2:0));
   if(opts[0]!==a.at){used.add(a);(window.AISTAT||{}).retreat=((window.AISTAT||{}).retreat||0)+1;await moveTo(a,opts[0],PA.get(a))}}
  /* 2. refit: worn-out armies go home to a barracks town */
  for(const a of free){if((window.AIX||{}).norefit)break;if(used.has(a))continue;const avg=a.u.reduce((t,u)=>t+u.s,0)/a.u.length;if(avg>=.55||!atw&&avg>=.75)continue;
@@ -126,7 +126,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
    const b=border.sort((x,y)=>(bl(y.id,'bar')+SI[y.id].t)-(bl(x.id,'bar')+SI[x.id].t))[0];if(b.id!==a.at)await moveTo(a,b.id,PA.get(a))}return}
  /* 3. defend: a threatened town gets the nearest army that can stop the threat */
  for(const s of mine){if(!(window.AIX||{}).defend)break;const th=threatTo(f,s.id);if(!th)continue;const have=garPow(s.id)+st.armies.filter(b=>b.f===f&&b.at===s.id).reduce((t,b)=>t+powerA(b),0);if(have>=th*1.1)continue;
-  const val=[1,2,4,7][s.t]+(D.P[PROV_OF[s.id]].cap===s.id?3:0)+(HOLD[s.k]?2:0);if(val<3&&th>have*2.5)continue;
+  const val=[1,2,4,7][s.t]+(D.P[PROV_OF[s.id]].cap===s.id?3:0)+(holdOf(s.id)?2:0);if(val<3&&th>have*2.5)continue;
   const c=free.filter(a=>!used.has(a)&&reach(a,s.id)!=null&&reach(a,s.id)<=1.05&&powerA(a)+have>=th*.9).sort((x,y)=>reach(x,s.id)-reach(y,s.id))[0];
   if(c){used.add(c);if(window.AISTAT)AISTAT.defend=(AISTAT.defend||0)+1;if(c.at!==s.id)await moveTo(c,s.id,PA.get(c))}}
  if(ind&&Math.random()<.15&&!st.scn)return;/* the nations rest some seasons */
@@ -137,12 +137,12 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const n of new Set([...hostTowns,...st.armies.filter(b=>hostile(f,b.f)&&seenA(b)).map(b=>b.at)])){const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);
   if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
   const def=foe.reduce((t,b)=>t+powerA(b),0)+(ht?garPow(n):0),sup=threatTo(st.own[n]||'free',n)*0;/* nearby relief is judged by the defence of the town itself */
-  const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0)+(HOLD[s.k]&&s.k!=='city'?1:0):2)+(foe.length?3+foe.reduce((t,b)=>t+b.u.length,0)*.3:0)+(scnGoal(f,n)&&ht?9:0);objs.push({n,def,val,fort:!!HOLD[s.k]&&ht&&!foe.length})}
+  const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0)+(holdOf(s.id)&&s.k!=='city'?1:0):2)+(foe.length?3+foe.reduce((t,b)=>t+b.u.length,0)*.3:0)+(scnGoal(f,n)&&ht?9:0);objs.push({n,def,val,fort:!!holdOf(s.id)&&ht&&!foe.length})}
  for(const a of free){if(used.has(a)||!st.armies.includes(a))continue;if(Object.values(st.siege).some(sg=>sg.by===a.id))continue;
   const P=paths(a),pw=powerA(a);let best=null,bs=0;
   for(const[n,cst]of Object.entries(P.dist)){if(n===a.at)continue;const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);if(!foe.length&&!ht)continue;
    const reachT=cst/Math.max(1,mpOf(a));if(reachT>(ind?1.4:2))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
-   const fort=ht&&HOLD[s.k]&&s.k!=='city',dmul=1.15*(fort?[1,1.35,1.6,1.9][HOLD[s.k]]:ht?1.15:1)*(st.season===3?1.05:1),gr=ht?garUnits(n).reduce((t,u)=>t+powerU(u),0):0;
+   const fort=ht&&holdOf(s.id)&&s.k!=='city',dmul=1.15*(fort?[1,1.35,1.6,1.9][holdOf(s.id)]:ht?1.15:1)*(st.season===3?1.05:1),gr=ht?garUnits(n).reduce((t,u)=>t+powerU(u),0):0;
    const exact=!(window.AIX||{}).oldodds,siege=exact&&fort&&!foe.length,def=exact?(siege?gr*.5:(foe.reduce((t,b)=>t+powerA(b),0)+gr)*dmul/1.25*1.15):foe.reduce((t,b)=>t+powerA(b),0)+(ht?garPow(n):0);
    /* friends already heading there, or close enough to join in */
    const help=st.armies.filter(b=>b!==a&&b.f===f&&b.path&&b.path.length&&b.path[b.path.length-1].to===n).reduce((t,b)=>t+powerA(b),0);
@@ -156,7 +156,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
   for(const a of free){if(used.has(a)||!st.armies.includes(a)||st.own[a.at]!==f||unr(a.at)<60||a.u.length>5)continue;if(st.armies.some(b=>b!==a&&b.f===f&&b.at===a.at&&used.has(b)))continue;used.add(a);if(window.AISTAT)AISTAT.police=(AISTAT.police||0)+1}
   /* an army already standing in a threatened town stays if the town falls without it */
   for(const a of free){if(used.has(a)||!st.armies.includes(a)||!allied(st.own[a.at],f))continue;const th=threatTo(f,a.at);if(!th)continue;const rest=hv(a.at);if(rest<th*1.05&&powerA(a)+rest>=th*.7){used.add(a);if(window.AISTAT)AISTAT.hold=(AISTAT.hold||0)+1}}
-  const thr=mine.map(s=>({s,th:threatTo(f,s.id)})).filter(o=>o.th>0).map(o=>({...o,have:hv(o.s.id),val:[1,2,4,7][o.s.t]+(D.P[PROV_OF[o.s.id]].cap===o.s.id?4:0)+(HOLD[o.s.k]?2:0)+(bl(o.s.id,'bar')+bl(o.s.id,'mkt'))})).filter(o=>o.have<o.th*1.05).sort((x,y)=>y.val-x.val);
+  const thr=mine.map(s=>({s,th:threatTo(f,s.id)})).filter(o=>o.th>0).map(o=>({...o,have:hv(o.s.id),val:[1,2,4,7][o.s.t]+(D.P[PROV_OF[o.s.id]].cap===o.s.id?4:0)+(holdOf(o.s.id)?2:0)+(bl(o.s.id,'bar')+bl(o.s.id,'mkt'))})).filter(o=>o.have<o.th*1.05).sort((x,y)=>y.val-x.val);
   for(const o of thr){const c=free.filter(a=>!used.has(a)&&st.armies.includes(a)&&reach(a,o.s.id)!=null&&reach(a,o.s.id)<=1&&powerA(a)+o.have>=o.th*.85).sort((x,y)=>powerA(x)-powerA(y))[0];
    if(c){used.add(c);if(window.AISTAT)AISTAT.defend=(AISTAT.defend||0)+1;if(c.at!==o.s.id)await moveTo(c,o.s.id,PA.get(c))}}}
  /* weak armies with nothing to do join the strongest army nearby */
@@ -176,7 +176,7 @@ async function aiTurnOld(f){const g=st.fac[f],atw=atWar(f);
   const P=paths(a),pw=powerA(a);let best=null,bs=0;
   for(const[n,c]of Object.entries(P.dist)){if(n===a.at)continue;const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)),ht=hostile(f,st.own[n]);if(!foe.length&&!ht)continue;
    const reachT=c/Math.max(1,mpOf(a));if(reachT>(F[f].troops==='ind'?1.4:2))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
-   const def=foe.reduce((t,b)=>t+powerA(b),0)+(ht?garUnits(n).reduce((t,u)=>t+powerU(u),0)*(HOLD[s.k]?1.6:1.15):0);if(pw<def*1.25)continue;
+   const def=foe.reduce((t,b)=>t+powerA(b),0)+(ht?garUnits(n).reduce((t,u)=>t+powerU(u),0)*(holdOf(s.id)?1.6:1.15):0);if(pw<def*1.25)continue;
    const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0);const sc=val/(1+reachT)*Math.min(2,pw/(def+1));if(sc>bs){bs=sc;best=n}}
   if(!best){const threat=D.S.filter(s=>st.own[s.id]===f&&st.armies.some(b=>hostile(f,b.f)&&ADJ[s.id].some(e=>e.to===b.at)));if(threat.length&&P.dist[threat[0].id]!=null&&threat[0].id!==a.at)best=threat[0].id}
   if(!best)continue;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}}
