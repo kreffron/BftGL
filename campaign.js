@@ -235,6 +235,26 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .mbox.ppr .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}#gc .mbox.ppr .pick button{min-height:40px}
 #gc .mbox.ppr .pick button:last-child{background:var(--ink);color:#ece5d3;border-color:var(--ink)}#gc .mbox.ppr .pick button:last-child small{color:#cfc6b0}
 #gc .mbox.ppr.car{width:min(640px,100%)}
+/* the column of messages down the left of the map */
+#gc .dq{position:absolute;left:10px;top:12px;z-index:4;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 24px);overflow:visible}
+#gc .dqi{position:relative;display:block;width:44px;height:44px;padding:9px;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+#gc .dqi svg{width:24px;height:24px;display:block}#gc .dqi:hover,#gc .dqi:focus-visible{background:#f6f1e4;outline:none}
+#gc .dqi.new::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:#6e2a1f;border:2px solid #ece5d3}
+#gc .dqi:not(.new){opacity:.72}
+#gc .dqi.k-world{background:#24201a;color:#ece5d3;border-color:#24201a}#gc .dqi.k-world:hover{background:#3a332a}
+#gc .dqi.pend{border:2px solid #6e2a1f;padding:8px;color:#6e2a1f}
+@media(prefers-reduced-motion:no-preference){#gc .dqi.pend{animation:dqp 1.6s ease-in-out infinite}@keyframes dqp{50%{box-shadow:0 0 0 4px rgba(110,42,31,.35),0 2px 6px rgba(0,0,0,.35)}}}
+#gc .dql{display:none;position:absolute;left:52px;top:50%;transform:translateY(-50%);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;padding:5px 9px;font:13px/1.3 "Libre Franklin",sans-serif;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+#gc .dql b{display:block;font-size:11px;font-weight:600;color:#6b5f4d}
+#gc .dqi:hover .dql,#gc .dqi:focus-visible .dql{display:block}
+#gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:3px;padding:4px 2px;cursor:pointer}
+#gc .mapw.hasq .lp{left:66px}
+#gc .mbox{position:relative}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
+#gc .mbox .mx:hover{background:rgba(36,32,26,.08)}#gc .mbox .mx:focus-visible{outline:2px solid #6e2a1f}
+#gc .mbox.msg{width:min(600px,100%)}#gc .mbox .rl{display:flex;justify-content:space-between;gap:12px;padding:6px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.4}
+#gc .mbox .rl.go{cursor:pointer}#gc .mbox .rl.go:hover{background:rgba(36,32,26,.06)}#gc .mbox .rl .mut{font-size:12px;white-space:nowrap;align-self:center}
+#gc .mbox .chose{font-weight:600;border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}
+#gc .mbox .later{margin:10px 0 0;font-size:13px}#gc .mbox .lnk{font:600 13px "Libre Franklin",sans-serif;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;margin-right:6px}
 #gc .mbox .gold{background:var(--ink);color:#ece5d3;border-color:var(--ink)}#gc .mbox .gbar{background:rgba(36,32,26,.13)}#gc .mbox [style*="background:#2a2618"]{background:rgba(36,32,26,.07)!important}#gc .mbox [style*="background:#2f4a2a"]{background:rgba(63,91,43,.16)!important}#gc .mbox [style*="background:#3a2d24"]{background:transparent!important}#gc .mbox [style*="border:1px solid #5a5040"]{border-color:#8f8166!important}#gc .mbox [style*="background:rgba(255,255,255"]{background:rgba(36,32,26,.05)!important}
 /* text coloured for the old dark boxes, mapped to ink on paper */
 #gc .mbox [style*="color:#e9c98a"],#gc .mbox [style*="color:#f0d9a0"],#gc .mbox [style*="color:#f2e3b8"],#gc .mbox [style*="color:#f2eee2"],#gc .mbox [style*="color:#efe9da"],#gc .mbox [style*="color:#ece5d3"]{color:var(--ink)!important}
@@ -247,9 +267,12 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 function shell(){css();root=document.createElement('div');root.id='gc';root.hidden=true;root.innerHTML=`
 <header><div><h1 id="gct">Autumn 1812</h1><div class="s" id="gcs"></div></div>
 <div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb" id="gcenc" title="Units, nations, technologies, battles and events">Encyclopedia</button><button class="hb fsb" id="gcfs">Full screen</button><button class="hb" id="gcmenu">Menu</button></div></header>
-<div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
+<div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><ol class="dq" id="gcdq" hidden aria-label="Messages this turn"></ol><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
 <footer><div id="gclog"></div><button class="hb" id="gcrep" title="What happened last turn">Report</button><button class="hb" id="gcnext">Next army</button><button class="hb gold" id="gcend">End season</button></footer>`;
- document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');
+ document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');wireQ();
+ /* anything that can be closed closes with Esc, a click outside it, or the cross in its corner */
+ ov.addEventListener('click',e=>{if(e.target===ov){const b=ovDismissBtn();if(b)b.click()}});new MutationObserver(ovDecorate).observe(ov,{childList:true});
+ addEventListener('keydown',e=>{if(e.key!=='Escape'||!root||root.hidden||!ov||ov.hidden)return;const b=ovDismissBtn();if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
  overCv=document.createElement('canvas');
  baseImg=new Image();baseImg.onload=()=>{need=true};baseImg.src=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})()?'game_base.jpg':'game_base_hi.jpg';baseImg.onerror=()=>{if(!/game_base\.jpg$/.test(baseImg.src))baseImg.src='game_base.jpg'};
  provImg=new Image();provImg.onload=()=>{overCv.width=provImg.width;overCv.height=provImg.height;const t=document.createElement('canvas');t.width=provImg.width;t.height=provImg.height;const c=t.getContext('2d');c.drawImage(provImg,0,0);provData=c.getImageData(0,0,t.width,t.height);dirtyOver=true;need=true};provImg.src='provmap.png';
@@ -584,7 +607,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
 
 
 /* ---------------- turns ---------------- */
-async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(await hotEnd())return;ptTick();busy=true;sel=null;preview=null;panel();
+async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(myPend().length){openDec(myPend()[0]);return}if(await hotEnd())return;ptTick();busy=true;sel=null;preview=null;msgClearTurn();panel();
  const T=tf();markSig();const repLab=T>1?`The year ${st.year}`:`${SEAS[st.season]} ${st.year}`;repStart();
  for(const a of st.armies.filter(a=>a.f===st.player&&a.path&&a.path.length))await march(a);
  for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);aiAmbush();await afterBattle();
@@ -595,7 +618,7 @@ async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(await hotEnd()
  sieges();await aiDiplomacy();await aiAmbitions();
  say(T>1&&tf()>1?`The year ${st.year}. Peace holds, so a year passes each turn.`:`${SEAS[st.season]} ${st.year} begins.`,st.player);
  await events();
- checkAims();checkEnd();save();await backupNudge();busy=false;histRec();panel();hotAfterWorld();repEnd(repLab);sfx('season')}
+ checkAims();checkEnd();save();await backupNudge();busy=false;histRec();panel();hotAfterWorld();repEnd(repLab);sfx('season');qAfterTurn()}
 const goldCap=f=>900+70*(countProv()[f]||0);
 const dif=()=>st&&st.diff!=null?st.diff:1,aiMul=f=>isHuman(f)?1:[.8,1,1.25][dif()];
 /* ---------- supply: an army lives off friendly towns within a couple of days' march, off a lake its side controls, or off the land ---------- */
@@ -1399,7 +1422,10 @@ async function treaty(from,to,ids,gold,txt){if(!alive(from)||!alive(to)||hostile
  else yes=Math.random()<.8;
  if(yes){for(const id of ids){delete st.sn[id];delete st.sk[id]}cede(ids,from,to,gold);addGrudge(from,to,1);say(`The ${F[from].short} sign a treaty ceding ${ids.map(i=>SI[i].n).join(' and ')}.`,to)}
  else{say(`The ${F[from].short} refuse to sell their land.`,from);st.fac[to].grudge=(st.fac[to].grudge||0)+1}}
-async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(st.ev.includes(e.id))continue;let ok=false;try{ok=e.when()}catch(x){}if(!ok)continue;st.ev.push(e.id);if(EVLORE[e.id])tpAdd(EVLORE[e.id].n,true);await e.run();refresh();dirtyOver=true}}
+async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(st.ev.includes(e.id))continue;let ok=false;try{ok=e.when()}catch(x){}if(!ok)continue;st.ev.push(e.id);if(EVLORE[e.id])tpAdd(EVLORE[e.id].n,true);
+  /* a decision this brings waits in the column of messages; the event finishes when it is answered */
+  const wait=window.CAMP_AUTO||!ov||st.hot&&st.hot.length>1;QA=!wait;let p;try{p=e.run()}finally{QA=false}
+  if(wait){await p;refresh();dirtyOver=true}else Promise.resolve(p).then(()=>{refresh();dirtyOver=true;if(!busy){panel();save()}},err=>console.error(err))}}
 
 /* ---------------- end of the war, or the century ---------------- */
 function score(f){const c=countProv();return(c[f]||0)*10+st.fac[f].tech.length*6+Math.round(Math.min(st.fac[f].gold,5000)/100)+Math.round(powerF(f)/20)+(st.mode==='century'?aimBonus(f)+Math.max(0,((c[f]||0)-(st.start[f]||0))*4):0)}
@@ -1824,16 +1850,16 @@ function showSaves(fromStart){ov.hidden=false;const rows=[];for(let i=1;i<=NSLOT
  const fi=ov.querySelector('#svfile');ov.querySelector('[data-k="ul"]').onclick=()=>fi.click();fi.onchange=()=>{const f=fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){alert0('That file could not be read as a saved game.');return}if(o&&o.game==='great-lakes-backup'){confirmRestore(o,fromStart);return}loadState(o.st||o,f.name)};r.readAsText(f)};
  ov.querySelector('[data-k="close"]').onclick=()=>{if(fromStart){startScreen();return}ov.hidden=true;ov.innerHTML='';panel()}}
 /* ---------------- panels ---------------- */
-function ask(title,html,btns,cls){if(!ov||window.CAMP_AUTO){const ks=btns.map(b=>b[0]);return Promise.resolve(ks.includes('auto')?'auto':ks.includes('siege')?'siege':ks[0])}return new Promise(res=>{ov.hidden=false;ov.innerHTML=`<div class="mbox${cls?' '+cls:''}"><h2>${esc(title)}</h2>${html}<div class="pick">${btns.map(([k,l,s])=>`<button data-k="${k}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div></div>`;
- ov.querySelectorAll('button').forEach(b=>b.onclick=()=>{ov.hidden=true;ov.innerHTML='';res(b.dataset.k)})})}
+function ask(title,html,btns,cls){if(!ov||window.CAMP_AUTO){const ks=btns.map(b=>b[0]);return Promise.resolve(ks.includes('auto')?'auto':ks.includes('siege')?'siege':ks[0])}if(QA&&st&&!(st.hot&&st.hot.length>1))return queueAsk(title,html,btns,cls);return new Promise(res=>{ov.hidden=false;ov.innerHTML=`<div class="mbox${cls?' '+cls:''}"><h2>${esc(title)}</h2>${html}<div class="pick">${btns.map(([k,l,s])=>`<button data-k="${k}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div></div>`;
+ ov.querySelectorAll('button').forEach(b=>b.onclick=()=>{ov.hidden=true;ov.innerHTML='';recordAsk(title,html,btns,b.dataset.k);res(b.dataset.k)})})}
 function header(){const pl=st.player,g=st.fac[pl],T=tf();root.querySelector('#gct').textContent=T>1?`${st.year}`:`${SEAS[st.season]} ${st.year}`;
  const foes=st.war.filter(p=>p.split('|').includes(pl)).map(p=>p.split('|').find(x=>x!==pl)),enemies=[];for(const b of['union','crown'])if(members(b).length>1&&members(b).every(m=>foes.includes(m)))enemies.push('the '+BN[b]);for(const f of foes)if(!enemies.includes('the '+BN[BLOC(f)]))enemies.push(F[f].short);if(enemies.length>4)enemies.splice(3,enemies.length,`${enemies.length-3} others`);
  root.querySelector('#gcs').textContent=`Turn ${st.turn} · ${st.hot&&st.hot.length>1?`Player ${st.hot.indexOf(pl)+1}: `:''}${F[pl].name} · ${enemies.length?'at war with '+enemies.join(', '):'at peace, a year each turn'}${st.scn?' · '+scenarioGoalLine():st.mode==='war'?' · peace talks expected by spring 1815':''}`;
- root.querySelector('#gcend').textContent=T>1?'End year':'End season';
+ root.querySelector('#gcend').textContent=myPend().length?'Decision waiting':T>1?'End year':'End season';
  const c=countProv(),mine=Object.entries(c).filter(([f])=>allied(f,pl)).reduce((t,[,n])=>t+n,0),inc=income(pl);
  root.querySelector('#gcr').innerHTML=`<div><span>Treasury</span><b>${g.gold}</b></div><div><span>Each ${T>1?'year':'season'}</span><b style="color:${inc>=0?'#8fd07a':'#e07a6a'}">${inc>=0?'+':''}${inc*(T>1&&inc>0?2:T)}</b></div><div><span>Men</span><b>${Math.round(g.mp||0)}<span class="mut" style="font-weight:400"> +${mpGrowth(pl)*(T>1?2:1)}</span></b></div><div><span>Research</span><b>${g.res?esc(TECHI[g.res].n.split(' ')[0])+' '+Math.min(99,Math.round(g.rp/techCost(TECHI[g.res])*100))+'%':'<span style="color:#e9c98a">choose</span>'}</b></div><div><span>Armies</span><b>${st.armies.filter(a=>a.f===pl).length}</b></div><div><span>Regions (with allies)</span><b>${mine} of ${D.P.length}</b></div>`;
  root.querySelector('#gclog').innerHTML=st.log.slice(0,3).map(l=>`<div><span class="tag" style="background:${F[l.f]?F[l.f].col:'#888'}"></span>${esc(l.t)}</div>`).join('')}
-function panel(){need=true;if(!root||!st)return;if(tutOn()&&!tutCard)tutStart();else if(!tutOn()&&tutCard)tutClose();header();viewBar();if(mapView!=='nations'&&!busy){prepView();dirtyOver=true}const L=root.querySelector('#gcl');
+function panel(){need=true;if(!root||!st)return;drawQ();if(tutOn()&&!tutCard)tutStart();else if(!tutOn()&&tutCard)tutClose();header();viewBar();if(mapView!=='nations'&&!busy){prepView();dirtyOver=true}const L=root.querySelector('#gcl');
  if(sel&&st.armies.includes(sel)){const a=sel,mine=a.f===st.player,P=a.f===st.player?null:null;
   const sg=Object.entries(st.siege).find(([,v])=>v.by===a.id);
   L.hidden=false;L.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><button data-x="career" title="${esc(a.n)}'s career" style="padding:0;border:0;background:none;cursor:pointer;border-bottom:3px solid ${F[a.f].col};border-radius:50%">${portrait(a.n,a.f,46,st.year)}</button><div><h2>${esc(a.n)}'s army</h2><div class="mut">${esc(rankN(a))} ${esc(a.n)} · ${esc(F[a.f].short)} · at ${esc(SI[a.at].n)}</div><div class="mut" style="font-size:12px">${careerLine(gen(a))} · <a href="#" data-x="career" style="color:inherit">career</a>${mine?` · <a href="#" data-x="repl" style="color:inherit" title="Retire him and choose another (60 gold)">replace</a>`:''}</div></div></div>
@@ -1883,6 +1909,81 @@ function panel(){need=true;if(!root||!st)return;if(tutOn()&&!tutCard)tutStart();
   return`<div class="lake"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(l.n)}</b><span class="mut">${fs.length?fs.map(f=>`${fl[f]} ${esc(F[f].short)}`).join(' · '):'no warships'}</span></div><div class="gbar">${fs.map(f=>`<i style="width:${fleetPow(k,f)/t*100}%;background:${F[f].col}"></i>`).join('')}</div>${(()=>{const n=l.ports.filter(p=>{const b=blockBy(p);return b&&b.l===k}).length;return n?`<div class="mut" style="font-size:12px">${n} port${n>1?'s':''} blockaded</div>`:''})()}${(()=>{const mine=st.ships?shipsOf(k,st.player):[];return mine.length?`<div style="font-size:12px;margin-top:3px;line-height:1.5">${mine.map(s=>`<span title="${esc(KN_[s.k])}${s.prize?', taken from the '+esc(F[s.prize].short):''} · hull ${Math.round(s.hp*100)}%${s.v?' · veteran crew':''}" style="white-space:nowrap;margin-right:8px;cursor:help"><b style="color:${s.hp>.7?'#9cc48a':s.hp>.4?'#d9b56a':'#e08a6a'}">●</b> ${esc(s.n)}${s.v?` <span style="color:#e9c98a">${'★'.repeat(s.v)}</span>`:''}</span>`).join('')}</div>`:''})()}${b.length?`<span class="mut">${b.map(x=>F[x.f].short).join(', ')} keel${b.length>1?'s':''} on the slip</span>`:''}</div>`}).join('')}
   <p class="mut">Whoever has the stronger squadron on a lake controls it, and their armies can cross it between any two ports. With steamboats, transports can also cross water that no enemy squadron commands. In winter the Great Lakes freeze and nobody crosses. Squadrons on the same lake fight at the end of each season. Damaged ships mend in a friendly port; crews who win become veterans; ships that strike may be taken as prizes.</p>
   <h3>Dispatches</h3><ol style="margin:0;padding-left:18px;font-size:13px">${st.log.slice(0,7).map(l=>`<li>${esc(l.t)}</li>`).join('')}</ol>`;wireAdvisor(RP)}
+/* ---------------- dispatches: the column of messages down the left of the map ----------------
+As in Medieval II, each turn's news arrives as a column of icons on the left of the map, one icon for each kind of news:
+battles, diplomacy, unrest, generals, research, building, the lakes, news from abroad, world events, and decisions still
+to make. Click one to read it, dismiss it when done (or right-click it). Decisions brought by the world's events wait
+in the column for an answer, and the season cannot end until they are answered. Messages you have read clear when the
+turn ends; unread ones stay. */
+let pendQ=[],QA=false,dqN=0;/* decisions waiting (kept in memory, not saved), and the switch that files asks here */
+const MK={/* kind: label, icon (24 x 24, drawn in ink) */
+ dec:['Decision to make','<path d="M20 3C11 5 7 10 5 20M5 20l2-1M20 3c-1 5-4 9-9 11M9 9l3 3"/>'],
+ world:['World event','<path d="M7 4h11a2 2 0 0 1 0 4h-2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10M7 4a2 2 0 0 0-2 2v11M7 4a2 2 0 0 1 2 2v2h9M9 11h5M9 14h5"/>'],
+ report:['Season report','<path d="M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"/>'],
+ battle:['Battles and sieges','<path d="M4 20 17 7M17 7l2-3 1 1-3 2M20 20 7 7M7 7 5 4 4 5l3 2M3 17l4 4M21 17l-4 4"/>'],
+ dip:['Diplomacy','<path d="M3 6h18v13H3zM3 7l9 7 9-7"/><circle cx="12" cy="16" r="1.6"/>'],
+ unrest:['Unrest','<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 1 3 3 4 1-3 0-5 0-8z"/>'],
+ gen:['Generals','<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.5 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/>'],
+ res:['Research','<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'],
+ build:['Building and growth','<path d="M13 3l7 7-3 3-7-7zM11 8l-8 8 3 3 8-8"/>'],
+ naval:['On the water','<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 10h8M5 14a7 7 0 0 0 14 0M5 14l-1 2M19 14l1 2"/>'],
+ other:['News','<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/>'],
+ abroad:['News from abroad','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],
+ done:['Decision made','<path d="M12 3 20 7v6c0 4-3 7-8 8-5-1-8-4-8-8V7zM8 12l3 3 5-6"/>']};
+const REPK={'Generals':'gen','Battles and sieges':'battle','Unrest':'unrest','Diplomacy':'dip','Research':'res','Building and growth':'build','On the water':'naval','Other news':'other'};
+const dqIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${(MK[k]||MK.other)[1]}</svg>`;
+const whenNow=()=>tf()>1?`${st.year}`:`${SEAS[st.season]} ${st.year}`;
+function msgAdd(m){if(!st)return null;st.msgs=st.msgs||[];m.id=st.mid=(st.mid||0)+1;m.turn=st.turn;m.f=m.f||st.player;m.when=m.when||whenNow();m.read=!!m.read;st.msgs.push(m);
+ if(st.msgs.length>28)st.msgs.splice(0,st.msgs.length-28);drawQ();return m}
+function msgClearTurn(){/* the turn ends: last turn's news goes, read or not; a world event stays until it has been read */
+ if(st&&st.msgs)st.msgs=st.msgs.filter(m=>m.k==='world'&&!m.read)}
+const myPend=()=>pendQ.filter(d=>d.g===st&&d.f===st.player);
+function myMsgs(){return(st&&st.msgs||[]).filter(m=>m.f===st.player)}
+function drawQ(){if(!root||!st)return;const Q=root.querySelector('#gcdq');if(!Q)return;const ds=myPend(),ms=myMsgs(),sig=ds.map(d=>d.id).join()+'|'+ms.map(m=>m.id+(m.read?'r':'')).join();if(Q._sig===sig)return;Q._sig=sig;
+ const order=k=>k==='world'?0:k==='report'?1:2,list=ms.slice().sort((a,b)=>order(a.k)-order(b.k)||a.id-b.id);
+ const item=(id,k,t,cls)=>`<li><button class="dqi k-${k}${cls}" data-m="${id}" aria-label="${esc((MK[k]||MK.other)[0]+': '+t)}">${dqIcon(k)}<span class="dql"><b>${esc((MK[k]||MK.other)[0])}</b>${esc(t)}</span></button></li>`;
+ Q.innerHTML=ds.map(d=>item(d.id,'dec',d.t,' new pend')).join('')+list.map(m=>item(m.id,m.k,m.t,m.read?'':' new')).join('')+
+  (ms.length>1?`<li><button class="dqc" data-m="clear" title="Dismiss every message except decisions">Dismiss all</button></li>`:'');
+ Q.hidden=!Q.children.length;root.querySelector('.mapw').classList.toggle('hasq',!Q.hidden)}
+function wireQ(){const Q=root.querySelector('#gcdq');if(!Q||Q._w)return;Q._w=1;
+ Q.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;const id=b.dataset.m;
+  if(id==='clear'){st.msgs=(st.msgs||[]).filter(m=>m.f!==st.player);drawQ();save();return}
+  const d=pendQ.find(x=>x.id===id);if(d)return openDec(d);const m=myMsgs().find(x=>String(x.id)===id);if(m)msgOpen(m)});
+ Q.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-m]');if(!b)return;e.preventDefault();const id=b.dataset.m;if(pendQ.some(x=>x.id===id))return;st.msgs=(st.msgs||[]).filter(m=>String(m.id)!==id);drawQ();save()})}
+function jumpTo(sid){if(!sid||!POS[sid])return;selS=sid;sel=null;cam.x=POS[sid][0];cam.y=POS[sid][1];cam.z=Math.max(cam.z,1.4);clampCam();panel()}
+function msgOpen(m){if(m.k==='report'){m.read=true;drawQ();return showReport()}m.read=true;drawQ();const go=[];
+ const L=m.lines||[],two=L.some(x=>x.g==='mine')&&L.some(x=>x.g==='near');let gp=null;const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ const body=m.html||`<div class="dqb">${L.map(x=>{const i=x.sid?go.push(x.sid)-1:-1,hd=two&&x.g!==gp?`<h3>${x.g==='mine'?'Your realm':'Friends and enemies'}</h3>`:'';gp=x.g;return`${hd}<p class="rl${i>=0?' go':''}" ${i>=0?`data-go="${i}"`:''}><span>${esc(cap(x.t))}</span>${i>=0?'<span class="mut">Show</span>':''}</p>`}).join('')}</div>`;
+ ov.hidden=false;ov.innerHTML=`<div class="mbox msg"><p class="gk">${esc((MK[m.k]||MK.other)[0])}, ${esc(m.when)}</p><h2>${esc(m.h||m.t)}</h2>${body}
+  <div class="pick"><button data-mq="drop">Dismiss</button><button data-mq="keep">Close</button></div></div>`;
+ const shut=()=>{ov.hidden=true;ov.innerHTML='';panel()};
+ ov.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{shut();jumpTo(go[+e.dataset.go])});
+ ov.querySelector('[data-mq="drop"]').onclick=()=>{st.msgs=st.msgs.filter(x=>x!==m);shut();save()};ov.querySelector('[data-mq="keep"]').onclick=shut}
+function openDec(d){/* a decision from the column: answer it now, or leave it for later */ov.hidden=false;
+ ov.innerHTML=`<div class="mbox${d.cls?' '+d.cls:''}"><p class="gk">Decision to make, ${esc(d.when)}</p><h2>${esc(d.t)}</h2>${d.html}<div class="pick">${d.btns.map(([k,l,s])=>`<button data-k="${k}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div>
+  <p class="mut later"><button class="lnk" data-mq="keep">Decide later</button> The season cannot end until you decide.</p></div>`;
+ ov.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{ov.hidden=true;ov.innerHTML='';pendQ=pendQ.filter(x=>x!==d);
+  const l=(d.btns.find(x=>x[0]===b.dataset.k)||[])[1]||'';msgAdd({k:'done',t:d.t,html:`${d.html}<p class="chose">You chose: ${esc(l)}.</p>`,read:true,when:d.when});d.res(b.dataset.k);panel()});
+ ov.querySelector('[data-mq="keep"]').onclick=()=>{ov.hidden=true;ov.innerHTML='';panel()}}
+function queueAsk(title,html,btns,cls){/* called by ask() while the world's events are being told */
+ if(btns.length===1){msgAdd({k:'world',t:title,html});return Promise.resolve(btns[0][0])}
+ return new Promise(res=>{pendQ.push({id:'d'+(++dqN),g:st,f:st.player,t:title,html,btns,cls,res,when:whenNow()});drawQ()})}
+function recordAsk(title,html,btns,k){/* a decision answered in a pop-up while the turn was played out goes in the column too */
+ if(!busy||btns.length<2||btns.some(b=>/^(auto|fight|siege|attack|storm|raid|land|retreat|withdraw)$/.test(b[0])))return;
+ const l=(btns.find(x=>x[0]===k)||[])[1]||'';msgAdd({k:'done',t:title,html:`${html}<p class="chose">You chose: ${esc(l)}.</p>`,read:true})}
+function repToQ(R){/* the season's report, filed as one message for each kind of news */
+ msgAdd({k:'report',t:R.label,read:false});const by={};for(const[g,L]of[['mine',R.mine],['near',R.near]])for(const x of L){const k=REPK[repKind(x.t)[1]]||'other';(by[k]=by[k]||[]).push({t:x.t,sid:x.sid,g})}
+ for(const k of['battle','dip','unrest','gen','naval','res','build','other'])if(by[k])msgAdd({k,t:(t=>t.charAt(0).toUpperCase()+t.slice(1))(by[k][0].t.replace(/\.$/,'').slice(0,70))+(by[k].length>1?`, and ${by[k].length-1} more`:''),h:by[k].length>1?MK[k][0]:(t=>t.charAt(0).toUpperCase()+t.slice(1))(by[k][0].t.replace(/\.$/,'')),lines:by[k],when:R.label});
+ if(R.far.length)msgAdd({k:'abroad',t:`${R.nFar} report${R.nFar>1?'s':''} from abroad`,h:'News from abroad',lines:R.far.map(x=>({t:x.t,sid:x.sid})),when:R.label})}
+function qAfterTurn(){/* the turn is over: open the first decision waiting, or else the first world event */
+ if(window.CAMP_AUTO||!ov||!ov.hidden||st.done)return;const d=myPend()[0];if(d)return openDec(d);
+ const w=myMsgs().find(m=>m.k==='world'&&!m.read&&m.turn===st.turn);if(w)msgOpen(w)}
+function ovDismissBtn(){/* the button that closes whatever is open, if it can simply be closed */if(!ov||ov.hidden)return null;const box=ov.querySelector('.mbox');if(!box)return null;
+ let b=box.querySelector('[data-mq="keep"],[data-rp="close"],[data-k="close"],[data-k="back"],[data-x="close"]');
+ if(!b){const bs=[...box.querySelectorAll('.pick button')];if(bs.length===1)b=bs[0]}
+ if(!b)b=[...box.querySelectorAll('button')].find(x=>/^(close|carry on|back|done|cancel|not now|keep playing|continue|back to the map)$/i.test(x.textContent.trim()));return b}
+function ovDecorate(){/* a close cross in the corner of anything that can be closed */const box=ov&&ov.querySelector('.mbox');if(!box||box.querySelector('.mx'))return;if(!ovDismissBtn())return;
+ const x=document.createElement('button');x.className='mx';x.type='button';x.setAttribute('aria-label','Close');x.title='Close (Esc)';x.textContent='×';x.onclick=()=>{const b=ovDismissBtn();if(b)b.click()};box.prepend(x)}
 /* ---------------- turning points, the end of a campaign, and short campaigns ----------------
 Turning points are noted as they happen: events, big battles, cities taken and lost, wars and peace. The ending screen
 shows the standings, the map then and now, the generals' careers and those turning points.
@@ -1957,7 +2058,7 @@ Everything said while a turn is played out is collected, sorted into what touche
 shown when the turn ends. Each line that names a place jumps there. The report can be switched off, and reopened from
 the footer. */
 let repBuf=null;
-const repOn=()=>{try{return localStorage.getItem('gl_rep')!=='0'}catch(e){return true}};
+const repOn=()=>{try{return localStorage.getItem('gl_rep')==='1'}catch(e){return false}};/* off unless asked: the column of messages carries the news */
 const quickOn=()=>{try{return localStorage.getItem('gl_fast')==='1'}catch(e){return false}};
 let SNAMES=null;
 function placeIn(t){/* the settlement a line is about: the longest name it contains */if(!SNAMES)SNAMES=D.S.map(s=>[s.n,s.id]).sort((a,b)=>b[0].length-a[0].length);for(const[n,id]of SNAMES)if(t.includes(n))return id;return null}
@@ -1966,7 +2067,7 @@ function repStart(){repBuf=[]}
 function repEnd(label){const items=(repBuf||[]).filter(it=>!/ begins\.$|Peace holds, so a year passes each turn/.test(it.t));repBuf=null;if(!st)return;const pl=st.player;
  const mine=[],near=[],far=[];for(const it of items){const sid=placeIn(it.t),o=sid?st.own[sid]:null,x={...it,sid};
   if(it.f===pl||o===pl||sid&&(st.home&&st.home[sid]===pl))mine.push(x);else if(it.f&&(allied(it.f,pl)||hostile(it.f,pl))||o&&(allied(o,pl)||hostile(o,pl)))near.push(x);else far.push(x)}
- st.rep={label,turn:st.turn,mine,near,far:far.slice(0,14),nFar:far.length};
+ st.rep={label,turn:st.turn,mine,near,far:far.slice(0,14),nFar:far.length};repToQ(st.rep);
  if(repOn()&&(mine.length||near.length)&&!window.CAMP_AUTO&&ov&&ov.hidden&&!st.done&&!(tutOn&&tutOn()&&st.tut.i<12))showReport()}
 function showReport(){const R=st&&st.rep;if(!R||!ov)return;const acts=[];
  const group=list=>{const by={};for(const x of list){const[ic,k]=repKind(x.t);(by[k]=by[k]||[]).push([ic,x])}return Object.entries(by).map(([k,xs])=>`<h3 style="margin:10px 0 4px;font-size:15px">${esc(k)}</h3>${xs.map(([ic,x])=>{const i=acts.push(x.sid)-1;return`<div class="rl${x.sid?' go':''}" ${x.sid?`data-go="${i}"`:''}><span>${ic}</span><span>${esc(x.t)}</span>${x.sid?'<span class="mut">›</span>':''}</div>`}).join('')}`).join('')};
@@ -1976,7 +2077,7 @@ function showReport(){const R=st&&st.rep;if(!R||!ov)return;const acts=[];
   ${R.near.length?`<h3 style="color:#e9c98a;margin-top:14px">Friends and enemies</h3>${group(R.near)}`:''}
   ${R.far.length?`<details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Elsewhere (${R.nFar})</summary>${group(R.far)}</details>`:''}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap">
-   <label class="mut" style="font-size:13px"><input type="checkbox" data-rp="auto" ${repOn()?'checked':''}> Show this report after every turn</label>
+   <label class="mut" style="font-size:13px"><input type="checkbox" data-rp="auto" ${repOn()?'checked':''}> Open this report after every turn</label>
    <label class="mut" style="font-size:13px" title="Other nations' armies move without being animated, so turns end sooner."><input type="checkbox" data-rp="fast" ${quickOn()?'checked':''}> Quick computer turns</label>
    <button class="hb gold" data-rp="close">Carry on</button></div></div>`;
  ov.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{const sid=acts[+e.dataset.go];ov.hidden=true;ov.innerHTML='';selS=sid;sel=null;cam.x=POS[sid][0];cam.y=POS[sid][1];cam.z=Math.max(cam.z,1.4);clampCam();panel()});
@@ -2420,4 +2521,4 @@ function openSaves(){openFor(()=>{st=null;showSaves(true)})}
 function slotCount(){let n=0;for(let i=1;i<=NSLOT;i++)if(slotInfo(i))n++;return n}
 function startTutorial(){openFor(()=>{st=null;newGame('gb','1812');st.diff=0;tutSetup();save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;focusStart();sel=null;panel()})}
 function savedInfo(){const sv=load();if(!sv||!F[sv.player]||sv.done&&!sv.done.ack)return null;const nm=(sv.fn&&sv.fn[sv.player]&&sv.fn[sv.player].name)||F[sv.player].name0;return{name:nm,when:sv.mode==='war'?`${SEAS[sv.season].toLowerCase()} ${sv.year}`:String(sv.year),turn:sv.turn,two:!!(sv.hot&&sv.hot.length>1)}}
-return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({U,UNLORE,TRAITS,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
+return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({U,UNLORE,TRAITS,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,busy:()=>busy,pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();

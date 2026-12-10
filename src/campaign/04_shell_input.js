@@ -47,6 +47,26 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .mbox.ppr .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}#gc .mbox.ppr .pick button{min-height:40px}
 #gc .mbox.ppr .pick button:last-child{background:var(--ink);color:#ece5d3;border-color:var(--ink)}#gc .mbox.ppr .pick button:last-child small{color:#cfc6b0}
 #gc .mbox.ppr.car{width:min(640px,100%)}
+/* the column of messages down the left of the map */
+#gc .dq{position:absolute;left:10px;top:12px;z-index:4;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 24px);overflow:visible}
+#gc .dqi{position:relative;display:block;width:44px;height:44px;padding:9px;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+#gc .dqi svg{width:24px;height:24px;display:block}#gc .dqi:hover,#gc .dqi:focus-visible{background:#f6f1e4;outline:none}
+#gc .dqi.new::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:#6e2a1f;border:2px solid #ece5d3}
+#gc .dqi:not(.new){opacity:.72}
+#gc .dqi.k-world{background:#24201a;color:#ece5d3;border-color:#24201a}#gc .dqi.k-world:hover{background:#3a332a}
+#gc .dqi.pend{border:2px solid #6e2a1f;padding:8px;color:#6e2a1f}
+@media(prefers-reduced-motion:no-preference){#gc .dqi.pend{animation:dqp 1.6s ease-in-out infinite}@keyframes dqp{50%{box-shadow:0 0 0 4px rgba(110,42,31,.35),0 2px 6px rgba(0,0,0,.35)}}}
+#gc .dql{display:none;position:absolute;left:52px;top:50%;transform:translateY(-50%);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;padding:5px 9px;font:13px/1.3 "Libre Franklin",sans-serif;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+#gc .dql b{display:block;font-size:11px;font-weight:600;color:#6b5f4d}
+#gc .dqi:hover .dql,#gc .dqi:focus-visible .dql{display:block}
+#gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:3px;padding:4px 2px;cursor:pointer}
+#gc .mapw.hasq .lp{left:66px}
+#gc .mbox{position:relative}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
+#gc .mbox .mx:hover{background:rgba(36,32,26,.08)}#gc .mbox .mx:focus-visible{outline:2px solid #6e2a1f}
+#gc .mbox.msg{width:min(600px,100%)}#gc .mbox .rl{display:flex;justify-content:space-between;gap:12px;padding:6px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.4}
+#gc .mbox .rl.go{cursor:pointer}#gc .mbox .rl.go:hover{background:rgba(36,32,26,.06)}#gc .mbox .rl .mut{font-size:12px;white-space:nowrap;align-self:center}
+#gc .mbox .chose{font-weight:600;border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}
+#gc .mbox .later{margin:10px 0 0;font-size:13px}#gc .mbox .lnk{font:600 13px "Libre Franklin",sans-serif;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;margin-right:6px}
 #gc .mbox .gold{background:var(--ink);color:#ece5d3;border-color:var(--ink)}#gc .mbox .gbar{background:rgba(36,32,26,.13)}#gc .mbox [style*="background:#2a2618"]{background:rgba(36,32,26,.07)!important}#gc .mbox [style*="background:#2f4a2a"]{background:rgba(63,91,43,.16)!important}#gc .mbox [style*="background:#3a2d24"]{background:transparent!important}#gc .mbox [style*="border:1px solid #5a5040"]{border-color:#8f8166!important}#gc .mbox [style*="background:rgba(255,255,255"]{background:rgba(36,32,26,.05)!important}
 /* text coloured for the old dark boxes, mapped to ink on paper */
 #gc .mbox [style*="color:#e9c98a"],#gc .mbox [style*="color:#f0d9a0"],#gc .mbox [style*="color:#f2e3b8"],#gc .mbox [style*="color:#f2eee2"],#gc .mbox [style*="color:#efe9da"],#gc .mbox [style*="color:#ece5d3"]{color:var(--ink)!important}
@@ -59,9 +79,12 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 function shell(){css();root=document.createElement('div');root.id='gc';root.hidden=true;root.innerHTML=`
 <header><div><h1 id="gct">Autumn 1812</h1><div class="s" id="gcs"></div></div>
 <div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb" id="gcenc" title="Units, nations, technologies, battles and events">Encyclopedia</button><button class="hb fsb" id="gcfs">Full screen</button><button class="hb" id="gcmenu">Menu</button></div></header>
-<div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
+<div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><ol class="dq" id="gcdq" hidden aria-label="Messages this turn"></ol><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
 <footer><div id="gclog"></div><button class="hb" id="gcrep" title="What happened last turn">Report</button><button class="hb" id="gcnext">Next army</button><button class="hb gold" id="gcend">End season</button></footer>`;
- document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');
+ document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');wireQ();
+ /* anything that can be closed closes with Esc, a click outside it, or the cross in its corner */
+ ov.addEventListener('click',e=>{if(e.target===ov){const b=ovDismissBtn();if(b)b.click()}});new MutationObserver(ovDecorate).observe(ov,{childList:true});
+ addEventListener('keydown',e=>{if(e.key!=='Escape'||!root||root.hidden||!ov||ov.hidden)return;const b=ovDismissBtn();if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
  overCv=document.createElement('canvas');
  baseImg=new Image();baseImg.onload=()=>{need=true};baseImg.src=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})()?'game_base.jpg':'game_base_hi.jpg';baseImg.onerror=()=>{if(!/game_base\.jpg$/.test(baseImg.src))baseImg.src='game_base.jpg'};
  provImg=new Image();provImg.onload=()=>{overCv.width=provImg.width;overCv.height=provImg.height;const t=document.createElement('canvas');t.width=provImg.width;t.height=provImg.height;const c=t.getContext('2d');c.drawImage(provImg,0,0);provData=c.getImageData(0,0,t.width,t.height);dirtyOver=true;need=true};provImg.src='provmap.png';

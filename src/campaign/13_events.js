@@ -106,7 +106,10 @@ async function treaty(from,to,ids,gold,txt){if(!alive(from)||!alive(to)||hostile
  else yes=Math.random()<.8;
  if(yes){for(const id of ids){delete st.sn[id];delete st.sk[id]}cede(ids,from,to,gold);addGrudge(from,to,1);say(`The ${F[from].short} sign a treaty ceding ${ids.map(i=>SI[i].n).join(' and ')}.`,to)}
  else{say(`The ${F[from].short} refuse to sell their land.`,from);st.fac[to].grudge=(st.fac[to].grudge||0)+1}}
-async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(st.ev.includes(e.id))continue;let ok=false;try{ok=e.when()}catch(x){}if(!ok)continue;st.ev.push(e.id);if(EVLORE[e.id])tpAdd(EVLORE[e.id].n,true);await e.run();refresh();dirtyOver=true}}
+async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(st.ev.includes(e.id))continue;let ok=false;try{ok=e.when()}catch(x){}if(!ok)continue;st.ev.push(e.id);if(EVLORE[e.id])tpAdd(EVLORE[e.id].n,true);
+  /* a decision this brings waits in the column of messages; the event finishes when it is answered */
+  const wait=window.CAMP_AUTO||!ov||st.hot&&st.hot.length>1;QA=!wait;let p;try{p=e.run()}finally{QA=false}
+  if(wait){await p;refresh();dirtyOver=true}else Promise.resolve(p).then(()=>{refresh();dirtyOver=true;if(!busy){panel();save()}},err=>console.error(err))}}
 
 /* ---------------- end of the war, or the century ---------------- */
 function score(f){const c=countProv();return(c[f]||0)*10+st.fac[f].tech.length*6+Math.round(Math.min(st.fac[f].gold,5000)/100)+Math.round(powerF(f)/20)+(st.mode==='century'?aimBonus(f)+Math.max(0,((c[f]||0)-(st.start[f]||0))*4):0)}
