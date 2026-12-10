@@ -61,7 +61,8 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .dqi:hover .dql,#gc .dqi:focus-visible .dql{display:block}
 #gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:22px;padding:4px 2px;cursor:pointer}
 #gc .mapw.hasq .lp{left:66px}
-#gc .mbox{position:relative}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
+#gc .mbox{position:relative}
+#gc .fbc{position:absolute;z-index:7;max-width:280px;background:#ece5d3;color:#24201a;border:1px solid #b9ab8c;border-radius:3px;padding:8px 11px;font-size:13px;line-height:1.4;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
 #gc .mbox .mx:hover{background:rgba(36,32,26,.08)}#gc .mbox .mx:focus-visible{outline:2px solid #6e2a1f}
 #gc .mbox.msg{width:min(600px,100%)}#gc .mbox .rl{display:flex;justify-content:space-between;gap:12px;padding:6px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.4}
 #gc .mbox .rl.go{cursor:pointer}#gc .mbox .rl.go:hover{background:rgba(36,32,26,.06)}#gc .mbox .rl .mut{font-size:12px;white-space:nowrap;align-self:center}
@@ -105,7 +106,7 @@ function input(){
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button}});
  cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam()}}
   else{const[mx,my]=toMap(e.clientX,e.clientY);const n=nodeAt(mx,my),ha=armyHit(mx,my);if(ha!==hoverA){hoverA=ha;need=true}if(selG&&!sel&&selG.f===st.player&&!busy){const goal=n?{k:'t',id:n}:{k:'p',x:mx,y:my},gk=n?'t'+n:'p'+Math.round(mx/12)+'|'+Math.round(my/12);if(gk!==agPrevK){agPrevK=gk;agPrev=n===selG.at&&!selG.fld?null:agFieldRoute(selG,goal);need=true}}else if(agPrev){agPrev=null;agPrevK=''}
-  if(sel&&sel.f===st.player&&!busy){/* the route the army would take: to a town, an enemy army or open country */const goal=ha&&hostile(sel.f,ha.f)?(ha.fld?{k:'a',id:ha.id}:{k:'t',id:ha.at}):n?{k:'t',id:n}:{k:'p',x:mx,y:my},gk=goal.k==='p'?'p'+Math.round(mx/12)+'|'+Math.round(my/12):goal.k+(goal.id);if(gk!==hoverG){hoverG=gk;preview=n===sel.at&&!inField(sel)?null:fieldPreview(sel,goal);need=true}}else if(n!==hoverN){preview=null}if(n!==hoverN)hoverN=n;cv.style.cursor=n||armyHit(mx,my)?'pointer':'grab'}});
+  if(sel&&sel.f===st.player&&!busy){/* the route the army would take: to a town, an enemy army or open country */const goal=ha&&hostile(sel.f,ha.f)?(ha.fld?{k:'a',id:ha.id}:{k:'t',id:ha.at}):n?{k:'t',id:n}:{k:'p',x:mx,y:my},gk=goal.k==='p'?'p'+Math.round(mx/12)+'|'+Math.round(my/12):goal.k+(goal.id);if(gk!==hoverG){hoverG=gk;preview=n===sel.at&&!inField(sel)?null:fieldPreview(sel,goal);need=true}}else if(n!==hoverN){preview=null}if(n!==hoverN)hoverN=n;const fm=!n&&!ha?fbHit(mx,my):null,tt=fm?fbText(fm):'';if(cv.title!==tt)cv.title=tt;cv.style.cursor=n||ha||fm?'pointer':'grab'}});
  cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved||busy)return;const[mx,my]=toMap(e.clientX,e.clientY);click(mx,my,d.btn===2)});
  cv.addEventListener('contextmenu',e=>e.preventDefault());
  cv.addEventListener('wheel',e=>{e.preventDefault();const[mx,my]=toMap(e.clientX,e.clientY),k=Math.exp(-e.deltaY*.0015),z=clamp(cam.z*k,zMin(),ZMAX);cam.x=mx-(mx-cam.x)*cam.z/z;cam.y=my-(my-cam.y)*cam.z/z;cam.z=z;clampCam()},{passive:false});
@@ -116,7 +117,7 @@ function input(){
 function nodeAt(x,y){let b=null,bd=Math.max(16,30/cam.z);for(const s of D.S){const d=Math.hypot(POS[s.id][0]-x,POS[s.id][1]-y-8*ks());if(d<bd){bd=d;b=s.id}}return b}
 function armyPos(a){const k=ks();if(inField(a)){/* in the open: where it stands, nudged apart from others on the same spot */const near=st.armies.filter(b=>b.fld&&Math.abs(b.x-a.x)<10&&Math.abs(b.y-a.y)<10),i=near.indexOf(a);return[a.x+(i>0?i*22*k:0),a.y]}const here=armyAt(a.at),i=here.indexOf(a),p=POS[a.at];return[p[0]+(24+i*24)*k,p[1]+8*k]}
 function armyHit(x,y){const k=ks();for(const a of st.armies){const[ax,ay]=armyPos(a);if(Math.abs(x-ax)<14*k&&y<ay+6*k&&y>ay-46*k)return a}return null}
-function click(x,y,right){const g=right?null:agHit(x,y);if(g){selG=g;sel=null;selS=null;preview=null;panel();return}const a=armyHit(x,y);
+function click(x,y,right){fbHide();if(!right&&!sel&&!selG&&!nodeAt(x,y)&&!armyHit(x,y)&&!agHit(x,y)){const m=fbHit(x,y);if(m){const r=cv.getBoundingClientRect();fbShow(m,(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2);return}}const g=right?null:agHit(x,y);if(g){selG=g;sel=null;selS=null;preview=null;panel();return}const a=armyHit(x,y);
  if(a&&sel&&sel.f===st.player&&a!==sel&&hostile(sel.f,a.f)&&!busy){/* attack an enemy army */if(!a.fld&&a.at){order(sel,a.at);return}order(sel,{k:'a',id:a.id});return}
  if(!right&&a){sel=a;selS=null;selG=null;preview=null;panel();return}
  const n=nodeAt(x,y);

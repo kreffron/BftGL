@@ -72,7 +72,7 @@ function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');con
 const GUIDE=[['res','Choose something to research','Research makes your troops, towns and ships better. Open Research and pick one.'],
  ['build','Build or upgrade in a town','Click one of your towns: farms add recruits, markets add gold, military buildings unlock better troops.'],
  ['train','Train a unit','In the same town panel, train troops. They join an army there in a season or two.'],
- ['march','March an army','Click an army, then click where it should go. Keep it within reach of friendly towns, or it will go hungry.'],
+ ['march','March an army','Click an army, then click a town or any open ground. The shaded area is how far it reaches this season. Keep it within reach of friendly towns, or it will go hungry.'],
  ['nation','Look at your great aim','The Nation button shows what victory means for you and how close you are.'],
  ['end','End the season','When you are ready, end the season. Everyone else moves, battles are fought, and the year turns.']];
 const guideOff=()=>{try{return localStorage.getItem('gl_guide_off')==='1'}catch(e){return false}};

@@ -686,8 +686,8 @@ function tutTick(){if(!tut)return;const s=TUT[tut.i];if(!s){tipsEl.hidden=true;r
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cond=s=>s.type==='naval'?'sailing battle':s.light==='night'?'night':s.weather==='rain'?'rain':s.season==='winter'?'winter dawn':'daylight';
 /* ---------- the encyclopedia ---------- */
-let ENC=null,encCat='units',encId=null;
-function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={units:[],nations:[],tech:[],battles:[],events:[],traits:[],agents:[]};
+let ENC=null,encCat='play',encId=null;
+function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={play:PLAY.map(p=>({id:p[0],n:p[1],sub:p[2]})),units:[],nations:[],tech:[],battles:[],events:[],traits:[],agents:[]};
  const tk={gb:'British and colonial',us:'American',ind:'Indigenous'};
  for(const t of[...Object.keys(U),'gen']){const T=TH.T[t];if(!T)continue;C.units.push({id:t,n:U[t]?U[t].n:T.lbl,sub:U[t]?U[t].troops.map(x=>tk[x]).join(', '):'Every army',t})}
  for(const[k,f]of Object.entries(E.F))C.nations.push({id:k,n:f.n,sub:f.troops==='ind'?'Indigenous nation':f.bloc==='crown'?'British North America':k==='csa'?'Confederacy':k==='pat'?'Rebels':k==='fen'?'Fenian Brotherhood':k==='spain'?'Spain':'United States',f});
@@ -703,9 +703,26 @@ const STR={gb:'Strengths: the steadiest line infantry, grenadiers, light infantr
  csa:'Strengths: dash in the attack, cheaper and better cavalry, sharpshooters. Weaknesses: fewer men and factories than the Union, no repeating carbines.',
  pat:'Strengths: local militia fighting from farms and churches. Weaknesses: no regulars, guns or cavalry worth the name.',
  fen:'Strengths: hardened Civil War veterans and riflemen. Weaknesses: no heavy guns, engineers or base of supply; every loss is hard to replace.'};
-const ENCN={units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals' traits",agents:'Agents'};
+/* how the campaign plays: the systems a new player meets first */
+const PLAY=[
+ ['move','Moving armies','Free movement across the map',['Select an army and click anywhere on land: a town, an enemy army, or open country. The army marches by the quickest way it can find and stops where you clicked, so it can wait in the woods, hold a road or block a crossing.',
+  'The shaded ground around a selected army shows how far it can go this season. Move the pointer over the map to see the route first: the solid part is this season, the dashed part the seasons after, with a mark where each season ends.',
+  'Roads are quickest, then open farmland. Forest, hills and wetland slow an army down, and forest is cleared as the country is settled, so the same march gets easier as the century goes on. Indigenous war parties move fastest through the woods, and light troops faster than a column with guns and wagons. Lakes are crossed only by boat, from shore to shore where the map shows a crossing.']],
+ ['zones','Zones of control','Why a march stops short',['Every army in the field has a zone around it, and so does every enemy town or army standing in a town. A march that enters an enemy zone halts there: you cannot slip past an enemy army on the road.',
+  'To attack an army in the field, select your own and click the enemy. To get past it, go round its zone or beat it. An army that starts the season inside an enemy zone can still march away from it.']],
+ ['field','Battles in the open','Fought on the ground where the armies meet',['When armies meet away from a town, the battle is fought on that spot. The 3D field is built from the real ground there: the lakeshore, rivers and creeks, the ridges, the wetland and woods, and the roads that pass that way, with the attackers coming in from where they marched.',
+  'A defender has a little time to choose its ground. Within a mile or so of where it was found, it falls back behind a river or creek across the enemy\'s road, or rests a flank on a lake or marsh, if such ground is there. The battle prompt says when it has.',
+  'In the woods, Indigenous warriors fight on their own ground: they are stronger defending there, and a war party outnumbered in the woods may slip away rather than stand. An army ordered to <b>Entrench</b> digs in by the next season and then fights from its works.',
+  'Each battle in the open that you fought or could see leaves crossed swords on the map in the winner\'s colour. Point at one, or click it with nothing selected, to read who fought there and who won.']],
+ ['msgs','Messages and decisions','The column of icons down the left',['Each season\'s news lines up as round icons down the left of the map, each kind with its own icon: battles, reports, world events, diplomacy, unrest, agents\' news and more. Click one to read it; read ones fade, and most clear at the start of the next season.',
+  'A decision (the gold icon) waits for your answer: an offer, a request, a choice an event puts to you. The season will not end until every decision is answered.',
+  'Any window that can simply be closed closes with Esc, a click outside it, or the cross in its corner.']],
+ ['agents','Agents','Envoys, spies and traders',['Every nation starts with one envoy, one spy and one trader, and can recruit up to three of each. Select an agent on the map, or open Agents at the top to see them all, and move it like an army: to a town, or anywhere in open country.',
+  'Envoys improve relations and carry offers, spies watch, stir up unrest and unmask other agents, and traders earn gold in foreign towns. Foreign agents show on the map only when they come near your own armies, towns or agents. The Agents section of this encyclopedia has the details of each.']]];
+const ENCN={play:'Playing the campaign',units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals' traits",agents:'Agents'};
 const encA=(cat,id,txt)=>`<a data-enc="${cat}:${id}">${esc(txt)}</a>`;
 function encArticle(cat,it){const{E}=ENC,U=E.U;
+ if(cat==='play'){const p=PLAY.find(x=>x[0]===it.id);return`<h3>${esc(p[1])}</h3><p class="sub">${esc(p[2])}</p>${p[3].map(t=>`<p>${t}</p>`).join('')}`}
  if(cat==='agents'){if(it.id==='traits')return`<h3>Agents' traits</h3><p class="sub">Earned in play, as generals earn theirs</p><dl>${Object.values(E.AG.traits).map(t=>`<dt>${esc(t.n)}</dt><dd>${esc(t.d)}</dd>`).join('')}</dl>`;
   const a=it.a,how={env:'Stand in a foreign town to improve relations (old grievances fade first, then goodwill grows). An envoy in or next to a nation\'s towns makes trade, alliance and peace with it likelier. At an Indigenous town an envoy can give presents at the council: goodwill is certain, and with enough of it the nation may take your side. In an enemy town, an envoy can try to buy over the garrison, more easily where unrest is high. The computer\'s offers of peace and trade now come by envoy, and you can turn an envoy out of your towns.',
    spy:'Stand in a town to learn its owner\'s plans, stir up unrest, sabotage, or where unrest is already high, incite a revolt. Spies see farther than any army. A spy can unmask foreign agents in the same town, and a spy left in one of your own towns makes enemy agents there both less effective and likelier to be caught.',
@@ -1130,6 +1147,7 @@ function setPause(p){paused=p;$('pz').textContent=p?'Resume':'Pause';if(p&&tut)t
 size();TH.start(curSc,'gb');W=TH.W;H=TH.H;G.scene(curSc);S.phase='menu';cam.tx=1500;cam.tz=900;cam.dist=1500;cam.pitch=.55;cam.yaw=.3;showMenu();
 let last=performance.now(),hudT=0,fr=0;
 function loop(t){const rdt0=(t-last)/1000,rdt=Math.min(.05,rdt0);last=t;
+ /* the campaign map covers the battle view: nothing to draw behind it */const gcEl=document.getElementById('gc');if(gcEl&&!gcEl.hidden&&S.phase!=='battle'&&S.phase!=='deploy'){AU.tick(rdt);requestAnimationFrame(loop);return}
  if(S.phase==='battle'&&!paused&&!fpsChecked&&rdt0>0&&rdt0<1){fpsLog.push(rdt0);if(fpsLog.length>=30&&fpsLog.reduce((a,b)=>a+b,0)>=6){const avg=fpsLog.reduce((a,b)=>a+b,0)/fpsLog.length;fpsChecked=true;let man=false;try{man=localStorage.getItem('gl_q_manual')==='1'}catch(e){}if(avg>1/22&&MD===1&&S.units.reduce((a,u)=>a+(u.sol&&!u.gone?u.sol.length:0),0)>1800){setMD(2);TH.hk.msg(`The battle was running slowly (${Math.round(1/avg)} frames a second), so only half the soldiers are drawn. The battle itself is unchanged. Change it with Settings, Soldiers drawn.`)}else if(avg>1/22&&GQ!=='low'&&!man){const nq=GQ==='high'?'medium':'low';setGQ(nq,false);TH.hk.msg(`The battle was running slowly (${Math.round(1/avg)} frames a second), so graphics are now set to ${nq}. Change it with the Quality button.`,S.PS||'us')}}}
  followTick(rdt);
  if(keys.size){if(follow)stopFollow();let f=0,r=0;for(const k of keys){const v=PK[k];if(v){r+=v[0];f+=v[1]}}const sp=cam.dist*1.1*rdt;cam.tx+=(-Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*r)*sp;cam.tz+=(-Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*r)*sp;

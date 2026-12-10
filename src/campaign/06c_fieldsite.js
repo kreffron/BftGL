@@ -46,11 +46,35 @@ function ftBuild(lon,lat,depth=0){/* the terrain record for a battlefield centre
  const pj=ftProj(),a0=pj.fwd(lon,lat),a1=pj.fwd(lon,lat+.1),tr={w:wb||null,wf:+(wN/(ON*ON)).toFixed(3),mid:mids,st:streams,rd,hl,rn:[...new Set(names.filter(Boolean))].slice(0,3),
   ro:+ftGauss(lon,lat,T.flat,ftGauss(lon,lat,T.relief,.3)).toFixed(2),wet:+wet.toFixed(2),wn,dry,fo:+ftGauss(lon,lat,T.open,.92).toFixed(2),y0:ftSettleYear(lat,lon),gm:+Math.atan2(a1[0]-a0[0],-(a1[1]-a0[1])).toFixed(4)};
  for(const k of Object.keys(tr))if(tr[k]==null||(Array.isArray(tr[k])&&!tr[k].length)||tr[k]===0)delete tr[k];tr.lon=lon;tr.lat=lat;return tr}
-function fieldSiteAt(x,y,anchor,fromX,fromY){/* a place for genScenario: the ground at map point x,y */if(!window.FTERR)return null;
- const[lon,lat]=ftProj().inv(x,y),tr=ftBuild(lon,lat),gm=tr.gm||0,b=(px,py)=>Math.atan2(px-x,-(py-y))-gm;
+function fieldSiteAt(x,y,anchor,fromX,fromY,choose){/* a place for genScenario: the ground at map point x,y */if(!window.FTERR)return null;
+ let[lon,lat]=ftProj().inv(x,y),held=null;
+ if(choose&&fromX!=null&&Math.hypot(fromX-x,fromY-y)>.3){const[l1,a1]=ftProj().inv(fromX,fromY),kx=Math.cos(lat*Math.PI/180),vx=(l1-lon)*kx,vy=a1-lat,m=Math.hypot(vx,vy);
+  const c=ftChoose(lon,lat,vx/m,vy/m);if(c){held=c.why;const p=ftProj().fwd(c.lon,c.lat);fromX+=p[0]-x;fromY+=p[1]-y;x=p[0];y=p[1];lon=c.lon;lat=c.lat}}
+ const tr=ftBuild(lon,lat),gm=tr.gm||0,b=(px,py)=>Math.atan2(px-x,-(py-y))-gm;
  /* roads that pass within the field: each way along them is a road off the field */const roads=[];
  for(const r of D.R){if(!(r.k==='road'||r.k==='trail'||r.k==='portage'))continue;const p=r.p;let bi=-1,bd=1e9;for(let i=0;i<p.length;i++){const d=Math.hypot(p[i][0]-x,p[i][1]-y);if(d<bd){bd=d;bi=i}}
   if(bd>1.4)continue;const fw=p.slice(bi).find(q=>Math.hypot(q[0]-x,q[1]-y)>2.5),bw=p.slice(0,bi+1).reverse().find(q=>Math.hypot(q[0]-x,q[1]-y)>2.5);
   if(fw)roads.push({b:b(fw[0],fw[1]),n:SI[r.b].n});if(bw)roads.push({b:b(bw[0],bw[1]),n:SI[r.a].n})}
  let near=SI[anchor],nd=1e9;for(const q of D.S){const d=Math.hypot(q.x-x,q.y-y);if(d<nd){nd=d;near=q}}
- return{sid:anchor,id:anchor,n:near.n,x,y,k:'field',tr,beta:fromX!=null?b(fromX,fromY):null,roads:roads.slice(0,4)}}
+ return{sid:anchor,id:anchor,n:near.n,x,y,k:'field',tr,held,beta:fromX!=null?b(fromX,fromY):null,roads:roads.slice(0,4)}}
+
+/* ---- the defender's choice of ground ----
+An army standing on the defensive does not wait on the exact spot where the enemy finds it: within a mile or so it falls back
+behind a river or creek across the enemy's road, or rests a flank on a lake or marsh, as the defenders did at Chippawa and on the
+Thames. ftChoose looks at the real water around the defender and moves the centre of the field to the best of that ground. */
+function ftInRing(P,lon,lat){let c=false;for(let k=0,n=P.length,j=n-1;k<n;j=k++){const a=P[k],b=P[j];if((a[1]>lat)!==(b[1]>lat)&&lon<a[0]+(lat-a[1])/(b[1]-a[1])*(b[0]-a[0]))c=!c}return c}
+function ftWater(lon,lat){const T=FTERR,inb=r=>lon>=r[1]&&lon<=r[3]&&lat>=r[2]&&lat<=r[4],any=(L,o)=>L.some(r=>r[0]===o&&inb(r)&&ftInRing(ftDec(r[5]),lon,lat));
+ if(!any(T.land,1)||any(T.land,0))return true;return any(T.lakes,1)&&!any(T.lakes,0)}
+function ftChoose(lon,lat,ux,uy){/* ux,uy: unit vector (metres, y north) from the defender toward the attackers */const kx=111320*Math.cos(lat*Math.PI/180),ky=110574,R=3400;
+ const near=v=>!(v[3]>lon+R/kx||v[5]<lon-R/kx||v[4]>lat+R/ky||v[6]<lat-R/ky);
+ const rivs=FTERR.riv.filter(v=>v[1]!=='brook'&&near(v)).map(v=>({n:v[0],c:v[1],p:ftDec(v[7]).map(q=>[(q[0]-lon)*kx,(q[1]-lat)*ky])}));
+ const cross=(x0,y0,x1,y1)=>{for(const r of rivs)for(let k=0;k<r.p.length-1;k++){const[a,b]=[r.p[k],r.p[k+1]],d=(x1-x0)*(b[1]-a[1])-(y1-y0)*(b[0]-a[0]);if(!d)continue;
+  const t=((a[0]-x0)*(b[1]-a[1])-(a[1]-y0)*(b[0]-a[0]))/d,u=((a[0]-x0)*(y1-y0)-(a[1]-y0)*(x1-x0))/d;if(t>0&&t<1&&u>=0&&u<=1)return r}return null};
+ const W=(x,y)=>ftWater(lon+x/kx,lat+y/ky),score=(x,y)=>{if(W(x,y))return null;let v=-.4*Math.hypot(x,y)/1000,why=null;
+  const r=cross(x+ux*200,y+uy*200,x+ux*1500,y+uy*1500);if(r){v+=r.c==='stream'?1.6:2.2;why={k:'river',n:r.n}}
+  else if(W(x+ux*900,y+uy*900)||W(x+ux*1500,y+uy*1500))v-=1;/* water in front with no crossing to defend: the enemy is not coming that way */
+  for(const sd of[1,-1])if(W(x-uy*sd*800,y+ux*sd*800)){v+=.7;if(!why)why={k:'flank'}}
+  if(W(x-ux*500,y-uy*500))v-=.8;/* backs to the water: no retreat */return{v,why,x,y}};
+ let best=score(0,0)||{v:-9,x:0,y:0};const here=best.v;
+ for(const d of[600,1200,1800])for(let k=0;k<12;k++){const q=k/12*2*Math.PI,c=score(Math.cos(q)*d,Math.sin(q)*d);if(c&&c.v>best.v)best=c}
+ if(best.v<here+.9||!best.why)return null;return{lon:lon+best.x/kx,lat:lat+best.y/ky,why:best.why}}

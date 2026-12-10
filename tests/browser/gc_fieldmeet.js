@@ -18,4 +18,8 @@ await (await p.$('.mbox button[data-k="field"]')).click();await p.waitForTimeout
 const go=await p.$('[data-go]');if(go){await go.click();await p.waitForTimeout(3500)}
 console.log('battle title',await p.evaluate(()=>window.TH&&TH.S&&TH.S.sc?TH.S.sc.name+' / '+TH.S.sc.place:(document.querySelector('#hud, body').textContent.match(/Battle near [A-Za-z ]+/)||[''])[0]));
 await p.screenshot({path:'/tmp/shots/fm_battle.png'});
+// finish the 3D battle at once, back to the map, and look for the battle mark
+await p.evaluate(()=>{try{TH.S.win=TH.S.win||'gb';if(TH.hk&&TH.hk.end)TH.hk.end('gb')}catch(e){}});
+const fin=await p.evaluate(async()=>{const T=CAMP._test,st=CAMP._st();T.fbRecord(st.armies[0].x+30,st.armies[0].y,'Testville',{f:'gb',n:'Brock'},{f:'us',n:'Hull'},true);return{fb:st.fb.length,text:T.fbText(st.fb[st.fb.length-1])}});
+console.log('marks',JSON.stringify(fin));
 console.log('errors',errs.length?errs:'none');await b.close()})();

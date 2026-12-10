@@ -88,8 +88,10 @@ async function meetBattle(a,foes){/* armies meet in the open: fought on the coun
  const keep={x:a.x,y:a.y,at:a.at},cn=countryName(gridInit().cellOf(foes[0].x,foes[0].y)),wood=/forest|woods|wetland/.test(cn);
  /* in the woods, Indigenous war parties fight on their own ground */meetMul=wood?(foes.every(b=>F[b.f].troops==='ind')&&F[a.f].troops!=='ind'?1.25:F[a.f].troops==='ind'&&foes.every(b=>F[b.f].troops!=='ind')?.8:1):1;
  /* the ground where they met, for a battle the player may fight on the field */
- if(a.f===st.player||foes.some(b=>b.f===st.player)){try{if(await ftLoad())fieldSite=fieldSiteAt(foes[0].x,foes[0].y,sid,keep.x,keep.y)}catch(e){fieldSite=null}}
+ if(a.f===st.player||foes.some(b=>b.f===st.player)){try{if(await ftLoad())fieldSite=fieldSiteAt(foes[0].x,foes[0].y,sid,keep.x,keep.y,true)}catch(e){fieldSite=null}}
+ const fx=foes[0].x,fy=foes[0].y,fn=fieldSite?fieldSite.n:null,seen=a.f===st.player||foes.some(b=>b.f===st.player)||armyShown(a)||foes.some(armyShown),ar={f:a.f,n:a.n},dr={f:foes[0].f,n:foes[0].n};lastFin=null;
  try{await battle(a,foes,sid,false)}finally{meetMul=1;fieldSite=null}
+ if(lastFin&&seen)fbRecord(fx,fy,fn,ar,dr,lastFin.aWin)
  if(st.armies.includes(a)&&a.at===keep.at){a.x=keep.x;a.y=keep.y;a._at=a.at;a.fld=true}}
 function fieldAnim(a,pts){/* show the march on screen */if(pts.length<2)return Promise.resolve();return new Promise(res=>{const p0={x:pts[0][0],y:pts[0][1]},p1={x:pts[pts.length-1][0],y:pts[pts.length-1][1]};
  const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(700,140+pts.length*14):Math.min(360,90+pts.length*7)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
