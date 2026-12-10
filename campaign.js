@@ -1760,7 +1760,13 @@ function aiAgents(){if(!st.ag)return;for(const f of Object.keys(F)){if(f==='free
 function peaceWish(f,o){return ww(f)>40||powerF(o)>powerF(f)*1.3}
 function agTarget(g,ok){/* the nearest town that suits */const s0=SI[g.at];let b=null,bd=1e9;for(const s of D.S){if(!ok(s))continue;const d=Math.hypot(s.x-s0.x,s.y-s0.y);if(d<bd&&d<1400){bd=d;b=s.id}}return b}
 /* on the map: a round token for each agent, to the left of the town */
-function agShown(g){if(g.f===st.player)return true;if(intelOn(st.player,g.f))return true;return fogSt(g.at)==='v'}
+/* foreign agents show only near your own towns, armies and agents: farther from a spy of yours, closer for anything else */
+let agVis=null,agVisK='';
+function agNearSet(){const pl=st.player,mine=agOf(pl),key=st.turn+'|'+pl+'|'+st.ag.map(g=>g.at).join()+'|'+st.armies.filter(a=>a.f===pl).map(a=>a.at).join()+'|'+(st.fogOff?1:0);
+ if(key===agVisK&&agVis)return agVis;agVisK=key;const eyes=[];for(const s of D.S)if(st.own[s.id]===pl)eyes.push([s.x,s.y,SIGHT*.45]);
+ for(const a of st.armies)if(a.f===pl){const s=SI[a.at];eyes.push([s.x,s.y,SIGHT*.55])}for(const g of mine){const s=SI[g.at];eyes.push([s.x,s.y,SIGHT*(g.t==='spy'?.9:.45)])}
+ agVis=new Set();for(const g of st.ag){if(g.f===pl)continue;const s=SI[g.at];if(eyes.some(([x,y,r])=>Math.hypot(x-s.x,y-s.y)<=r))agVis.add(g.id)}return agVis}
+function agShown(g){if(g.f===st.player)return true;if(intelOn(st.player,g.f))return true;return agNearSet().has(g.id)&&fogSt(g.at)!=='u'}
 function agPos(g){const here=agHere(g.at).filter(agShown),i=here.indexOf(g),p=POS[g.at],k=ks();return[p[0]-(26+i*20)*k,p[1]+12*k]}
 function agDraw(items){if(!st.ag)return;if(!agPaint)agPaint={env:new Path2D(AGI.env),spy:new Path2D(AGI.spy),trd:new Path2D(AGI.trd)};const k=ks();
  for(const g of st.ag){if(!agShown(g))continue;const[x,y]=agPos(g);items.push({y:y-1,f:()=>{const r=9*k;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='#ece5d3';cx.fill();cx.lineWidth=(selG===g?3.2:2.2)*k;cx.strokeStyle=selG===g?'#fff8e6':F[g.f].col;cx.stroke();
