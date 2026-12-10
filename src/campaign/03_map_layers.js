@@ -28,10 +28,11 @@ function viewBar(){const el=root.querySelector('#gcview');if(!el)return;el.inner
 const SIGHT=250;let fogCv=null,dirtyFog=true,fogVis=new Set(),fogKey='';
 const fogOn=()=>!!st&&!st.fogOff;
 function fogUpdate(force){if(!st)return;const pl=st.player,F_=st.fog=st.fog||{exp:{},mem:{}};
- const key=st.turn+'|'+st.player+'|'+st.armies.filter(a=>a.f===pl).map(a=>a.at).join(',')+'|'+D.S.filter(s=>st.own[s.id]===pl).length+'|'+(st.fogOff?1:0)+'|'+(st.scouts||[]).filter(e=>e.f===pl&&e.until>=st.turn).length;if(!force&&key===fogKey)return;fogKey=key;
+ const key=st.turn+'|'+st.player+'|'+st.armies.filter(a=>a.f===pl).map(a=>a.at).join(',')+'|'+D.S.filter(s=>st.own[s.id]===pl).length+'|'+(st.fogOff?1:0)+'|'+(st.scouts||[]).filter(e=>e.f===pl&&e.until>=st.turn).length+'|'+(st.ag||[]).filter(g=>g.f===pl).map(g=>g.at).join(',');if(!force&&key===fogKey)return;fogKey=key;
  const vis=new Set(),eyes=[];for(const s of D.S)if(st.own[s.id]===pl)vis.add(s.id);
  for(const a of st.armies)if(a.f===pl)eyes.push(SI[a.at]);
  for(const e of st.scouts||[])if(e.f===pl&&e.until>=st.turn)eyes.push(e);
+ for(const e of agEyes(pl))eyes.push(e);
  for(const s of D.S)if(st.own[s.id]===pl)eyes.push({x:s.x,y:s.y,town:1});
  for(const s of D.S){if(vis.has(s.id))continue;for(const e of eyes){if(Math.hypot(e.x-s.x,e.y-s.y)<(e.r||(e.town?SIGHT*.55:SIGHT))){vis.add(s.id);break}}}
  /* your warships watch the shores of their lake */for(const l in D.L)if(shipsOf(l,pl).length)for(const p of D.L[l].ports)vis.add(p);

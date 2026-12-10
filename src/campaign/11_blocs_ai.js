@@ -77,7 +77,7 @@ async function aiDiplomacy(){await aiTrade();for(const p of st.war.slice()){if(!
   if(age>4&&Math.random()<Math.min(.45,ch)){makePeace(a,b);for(const f of[a,b])if(st.cool)st.cool[f]=st.turn+10}}}
 function peaceChance(f){/* how willing an AI faction is to make peace with the player */
  const p=pk(f,st.player),w=st.warStart&&st.warStart[p],now=countProv(),lost=w?(w[f]||0)-(now[f]||0):0,age=st.turn-(st.warSince[p]||0);
- return clamp(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100,.02,.9)}
+ return clamp(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100+envBonus(st.player,f),.02,.9)}
 const powerF=f=>st.armies.filter(a=>a.f===f).reduce((t,a)=>t+powerA(a),0);
 
 /* ---------------- AI ---------------- */

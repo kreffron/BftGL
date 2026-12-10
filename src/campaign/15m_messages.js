@@ -39,7 +39,7 @@ function wireQ(){const Q=root.querySelector('#gcdq');if(!Q||Q._w)return;Q._w=1;
   if(id==='clear'){st.msgs=(st.msgs||[]).filter(m=>m.f!==st.player);drawQ();save();return}
   const d=pendQ.find(x=>x.id===id);if(d)return openDec(d);const m=myMsgs().find(x=>String(x.id)===id);if(m)msgOpen(m)});
  Q.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-m]');if(!b)return;e.preventDefault();const id=b.dataset.m;if(pendQ.some(x=>x.id===id))return;st.msgs=(st.msgs||[]).filter(m=>String(m.id)!==id);drawQ();save()})}
-function jumpTo(sid){if(!sid||!POS[sid])return;selS=sid;sel=null;cam.x=POS[sid][0];cam.y=POS[sid][1];cam.z=Math.max(cam.z,1.4);clampCam();panel()}
+function jumpTo(sid){if(!sid||!POS[sid])return;selS=sid;sel=null;selG=null;cam.x=POS[sid][0];cam.y=POS[sid][1];cam.z=Math.max(cam.z,1.4);clampCam();panel()}
 function msgOpen(m){if(m.k==='report'){m.read=true;drawQ();return showReport()}m.read=true;drawQ();const go=[];
  const L=m.lines||[],two=L.some(x=>x.g==='mine')&&L.some(x=>x.g==='near');let gp=null;const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
  const body=m.html||`<div class="dqb">${L.map(x=>{const i=x.sid?go.push(x.sid)-1:-1,hd=two&&x.g!==gp?`<h3>${x.g==='mine'?'Your realm':'Friends and enemies'}</h3>`:'';gp=x.g;return`${hd}<p class="rl${i>=0?' go':''}" ${i>=0?`data-go="${i}"`:''}><span>${esc(cap(x.t))}</span>${i>=0?'<span class="mut">Show</span>':''}</p>`}).join('')}</div>`;

@@ -49,9 +49,9 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .mbox.ppr.car{width:min(640px,100%)}
 /* the column of messages down the left of the map */
 #gc .dq{position:absolute;left:10px;top:12px;z-index:4;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 24px);overflow:visible}
-#gc .dqi{position:relative;display:block;width:44px;height:44px;padding:9px;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+#gc .dqi{position:relative;display:block;width:44px;height:44px;padding:9px;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 #gc .dqi svg{width:24px;height:24px;display:block}#gc .dqi:hover,#gc .dqi:focus-visible{background:#f6f1e4;outline:none}
-#gc .dqi.new::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:#6e2a1f;border:2px solid #ece5d3}
+#gc .dqi.new::after{content:"";position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;background:#6e2a1f;border:2px solid #ece5d3}
 #gc .dqi:not(.new){opacity:.72}
 #gc .dqi.k-world{background:#24201a;color:#ece5d3;border-color:#24201a}#gc .dqi.k-world:hover{background:#3a332a}
 #gc .dqi.pend{border:2px solid #6e2a1f;padding:8px;color:#6e2a1f}
@@ -59,7 +59,7 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .dql{display:none;position:absolute;left:52px;top:50%;transform:translateY(-50%);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;padding:5px 9px;font:13px/1.3 "Libre Franklin",sans-serif;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
 #gc .dql b{display:block;font-size:11px;font-weight:600;color:#6b5f4d}
 #gc .dqi:hover .dql,#gc .dqi:focus-visible .dql{display:block}
-#gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:3px;padding:4px 2px;cursor:pointer}
+#gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:22px;padding:4px 2px;cursor:pointer}
 #gc .mapw.hasq .lp{left:66px}
 #gc .mbox{position:relative}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
 #gc .mbox .mx:hover{background:rgba(36,32,26,.08)}#gc .mbox .mx:focus-visible{outline:2px solid #6e2a1f}
@@ -114,13 +114,14 @@ function input(){
 function nodeAt(x,y){let b=null,bd=Math.max(16,30/cam.z);for(const s of D.S){const d=Math.hypot(POS[s.id][0]-x,POS[s.id][1]-y-8*ks());if(d<bd){bd=d;b=s.id}}return b}
 function armyPos(a){const here=armyAt(a.at),i=here.indexOf(a),p=POS[a.at];const k=ks();return[p[0]+(24+i*24)*k,p[1]+8*k]}
 function armyHit(x,y){const k=ks();for(const a of st.armies){const[ax,ay]=armyPos(a);if(Math.abs(x-ax)<14*k&&y<ay+6*k&&y>ay-46*k)return a}return null}
-function click(x,y,right){const a=armyHit(x,y);
- if(!right&&a){sel=a;selS=null;preview=null;panel();return}
+function click(x,y,right){const g=right?null:agHit(x,y);if(g){selG=g;sel=null;selS=null;preview=null;panel();return}const a=armyHit(x,y);
+ if(!right&&a){sel=a;selS=null;selG=null;preview=null;panel();return}
  const n=nodeAt(x,y);
+ if(n&&selG&&selG.f===st.player&&!sel){if(n===selG.at){selS=n;selG=null;panel();return}agOrder(selG,n);return}
  if(n&&sel&&sel.f===st.player){if(n===sel.at){selS=n;panel();return}order(sel,n);return}
- if(n){selS=n;sel=null;preview=null;panel();return}
- sel=null;selS=null;preview=null;panel()}
-function nextArmy(){const mine=st.armies.filter(a=>a.f===st.player);if(!mine.length)return;const i=(mine.indexOf(sel)+1)%mine.length;sel=mine[i];selS=null;const s=SI[sel.at];cam.x=s.x;cam.y=s.y;cam.z=Math.max(cam.z,1);clampCam();panel()}
+ if(n){selS=n;sel=null;selG=null;preview=null;panel();return}
+ sel=null;selS=null;selG=null;preview=null;panel()}
+function nextArmy(){const mine=st.armies.filter(a=>a.f===st.player);if(!mine.length)return;const i=(mine.indexOf(sel)+1)%mine.length;sel=mine[i];selS=null;selG=null;const s=SI[sel.at];cam.x=s.x;cam.y=s.y;cam.z=Math.max(cam.z,1);clampCam();panel()}
 
 /* ---------------- orders ---------------- */
 async function order(a,to){if(busy)return;const r=route(a,to);if(!r){say(`${a.n} cannot find a way to ${SI[to].n}.`,a.f);return}if(a.f===st.player)sfx('march');
