@@ -18,14 +18,14 @@ function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[
   else if(y>=1830&&t==='line'){k.legs='#2a2a30'}}
  return k}
 const defF0=(foes,sid)=>(foes[0]||{f:st.own[sid]}).f;
-function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t=s.tr||{},seed0=(sid.length*977+st.turn*131+st.year)%2147483647;let sd=seed0||7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
- const PI=Math.PI,nU=a.u.length+foes.reduce((t,b)=>t+b.u.length,0)+gar.length+reA.reduce((t,b)=>t+b.u.length,0)+reD.reduce((t,b)=>t+b.u.length,0),hk0=HISTB[sid],lowQ=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})(),big=!lowQ&&!(hk0&&window.SCEN&&SCEN.list.some(x=>x.id===hk0))&&(st.year>=1855||nU>24),W=big?4400:SCW,H=big?3000:SCH,defF=(foes[0]||{f:st.own[sid]}).f,[attS,defS]=sides(a.f,defF),yr=st.year,own=st.own[sid];
+function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite&&fieldSite.sid===sid?fieldSite:SI[sid],fld=s.k==='field',t=s.tr||{},seed0=(sid.length*977+st.turn*131+st.year)%2147483647;let sd=seed0||7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const PI=Math.PI,nU=a.u.length+foes.reduce((t,b)=>t+b.u.length,0)+gar.length+reA.reduce((t,b)=>t+b.u.length,0)+reD.reduce((t,b)=>t+b.u.length,0),hk0=fld?null:HISTB[sid],lowQ=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})(),big=!lowQ&&!(hk0&&window.SCEN&&SCEN.list.some(x=>x.id===hk0))&&(st.year>=1855||nU>24),W=big?4400:SCW,H=big?3000:SCH,defF=(foes[0]||{f:st.own[sid]}).f,[attS,defS]=sides(a.f,defF),yr=st.year,own=st.own[sid];
  const indOwn=s.k==='native'||(own&&F[own]&&F[own].troops==='ind');
  const ph=[R()*6,R()*6,R()*6],roll=(x,y)=>8*Math.sin(x/520+ph[0])*Math.cos(y/610+ph[1])+4*Math.sin(x/230+ph[2])*Math.sin(y/190)+2.5*Math.sin((x-y)/410);
  const labels=[],units=[],map=[];let G,amphib=false;
  /* Indigenous warriors fighting in the woods lie in ambush */
  const indDef=(foes[0]?F[foes[0].f]:F[st.own[sid]]||{}).troops==='ind',indAtt=F[a.f].troops==='ind',indAmb=!atTown&&indDef&&!indAtt?sides(a.f,defF0(foes,sid))[1]:null;
- const hk=HISTB[sid],hs=hk&&window.SCEN&&SCEN.list.find(x=>x.id===hk);
+ const hk=fld?null:HISTB[sid],hs=hk&&window.SCEN&&SCEN.list.find(x=>x.id===hk);
  const AY0=Math.round(H*(atTown?.3727:.4545));let ZD=ambushNow&&!atTown?[300,AY0-330,W-300,AY0-20]:[300,200,W-300,Math.round(H*.568)],ZA=ambushNow&&!atTown?[300,AY0+60,W-300,AY0+560]:[300,H-650,W-300,H-50],FD=[W/2,atTown?AY0+120:AY0-120],UD=[0,1],FA=[W/2,ambushNow&&!atTown?AY0+170:H-440],UA=[0,-1],edge={[defS]:'n',[attS]:'s'},face={[defS]:PI/2,[attS]:-PI/2};
  const AX=W/2,AY=AY0;
  let water,height,swamps=[],woods=[],streams=[],fences=[],fields=[],roads=[],houses=[],walls=[],fortGates=[],fortPoly=null,fortKind=null,fortR=0,fortDitch=null;
@@ -40,8 +40,8 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   edge={[defS]:hs.edge[dk],[attS]:hs.edge[ak]};face={[defS]:Math.atan2(UD[1],UD[0]),[attS]:Math.atan2(UA[1],UA[0])}}
  else{
   /* which way the attackers came: they march in from the bottom of the field */
-  const e0=ADJ[sid].find(e=>e.to===a.from),amph=e0&&(e0.k==='lake'||e0.k==='ferry');amphib=!!amph&&!!t.w;
-  const beta=e0?edgeBearing(sid,e0):R()*2*PI;
+  const e0=fld?null:ADJ[sid].find(e=>e.to===a.from),amph=e0&&(e0.k==='lake'||e0.k==='ferry');amphib=!!amph&&!!t.w;
+  const beta=fld&&s.beta!=null?s.beta:e0?edgeBearing(sid,e0):R()*2*PI;
   const ON=52,OC=100,OR=2600,g=t.w?b64bits(t.w,ON*ON):null;
   const gw=(ex,ey)=>{if(!g)return 0;const fi=(ex+OR)/OC-.5,fj=(ey+OR)/OC-.5,i0=Math.floor(fi),j0=Math.floor(fj),fx=fi-i0,fy=fj-j0,at=(i,j)=>g[clamp(j,0,ON-1)*ON+clamp(i,0,ON-1)];
    return at(i0,j0)*(1-fx)*(1-fy)+at(i0+1,j0)*fx*(1-fy)+at(i0,j0+1)*(1-fx)*fy+at(i0+1,j0+1)*fx*fy};
@@ -61,10 +61,10 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   const cell=(x,y)=>clamp(Math.floor((y-Y0)/C),0,NY-1)*NX+clamp(Math.floor((x-X0)/C),0,NX-1);
   const carve=(x0,y0,x1,y1,r)=>{let n=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i;if(WF[k]<=0)continue;const bx=X0+(i+.5)*C,by=Y0+(j+.5)*C;if(segDist(bx,by,[[x0,y0],[x1,y1]])[0]<r){WF[k]=-.12;n++}}return n};
   /* roads out of the place, toward the real neighbours */
-  const re=ADJ[sid].filter(e=>e.k==='road'||e.k==='trail'||e.k==='portage');
-  for(const e of re){const b=edgeBearing(sid,e),dx=Math.sin(b),dy=-Math.cos(b),[ux,uy]=[dx*cph+dy*sph,-dx*sph+dy*cph],q=R()*6,pts=[];let last=null;
+  const re=fld?(s.roads||[]).map(r=>({_b:r.b,_n:r.n})):ADJ[sid].filter(e=>e.k==='road'||e.k==='trail'||e.k==='portage');
+  for(const e of re){const b=e._b!=null?e._b:edgeBearing(sid,e),dx=Math.sin(b),dy=-Math.cos(b),[ux,uy]=[dx*cph+dy*sph,-dx*sph+dy*cph],q=R()*6,pts=[];let last=null;
    for(let d=0;d<4200;d+=40){const w=55*Math.sin(d/480+q)*Math.min(1,d/400),x=AX+ux*d-uy*w,y=AY+uy*d+ux*w;pts.push([x,y]);last=[x,y];if(x<-60||y<-60||x>W+60||y>H+60)break}
-   pts.n=SI[e.to].n;roads.push(pts)}
+   pts.n=e._n||SI[e.to].n;roads.push(pts)}
   if(!roads.length){const pts=[];for(let y=-20;y<=H+20;y+=40)pts.push([W/2+120*Math.sin(y/400+ph[1]),y]);roads.push(pts)}
   /* bridges and fords where the roads cross water, and a couple more on the smaller rivers */
   let bridged=0;for(let ri=0;ri<roads.length;ri++){const r=roads[ri];for(let k=0;k<r.length;k++){if(WF[cell(...r[k])]<=0)continue;let e=k;while(e<r.length&&WF[cell(...r[e])]>0)e++;
@@ -107,12 +107,12 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   /* names on the ground */
   const inside=(x,y)=>x>220&&x<W-220&&y>140&&y<H-140;
   if(g){let lb=null,bd=1e9;for(let j=0;j<NY;j+=2)for(let i=0;i<NX;i+=2){const x=X0+(i+.5)*C,y=Y0+(j+.5)*C;if(!inside(x,y)||wAt(x,y)<=.15||wAt(x+160,y)<=0||wAt(x-160,y)<=0||wAt(x,y+80)<=0||wAt(x,y-80)<=0)continue;const d=Math.hypot(x-AX,y-AY);if(d<bd){bd=d;lb=[x,y]}}
-   const ln=LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?D.L[LAKE_OF[sid]].n:(t.rn||[]).filter(n=>!mids.some(m=>m.n===n)).map(RIVN)[0];if(lb&&ln)labels.push([ln,lb[0],lb[1]])}
+   const ln=!fld&&LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?D.L[LAKE_OF[sid]].n:(t.rn||[]).filter(n=>!mids.some(m=>m.n===n)).map(RIVN)[0];if(lb&&ln)labels.push([ln,lb[0],lb[1]])}
   for(const m of mids){const q=m.p.filter(p=>inside(p[0],p[1]));if(q.length&&m.n){const p=q[Math.floor(q.length/2)];labels.push([RIVN(m.n),p[0]+90,p[1]+60])}}
   const seenR={};for(const r of ridges){if(seenR[r.n])continue;let bp=null,bd=1e9;for(const p of r.p){const d=Math.hypot(p[0]-W/2,p[1]-H/2);if(inside(p[0],p[1])&&d<bd){bd=d;bp=p}}if(bp){seenR[r.n]=1;labels.push([r.n,bp[0],bp[1]-60])}}
   for(const k of hills)if(k.n&&inside(k.x,k.y))labels.push([k.n,k.x,k.y-40]);
   G={water,height}}
- if(!hs){const cx0=AX,cy0=AY;labels.unshift([s.n,cx0,cy0-280]);
+ if(!hs){const cx0=AX,cy0=AY;if(!fld)labels.unshift([s.n,cx0,cy0-280]);
   const nH=atTown?{village:7,town:13,city:20,native:8,naval:8,fort_wood:4,fort_earth:4,fort_stone:3}[s.k]||6:0;
   for(let i=0;i<nH;i++){const q=R()*PI*2,r=fort?280+R()*160:60+R()*240;const x=cx0+Math.cos(q)*r*1.3,y=cy0+Math.sin(q)*r*.7;if(!water(x,y))houses.push([x,y,R()*.6-.3])}
   if(fort){const kind=fort==='fort_stone'?'stone':fort==='fort_earth'?'earth':'wood',h=kind==='stone'?160:kind==='earth'?135:115,g=24;let poly;
@@ -148,8 +148,8 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
  reinf(reA,attS,[FA[0],H-120],UA,true,140);reinf(reD,defS,[FD[0],120],UD,false,170);
  {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all',null,{vet:gen(a).rk||0}])}
  if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all',null,{vet:gen(foes[0]).rk||0}])}
- const nm=hs?`${atTown?'':'Battle of '}${s.n}`:`${atTown?'':'Battle of '}${s.n}`,riv=(t.rn||[]).filter(n=>!(t.mid||[]).some(m=>m.n===n)).map(RIVN)[0]||(t.rn||[]).map(RIVN)[0];
- const sc={tech:{[attS]:batMods(a.f),[defS]:batMods(defF)},id:'camp_'+sid,name:nm,date:`${SEAS[st.season]} ${st.year}`,place:hs?hs.place:`${s.n}${LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?', on '+D.L[LAKE_OF[sid]].n:riv?', on the '+riv:''}${D.P[PROV_OF[sid]].n!==s.n?', '+D.P[PROV_OF[sid]].n+' district':''}`,
+ const nm=hs?`${atTown?'':fld?'Battle near ':'Battle of '}${s.n}`:`${atTown?'':fld?'Battle near ':'Battle of '}${s.n}`,riv=(t.rn||[]).filter(n=>!(t.mid||[]).some(m=>m.n===n)).map(RIVN)[0]||(t.rn||[]).map(RIVN)[0];
+ const sc={tech:{[attS]:batMods(a.f),[defS]:batMods(defF)},id:'camp_'+sid,name:nm,date:`${SEAS[st.season]} ${st.year}`,place:hs?hs.place:`${s.n}${!fld&&LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?', on '+D.L[LAKE_OF[sid]].n:riv?', on the '+riv:''}${D.P[PROV_OF[sid]].n!==s.n?', '+D.P[PROV_OF[sid]].n+' district':''}`,
   blurb:`${a.n}'s ${F[a.f].short} army attacks ${foes[0]?foes[0].n+"'s "+F[defF].short+' army':'the '+F[defF].short+' garrison'}${atTown?' at '+s.n:''}.${hs?` The fighting is on the same ground as the ${hs.name.replace(/^The /,'')} battle of ${hs.date.slice(-4)}.`:''}`,hist:'A campaign battle. Its result carries back to the campaign map.',
   win:null,attacker:attS,defendUntil:fort?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(foes.some(entrenched)&&!fort?3:0)+(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
   season:SEASK[st.season],light:'afternoon',snow:st.season===3,weather:st.season===3?'clear':R()<.2?'rain':'clear',hasWater:!!(t.w||(t.mid||[]).length||streams.length||hs),

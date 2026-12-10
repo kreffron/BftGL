@@ -219,7 +219,9 @@ function aiWillFight(a,foes){const pa=powerA(a)*(entrenched(a)?1.1:1),pd=foes.re
 async function meetBattle(a,foes){/* armies meet in the open: fought on the country of the nearest town */const sid=anchorAt(foes[0].x,foes[0].y);a.from=a.at;if(window.AISTAT){const k=F[a.f].troops+'>'+F[foes[0].f].troops;AISTAT.meet=AISTAT.meet||{};AISTAT.meet[k]=(AISTAT.meet[k]||0)+1}
  const keep={x:a.x,y:a.y,at:a.at},cn=countryName(gridInit().cellOf(foes[0].x,foes[0].y)),wood=/forest|woods|wetland/.test(cn);
  /* in the woods, Indigenous war parties fight on their own ground */meetMul=wood?(foes.every(b=>F[b.f].troops==='ind')&&F[a.f].troops!=='ind'?1.25:F[a.f].troops==='ind'&&foes.every(b=>F[b.f].troops!=='ind')?.8:1):1;
- try{await battle(a,foes,sid,false)}finally{meetMul=1}
+ /* the ground where they met, for a battle the player may fight on the field */
+ if(a.f===st.player||foes.some(b=>b.f===st.player)){try{if(await ftLoad())fieldSite=fieldSiteAt(foes[0].x,foes[0].y,sid,keep.x,keep.y)}catch(e){fieldSite=null}}
+ try{await battle(a,foes,sid,false)}finally{meetMul=1;fieldSite=null}
  if(st.armies.includes(a)&&a.at===keep.at){a.x=keep.x;a.y=keep.y;a._at=a.at;a.fld=true}}
 function fieldAnim(a,pts){/* show the march on screen */if(pts.length<2)return Promise.resolve();return new Promise(res=>{const p0={x:pts[0][0],y:pts[0][1]},p1={x:pts[pts.length-1][0],y:pts[pts.length-1][1]};
  const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(700,140+pts.length*14):Math.min(360,90+pts.length*7)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
@@ -518,7 +520,8 @@ async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defende
  let res=null;
  if(involved){sfx('battle');const iAtt=a.f===pl;const mine=iAtt?a:D_,their=iAtt?(D_||{n:`${s.n} garrison`,f:defF}):a;
   const list=(arr)=>arr.map(u=>`${esc(u.n)} <span class="mut">${Math.round(u.s*100)}%</span>`).join('<br>');
-  const choice=await ask(`Battle at ${s.n}`,`<p>${iAtt?`${esc(a.n)} attacks`:`${esc(a.n)} attacks you`}${fort?`. The defenders hold the ${esc(KN[fort].toLowerCase())}`:atTown?'. The defenders hold the town':''}.</p>
+  const fs=fieldSite&&fieldSite.sid===sid?fieldSite:null,fsT=fs&&fs.tr||{};
+  const choice=await ask(`Battle ${fs?'near '+fs.n:'at '+s.n}`,`<p>${iAtt?`${esc(a.n)} attacks`:`${esc(a.n)} attacks you`}${fort?`. The defenders hold the ${esc(KN[fort].toLowerCase())}`:atTown?'. The defenders hold the town':''}.</p>${fs?`<p class="mut">The armies meet in open country near ${esc(fs.n)}${(fsT.wf||0)>.12?', by the water':fsT.rn&&fsT.rn.length?', by the '+esc(RIVN(fsT.rn[0])):''}${(fsT.wet||0)>.4?', in wet ground':''}. The battle is fought on that ground.</p>`:''}
    <div class="vs"><div><b style="color:${F[a.f].col}">${esc(a.n)}</b> <span class="mut">${esc(F[a.f].short)}, ${menA(a)} men</span><br>${list(a.u)}</div><div class="c">vs</div><div><b style="color:${F[defF].col}">${esc(D_?D_.n:s.n+' garrison')}</b> <span class="mut">${esc(F[defF].short)}, ${Math.round(defUnits.reduce((t,x)=>t+MEN(x.u.t)*x.u.s,0)/10)*10} men</span><br>${list(defUnits.map(x=>x.u))}</div></div>
    ${reA.length||reD.length?`<p class="mut">Marching to join the fight: ${[...reA,...reD].map(b=>`${esc(b.n)} (${esc(F[b.f].short)}, ${b.u.length} units)`).join(', ')}. They arrive part-way through the battle.</p>`:''}${a.land?`<p style="color:#9cc0d8">${landCover(a)==='guns'?`Landing from the boats under the guns of the squadron on ${esc(theL(a.land))}: the defenders are shaken.`:`Landing from the boats with no warships to cover it: the attack goes in at a disadvantage.`}</p>`:''}${brk?`<p class="mut">The siege has battered the walls (${Math.round(brk*100)}% damage).</p>`:''}
    ${foes.some(entrenched)&&!fort?`<p style="color:#9cc0d8">${esc(foes.find(entrenched).n)} fights from its entrenchments.</p>`:''}${foes.some(forcedNow)?`<p style="color:#e9967f">${esc(foes.find(forcedNow).n)} is caught worn out by a forced march.</p>`:''}${ambushNow?`<p style="color:#e9c98a"><b>Ambush!</b> ${iAtt?`Your men are hidden along the road and the enemy is strung out on the march. They are badly shaken before a shot is fired back.`:`Your column is caught strung out on the march. The men are shaken and there is no time to form up properly.`}</p>`:''}<p class="mut">Odds by the numbers: ${oddsTxt(powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul,iAtt)}.</p>`,
@@ -605,14 +608,14 @@ function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[
   else if(y>=1830&&t==='line'){k.legs='#2a2a30'}}
  return k}
 const defF0=(foes,sid)=>(foes[0]||{f:st.own[sid]}).f;
-function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t=s.tr||{},seed0=(sid.length*977+st.turn*131+st.year)%2147483647;let sd=seed0||7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
- const PI=Math.PI,nU=a.u.length+foes.reduce((t,b)=>t+b.u.length,0)+gar.length+reA.reduce((t,b)=>t+b.u.length,0)+reD.reduce((t,b)=>t+b.u.length,0),hk0=HISTB[sid],lowQ=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})(),big=!lowQ&&!(hk0&&window.SCEN&&SCEN.list.some(x=>x.id===hk0))&&(st.year>=1855||nU>24),W=big?4400:SCW,H=big?3000:SCH,defF=(foes[0]||{f:st.own[sid]}).f,[attS,defS]=sides(a.f,defF),yr=st.year,own=st.own[sid];
+function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite&&fieldSite.sid===sid?fieldSite:SI[sid],fld=s.k==='field',t=s.tr||{},seed0=(sid.length*977+st.turn*131+st.year)%2147483647;let sd=seed0||7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const PI=Math.PI,nU=a.u.length+foes.reduce((t,b)=>t+b.u.length,0)+gar.length+reA.reduce((t,b)=>t+b.u.length,0)+reD.reduce((t,b)=>t+b.u.length,0),hk0=fld?null:HISTB[sid],lowQ=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})(),big=!lowQ&&!(hk0&&window.SCEN&&SCEN.list.some(x=>x.id===hk0))&&(st.year>=1855||nU>24),W=big?4400:SCW,H=big?3000:SCH,defF=(foes[0]||{f:st.own[sid]}).f,[attS,defS]=sides(a.f,defF),yr=st.year,own=st.own[sid];
  const indOwn=s.k==='native'||(own&&F[own]&&F[own].troops==='ind');
  const ph=[R()*6,R()*6,R()*6],roll=(x,y)=>8*Math.sin(x/520+ph[0])*Math.cos(y/610+ph[1])+4*Math.sin(x/230+ph[2])*Math.sin(y/190)+2.5*Math.sin((x-y)/410);
  const labels=[],units=[],map=[];let G,amphib=false;
  /* Indigenous warriors fighting in the woods lie in ambush */
  const indDef=(foes[0]?F[foes[0].f]:F[st.own[sid]]||{}).troops==='ind',indAtt=F[a.f].troops==='ind',indAmb=!atTown&&indDef&&!indAtt?sides(a.f,defF0(foes,sid))[1]:null;
- const hk=HISTB[sid],hs=hk&&window.SCEN&&SCEN.list.find(x=>x.id===hk);
+ const hk=fld?null:HISTB[sid],hs=hk&&window.SCEN&&SCEN.list.find(x=>x.id===hk);
  const AY0=Math.round(H*(atTown?.3727:.4545));let ZD=ambushNow&&!atTown?[300,AY0-330,W-300,AY0-20]:[300,200,W-300,Math.round(H*.568)],ZA=ambushNow&&!atTown?[300,AY0+60,W-300,AY0+560]:[300,H-650,W-300,H-50],FD=[W/2,atTown?AY0+120:AY0-120],UD=[0,1],FA=[W/2,ambushNow&&!atTown?AY0+170:H-440],UA=[0,-1],edge={[defS]:'n',[attS]:'s'},face={[defS]:PI/2,[attS]:-PI/2};
  const AX=W/2,AY=AY0;
  let water,height,swamps=[],woods=[],streams=[],fences=[],fields=[],roads=[],houses=[],walls=[],fortGates=[],fortPoly=null,fortKind=null,fortR=0,fortDitch=null;
@@ -627,8 +630,8 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   edge={[defS]:hs.edge[dk],[attS]:hs.edge[ak]};face={[defS]:Math.atan2(UD[1],UD[0]),[attS]:Math.atan2(UA[1],UA[0])}}
  else{
   /* which way the attackers came: they march in from the bottom of the field */
-  const e0=ADJ[sid].find(e=>e.to===a.from),amph=e0&&(e0.k==='lake'||e0.k==='ferry');amphib=!!amph&&!!t.w;
-  const beta=e0?edgeBearing(sid,e0):R()*2*PI;
+  const e0=fld?null:ADJ[sid].find(e=>e.to===a.from),amph=e0&&(e0.k==='lake'||e0.k==='ferry');amphib=!!amph&&!!t.w;
+  const beta=fld&&s.beta!=null?s.beta:e0?edgeBearing(sid,e0):R()*2*PI;
   const ON=52,OC=100,OR=2600,g=t.w?b64bits(t.w,ON*ON):null;
   const gw=(ex,ey)=>{if(!g)return 0;const fi=(ex+OR)/OC-.5,fj=(ey+OR)/OC-.5,i0=Math.floor(fi),j0=Math.floor(fj),fx=fi-i0,fy=fj-j0,at=(i,j)=>g[clamp(j,0,ON-1)*ON+clamp(i,0,ON-1)];
    return at(i0,j0)*(1-fx)*(1-fy)+at(i0+1,j0)*fx*(1-fy)+at(i0,j0+1)*(1-fx)*fy+at(i0+1,j0+1)*fx*fy};
@@ -648,10 +651,10 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   const cell=(x,y)=>clamp(Math.floor((y-Y0)/C),0,NY-1)*NX+clamp(Math.floor((x-X0)/C),0,NX-1);
   const carve=(x0,y0,x1,y1,r)=>{let n=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i;if(WF[k]<=0)continue;const bx=X0+(i+.5)*C,by=Y0+(j+.5)*C;if(segDist(bx,by,[[x0,y0],[x1,y1]])[0]<r){WF[k]=-.12;n++}}return n};
   /* roads out of the place, toward the real neighbours */
-  const re=ADJ[sid].filter(e=>e.k==='road'||e.k==='trail'||e.k==='portage');
-  for(const e of re){const b=edgeBearing(sid,e),dx=Math.sin(b),dy=-Math.cos(b),[ux,uy]=[dx*cph+dy*sph,-dx*sph+dy*cph],q=R()*6,pts=[];let last=null;
+  const re=fld?(s.roads||[]).map(r=>({_b:r.b,_n:r.n})):ADJ[sid].filter(e=>e.k==='road'||e.k==='trail'||e.k==='portage');
+  for(const e of re){const b=e._b!=null?e._b:edgeBearing(sid,e),dx=Math.sin(b),dy=-Math.cos(b),[ux,uy]=[dx*cph+dy*sph,-dx*sph+dy*cph],q=R()*6,pts=[];let last=null;
    for(let d=0;d<4200;d+=40){const w=55*Math.sin(d/480+q)*Math.min(1,d/400),x=AX+ux*d-uy*w,y=AY+uy*d+ux*w;pts.push([x,y]);last=[x,y];if(x<-60||y<-60||x>W+60||y>H+60)break}
-   pts.n=SI[e.to].n;roads.push(pts)}
+   pts.n=e._n||SI[e.to].n;roads.push(pts)}
   if(!roads.length){const pts=[];for(let y=-20;y<=H+20;y+=40)pts.push([W/2+120*Math.sin(y/400+ph[1]),y]);roads.push(pts)}
   /* bridges and fords where the roads cross water, and a couple more on the smaller rivers */
   let bridged=0;for(let ri=0;ri<roads.length;ri++){const r=roads[ri];for(let k=0;k<r.length;k++){if(WF[cell(...r[k])]<=0)continue;let e=k;while(e<r.length&&WF[cell(...r[e])]>0)e++;
@@ -694,12 +697,12 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   /* names on the ground */
   const inside=(x,y)=>x>220&&x<W-220&&y>140&&y<H-140;
   if(g){let lb=null,bd=1e9;for(let j=0;j<NY;j+=2)for(let i=0;i<NX;i+=2){const x=X0+(i+.5)*C,y=Y0+(j+.5)*C;if(!inside(x,y)||wAt(x,y)<=.15||wAt(x+160,y)<=0||wAt(x-160,y)<=0||wAt(x,y+80)<=0||wAt(x,y-80)<=0)continue;const d=Math.hypot(x-AX,y-AY);if(d<bd){bd=d;lb=[x,y]}}
-   const ln=LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?D.L[LAKE_OF[sid]].n:(t.rn||[]).filter(n=>!mids.some(m=>m.n===n)).map(RIVN)[0];if(lb&&ln)labels.push([ln,lb[0],lb[1]])}
+   const ln=!fld&&LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?D.L[LAKE_OF[sid]].n:(t.rn||[]).filter(n=>!mids.some(m=>m.n===n)).map(RIVN)[0];if(lb&&ln)labels.push([ln,lb[0],lb[1]])}
   for(const m of mids){const q=m.p.filter(p=>inside(p[0],p[1]));if(q.length&&m.n){const p=q[Math.floor(q.length/2)];labels.push([RIVN(m.n),p[0]+90,p[1]+60])}}
   const seenR={};for(const r of ridges){if(seenR[r.n])continue;let bp=null,bd=1e9;for(const p of r.p){const d=Math.hypot(p[0]-W/2,p[1]-H/2);if(inside(p[0],p[1])&&d<bd){bd=d;bp=p}}if(bp){seenR[r.n]=1;labels.push([r.n,bp[0],bp[1]-60])}}
   for(const k of hills)if(k.n&&inside(k.x,k.y))labels.push([k.n,k.x,k.y-40]);
   G={water,height}}
- if(!hs){const cx0=AX,cy0=AY;labels.unshift([s.n,cx0,cy0-280]);
+ if(!hs){const cx0=AX,cy0=AY;if(!fld)labels.unshift([s.n,cx0,cy0-280]);
   const nH=atTown?{village:7,town:13,city:20,native:8,naval:8,fort_wood:4,fort_earth:4,fort_stone:3}[s.k]||6:0;
   for(let i=0;i<nH;i++){const q=R()*PI*2,r=fort?280+R()*160:60+R()*240;const x=cx0+Math.cos(q)*r*1.3,y=cy0+Math.sin(q)*r*.7;if(!water(x,y))houses.push([x,y,R()*.6-.3])}
   if(fort){const kind=fort==='fort_stone'?'stone':fort==='fort_earth'?'earth':'wood',h=kind==='stone'?160:kind==='earth'?135:115,g=24;let poly;
@@ -735,8 +738,8 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
  reinf(reA,attS,[FA[0],H-120],UA,true,140);reinf(reD,defS,[FD[0],120],UD,false,170);
  {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all',null,{vet:gen(a).rk||0}])}
  if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all',null,{vet:gen(foes[0]).rk||0}])}
- const nm=hs?`${atTown?'':'Battle of '}${s.n}`:`${atTown?'':'Battle of '}${s.n}`,riv=(t.rn||[]).filter(n=>!(t.mid||[]).some(m=>m.n===n)).map(RIVN)[0]||(t.rn||[]).map(RIVN)[0];
- const sc={tech:{[attS]:batMods(a.f),[defS]:batMods(defF)},id:'camp_'+sid,name:nm,date:`${SEAS[st.season]} ${st.year}`,place:hs?hs.place:`${s.n}${LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?', on '+D.L[LAKE_OF[sid]].n:riv?', on the '+riv:''}${D.P[PROV_OF[sid]].n!==s.n?', '+D.P[PROV_OF[sid]].n+' district':''}`,
+ const nm=hs?`${atTown?'':fld?'Battle near ':'Battle of '}${s.n}`:`${atTown?'':fld?'Battle near ':'Battle of '}${s.n}`,riv=(t.rn||[]).filter(n=>!(t.mid||[]).some(m=>m.n===n)).map(RIVN)[0]||(t.rn||[]).map(RIVN)[0];
+ const sc={tech:{[attS]:batMods(a.f),[defS]:batMods(defF)},id:'camp_'+sid,name:nm,date:`${SEAS[st.season]} ${st.year}`,place:hs?hs.place:`${s.n}${!fld&&LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?', on '+D.L[LAKE_OF[sid]].n:riv?', on the '+riv:''}${D.P[PROV_OF[sid]].n!==s.n?', '+D.P[PROV_OF[sid]].n+' district':''}`,
   blurb:`${a.n}'s ${F[a.f].short} army attacks ${foes[0]?foes[0].n+"'s "+F[defF].short+' army':'the '+F[defF].short+' garrison'}${atTown?' at '+s.n:''}.${hs?` The fighting is on the same ground as the ${hs.name.replace(/^The /,'')} battle of ${hs.date.slice(-4)}.`:''}`,hist:'A campaign battle. Its result carries back to the campaign map.',
   win:null,attacker:attS,defendUntil:fort?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(foes.some(entrenched)&&!fort?3:0)+(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
   season:SEASK[st.season],light:'afternoon',snow:st.season===3,weather:st.season===3?'clear':R()<.2?'rain':'clear',hasWater:!!(t.w||(t.mid||[]).length||streams.length||hs),
@@ -748,6 +751,62 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=SI[sid],t
   landing:amphib?attS:null,ambush:indAmb?indAmb:undefined,ambushT:indAmb?240:0};
  return sc}
 
+/* ---------------- battlefields in open country ----------------
+When armies meet away from any town, the battle is fought on the ground where they met. The geography comes from
+fieldterrain.js (map/build_fieldterrain.py: Natural Earth land, lakes and rivers, and the ridges, hills, relief, wetlands and
+open country of map/terrain.py), loaded in the background when the campaign opens. ftBuild makes the same terrain record
+map/terrain.py makes for each town (water mask, rivers, streams, ridges, hills, roughness, forest, wetland, settlement year,
+map north), for any point; fieldSite wraps it as a place genScenario can lay out, with no town on it, the roads that
+really pass that way, and the attackers coming from the way they marched. */
+let FTP=null,fieldSite=null;const FTD=new Map();
+function ftLoad(){if(window.FTERR)return Promise.resolve(true);if(typeof document==='undefined'||!document.head||!document.head.appendChild||typeof Image==='undefined')return Promise.resolve(false);
+ if(!FTP)FTP=new Promise(res=>{try{const sc=document.createElement('script');if(!('onload' in sc)&&!sc.setAttribute)return res(false);setTimeout(()=>res(!!window.FTERR),15000);sc.src='fieldterrain.js';sc.async=true;sc.onload=()=>res(!!window.FTERR);sc.onerror=()=>{FTP=null;res(false)};document.head.appendChild(sc)}catch(e){res(false)}});return FTP}
+function ftDec(s){/* lon/lat pairs, 1e-4 degrees, delta-coded zigzag varints */if(FTD.has(s))return FTD.get(s);const b=atob(s),out=[];let x=0,y=0,i=0;
+ const rd=()=>{let v=0,m=1,c;do{c=b.charCodeAt(i++);v+=(c&127)*m;m*=128}while(c&128);return v%2?-(v+1)/2:v/2};while(i<b.length){x+=rd();y+=rd();out.push([x/1e4,y/1e4])}FTD.set(s,out);return out}
+let FTPJ=null;
+function ftProj(){if(FTPJ)return FTPJ;const P=FTERR.proj,r=Math.PI/180,p1=P.p1*r,p2=P.p2*r,lat0=P.lat0*r,lon0=P.lon0*r,q=Math.PI/4;
+ const n=Math.log(Math.cos(p1)/Math.cos(p2))/Math.log(Math.tan(q+p2/2)/Math.tan(q+p1/2)),Fk=Math.cos(p1)*Math.pow(Math.tan(q+p1/2),n)/n,R0=Fk/Math.pow(Math.tan(q+lat0/2),n),S=P.w/(P.xmax-P.xmin);
+ const fwd=(lon,lat)=>{const la=clamp(lat,-89,89)*r,rr=Fk/Math.pow(Math.tan(q+la/2),n),t=n*(lon*r-lon0);return[(rr*Math.sin(t)-P.xmin)*S,(P.ymax-(R0-rr*Math.cos(t)))*S]};
+ const inv=(x,y)=>{const X=x/S+P.xmin,Y=P.ymax-y/S,dy=R0-Y,rr=Math.sign(n)*Math.hypot(X,dy),th=Math.atan2(X,dy);return[(lon0+th/n)/r,(2*Math.atan(Math.pow(Fk/rr,1/n))-Math.PI/2)/r]};
+ return FTPJ={fwd,inv}}
+function ftGauss(lon,lat,lst,base){let v=base;for(const it of lst){const d=Math.hypot((lon-it[0])*81,(lat-it[1])*111),w=Math.exp(-((d/it[2])**2));if(w>.02)v=v*(1-w)+it[3]*w}return v}
+function ftSettleYear(lat,lon){if(lon>-71.5||(lon>-74.5&&lat<42.8)||(lat>45.2&&lon>-74.6&&lat<47.2))return 1700;if(lon>-78.5&&lat<41.5)return 1745;if(lon>-77&&lat<44)return 1770;
+ if(lat<39.3&&lon>-87)return 1790;if(lat<45&&lon>-80.5)return 1798;if(lat<41.2&&lon>-85)return 1805;if(lat<41.8&&lon>-88)return 1820;if(lat<43.5)return 1832;return 1865}
+function ftClip(P,lim){/* pieces of a polyline (metres) inside |x|,|y|<lim, resampled about every 90 m */const out=[];let cur=[];
+ for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],n=Math.max(1,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/90));
+  for(let t=0;t<n;t++){const x=a[0]+(b[0]-a[0])*t/n,y=a[1]+(b[1]-a[1])*t/n;if(Math.abs(x)<lim&&Math.abs(y)<lim)cur.push([Math.round(x),Math.round(y)]);else if(cur.length){if(cur.length>2)out.push(cur);cur=[]}}}
+ if(cur.length>2)out.push(cur);return out}
+function ftBuild(lon,lat,depth=0){/* the terrain record for a battlefield centred on lon/lat */const T=FTERR,OUTR=2600,OC=100,ON=52,kx=111320*Math.cos(lat*Math.PI/180),ky=110574;
+ const L=pts=>pts.map(p=>[(p[0]-lon)*kx,-(p[1]-lat)*ky]),dlo=(OUTR+300)/kx,dla=(OUTR+300)/ky,hit=bb=>!(bb[2]<lon-dlo||bb[0]>lon+dlo||bb[3]<lat-dla||bb[1]>lat+dla);
+ const m=new Uint8Array(ON*ON);/* 1 = land */
+ const fill=(ring,val)=>{const P=ftDec(ring);for(let j=0;j<ON;j++){const la=lat-(-OUTR+(j+.5)*OC)/ky,xs=[];for(let k=0,n=P.length;k<n;k++){const a=P[k],b=P[(k+1)%n];if((a[1]>la)!==(b[1]>la))xs.push(a[0]+(la-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+  xs.sort((p,q)=>p-q);for(let k=0;k+1<xs.length;k+=2){const i0=Math.ceil(((xs[k]-lon)*kx+OUTR)/OC-.5),i1=Math.floor(((xs[k+1]-lon)*kx+OUTR)/OC-.5);for(let i=Math.max(0,i0);i<=Math.min(ON-1,i1);i++)m[j*ON+i]=val}}};
+ for(const r of T.land)if(r[0]&&hit(r.slice(1,5)))fill(r[5],1);for(const r of T.land)if(!r[0]&&hit(r.slice(1,5)))fill(r[5],0);
+ for(const r of T.lakes)if(r[0]&&hit(r.slice(1,5)))fill(r[5],0);for(const r of T.lakes)if(!r[0]&&hit(r.slice(1,5)))fill(r[5],1);
+ const mids=[],streams=[],names=[];
+ for(const v of T.riv){const[nm,cls,w]=v,bb=v.slice(3,7);if(!hit(bb))continue;const P=L(ftDec(v[7]));
+  if(cls==='big'){let near=false;for(let j=0;j<ON;j++)for(let i=0;i<ON;i++){const x=-OUTR+(i+.5)*OC,y=-OUTR+(j+.5)*OC;if(segDist(x,y,P)[0]<Math.max(w/2,55)){m[j*ON+i]=0;near=true}}if(near||segDist(0,0,P)[0]<OUTR+w)names.push(nm);continue}
+  if(!(bb[0]<lon+.05&&bb[2]>lon-.05&&bb[1]<lat+.04&&bb[3]>lat-.04))continue;if(cls==='brook'&&segDist(0,0,P)[0]>700)continue;
+  const pcs=ftClip(P,OUTR+200);for(const pc of pcs){if(cls==='mid')mids.push({w,p:pc,n:nm});else streams.push(pc)}if(pcs.length&&nm)names.push(nm)}
+ /* the armies stand on land: if the spot is water, step to the nearest dry ground */
+ const c=(ON>>1)*ON+(ON>>1);if(!m[c]&&depth<2){let best=null,bd=1e9;for(let j=0;j<ON;j++)for(let i=0;i<ON;i++)if(m[j*ON+i]){const d=Math.hypot(i-ON/2,j-ON/2);if(d<bd){bd=d;best=[i,j]}}
+  if(best){const x=(-OUTR+(best[0]+.5)*OC)*1.15,y=(-OUTR+(best[1]+.5)*OC)*1.15;return ftBuild(lon+x/kx,lat-y/ky,depth+1)}}
+ let wN=0;const bits=new Uint8Array(Math.ceil(ON*ON/8));for(let k=0;k<ON*ON;k++)if(!m[k]){wN++;bits[k>>3]|=128>>(k&7)}
+ let wb='';if(wN){let s='';for(const b of bits)s+=String.fromCharCode(b);wb=btoa(s)}
+ const rd=[];for(const[nm,h,pts]of T.ridges){const P=L(pts);if(segDist(0,0,P)[0]<OUTR+1500)for(const pc of ftClip(P,OUTR+1500))rd.push({h,p:pc,n:nm})}
+ const hl=[];for(const[lo,la,r,h,nm]of T.hills){const p=L([[lo,la]])[0];if(Math.hypot(p[0],p[1])<OUTR+r)hl.push([Math.round(p[0]),Math.round(p[1]),r,h,nm])}
+ let wet=0,wn=null,dry=2000;for(const[lo,la,r,w,nm,yr]of T.wet){const d=Math.hypot((lon-lo)*81,(lat-la)*111),k=w*Math.exp(-((d/r)**2));if(k>wet){wet=k;wn=d<r?nm:null;dry=yr}}
+ const pj=ftProj(),a0=pj.fwd(lon,lat),a1=pj.fwd(lon,lat+.1),tr={w:wb||null,wf:+(wN/(ON*ON)).toFixed(3),mid:mids,st:streams,rd,hl,rn:[...new Set(names.filter(Boolean))].slice(0,3),
+  ro:+ftGauss(lon,lat,T.flat,ftGauss(lon,lat,T.relief,.3)).toFixed(2),wet:+wet.toFixed(2),wn,dry,fo:+ftGauss(lon,lat,T.open,.92).toFixed(2),y0:ftSettleYear(lat,lon),gm:+Math.atan2(a1[0]-a0[0],-(a1[1]-a0[1])).toFixed(4)};
+ for(const k of Object.keys(tr))if(tr[k]==null||(Array.isArray(tr[k])&&!tr[k].length)||tr[k]===0)delete tr[k];tr.lon=lon;tr.lat=lat;return tr}
+function fieldSiteAt(x,y,anchor,fromX,fromY){/* a place for genScenario: the ground at map point x,y */if(!window.FTERR)return null;
+ const[lon,lat]=ftProj().inv(x,y),tr=ftBuild(lon,lat),gm=tr.gm||0,b=(px,py)=>Math.atan2(px-x,-(py-y))-gm;
+ /* roads that pass within the field: each way along them is a road off the field */const roads=[];
+ for(const r of D.R){if(!(r.k==='road'||r.k==='trail'||r.k==='portage'))continue;const p=r.p;let bi=-1,bd=1e9;for(let i=0;i<p.length;i++){const d=Math.hypot(p[i][0]-x,p[i][1]-y);if(d<bd){bd=d;bi=i}}
+  if(bd>1.4)continue;const fw=p.slice(bi).find(q=>Math.hypot(q[0]-x,q[1]-y)>2.5),bw=p.slice(0,bi+1).reverse().find(q=>Math.hypot(q[0]-x,q[1]-y)>2.5);
+  if(fw)roads.push({b:b(fw[0],fw[1]),n:SI[r.b].n});if(bw)roads.push({b:b(bw[0],bw[1]),n:SI[r.a].n})}
+ let near=SI[anchor],nd=1e9;for(const q of D.S){const d=Math.hypot(q.x-x,q.y-y);if(d<nd){nd=d;near=q}}
+ return{sid:anchor,id:anchor,n:near.n,x,y,k:'field',tr,beta:fromX!=null?b(fromX,fromY):null,roads:roads.slice(0,4)}}
 
 /* ---------------- turns ---------------- */
 async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(myPend().length){openDec(myPend()[0]);return}if(await hotEnd())return;ptTick();busy=true;sel=null;preview=null;msgClearTurn();panel();
@@ -1863,7 +1922,7 @@ function agCap(f){const n=D.S.filter(s=>st.own[s.id]===f).length;return Math.min
 function agName(f,t){if(F[f].troops==='ind')return`${F[f].short} ${t==='env'?'speaker':t==='spy'?'scout':'trader'}`;const used=new Set(agOf(f).map(g=>g.n));const c=SURN.filter(n=>!used.has(n));return c.length?c[Math.floor(Math.random()*c.length)]:SURN[Math.floor(Math.random()*SURN.length)]}
 const agTitle=g=>F[g.f].troops==='ind'?g.n.charAt(0).toUpperCase()+g.n.slice(1):`${AGT[g.t].n} ${g.n}`;
 function agNew(f,t,sid){const g={id:st.agid=(st.agid||0)+1,f,t,at:sid,path:[],mp:AGT[t].mp,xp:0,n:agName(f,t),act:0,since:st.turn};st.ag.push(g);return g}
-function agEnsure(){/* every nation starts with one of each, as in Medieval II (older saves get theirs now) */if(!st||st.ag)return;st.ag=[];
+function agEnsure(){/* every nation starts with one of each, as in Medieval II (older saves get theirs now) */if(st&&!FTP&&!window.FTERR&&root)ftLoad();/* and the geography for battles in the open loads in the background */if(!st||st.ag)return;st.ag=[];
  for(const f of Object.keys(F)){if(f==='free'||!alive(f))continue;const sid=chiefTown(f);if(!sid)continue;for(const t of['env','spy','trd'])agNew(f,t,sid)}}
 function agRecruit(f,sid,t){const g=st.fac[f],c=AGT[t].c;if(st.own[sid]!==f||g.gold<c||agOf(f).filter(x=>x.t===t).length>=agCap(f)||st.siege[sid])return null;g.gold-=c;const a=agNew(f,t,sid);a.act=st.turn;a.mp=0;return a}
 /* travel: agents go anywhere on land, like armies (02b_field.js), but pass freely through foreign country and enemy lines,
@@ -2850,4 +2909,4 @@ function openSaves(){openFor(()=>{st=null;showSaves(true)})}
 function slotCount(){let n=0;for(let i=1;i<=NSLOT;i++)if(slotInfo(i))n++;return n}
 function startTutorial(){openFor(()=>{st=null;newGame('gb','1812');st.diff=0;tutSetup();save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;focusStart();sel=null;panel()})}
 function savedInfo(){const sv=load();if(!sv||!F[sv.player]||sv.done&&!sv.done.ack)return null;const nm=(sv.fn&&sv.fn[sv.player]&&sv.fn[sv.player].name)||F[sv.player].name0;return{name:nm,when:sv.mode==='war'?`${SEAS[sv.season].toLowerCase()} ${sv.year}`:String(sv.year),turn:sv.turn,two:!!(sv.hot&&sv.hot.length>1)}}
-return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,busy:()=>busy,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
+return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},meet:meetBattle,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();

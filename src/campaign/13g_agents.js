@@ -37,7 +37,7 @@ function agCap(f){const n=D.S.filter(s=>st.own[s.id]===f).length;return Math.min
 function agName(f,t){if(F[f].troops==='ind')return`${F[f].short} ${t==='env'?'speaker':t==='spy'?'scout':'trader'}`;const used=new Set(agOf(f).map(g=>g.n));const c=SURN.filter(n=>!used.has(n));return c.length?c[Math.floor(Math.random()*c.length)]:SURN[Math.floor(Math.random()*SURN.length)]}
 const agTitle=g=>F[g.f].troops==='ind'?g.n.charAt(0).toUpperCase()+g.n.slice(1):`${AGT[g.t].n} ${g.n}`;
 function agNew(f,t,sid){const g={id:st.agid=(st.agid||0)+1,f,t,at:sid,path:[],mp:AGT[t].mp,xp:0,n:agName(f,t),act:0,since:st.turn};st.ag.push(g);return g}
-function agEnsure(){/* every nation starts with one of each, as in Medieval II (older saves get theirs now) */if(!st||st.ag)return;st.ag=[];
+function agEnsure(){/* every nation starts with one of each, as in Medieval II (older saves get theirs now) */if(st&&!FTP&&!window.FTERR&&root)ftLoad();/* and the geography for battles in the open loads in the background */if(!st||st.ag)return;st.ag=[];
  for(const f of Object.keys(F)){if(f==='free'||!alive(f))continue;const sid=chiefTown(f);if(!sid)continue;for(const t of['env','spy','trd'])agNew(f,t,sid)}}
 function agRecruit(f,sid,t){const g=st.fac[f],c=AGT[t].c;if(st.own[sid]!==f||g.gold<c||agOf(f).filter(x=>x.t===t).length>=agCap(f)||st.siege[sid])return null;g.gold-=c;const a=agNew(f,t,sid);a.act=st.turn;a.mp=0;return a}
 /* travel: agents go anywhere on land, like armies (02b_field.js), but pass freely through foreign country and enemy lines,
