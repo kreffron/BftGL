@@ -104,7 +104,8 @@ function input(){
  for(const ev of['pointerdown','pointermove','pointerup','wheel','touchmove'])cv.addEventListener(ev,()=>{need=true},{passive:true});
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button}});
  cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam()}}
-  else{const[mx,my]=toMap(e.clientX,e.clientY);const n=nodeAt(mx,my),ha=armyHit(mx,my);if(ha!==hoverA){hoverA=ha;need=true}if(sel&&sel.f===st.player&&!busy){/* the route the army would take: to a town, an enemy army or open country */const goal=ha&&hostile(sel.f,ha.f)?(ha.fld?{k:'a',id:ha.id}:{k:'t',id:ha.at}):n?{k:'t',id:n}:{k:'p',x:mx,y:my},gk=goal.k==='p'?'p'+Math.round(mx/12)+'|'+Math.round(my/12):goal.k+(goal.id);if(gk!==hoverG){hoverG=gk;preview=n===sel.at&&!inField(sel)?null:fieldPreview(sel,goal);need=true}}else if(n!==hoverN){preview=null}if(n!==hoverN)hoverN=n;cv.style.cursor=n||armyHit(mx,my)?'pointer':'grab'}});
+  else{const[mx,my]=toMap(e.clientX,e.clientY);const n=nodeAt(mx,my),ha=armyHit(mx,my);if(ha!==hoverA){hoverA=ha;need=true}if(selG&&!sel&&selG.f===st.player&&!busy){const goal=n?{k:'t',id:n}:{k:'p',x:mx,y:my},gk=n?'t'+n:'p'+Math.round(mx/12)+'|'+Math.round(my/12);if(gk!==agPrevK){agPrevK=gk;agPrev=n===selG.at&&!selG.fld?null:agFieldRoute(selG,goal);need=true}}else if(agPrev){agPrev=null;agPrevK=''}
+  if(sel&&sel.f===st.player&&!busy){/* the route the army would take: to a town, an enemy army or open country */const goal=ha&&hostile(sel.f,ha.f)?(ha.fld?{k:'a',id:ha.id}:{k:'t',id:ha.at}):n?{k:'t',id:n}:{k:'p',x:mx,y:my},gk=goal.k==='p'?'p'+Math.round(mx/12)+'|'+Math.round(my/12):goal.k+(goal.id);if(gk!==hoverG){hoverG=gk;preview=n===sel.at&&!inField(sel)?null:fieldPreview(sel,goal);need=true}}else if(n!==hoverN){preview=null}if(n!==hoverN)hoverN=n;cv.style.cursor=n||armyHit(mx,my)?'pointer':'grab'}});
  cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved||busy)return;const[mx,my]=toMap(e.clientX,e.clientY);click(mx,my,d.btn===2)});
  cv.addEventListener('contextmenu',e=>e.preventDefault());
  cv.addEventListener('wheel',e=>{e.preventDefault();const[mx,my]=toMap(e.clientX,e.clientY),k=Math.exp(-e.deltaY*.0015),z=clamp(cam.z*k,zMin(),ZMAX);cam.x=mx-(mx-cam.x)*cam.z/z;cam.y=my-(my-cam.y)*cam.z/z;cam.z=z;clampCam()},{passive:false});
@@ -119,7 +120,8 @@ function click(x,y,right){const g=right?null:agHit(x,y);if(g){selG=g;sel=null;se
  if(a&&sel&&sel.f===st.player&&a!==sel&&hostile(sel.f,a.f)&&!busy){/* attack an enemy army */if(!a.fld&&a.at){order(sel,a.at);return}order(sel,{k:'a',id:a.id});return}
  if(!right&&a){sel=a;selS=null;selG=null;preview=null;panel();return}
  const n=nodeAt(x,y);
- if(n&&selG&&selG.f===st.player&&!sel){if(n===selG.at){selS=n;selG=null;panel();return}agOrder(selG,n);return}
+ if(n&&selG&&selG.f===st.player&&!sel){if(n===selG.at&&!selG.fld){selS=n;selG=null;panel();return}agOrder(selG,n);return}
+ if(!n&&selG&&selG.f===st.player&&!sel&&!busy&&gridInit().P[gridInit().cellOf(x,y)]!==255){agOrder(selG,{k:'p',x,y});return}
  if(n&&sel&&sel.f===st.player){if(n===sel.at&&!inField(sel)){selS=n;panel();return}order(sel,n);return}
  if(!n&&sel&&sel.f===st.player&&!busy&&gridInit().P[gridInit().cellOf(x,y)]!==255){/* march into open country */order(sel,{k:'p',x,y});return}
  if(n){selS=n;sel=null;selG=null;preview=null;panel();return}

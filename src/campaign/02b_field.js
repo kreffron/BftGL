@@ -39,7 +39,7 @@ function zoneCells(a,show){/* cells inside the zone of control of armies hostile
   for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){if(i<0||j<0||i>=G.w||j>=G.h)continue;const c=j*G.w+i;if(Math.hypot(G.cx(c)-b.x,G.cy(c)-b.y)<=R_)Z.add(c)}}return Z}
 function fieldSearch(a,goalCell,opt){/* opt: {limit: miles, zones: Set, goalTown: sid, ignoreZone: Set} → {dist, prev, via} */
  const G=gridInit(),N=G.w*G.h,TMs=terrMul(),dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),lk=new Int8Array(N);
- const RM=D.R.map((r,i)=>{const e=G.REDGE[i];return e?edgeCost(a,e)/Math.max(1,e.mi):1}),MOB=mobility(a);
+ const RM=D.R.map((r,i)=>{const e=G.REDGE[i];return e?edgeCost(a,e)/Math.max(1,e.mi):1}),MOB=opt.mob!=null?opt.mob:mobility(a);
  const start=G.cellOf(apos(a).x,a.y),Z=opt.zones||new Set(),limit=opt.limit||Infinity,own=st.own;
  const hostTown=c=>{const t=G.TC[c];return t&&hostile(a.f,own[t])};
  const heap=[];const push=(d,c)=>{heap.push([d,c]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
@@ -47,7 +47,7 @@ function fieldSearch(a,goalCell,opt){/* opt: {limit: miles, zones: Set, goalTown
  dist[start]=0;push(0,start);const D8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.4142],[1,-1,1.4142],[-1,1,1.4142],[-1,-1,1.4142]];
  while(heap.length){const[d,c]=pop();if(d>dist[c])continue;if(c===goalCell)break;if(d>limit)break;
   /* stop expanding at a hostile town or inside an enemy zone (it can be the end of a march, not a way through) */
-  if(c!==start&&(hostTown(c)||Z.has(c)&&!(opt.ignoreZone&&opt.ignoreZone.has(c))))continue;
+  if(c!==start&&!opt.free&&(hostTown(c)||Z.has(c)&&!(opt.ignoreZone&&opt.ignoreZone.has(c))))continue;
   const i=c%G.w,j=(c-i)/G.w,rc=G.RD[c];
   for(const[di,dj,f]of D8){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=G.w||jj>=G.h)continue;const n=jj*G.w+ii;let step=Infinity;
    const rn=G.RD[n];if(rc&&rn)for(const r of rc)if(rn.includes(r)){const s=MPU*G.cs*f*RM[r];if(s<step)step=s}
