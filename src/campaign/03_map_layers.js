@@ -28,9 +28,9 @@ function viewBar(){const el=root.querySelector('#gcview');if(!el)return;el.inner
 const SIGHT=250;let fogCv=null,dirtyFog=true,fogVis=new Set(),fogKey='';
 const fogOn=()=>!!st&&!st.fogOff;
 function fogUpdate(force){if(!st)return;const pl=st.player,F_=st.fog=st.fog||{exp:{},mem:{}};
- const key=st.turn+'|'+st.player+'|'+st.armies.filter(a=>a.f===pl).map(a=>a.at).join(',')+'|'+D.S.filter(s=>st.own[s.id]===pl).length+'|'+(st.fogOff?1:0)+'|'+(st.scouts||[]).filter(e=>e.f===pl&&e.until>=st.turn).length+'|'+(st.ag||[]).filter(g=>g.f===pl).map(g=>g.at).join(',');if(!force&&key===fogKey)return;fogKey=key;
+ const key=st.turn+'|'+st.player+'|'+st.armies.filter(a=>a.f===pl).map(a=>Math.round(apos(a).x/20)+','+Math.round(a.y/20)).join(';')+'|'+D.S.filter(s=>st.own[s.id]===pl).length+'|'+(st.fogOff?1:0)+'|'+(st.scouts||[]).filter(e=>e.f===pl&&e.until>=st.turn).length+'|'+(st.ag||[]).filter(g=>g.f===pl).map(g=>g.at).join(',');if(!force&&key===fogKey)return;fogKey=key;
  const vis=new Set(),eyes=[];for(const s of D.S)if(st.own[s.id]===pl)vis.add(s.id);
- for(const a of st.armies)if(a.f===pl)eyes.push(SI[a.at]);
+ for(const a of st.armies)if(a.f===pl)eyes.push(apos(a));
  for(const e of st.scouts||[])if(e.f===pl&&e.until>=st.turn)eyes.push(e);
  for(const e of agEyes(pl))eyes.push(e);
  for(const s of D.S)if(st.own[s.id]===pl)eyes.push({x:s.x,y:s.y,town:1});
@@ -42,7 +42,7 @@ function fogUpdate(force){if(!st)return;const pl=st.player,F_=st.fog=st.fog||{ex
  dirtyFog=true;dirtyOver=true;need=true}
 const fogSt=sid=>!fogOn()?'v':fogVis.has(sid)?'v':st.fog&&st.fog.exp[sid]?'e':'u';
 const shownOwner=sid=>{const f=fogSt(sid);return f==='v'?st.own[sid]:f==='e'?(st.fog.mem[sid]||{}).o||st.own[sid]:null};
-function armyShown(a){if(a.f===st.player)return true;if(intelOn(st.player,a.f))return true;if(a.amb!=null&&!allied(a.f,st.player)&&!ambSeen(a))return false;if(!fogOn())return visible(a)||allied(a.f,st.player);const f=fogSt(a.at);return f==='v'||(f==='e'&&has(st.player,'telegraph'))}
+function armyShown(a){if(a.f===st.player)return true;if(intelOn(st.player,a.f))return true;if(a.amb!=null&&!allied(a.f,st.player)&&!ambSeen(a))return false;if(!fogOn())return visible(a)||allied(a.f,st.player);if(inField(a)&&!allied(a.f,st.player)){/* in the open: seen if any of your eyes reach the spot */const pl=st.player;return st.armies.some(b=>b.f===pl&&Math.hypot(apos(b).x-a.x,b.y-a.y)<SIGHT)||D.S.some(t=>st.own[t.id]===pl&&Math.hypot(t.x-a.x,t.y-a.y)<SIGHT*.55)||(st.scouts||[]).some(e=>e.f===pl&&e.until>=st.turn&&Math.hypot(e.x-a.x,e.y-a.y)<e.r)||agEyes(pl).some(e=>Math.hypot(e.x-a.x,e.y-a.y)<e.r)}const f=fogSt(a.at);return f==='v'||(f==='e'&&has(st.player,'telegraph'))}
 function buildFog(){if(!provData)return;const w=provData.width,h=provData.height,src=provData.data;if(!fogCv){fogCv=document.createElement('canvas')}fogCv.width=w;fogCv.height=h;const g=fogCv.getContext('2d');
  if(!fogOn()){g.clearRect(0,0,w,h);dirtyFog=false;return}
  const img=g.createImageData(w,h),o=img.data,stv=D.P.map(p=>{const f=fogSt(p.cap);return f==='v'?0:f==='e'?1:2});

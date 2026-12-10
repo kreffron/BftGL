@@ -15,7 +15,7 @@ function unrestTurn(T){st.unrest=st.unrest||{};st.hy=st.hy||{};st.home=st.home||
   /* after long, quiet rule the town comes to think of itself as the owner's */
   if(!kin(sid,o)&&st.hy[sid]!=null&&st.year-st.hy[sid]>=15&&u<25){st.home[sid]=o}
   if(!u&&kin(sid,o))continue;
-  const occ=!kin(sid,o),h=homeOf(sid),held=st.armies.filter(a=>a.at===sid&&allied(a.f,o));
+  const occ=!kin(sid,o),h=homeOf(sid),held=armyAt(sid).filter(a=>allied(a.f,o));
   let d=-4+(occ?5:0)+(occ&&alive(h)&&hostile(h,o)?3:0)+(occ&&ppl(h)==='ind'&&F[o].troops!=='ind'?3:0)+(st.siege[sid]?5:0)+(occ?overreach(o,nOwn):0)+Math.max(0,ww(o)-60)*.05+govUnrest(o);
   d-=(nat(o,'calm',0)+fx(o,'calm',0))*(kin(sid,o)?1:.5)+(ppl(h)==='ind'?nat(o,'calmInd',0):0);d-=Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0));d-=3*Math.min(1,(st.gar[sid]||0)/garBase(s));
   u=clamp(u+d*T,0,100);st.unrest[sid]=Math.round(u);

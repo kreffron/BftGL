@@ -93,7 +93,7 @@ async function moveTo(a,dest,P,stage){const r=route(a,dest,P);if(!r)return false
 const D2on=f=>{const X=window.AIX||{};return!(X.nodef2&&(!X.nd||X.nd.includes(f)))};
 /* the computer's generals know only what their own towns, armies and ships can see (shared with allies) */
 let AIV=null;const seenA=b=>!AIV||AIV.has(b.at);
-function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(const a of st.armies)if(allied(a.f,f))eyes.push([SI[a.at],R]);for(const s of D.S)if(allied(st.own[s.id],f)){v.add(s.id);eyes.push([s,R*.55])}
+function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(const a of st.armies)if(allied(a.f,f))eyes.push([apos(a),R]);for(const s of D.S)if(allied(st.own[s.id],f)){v.add(s.id);eyes.push([s,R*.55])}
  for(const s of D.S){if(v.has(s.id))continue;for(const[e,r]of eyes)if(Math.hypot(e.x-s.x,e.y-s.y)<r){v.add(s.id);break}}for(const l in D.L)if(Object.keys(st.fleet[l]||{}).some(g=>allied(g,f)&&st.fleet[l][g]>0))for(const p of D.L[l].ports)v.add(p);return v}
 async function aiTurnNew(f){AIV=fogOn()?aiSight(f):null;try{return await aiTurnNew0(f)}finally{AIV=null}}
 async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);

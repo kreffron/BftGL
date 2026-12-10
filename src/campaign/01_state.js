@@ -29,7 +29,7 @@ function garBase(s){return (st&&st.gx&&st.gx[s.id]||0)+Math.max(s.g,{village:120
 function save(){try{localStorage.setItem('gl1812_grand',JSON.stringify(st));save.warned=0;keepSaves()}catch(e){if(!save.warned&&st){save.warned=1;say('The game could not save itself: this browser has run out of room for saves. Open Saves to delete old ones, or download a save file.',st.player)}}}
 function load(){try{const s=JSON.parse(localStorage.getItem('gl1812_grand')||'null');return s&&s.v===3?s:null}catch(e){return null}}
 function say(t,f){need=true;if(!st)return;if(repBuf)repBuf.push({t,f});st.log.unshift({t,f,turn:st.turn});st.log.length=Math.min(st.log.length,60);toast.push({t,f,l:5})}
-const armyAt=id=>st.armies.filter(a=>a.at===id);
+const armyAt=id=>st.armies.filter(a=>a.at===id&&(!inField(a)||Math.hypot(a.x-SI[id].x,a.y-SI[id].y)<=TZR));/* armies in the town, or camped right outside it; not those elsewhere in the region */
 /* fitted against fought battles: skirmishers and warriors count for more than their price says, horse for less */
 const KINDW=t=>KGUN[t]?.95:KHORSE[t]?.85:({war:1,rw:1,chf:1,sco:1,ash:1,cno:1})[t]?1.08:KLIGHT[t]?1.15:1;
 const powerU=u=>U[u.t].p*u.s*(1+.12*(u.v||0))*(u.sig||1)*KINDW(u.t);
