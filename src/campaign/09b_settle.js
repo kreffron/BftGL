@@ -144,3 +144,13 @@ function poolOf(sid){st.pool=st.pool||{};const c=poolCap(sid);if(!st.pool[sid])s
 const poolRate=(sid,k)=>.3+.1*(k==='horse'?bl(sid,'stab'):k==='gun'?bl(sid,'art'):bl(sid,'bar'));
 function poolTurn(T){for(const s of D.S){const o=st.own[s.id];if(!o||o==='free')continue;const p=poolOf(s.id),c=poolCap(s.id);for(const k of POOLK)p[k]=Math.min(c[k],p[k]+poolRate(s.id,k)*T*(unr(s.id)>=40?.5:1))}}
 const poolNeed=t=>NOPOOL[t]?null:catOf(t);
+/* ---- free upkeep for troops in garrison (as in Medieval II) ----
+Each settlement feeds and quarters some companies of foot standing in it at no cost: more in bigger towns and in forts. The
+dearest foot companies are kept free first. Horsemen and guns always cost their pay, and so does an army out in the field. */
+const FREEUP={civ:[0,1,2,3,4],ind:[0,1,2],fort:[1,2,3],naval:[1]};
+const freeSlots=sid=>{const L=FREEUP[STYPE(SI[sid])];return L[Math.min(L.length,lvOf(sid))-1]};
+const freeOK=t=>{const c=catOf(t);return c==='line'||c==='light'};
+function freeUp(f){/* {total, by:{sid:{used,cap,saved}}} */const by={},units={};let total=0;
+ for(const a of st.armies){if(a.f!==f||!a.at||st.own[a.at]!==f||inField(a))continue;(units[a.at]=units[a.at]||[]).push(...a.u.filter(u=>freeOK(u.t)).map(u=>U[u.t].up))}
+ for(const sid in units){const cap=freeSlots(sid),L=units[sid].sort((x,y)=>y-x).slice(0,cap),saved=L.reduce((t,v)=>t+v,0);by[sid]={used:L.length,cap,saved};total+=saved}
+ return{total,by}}
