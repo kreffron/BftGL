@@ -360,7 +360,7 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 .adv:hover{background:rgba(255,255,255,.1)}#gc .lake .gbar{height:8px;display:flex;margin-top:3px}#gc .lake .gbar i{height:100%}
 #gc footer{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#121915;border-top:1px solid #2e3a31;flex-wrap:wrap}
 #gc #gclog{flex:1;font-size:13px;color:#c9c2b0;min-width:200px}
-#gc .modal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,9,.55);z-index:5;padding:16px}#gc .modal[hidden]{display:none}
+#gc .modal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,9,.55);z-index:7;padding:16px}#gc .modal[hidden]{display:none}
 #gc .mbox{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;width:min(560px,100%);background:#ece5d3;color:var(--ink);border:1px solid #b9ab8c;border-radius:3px;padding:22px 28px 20px;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 #gc .mbox h2{margin:0 0 8px;font:400 30px/1.08 "IM Fell English",Georgia,serif}#gc .mbox p{margin:0 0 8px}#gc .mbox h3{font:400 19px "IM Fell English",Georgia,serif;margin:14px 0 6px}#gc .mbox h4{margin:12px 0 4px}
 #gc .mbox .mut{color:var(--mut)}#gc .mbox .gk{margin:0;font-size:13px;color:var(--mut)}#gc .mbox .won{color:var(--ink)}#gc .mbox .lost{color:var(--acc)}#gc .mbox a{color:var(--ink)}#gc .mbox b,#gc .mbox strong{color:inherit}
@@ -435,7 +435,7 @@ function shell(){css();root=document.createElement('div');root.id='gc';root.hidd
 <div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcagt" title="Your envoys, spies and traders (G)">Agents</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb" id="gcenc" title="Units, nations, technologies, battles and events">Encyclopedia</button><button class="hb fsb" id="gcfs">Full screen</button><button class="hb" id="gcmenu">Menu</button></div></header>
 <div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><ol class="dq" id="gcdq" hidden aria-label="Messages this turn"></ol><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
 <footer><div id="gclog"></div><button class="hb" id="gcrep" title="What happened last turn">Report</button><button class="hb" id="gcnext">Next army</button><button class="hb gold" id="gcend">End season</button></footer>`;
- document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');wireQ();
+ document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');wireQ();mobSetup();
  /* anything that can be closed closes with Esc, a click outside it, or the cross in its corner */
  ov.addEventListener('click',e=>{if(e.target===ov){const b=ovDismissBtn();if(b)b.click()}});new MutationObserver(ovDecorate).observe(ov,{childList:true});
  addEventListener('keydown',e=>{if(e.key!=='Escape'||!root||root.hidden||!ov||ov.hidden)return;const b=ovDismissBtn();if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
@@ -502,6 +502,49 @@ function walk(a,from,s){/* animate the piece along the road */
 function onScreen(s){if(!cv)return false;const r=cv.getBoundingClientRect(),hw=r.width/2/cam.z,hh=r.height/2/cam.z;return Math.abs(s.x-cam.x)<hw&&Math.abs(s.y-cam.y)<hh}
 function visible(a){if(a.f===st.player||allied(a.f,st.player))return true;if(a.amb!=null&&!ambSeen(a))return false;if(has(st.player,'telegraph'))return true;/* the player sees what is near their own pieces */
  const s=apos(a);return D.S.some(t=>allied(st.own[t.id],st.player)&&Math.hypot(t.x-s.x,t.y-s.y)<230)||st.armies.some(b=>allied(b.f,st.player)&&Math.hypot(apos(b).x-s.x,b.y-s.y)<300)}
+/* ---------------- phones and small screens ----------------
+On a phone held sideways the campaign map was crowded out by the header, footer, panels, overview map and message column.
+When the screen is short or narrow (a phone, either way up) the campaign switches to a compact layout: one slim header row with
+the nation's numbers and a menu button for the rest, a slim footer, a narrower panel with a close button, the advisor and the
+overview map hidden until asked for from the menu, and smaller message icons. The same screen on a computer is unchanged. */
+const MOBQ='(max-height:560px),(max-width:760px)';
+const isMob=()=>!!(root&&root.classList.contains('mob'));
+function mobLayout(){if(!root)return;const m=matchMedia(MOBQ).matches;if(m!==isMob()){root.classList.toggle('mob',m);if(!m)root.classList.remove('rpo','mmo','mnu');need=true}}
+function mobSetup(){
+ if(!document.getElementById('mobcss')){const c=document.createElement('style');c.id='mobcss';c.textContent=`
+#gc.mob{font-size:13px}
+#gc.mob header{position:relative;flex-wrap:nowrap;gap:10px;padding:4px 8px;min-height:0}
+#gc.mob header h1{font-size:18px;white-space:nowrap}#gc.mob header .s{display:none}
+#gc.mob .res{gap:10px;flex-wrap:nowrap;overflow:hidden}#gc.mob .res span{font-size:10px}#gc.mob .res b{font-size:13px}#gc.mob .res>div:nth-child(n+5){display:none}
+#gc .mobb{display:none}#gc.mob .mobb{display:inline-flex;align-items:center}
+#gc.mob .hbs{display:none}
+#gc.mob.mnu .hbs{display:flex;flex-direction:column;gap:4px;position:absolute;top:calc(100% + 4px);right:6px;z-index:30;background:#121915;border:1px solid #3a4a3e;border-radius:8px;padding:6px;box-shadow:0 10px 26px rgba(0,0,0,.5);max-height:calc(100vh - 60px);overflow:auto}
+#gc.mob.mnu .hbs .hb{text-align:left;min-height:34px}
+#gc.mob .hb{min-height:32px;padding:0 9px;font-size:13px}
+#gc.mob footer{gap:6px;padding:4px 8px;flex-wrap:nowrap}#gc.mob #gclog{font-size:11px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gc.mob aside{top:6px;max-height:calc(100% - 12px);padding:10px;border-radius:8px}
+#gc.mob aside.lp{left:6px;width:min(270px,40%)}#gc.mob .mapw.hasq aside.lp{left:46px}
+#gc.mob aside h2{font-size:19px}#gc.mob aside h3{font-size:16px;margin-top:8px}
+#gc.mob .rp{display:none}#gc.mob.rpo .rp{display:block;right:6px;width:min(270px,40%);max-height:calc(100% - 12px)!important}
+#gc.mob #gcmm{display:none}#gc.mob.mmo #gcmm{display:block;width:150px;height:92px;right:6px;bottom:6px}
+#gc.mob .dq{left:6px;top:6px;gap:4px}#gc.mob .dqi{width:34px;height:34px;padding:6px}#gc.mob .dqi svg{width:20px;height:20px}#gc.mob .dqc{width:34px;font-size:9px}#gc.mob .dql{left:40px}
+#gc.mob .views{bottom:6px;padding:3px 4px;max-width:min(420px,46%)}#gc.mob .views .vb button{min-height:26px;padding:0 7px;font-size:11px}#gc.mob .views .vl{display:none}
+#gc.mob .modal{padding:6px}#gc.mob .mbox{max-height:calc(100% - 4px);overflow:auto}#gc.mob .stl{padding:12px 26px 12px 14px}#gc.mob .stl .kv b{font-size:16px}#gc.mob .stl .kv{min-width:70px}
+#gc .lpx{display:none}#gc.mob .lpx{display:block;position:sticky;top:-10px;float:right;margin:-6px -6px 0 6px;width:34px;height:34px;border-radius:50%;border:1px solid #3a4a3e;background:#121915;color:#efe9da;font-size:20px;line-height:1;cursor:pointer;z-index:2}`;document.head.appendChild(c)}
+ /* the menu button and the two things it can bring back */
+ const hb=root.querySelector('.hbs'),hd=root.querySelector('header');
+ const more=document.createElement('button');more.className='hb mobb';more.id='gcmore';more.textContent='Menu';more.setAttribute('aria-expanded','false');hd.appendChild(more);
+ more.onclick=e=>{e.stopPropagation();const o=root.classList.toggle('mnu');more.setAttribute('aria-expanded',String(o))};
+ const adv=document.createElement('button');adv.className='hb mobb';adv.id='gcadv';adv.textContent='Show advisor';hb.insertBefore(adv,hb.firstChild);
+ adv.onclick=()=>{const o=root.classList.toggle('rpo');adv.textContent=o?'Hide advisor':'Show advisor'};
+ const mmb=document.createElement('button');mmb.className='hb mobb';mmb.id='gcmmt';mmb.textContent='Show overview map';hb.insertBefore(mmb,adv.nextSibling);
+ mmb.onclick=()=>{const o=root.classList.toggle('mmo');mmb.textContent=o?'Hide overview map':'Show overview map'};
+ hb.addEventListener('click',e=>{if(e.target.closest('.hb')&&isMob()){root.classList.remove('mnu');more.setAttribute('aria-expanded','false')}});
+ addEventListener('pointerdown',e=>{if(isMob()&&root.classList.contains('mnu')&&!e.target.closest('.hbs')&&e.target!==more){root.classList.remove('mnu');more.setAttribute('aria-expanded','false')}},true);
+ /* a close button on the side panel, since a phone has no Escape key */
+ const L=root.querySelector('#gcl');new MutationObserver(()=>{if(L.firstChild&&!L.querySelector('.lpx')){const b=document.createElement('button');b.className='lpx';b.title='Close';b.setAttribute('aria-label','Close');b.textContent='×';
+  b.onclick=e=>{e.stopPropagation();sel=null;selS=null;if(typeof selG!=='undefined')selG=null;preview=null;panel();need=true};L.prepend(b)}}).observe(L,{childList:true});
+ addEventListener('resize',mobLayout);addEventListener('orientationchange',()=>setTimeout(mobLayout,150));mobLayout()}
 
 /* ---------------- arriving, battles, sieges ---------------- */
 function garUnits(sid){const f=st.own[sid],men=st.gar[sid]||0;if(men<20)return[];const s=SI[sid],tr=F[f].troops,out=[];let left=men;
@@ -2716,7 +2759,7 @@ function tutSetup(){/* clear the far bank so the first siege is a fair test, and
  for(const a of st.armies)if(a.at==='ftniagara'&&hostile(a.f,'gb'))a.at='batavia';
  st.tut={i:0,t0:st.turn,seen:{}}}
 const TUT=[
- {t:'Welcome to the Niagara',d:()=>`It is autumn 1812. You command ${esc(F[st.player].name0)}, and General Brock holds Fort George at the mouth of the Niagara River. Across the water the Americans hold Fort Niagara.<br><br>Drag the map to move it, and scroll or pinch to zoom. The small map in the corner jumps anywhere you click.`,next:1,at:{sid:'ftgeorge'}},
+ {t:'Welcome to the Niagara',d:()=>`It is autumn 1812. You command ${esc(F[st.player].name0)}, and General Brock holds Fort George at the mouth of the Niagara River. Across the water the Americans hold Fort Niagara.<br><br>Drag the map to move it, and scroll or pinch to zoom. The small map in the corner jumps anywhere you click${isMob()?' (on a small screen, Menu shows it)':''}.`,next:1,at:{sid:'ftgeorge'}},
  {t:'Your town',d:()=>`Click <b>Fort George</b>, the town marked on the map.`,at:{sid:'ftgeorge'},ok:()=>selS==='ftgeorge'},
  {t:'Train a unit',d:()=>`The panel on the left shows what Fort George earns and holds. Gold pays for everything; recruits (men) come from the land around your towns.<br><br>Under <b>Train troops</b>, choose a unit. It will join your army here in a season or two.`,at:{el:'#gcl'},ok:()=>st.train.some(q=>q.f===st.player),keep:()=>{if(selS!=='ftgeorge'&&!sel){selS='ftgeorge'}}},
  {t:'Build',d:()=>`Every settlement has people, and they grow each season. When there are enough, a bigger town hall raises it a level (village, town, city) and lets every other building rise higher.<br><br>Click <b>Buildings and taxes</b> and queue one building in Fort George. Buildings are built one after another; the screen also shows what drives growth, unrest and income, and sets the tax rate.`,at:{el:'#gcl'},ok:()=>st.bq.some(q=>q.f===st.player),keep:()=>{if(selS!=='ftgeorge'&&!sel){selS='ftgeorge'}}},
@@ -2746,7 +2789,11 @@ function tutStart(){if(!root||!tutOn())return;if(!document.getElementById('tutcs
 #tutc .wait{font-size:12px;color:#e9c98a}
 .tutglow{box-shadow:0 0 0 3px #f2c94c,0 0 18px 4px rgba(242,201,76,.75)!important;animation:tutp 1.2s ease-in-out infinite;position:relative;z-index:6}
 @keyframes tutp{50%{box-shadow:0 0 0 3px #f2c94c,0 0 6px 1px rgba(242,201,76,.35)}}
-@media(max-width:760px){#tutc{bottom:auto;top:8px}}`;document.head.appendChild(c)}
+#tutc{left:12px;top:12px;bottom:auto;transition:left .18s,top .18s}#tutc .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#tutc .mn{border:0;background:none;color:#b9ad92;font-size:13px;cursor:pointer;padding:2px 4px;text-decoration:underline}
+#tutc.min{width:auto;max-width:min(320px,calc(100% - 24px));padding:7px 12px;cursor:pointer}#tutc.min h4{font-size:17px;margin:0}#tutc.min .tn{margin:0}
+#tutc.dock{position:fixed;left:8px!important;top:auto!important;bottom:5px;max-width:min(460px,52vw);padding:5px 12px;border-radius:7px;display:flex;gap:10px;align-items:baseline;transition:none}#tutc.dock h4{font-size:15px}
+#gc.mob #tutc{width:min(300px,46%);padding:9px 11px;font-size:12.5px;line-height:1.38}#gc.mob #tutc h4{font-size:17px;margin-bottom:4px}#gc.mob #tutc .tb{margin-top:6px}#gc.mob #tutc .tb button.go{min-height:30px;padding:0 12px}`;document.head.appendChild(c)}
  if(!tutCard){tutCard=document.createElement('div');tutCard.id='tutc';root.querySelector('.mapw').appendChild(tutCard)}
  if(!tutTimer)tutTimer=setInterval(tutTick,400);tutLast=-1;tutFocus();tutRender()}
 function tutTick(){if(!tutOn()||!root||root.hidden){if(!tutOn())tutClose();return}const s=tutStep();if(!s)return;tutPlace();
@@ -2754,12 +2801,30 @@ function tutTick(){if(!tutOn()||!root||root.hidden){if(!tutOn())tutClose();retur
  if(s.ok&&!busy&&(s.ok()||(s.skipOk&&s.skipOk()))){tutAdvance();panel();return}
  if(s.at&&(s.at.sid||s.at.army))need=true;
  if(tutLast!==st.tut.i)tutRender()}
-function tutPlace(){/* keep the card clear of the left panel */if(!tutCard)return;const L=root.querySelector('#gcl'),wide=innerWidth>760;const sh=wide&&L&&!L.hidden;tutCard.style.left=sh?(L.getBoundingClientRect().right-root.querySelector('.mapw').getBoundingClientRect().left+12)+'px':'12px';tutCard.style.bottom=sh&&wide?'84px':''}
-function tutRender(){if(!tutCard)return;tutPlace();const s=tutStep();if(!s){tutClose();return}tutLast=st.tut.i;
- tutCard.innerHTML=`<div class="tn">Tutorial · step ${st.tut.i+1} of ${TUT.length}</div><h4>${esc(s.t)}</h4><div>${s.d()}</div><div class="tb"><button class="lk" data-t="skip">${s.last?'':'Leave the tutorial'}</button>${s.next?`<button class="go" data-t="next">${s.last?'Finish':'Next'}</button>`:`<span class="wait">Waiting for you…</span>`}</div>`;
+let tutMin=false,tutUser=null,tutFull=[380,220];/* tutUser: the player opened or folded the card by hand for this step */
+function tutPlace(){/* put the card where it covers least of what this step needs: the button it points at, an open window, the panels, the spot on the map */
+ if(!tutCard)return;const W=root.querySelector('.mapw'),R=W.getBoundingClientRect(),cw=tutCard.offsetWidth,ch=tutCard.offsetHeight,s=tutStep(),obs=[],m=10;
+ const add=(e,w)=>{if(!e||e.hidden||!e.offsetParent&&e!==W)return;const r=e.getBoundingClientRect();if(r.width&&r.height)obs.push([r.left-R.left,r.top-R.top,r.right-R.left,r.bottom-R.top,w])};
+ if(s&&s.at&&s.at.el)add(root.querySelector(s.at.el),12);const mb=!ov.hidden&&ov.querySelector('.mbox');if(mb)add(mb,7);
+ add(root.querySelector('#gcl'),3);add(root.querySelector('#gcrp'),1);add(root.querySelector('#gcdq'),1.5);add(root.querySelector('#gcmm'),1);add(root.querySelector('#gcview'),.5);
+ if(s&&s.at&&(s.at.sid||s.at.army)){let p=null;if(s.at.sid)p=POS[s.at.sid];else{const a=tutBrock();if(a)p=armyPos(a)}if(p){const q=toScr(p[0],p[1]);obs.push([q[0]-R.left-60,q[1]-R.top-60,q[0]-R.left+60,q[1]-R.top+60,6])}}
+ const X=[m,(R.width-cw)/2,R.width-cw-m],Y=[m,(R.height-ch)/2,R.height-ch-m],L=root.querySelector('#gcl');if(L&&!L.hidden){const r=L.getBoundingClientRect();X.push(r.right-R.left+m)}
+ const dq=root.querySelector('#gcdq');if(dq&&!dq.hidden){const r=dq.getBoundingClientRect();if(r.width)X.push(r.right-R.left+m)}
+ const cost=(x,y,w0,h0)=>{let c=0;for(const[a,b,c2,d,w]of obs){const ox=Math.max(0,Math.min(x+w0,c2)-Math.max(x,a)),oy=Math.max(0,Math.min(y+h0,d)-Math.max(y,b));c+=ox*oy*w}return c};
+ const bestFor=(w0,h0,cur)=>{const Xs=X.map(x=>x===R.width-cw-m?R.width-w0-m:x===(R.width-cw)/2?(R.width-w0)/2:x),Ys=[m,(R.height-h0)/2,R.height-h0-m];let best=cur,bc=cur?cost(cur[0],cur[1],w0,h0)*.92:1e18;/* stay put unless somewhere is clearly better */
+  for(const x of Xs)for(const y of Ys){const xx=clamp(x,m,Math.max(m,R.width-w0-m)),yy=clamp(y,m,Math.max(m,R.height-h0-m)),c=cost(xx,yy,w0,h0);if(c<bc-1){bc=c;best=[xx,yy]}}return[best,bc]};
+ tutCard.classList.toggle('dock',tutMin&&!!mb);if(tutMin&&mb){const want=tutUser!=null?tutUser:true;if(want!==tutMin){tutMin=want;tutRender(true)}return}/* folded while a window is open: it waits in the corner of the footer, over the season's news */
+ if(!tutMin)tutFull=[cw,ch];const[best]=bestFor(cw,ch,[parseFloat(tutCard.style.left)||m,parseFloat(tutCard.style.top)||m]);
+ tutCard.style.left=best[0]+'px';tutCard.style.top=best[1]+'px';tutCard.style.bottom='auto';
+ /* with a window open and no clear spot for the whole card, fold it down to its title until the player opens it */
+ const want=tutUser!=null?tutUser:!!(mb&&bestFor(tutFull[0],tutFull[1],null)[1]>tutFull[0]*tutFull[1]*.25);if(want!==tutMin){tutMin=want;tutRender(true)}}
+const toScr=(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]};
+function tutRender(inPlace){if(!tutCard)return;const s=tutStep();if(!s){tutClose();return}if(tutLast!==st.tut.i){tutUser=null;tutMin=false}tutLast=st.tut.i;tutCard.classList.toggle('min',tutMin);
+ if(tutMin){tutCard.innerHTML=`<div class="tn">Tutorial · step ${st.tut.i+1} of ${TUT.length} · tap to read</div><h4>${esc(s.t)}</h4>`;tutCard.onclick=()=>{tutUser=false;tutMin=false;tutRender()};}else{tutCard.onclick=null;
+ tutCard.innerHTML=`<div class="th"><div class="tn">Tutorial · step ${st.tut.i+1} of ${TUT.length}</div><button class="mn" data-t="min" title="Fold the card down to its title">Fold</button></div><h4>${esc(s.t)}</h4><div>${s.d()}</div><div class="tb"><button class="lk" data-t="skip">${s.last?'':'Leave the tutorial'}</button>${s.next?`<button class="go" data-t="next">${s.last?'Finish':'Next'}</button>`:`<span class="wait">Waiting for you…</span>`}</div>`;
  const n=tutCard.querySelector('[data-t="next"]');if(n)n.onclick=()=>tutAdvance();
- const k=tutCard.querySelector('[data-t="skip"]');if(k&&!s.last)k.onclick=()=>{st.tut.done=1;tutClose();save();panel()};
- root.querySelectorAll('.tutglow').forEach(e=>e.classList.remove('tutglow'));if(s.at&&s.at.el){const e=root.querySelector(s.at.el);if(e)e.classList.add('tutglow')}}
+ const k=tutCard.querySelector('[data-t="skip"]');if(k&&!s.last)k.onclick=()=>{st.tut.done=1;tutClose();save();panel()};const fm=tutCard.querySelector('[data-t="min"]');if(fm)fm.onclick=e=>{e.stopPropagation();tutUser=true;tutMin=true;tutRender()}}
+ root.querySelectorAll('.tutglow').forEach(e=>e.classList.remove('tutglow'));if(s.at&&s.at.el){const e=root.querySelector(s.at.el);if(e)e.classList.add('tutglow')}if(!inPlace)requestAnimationFrame(tutPlace)}
 function tutDraw(){/* a pulsing ring on the map target */const s=tutStep();if(!s||!s.at)return;let p=null;
  if(s.at.sid)p=POS[s.at.sid];else if(s.at.army){const a=tutBrock();if(a){const q=armyPos(a);p=[q[0],q[1]-18*ks()]}}if(!p)return;
  const k=ks(),ph=(performance.now()%1200)/1200,r=(22+10*Math.sin(ph*Math.PI*2))*k;cx.save();cx.lineWidth=4*k;cx.strokeStyle=`rgba(242,201,76,${.55+.4*Math.sin(ph*Math.PI*2)})`;cx.beginPath();cx.arc(p[0],p[1],r,0,Math.PI*2);cx.stroke();cx.lineWidth=2*k;cx.strokeStyle='rgba(29,26,22,.8)';cx.beginPath();cx.arc(p[0],p[1],r+3*k,0,Math.PI*2);cx.stroke();cx.restore()}
