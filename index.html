@@ -277,6 +277,39 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #sl small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 @media(max-width:600px){.ov{position:static;background:none;padding:12px 0}.pan{box-shadow:none;border:1px solid var(--line)}.str{margin:0}.str i{width:110px}#mm{width:120px;height:83px}#log{max-width:58%}#log div{font-size:12px}#tips{max-width:85%;font-size:13px}}
 </style>
+<style id="mobbat">
+/* phones and short screens: the battle fills the screen; one slim row of tools, one slim row of orders that scrolls sideways */
+html.mob body{overflow-x:hidden}
+html.mob .wrap{padding:0;max-width:none}
+html.mob .tools{flex-wrap:nowrap;gap:4px;padding:3px 4px;border-radius:0;overflow-x:auto;scrollbar-width:none}
+html.mob .tools::-webkit-scrollbar,html.mob .bar::-webkit-scrollbar{display:none}
+html.mob .tools>*{flex-shrink:0}
+html.mob .tools button,html.mob .setm summary{min-height:30px;padding:0 8px;font-size:13px}
+html.mob .tools .grp button{min-height:28px;padding:0 7px}
+html.mob .bn{display:none}
+html.mob .wrap .tools .cam{display:none}
+html.mob .str{gap:8px;font-size:11px;margin-inline-start:4px}html.mob .str i{width:62px;height:4px}html.mob .str div{gap:0 5px}
+html.mob #keyb,html.mob #encb{display:none}
+html.mob .setp{position:fixed;right:6px;top:40px;max-height:calc(100vh - 50px);overflow:auto}
+html.mob .setp .mobx{display:block}.setp .mobx{display:none}
+html.mob .field{border-inline:0}
+html.mob .bar{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:3px 4px;min-height:0;border-radius:0;scrollbar-width:none}
+html.mob .bar>*{flex-shrink:0}
+html.mob .bar button{min-height:30px;padding:0 8px;font-size:12px}
+html.mob #sl{flex:0 1 230px;min-width:120px;max-width:38vw;font-size:11.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.mob .gab button{min-width:0}
+html.mob #mm{width:124px;height:86px;right:6px;bottom:auto;top:6px}
+html.mob #ros{left:6px;top:6px;width:200px;max-height:calc(100% - 100px)}
+html.mob #log{left:6px;bottom:70px;max-width:52%}html.mob #log div{font-size:11.5px;padding:3px 8px}
+html.mob .strip{padding:10px 4px 3px}html.mob .strip .card{flex-basis:118px;padding:3px 6px;grid-template-columns:22px minmax(0,1fr)}html.mob .strip .card svg{width:22px;height:16px}
+html.mob .strip .cn{font-size:11px}html.mob .strip .cm,html.mob .strip .cs{font-size:10px}
+html.mob .ov{padding:6px}
+html.mob #tips{font-size:12px}
+</style>
+<script>/* phones: the same rule the campaign map uses */
+const MOBQB='(max-height:560px),(max-width:760px)',MOB=()=>document.documentElement.classList.contains('mob');
+function mobBat(){const m=matchMedia(MOBQB).matches;document.documentElement.classList.toggle('mob',m)}mobBat();
+</script>
 <main class="wrap">
 <div class="tools">
  <button id="mn">Menu</button>
@@ -295,6 +328,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
   <button id="ap" title="Pause when something needs your attention">Auto-pause off</button>
   <button id="snd">Sound off</button>
   <button class="fsb" id="fsbat">Full screen</button>
+  <button class="mobx" onclick="document.getElementById('keyb').click()">Controls</button><button class="mobx" onclick="document.getElementById('encb').click()">Encyclopedia</button>
  </div></details>
  <button id="keyb" title="Every key and mouse control (?)">Controls</button><button id="encb" title="Units, nations, technologies, battles and events">Encyclopedia</button>
 </div>
@@ -545,7 +579,7 @@ TH.hk.event=(k,u)=>{if(k==='sailor'){if(!RP&&G.sailorFall)G.sailorFall(u);return
 const verb=(n,a,b)=>n+(/(s|men|staff|militia|volunteers|troops)$/i.test(n)?a:b);
 
 /* ---------- sizing and camera ---------- */
-function size(){CW=field.clientWidth;const tb=(document.querySelector('.tools')||{}).offsetHeight||50,bb=(document.querySelector('.bar')||{}).offsetHeight||52;CH=Math.round(clamp(Math.min(innerHeight-tb-bb-24,CW*.7),340,1100));dpr=Math.min(devicePixelRatio||1,2)*(GQ==='low'?.6:GQ==='medium'?.8:1);
+function size(){CW=field.clientWidth;const tb=(document.querySelector('.tools')||{}).offsetHeight||50,bb=(document.querySelector('.bar')||{}).offsetHeight||52;CH=Math.round(MOB()?clamp(innerHeight-tb-bb-(cardsEl&&cardsEl.classList.contains('strip')?0:0),180,1100):clamp(Math.min(innerHeight-tb-bb-24,CW*.7),340,1100));dpr=Math.min(devicePixelRatio||1,2)*(GQ==='low'?.6:GQ==='medium'?.8:1);
  for(const c of[cv,hc]){c.style.height=CH+'px';c.width=CW*dpr|0;c.height=CH*dpr|0}G.size(CW,CH,dpr)}
 new ResizeObserver(size).observe(field);new ResizeObserver(()=>size()).observe(document.querySelector('.bar'));
 const clampCam=()=>{cam.tx=clamp(cam.tx,-150,W+150);cam.tz=clamp(cam.tz,-150,H+150);cam.dist=clamp(cam.dist,70,3600);cam.pitch=clamp(cam.pitch,.25,1.45)};
@@ -627,12 +661,12 @@ $('rosh').addEventListener('click',()=>{rosOpen=!rosOpen;roslEl.hidden=!rosOpen;
 /* on a wide screen the unit cards sit along the bottom of the battlefield, as in Total War, and the army list starts folded;
    on a narrow one they stay below the field */
 const barEl=document.querySelector('.bar');
-function placeCards(){const wide=innerWidth>=900;
+function placeCards(){const wide=innerWidth>=900||MOB();
  if(wide&&cardsEl.parentNode!==field){field.appendChild(cardsEl);cardsEl.classList.add('strip')}
  else if(!wide&&cardsEl.parentNode===field){barEl.after(cardsEl);cardsEl.classList.remove('strip')}
  const on=wide&&cardsEl.children.length>0;field.classList.toggle('hasStrip',on);if(on)field.style.setProperty('--sh',cardsEl.offsetHeight+'px')}
-addEventListener('resize',placeCards);if(window.ResizeObserver)new ResizeObserver(()=>{if(field.classList.contains('hasStrip'))field.style.setProperty('--sh',cardsEl.offsetHeight+'px')}).observe(cardsEl);
-if(innerWidth>=900){rosOpen=false;roslEl.hidden=true;$('rosh').textContent='Your army ▸';$('rosh').setAttribute('aria-expanded',false)}
+addEventListener('resize',()=>{mobBat();placeCards()});addEventListener('orientationchange',()=>setTimeout(()=>{mobBat();placeCards();dispatchEvent(new Event('resize'))},200));if(window.ResizeObserver)new ResizeObserver(()=>{if(field.classList.contains('hasStrip'))field.style.setProperty('--sh',cardsEl.offsetHeight+'px')}).observe(cardsEl);
+if(innerWidth>=900||MOB()){rosOpen=false;roslEl.hidden=true;$('rosh').textContent='Your army ▸';$('rosh').setAttribute('aria-expanded',false)}
 const selU=()=>[...sel].map(i=>S.units[i]).filter(u=>u&&!u.gone);
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 function hud(){

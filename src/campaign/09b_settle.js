@@ -125,14 +125,22 @@ function aiTax(f){for(const s of D.S){if(st.own[s.id]!==f)continue;const u=unr(s
  st.tax[s.id]=u>=45?0:u<4&&kin(s.id,f)&&g<600&&!st.siege[s.id]?2:1}}
 function aiBuild(f){const g=st.fac[f],atw=atWar(f),mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);if(!mine.length)return;aiTax(f);
  const reserve=atw?140:220,ind=F[f].troops==='ind';let n=0;const want=[],hasAny=b=>mine.some(x=>bl(x.id,b)>=1),front=new Set();
- if(atw)for(const s of mine)if(ADJ[s.id].some(e=>hostile(f,st.own[e.to])))front.add(s.id);
+ if(atw)for(const s of mine)if(ADJ[s.id].some(e=>hostile(f,st.own[e.to])))front.add(s.id);const near2=new Set();for(const id of front)for(const e of ADJ[id])if(st.own[e.to]===f&&!front.has(e.to))near2.add(e.to);
+ const yardWant=new Set();if(!ind)for(const l in D.L){const lk=D.L[l];if(lk.river)continue;const ports=lk.ports.filter(p=>st.own[p]===f);if(!ports.length||ports.some(p=>canYard(p,f,l)))continue;
+  const fl=st.fleet[l]||{},foe=Object.keys(fl).some(o=>o!==f&&fl[o]>0&&hostile(o,f));if(!foe)continue;const best=ports.filter(p=>bmax(SI[p],'port')>=3).sort((a,b)=>lvOf(b)-lvOf(a)+bl(b,'port')-bl(a,'port'))[0];if(best)yardWant.add(best)}
  for(const s of mine){const id=s.id,w=1+lvOf(id)*.5*(STYPE(s)==='fort'?.6:1),q=qOf(id).length;if(q>=2)continue;const W=(b,v)=>{if(!canBuild(f,id,b))want.push([id,b,v*w-q*2])};
   W('hall',14);W('farm',atw?2:4.5);W('mkt',atw?2.5:5.5);W('road',1.6);W('port',2.4);W('church',unr(id)>=15?7:1.5);W('inn',1.4);W('wks',2);
   W('bar',!mine.some(x=>bl(x.id,'bar')>=2)?10:bl(id,'bar')<1?(atw?6:3):atw?3:1);
   if(!ind){W('art',hasAny('art')?(atw?1.6:.8):8);W('stab',hasAny('stab')?(atw?1.2:.6):6)}
-  W('def',front.has(id)?(lvOf(id)>=3?5:3):.5)}
+  W('def',front.has(id)?(lvOf(id)>=3?6:3.5):near2.has(id)&&lvOf(id)>=3?1.5:.4);
+  /* roads toward the front carry the armies there faster */if(atw&&(front.has(id)||near2.has(id)))W('road',3);
+  /* a shipyard on a lake where an enemy squadron sails and there is no yard of ours */if(yardWant.has(id))W('port',bl(id,'port')>=2?12:9)}
  want.sort((a,b)=>b[2]-a[2]+Math.random()*2-1);
- for(const[sid,b]of want){if(n>=2)break;if(g.gold-buildCost(sid,b)<reserve)continue;if(startBuild(f,sid,b))n++}}
+ for(const[sid,b]of want){if(n>=2)break;if(g.gold-buildCost(sid,b)<reserve)continue;if(startBuild(f,sid,b))n++}
+ aiGarrison(f,front,reserve)}
+function aiGarrison(f,front,reserve){/* a front town with room for troops kept free of pay, and no army in it, gets a company of foot to hold it */const g=st.fac[f];
+ for(const sid of front){if(freeSlots(sid)<1||st.armies.some(a=>a.f===f&&a.at===sid&&!inField(a))||st.train.some(q=>q.f===f&&q.sid===sid))continue;
+  const o=trainable(f,SI[sid]).filter(x=>!x.why&&freeOK(x.t)).sort((a,b)=>costOf(f,a.t)-costOf(f,b.t))[0];if(!o||g.gold-costOf(f,o.t)<reserve*.7)continue;if(startTrain(f,sid,o.t))return}}
 /* ---- recruitment pools: companies ready to raise, refilling each season (as in Medieval II) ----
 Each kind of troop comes from its own building: foot from the military buildings, light troops from the better ones, horsemen from
 the stables, guns from the artillery. Militia and volunteers are raised from the people at large and need no pool. */
@@ -154,3 +162,19 @@ function freeUp(f){/* {total, by:{sid:{used,cap,saved}}} */const by={},units={};
  for(const a of st.armies){if(a.f!==f||!a.at||st.own[a.at]!==f||inField(a))continue;(units[a.at]=units[a.at]||[]).push(...a.u.filter(u=>freeOK(u.t)).map(u=>U[u.t].up))}
  for(const sid in units){const cap=freeSlots(sid),L=units[sid].sort((x,y)=>y-x).slice(0,cap),saved=L.reduce((t,v)=>t+v,0);by[sid]={used:L.length,cap,saved};total+=saved}
  return{total,by}}
+/* ---- on the map: bigger settlements draw bigger, walls show, building work shows ---- */
+function lvScale(s,mem){const ty=STYPE(s);if(mem||ty==='fort'||ty==='naval')return s.t>=3?1.15:s.t===2?1:.85;const l=lvOf(s.id);return ty==='ind'?[.8,.9,1.02][l-1]:[.78,.88,1,1.08,1.22][l-1]}
+function drawWalls(sid,x,y,sk,front){/* the back half of the works before the town is drawn, the front half after */const s=SI[sid],ty=STYPE(s),d=bl(sid,'def');if(!d||ty==='fort'||ty==='naval')return;
+ const ind=ty==='ind',rx=30*sk,ry=13*sk,cy=y-2*sk,a0=front?0:Math.PI,a1=front?Math.PI:2*Math.PI,lvl=ind?1:d;cx.save();
+ if(lvl<=2){/* stockade or blockhouse: a ring of pickets (a fortified Indigenous town has two) */cx.strokeStyle='#5a3d22';cx.lineWidth=Math.max(.6,1.6*sk);
+  for(const f of ind&&d>=2?[1,.8]:[1]){const n=Math.round(26*f);for(let i=0;i<n;i++){const q=i/n*2*Math.PI;if(q<a0||q>=a1)continue;const px=x+Math.cos(q)*rx*f,py=cy+Math.sin(q)*ry*f;cx.beginPath();cx.moveTo(px,py);cx.lineTo(px,py-5*sk);cx.stroke()}}
+  if(lvl===2&&front){cx.fillStyle='#6b4a2b';cx.strokeStyle='#2e1f12';cx.lineWidth=Math.max(.5,sk);const bx=x-rx*.72,by=cy+ry*.55;cx.fillRect(bx-4*sk,by-9*sk,8*sk,8*sk);cx.strokeRect(bx-4*sk,by-9*sk,8*sk,8*sk);cx.beginPath();cx.moveTo(bx-5.5*sk,by-9*sk);cx.lineTo(bx,by-13*sk);cx.lineTo(bx+5.5*sk,by-9*sk);cx.closePath();cx.fill();cx.stroke()}}
+ else{/* earthworks or masonry: a bastioned trace */const stone=lvl>=4,n=5,pts=[];for(let i=0;i<n*2;i++){const q=i/(n*2)*2*Math.PI-Math.PI/2,r=i%2?.8:1.13;pts.push([x+Math.cos(q)*rx*r,cy+Math.sin(q)*ry*r])}
+  cx.strokeStyle=stone?'#8d877a':'#6f5f36';cx.lineWidth=Math.max(1,(stone?3.2:3.6)*sk);cx.lineJoin='miter';cx.beginPath();let on=false;
+  for(let i=0;i<=pts.length;i++){const p=pts[i%pts.length],mid=(p[1]>=cy)===!!front;if(mid){if(!on){cx.moveTo(...p);on=true}else cx.lineTo(...p)}else{if(on)cx.lineTo(...p);on=false}}cx.stroke();
+  cx.strokeStyle=stone?'rgba(255,255,255,.45)':'rgba(220,200,140,.35)';cx.lineWidth=Math.max(.5,sk);cx.stroke()}
+ cx.restore()}
+function drawWorks(x,y,sk){/* a small crane: something is being built here */cx.save();cx.strokeStyle='#2a2116';cx.fillStyle='#e9c98a';cx.lineWidth=Math.max(.6,1.2*sk);const bx=x+22*sk,by=y-22*sk;
+ cx.beginPath();cx.arc(bx,by,6.5*sk,0,Math.PI*2);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(bx-2.5*sk,by+3.5*sk);cx.lineTo(bx-2.5*sk,by-3.5*sk);cx.lineTo(bx+3.5*sk,by-3.5*sk);cx.moveTo(bx+2.5*sk,by-3.5*sk);cx.lineTo(bx+2.5*sk,by+.5*sk);cx.stroke();cx.restore()}
+function nodeTitle(sid){const s=SI[sid],o=st.own[sid],fs=fogSt(sid);if(fs==='u')return'';const d=bl(sid,'def'),ty=STYPE(s);
+ if(fs==='e')return`${s.n}: ${F[o]?F[o].name:'free'} when last seen`;return`${s.n}: ${lvName(sid)}, ${popOf(sid).toLocaleString('en-US')} people · ${F[o]?F[o].name:'Free'}${d&&ty!=='fort'?` · ${bName(o,'def',d,sid).toLowerCase()}`:''}${st.siege[sid]?' · under siege':''}`}
