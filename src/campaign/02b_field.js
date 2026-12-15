@@ -79,7 +79,7 @@ function fieldRange(a){const key=`${a.id}|${Math.round(a.x)}|${Math.round(a.y)}|
   const E={1:[[L,T]],2:[[T,R]],3:[[L,R]],4:[[R,B]],5:[[L,T],[R,B]],6:[[T,B]],7:[[L,B]],8:[[B,L]],9:[[T,B]],10:[[T,R],[B,L]],11:[[R,B]],12:[[R,L]],13:[[T,R]],14:[[L,T]]}[q];for(const e of E)seg.push(e)}
  RNG={key,cv:cv_,S,seg};return RNG}
 function drawFieldRange(){if(!sel||sel.f!==st.player||busy||!(sel.mp>0)||sel.ent!=null||sel.amb!=null)return;const r=fieldRange(sel),G=gridInit();if(!r.cv.getContext)return;cx.save();cx.imageSmoothingEnabled=true;cx.drawImage(r.cv,0,0,G.w*G.cs,G.h*G.cs);if(r.seg){cx.beginPath();for(const[p,q]of r.seg){cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.lineCap='round';cx.lineWidth=4/cam.z;cx.strokeStyle='rgba(36,32,26,.55)';cx.stroke();cx.lineWidth=1.8/cam.z;cx.strokeStyle='#f2c94c';cx.stroke()}cx.restore()}
-function mobility(a){/* how well the army moves off the roads: Indigenous war parties and light troops know the woods */if(F[a.f].troops==='ind')return .45;if(a.u&&a.u.length&&a.u.every(u=>KLIGHT[u.t]||u.t==='cav'||u.t==='drg'||u.t==='mi'))return .7;return 1}
+function mobility(a){/* how well the army moves off the roads: Indigenous war parties and light troops know the woods; a local guide helps anyone */const gd=hasF(a,'guide')?.67:1;if(F[a.f].troops==='ind')return .45*Math.max(.8,gd);if(a.u&&a.u.length&&a.u.every(u=>KLIGHT[u.t]||u.t==='cav'||u.t==='drg'||u.t==='mi'))return .7*Math.max(.8,gd);return gd}
 /* marching */
 const zr=b=>inField(b)?ZR:TZR;/* an army in a town holds only the town's own ground */
 function hostileNear(a,x,y,known){return st.armies.filter(b=>b!==a&&b.u.length&&hostile(a.f,b.f)&&(b.amb==null||(a.f===st.player&&ambSeen(b)))&&(!known||a.f!==st.player||armyShown(b))&&Math.hypot(apos(b).x-x,b.y-y)<=zr(b))}

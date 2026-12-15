@@ -99,7 +99,8 @@ function orderParts(sid,cache){const s=SI[sid],o=st.own[sid],P=[],add=(n,v)=>{if
  add('Settled life',-4);if(occ)add('Foreign rule',5);if(occ&&alive(h)&&hostile(h,o))add(`The ${F[h].short} still at war with us`,3);if(occ&&ppl(h)==='ind'&&F[o].troops!=='ind')add('A people not our own',3);
  if(st.siege[sid])add('Under siege',5);if(occ)add('Realm too large to hold',overreach(o,nOwn));add('War-weariness',Math.max(0,ww(o)-60)*.05);add('Government',govUnrest(o));
  add('National character and policies',-(nat(o,'calm',0)+fx(o,'calm',0))*(kin(sid,o)?1:.5)-(ppl(h)==='ind'?nat(o,'calmInd',0):0));
- add('Troops in the town',-Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0)));add('Garrison',-3*Math.min(1,(st.gar[sid]||0)/garBase(s)));
+ add('Troops in the town',-Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0)));const own=held.filter(a=>a.f===o);
+ add('Chaplain with the army',own.some(a=>hasF(a,'chaplain'))&&kin(sid,o)?-1:0);add('Interpreter with the army',own.some(a=>hasF(a,'interp'))&&ppl(h)==='ind'&&F[o].troops!=='ind'?-2:0);add('A plunderer in command',own.some(a=>hasT(a,'plunder'))?1.5:0);add('Garrison',-3*Math.min(1,(st.gar[sid]||0)/garBase(s)));
  add(`${TAXN[taxOf(sid)]} taxes`,TAXO[taxOf(sid)]);add(BLD.church.n,-1.2*bl(sid,'church')*(kin(sid,o)?1:.5));
  if(F[o].troops!=='ind'){const cap=cache&&cache.cap?cache.cap[o]:seatOf(o);if(cap&&cap!==sid)add('Distance from the capital',Math.min(3,Math.hypot(SI[cap].x-s.x,SI[cap].y-s.y)/350))}
  const ty=STYPE(s),nx=POPT[ty]&&POPT[ty][lvOf(sid)];if(nx&&popOf(sid)>=nx*1.3)add('Crowding',2.5);

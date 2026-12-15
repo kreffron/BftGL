@@ -64,14 +64,14 @@ const HIST={Brock:['aggr','beloved'],Tecumseh:['beloved','raider'],Harrison:['st
 const RANKS={us:['Colonel','Brigadier General','Major General','Lieutenant General'],gb:['Colonel','Brigadier','Major-General','Lieutenant-General'],ind:['War leader','War chief','Great war chief','Head war chief']},XPR=[0,4,9,16];
 function gen(a){if(!a.g){const h=HIST[a.n],r=Math.random();a.g={xp:HIST[a.n]?9:0,rk:HIST[a.n]?2:/General|Governor|Commander/.test(a.title||'')?1:0,tr:h?h.slice():r<.35?[['aggr','steady','milit','gunner','marcher'][Math.floor(Math.random()*5)]]:[],w:0,y0:st.year}}return a.g}
 const rankN=a=>{const tr=F[a.f]&&F[a.f].troops;return(RANKS[tr]||RANKS.us)[gen(a).rk]};
-const hasT=(a,t)=>!!a&&gen(a).tr.includes(t);
-function genMul(a,role,units){/* how much the commander adds to (or takes from) his army in battle */if(!a||!a.u)return 1;const g=gen(a);let m=(1+.03*g.rk)*nat(a.f,role==='att'?'att':'def',1)+(nat(a.f,'home',0)&&homeOf(a.at)===a.f?nat(a.f,'home',0):0);for(const t of g.tr){const T_=TRAITS[t];m+=(role==='att'?T_.att:T_.def)||0}
+const hasT=(a,t)=>!!a&&(gen(a).tr.includes(t)||folEff(a,t));
+function genMul(a,role,units,atTown){/* how much the commander adds to (or takes from) his army in battle */if(!a||!a.u)return 1;const g=gen(a);let m=(1+.03*g.rk)*nat(a.f,role==='att'?'att':'def',1)+(nat(a.f,'home',0)&&homeOf(a.at)===a.f?nat(a.f,'home',0):0);for(const t of g.tr){const T_=TRAITS[t];m+=(role==='att'?T_.att:T_.def)||0;if(role==='def'&&atTown)m+=T_.dtown||0}for(const k of folOf(a)){const Fo=FOLLOW[k];m+=(role==='att'?Fo.att:Fo.def)||0}
  const us=units||a.u,n=us.length||1;if(g.tr.includes('milit'))m+=.12*us.filter(u=>KMIL[u.t]).length/n;if(g.tr.includes('gunner'))m+=.12*us.filter(u=>KGUN[u.t]).length/n;if(g.w>0)m*=.9;return m}
-function newCommander(a,why){retireGen(a,why||'fallen');if(isHuman(a.f)&&!window.CAMP_AUTO)postQ.push({k:'succ',id:a.id,old:a.n});const f=a.f,names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n)),old=a.n;a.n=names.find(x=>!used.has(x))||(names[st.nid%names.length]+' '+['II','III','IV'][st.nid%3]);a.g=null;gen(a);a.g.tr=[];return old}
+function newCommander(a,why){retireGen(a,why||'fallen');if(isHuman(a.f)&&!window.CAMP_AUTO)postQ.push({k:'succ',id:a.id,old:a.n});const f=a.f,names=GENS[f]||GENS[F[f].troops==='ind'?'conf':F[f].troops]||['Officer'],used=new Set(st.armies.map(x=>x.n)),old=a.n,og=a.g;a.n=names.find(x=>!used.has(x))||(names[st.nid%names.length]+' '+['II','III','IV'][st.nid%3]);a.g=null;gen(a);a.g.tr=[];folSuccession(a,og);return old}
 function genAfterBattle(W,L,ctx){/* experience, promotion, reputation, and the risk every commander runs */
- const give=(a,won)=>{if(!a||!st.armies.includes(a))return;const g=gen(a);g.xp+=won?2+(ctx.odds<.9?1:0):1;
+ const give=(a,won)=>{if(!a||!st.armies.includes(a))return;const g=gen(a);g.xp+=(won?2+(ctx.odds<.9?1:0):1)*(hasF(a,'aide')?1.5:1);folAfterBattle(a,won,ctx);
   while(g.rk<3&&g.xp>=XPR[g.rk+1]){g.rk++;say(`${a.n} is promoted to ${rankN(a)}.`,a.f);onPromote(a)}
-  if(g.tr.length<3){let pick=null;const n=a.u.length||1;
+  if(g.tr.filter(t=>!BADTR.has(t)).length<TRMAX-1){let pick=null;const n=a.u.length||1;
    if(won&&Math.random()<.3){const opts=[ctx.att===a?'aggr':'steady'];if(a.u.filter(u=>KMIL[u.t]).length/n>.5)opts.push('milit','milit');if(a.u.filter(u=>KGUN[u.t]).length>=2)opts.push('gunner');if(ctx.fort&&ctx.att===a)opts.push('engineer','engineer');if(a.u.filter(u=>(KHORSE[u.t]||['mi','war','sco'].includes(u.t))).length/n>.4)opts.push('marcher');if(g.xp>=8)opts.push('beloved');pick=opts[Math.floor(Math.random()*opts.length)]}
    else if(!won&&Math.random()<.22)pick=g.tr.includes('aggr')?null:'cautious';
    if(Math.random()<.02)pick='drink';

@@ -9,7 +9,7 @@ function setAmbush(a,on){if(on){if(!canAmbush(a)||a.fm===st.turn)return false;de
 function ambSeen(a){/* the player finds a hidden army only with troops on the spot or scouts close by */const s=SI[a.at];
  return st.armies.some(b=>b.f===st.player&&b.at===a.at)||(st.scouts||[]).some(e=>e.f===st.player&&e.until>=st.turn&&Math.hypot(e.x-s.x,e.y-s.y)<e.r*.5)}
 function ambChance(b,a){/* b lies in wait, a marches into the trap */let p=.7;if(F[b.f].troops==='ind')p+=.1;if(b.u.some(u=>KLIGHT[u.t]))p+=.05;
- if(a.u.some(u=>u.t==='cav'||u.t==='drg'))p-=.15;if(a.scT===st.turn)p-=.25;if(st.season===3)p-=.15;return clamp(p,.15,.9)}
+ if(a.u.some(u=>u.t==='cav'||u.t==='drg'))p-=.15;if(a.scT===st.turn)p-=.25;if(hasF(a,'scouts'))p-=.3;if(st.season===3)p-=.15;return clamp(p,.15,.9)}
 function ambushersOf(a,sid){return st.armies.filter(b=>b.amb!=null&&b!==a&&b.u.length&&hostile(b.f,a.f)&&(b.at===sid||ADJ[sid].some(e=>e.to===b.at&&e.k!=='lake'&&e.k!=='portage')))}
 async function springAmbush(a,sid){/* true if a was caught, which ends its march */const bs=ambushersOf(a,sid);if(!bs.length)return false;const b=bs.sort((x,y)=>powerA(y)-powerA(x))[0],pl=st.player;delete b.amb;
  if(Math.random()>ambChance(b,a)){if(a.f===pl)say(`${a.n}'s outriders find ${F[b.f].short} troops lying in wait near ${SI[sid].n}. The ambush is spoiled.`,a.f);if(b.f===pl)say(`${b.n} is spotted before the trap can be sprung near ${SI[sid].n}.`,b.f);return false}

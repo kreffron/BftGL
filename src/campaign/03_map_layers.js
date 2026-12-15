@@ -30,7 +30,7 @@ const fogOn=()=>!!st&&!st.fogOff;
 function fogUpdate(force){if(!st)return;const pl=st.player,F_=st.fog=st.fog||{exp:{},mem:{}};
  const key=st.turn+'|'+st.player+'|'+st.armies.filter(a=>a.f===pl).map(a=>Math.round(apos(a).x/20)+','+Math.round(a.y/20)).join(';')+'|'+D.S.filter(s=>st.own[s.id]===pl).length+'|'+(st.fogOff?1:0)+'|'+(st.scouts||[]).filter(e=>e.f===pl&&e.until>=st.turn).length+'|'+(st.ag||[]).filter(g=>g.f===pl).map(g=>g.at).join(',');if(!force&&key===fogKey)return;fogKey=key;
  const vis=new Set(),eyes=[];for(const s of D.S)if(st.own[s.id]===pl)vis.add(s.id);
- for(const a of st.armies)if(a.f===pl)eyes.push(apos(a));
+ for(const a of st.armies)if(a.f===pl){const p=apos(a);eyes.push(hasF(a,'scouts')?{x:p.x,y:p.y,r:SIGHT*1.5}:p)}
  for(const e of st.scouts||[])if(e.f===pl&&e.until>=st.turn)eyes.push(e);
  for(const e of agEyes(pl))eyes.push(e);
  for(const s of D.S)if(st.own[s.id]===pl)eyes.push({x:s.x,y:s.y,town:1});

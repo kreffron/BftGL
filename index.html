@@ -729,6 +729,7 @@ function encBuild(){if(ENC)return ENC;const E=CAMP.encData(),U=E.U,C={play:PLAY.
  for(const sc of SCEN.list)C.battles.push({id:sc.id,n:sc.name,sub:sc.date,sc});
  for(const[k,e]of Object.entries(E.EVLORE))C.events.push({id:k,n:e.n,sub:String(e.y),e});C.events.sort((a,b)=>a.e.y-b.e.y);
  for(const[k,t]of Object.entries(E.TRAITS))C.traits.push({id:k,n:t.n,sub:'',t});
+ if(E.FOLLOW)for(const[k,t]of Object.entries(E.FOLLOW))C.traits.push({id:'fo_'+k,n:t.n,sub:'Follower',t,fo:1});
  if(E.AG){for(const[k,a]of Object.entries(E.AG.types))C.agents.push({id:k,n:{env:'Envoys',spy:'Spies',trd:'Traders'}[k],sub:`${a.c} gold`,a});C.agents.push({id:'traits',n:"Agents' traits",sub:'Earned in play'})}
  ENC={E,C};return ENC}
 const STR={gb:'Strengths: the steadiest line infantry, grenadiers, light infantry and Congreve rockets. Weaknesses: costly troops, fewer men to draw on, and no mounted riflemen. After 1855 the Canadas add volunteer rifle regiments, and from 1873 the Mounted Police.',
@@ -759,7 +760,7 @@ const PLAY=[
   'Any window that can simply be closed closes with Esc, a click outside it, or the cross in its corner.']],
  ['agents','Agents','Envoys, spies and traders',['Every nation starts with one envoy, one spy and one trader, and can recruit up to three of each. Select an agent on the map, or open Agents at the top to see them all, and move it like an army: to a town, or anywhere in open country.',
   'Envoys improve relations and carry offers, spies watch, stir up unrest and unmask other agents, and traders earn gold in foreign towns. Foreign agents show on the map only when they come near your own armies, towns or agents. The Agents section of this encyclopedia has the details of each.']]];
-const ENCN={play:'Playing the campaign',units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals' traits",agents:'Agents'};
+const ENCN={play:'Playing the campaign',units:'Units',nations:'Nations',tech:'Technologies',battles:'Battles',events:'Events',traits:"Generals: traits and followers",agents:'Agents'};
 const encA=(cat,id,txt)=>`<a data-enc="${cat}:${id}">${esc(txt)}</a>`;
 function encArticle(cat,it){const{E}=ENC,U=E.U;
  if(cat==='play'){const p=PLAY.find(x=>x[0]===it.id);return`<h3>${esc(p[1])}</h3><p class="sub">${esc(p[2])}</p>${p[3].map(t=>`<p>${t}</p>`).join('')}`}
@@ -779,7 +780,7 @@ function encArticle(cat,it){const{E}=ENC,U=E.U;
   return`<h3>${esc(t.n)}</h3><p class="sub">${esc(t.cat)} · available from ${t.y} · ${t.c} research${t.for&&t.for!=='state'?' · '+(t.for==='ind'?'Indigenous nations':esc(t.for)):''}</p><p>${esc(t.d)}</p><dl>${(t.req||[]).length?`<dt>Needs</dt><dd>${t.req.map(r=>encA('tech',r,(E.TECH.find(x=>x.id===r)||{n:r}).n)).join(', ')}</dd>`:''}${un.length?`<dt>Unlocks</dt><dd>${un.map(([k,u])=>encA('units',k,u.n)).join(', ')}</dd>`:''}${leads.length?`<dt>Leads to</dt><dd>${leads.map(x=>encA('tech',x.id,x.n)).join(', ')}</dd>`:''}</dl>`}
  if(cat==='battles'){const sc=it.sc;return`<h3>${esc(sc.name)}</h3><p class="sub">${esc(sc.date)} · ${esc(sc.place||'')}</p><p>${esc(sc.blurb||'')}</p><p>${esc(sc.hist||'')}</p><button class="ebtn" data-encfight="${sc.id}">Fight this battle</button>`}
  if(cat==='events'){const e=it.e;return`<h3>${esc(e.n)}</h3><p class="sub">${e.y}</p><p>${esc(e.d)}</p>`}
- if(cat==='traits')return`<h3>${esc(it.n)}</h3><p class="sub">A general's trait</p><p>${esc(it.t.d)}</p><p class="mut">Generals earn traits in battle and choose one at each promotion.</p>`;return''}
+ if(cat==='traits')return it.fo?`<h3>${esc(it.n)}</h3><p class="sub">A follower on a general's staff</p><p>${esc(it.t.d)}</p><p class="mut">Followers join through what a general does: a victory, a siege, a long stay in a town, hard marching in the open. A general keeps up to four, and some stay with the army when he falls. Send one away from the army panel to make room.</p>`:`<h3>${esc(it.n)}</h3><p class="sub">A general's trait</p><p>${esc(it.t.d)}</p><p class="mut">Generals earn traits in battle and on campaign, and choose one at each promotion. Some names are not ones a general would choose.</p>`;return''}
 function encRender(){const{C}=encBuild(),q=$('encq').value.trim().toLowerCase();
  $('encn').innerHTML=Object.entries(ENCN).map(([k,n])=>`<button data-cat="${k}" class="${k===encCat&&!q?'on':''}">${n}<span>${C[k].length}</span></button>`).join('');
  const list=q?Object.entries(C).flatMap(([k,a])=>a.filter(x=>(x.n+' '+x.sub).toLowerCase().includes(q)).map(x=>[k,x])):C[encCat].map(x=>[encCat,x]);
@@ -958,7 +959,7 @@ const oddsOf=sd=>{const o=sd==='gb'?'us':'gb',sc=TH.sc,L=x=>Math.log(Math.max(.0
 /* how the battle went: decisive, close, pyrrhic or heroic, judged from the winner's side */
 function rateBattle(w){if(!w)return{k:'draw'};const l=w==='gb'?'us':'gb',lw=S.loss[w]/Math.max(1,S.tot[w]),ll=S.loss[l]/Math.max(1,S.tot[l]),odds=oddsOf(w),pw=powerOf(w,1),pl=powerOf(l,1),Aw=pw+pl?pw/(pw+pl):1;
  /* heroic: won against the odds; pyrrhic: won at a ruinous price; decisive: the enemy army is broken; close: anything less */
- const k=odds<.33&&(ll>.25||Aw>.7)?'heroic':lw>=.45||lw>=ll*.9?'pyrrhic':Aw>=.85||ll>=.5||ll>=lw*3?'decisive':'close';
+ const k=odds<.33&&(ll>.25||Aw>.7)?'heroic':lw>=.45||lw>.05&&lw>=ll*.9?'pyrrhic':Aw>=.85||ll>=.5||ll>=lw*3?'decisive':'close';
  const pris=S.units.filter(u=>u.side===l&&u.surr).reduce((t,u)=>t+u.men,0);return{k,lw,ll,odds,Aw,pris,prisF:S.loss[l]?Math.min(.6,pris/S.loss[l]):0}}
 const RATE_W={heroic:'Heroic victory',decisive:'Decisive victory',close:'Close victory',pyrrhic:'Pyrrhic victory'},RATE_L={heroic:'Humiliating defeat',decisive:'Crushing defeat',close:'Close defeat',pyrrhic:'Valiant defeat'},
  RATE_D={heroic:'Outnumbered, and still the field was won.',decisive:'The enemy army is broken.',close:'The field is held, but the enemy will be back.',pyrrhic:'Won, at a price the army will feel for a long time.'};
