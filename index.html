@@ -352,7 +352,7 @@ function mobBat(){const m=matchMedia(MOBQB).matches;document.documentElement.cla
  <button id="bc" disabled>Charge (C)</button>
  <button id="br" disabled>Run (R)</button>
  <button id="bq" disabled>Square (Q)</button>
- <button id="bk" disabled>Skirmish (K)</button>  <button id="bv" disabled title="Lie still and hold fire until the enemy comes close, then open with a surprise volley">Ambush (V)</button>
+ <button id="bk" disabled>Skirmish (K)</button><button id="bo" disabled title="Column: marches faster and charges harder, but only the front ranks fire and cannon tear through it. Press again for line.">Column (O)</button>  <button id="bv" disabled title="Lie still and hold fire until the enemy comes close, then open with a surprise volley">Ambush (V)</button>
  <button id="bf" disabled>Face enemy (F)</button>
  <button id="bdg" hidden>Dig in (D)</button>
  <button id="bh" disabled>Halt (H)</button>
@@ -425,6 +425,7 @@ function mobBat(){const m=matchMedia(MOBQB).matches;document.documentElement.cla
 <section><h3>Formations</h3><dl>
 <dt><kbd>F</kbd></dt><dd>Face the enemy</dd>
 <dt><kbd>Q</kbd></dt><dd>Form square against cavalry</dd>
+<dt><kbd>O</kbd></dt><dd>Column or line: a column marches faster and charges harder; a line brings every musket to bear</dd>
 <dt><kbd>K</kbd></dt><dd>Skirmish order</dd>
 <dt><kbd>V</kbd></dt><dd>Ambush: lie hidden and hold fire until the enemy is close</dd>
 <dt><kbd>D</kbd></dt><dd>Dig in (from the 1850s)</dd>
@@ -461,7 +462,7 @@ function mobBat(){const m=matchMedia(MOBQB).matches;document.documentElement.cla
   <li><b>Houses and fences:</b> nobody walks through a house. Horse and guns must go round a fence or through a gateway; foot climb it slowly and pull the rails down as they cross. Cannon fire on a garrison batters its house until it collapses on them, and stray roundshot knock down fences. With only guns selected, right-click a house or a fence to bombard it.</li>
  <li><b>Fog of war:</b> you only see enemies your units have spotted. Troops in woods, swamps, houses or behind works are hard to see until they move or fire. Firing from hiding is an ambush and badly shakes the target. Night, rain and fog all shorten sight lines.</li>
  <li><b>Orders:</b> click the ground to move. Double-click, or press <b>R</b>, to run. <b>Shift-click</b> queues waypoints. Click an enemy to attack, and click a house to occupy it. <b>Ctrl+1–9</b> saves a group and its formation, <b>1–9</b> recalls the group, and <b>G</b> puts it back into the saved formation.</li>
- <li><b>Formations:</b> lines fire only to their front, so press <b>F</b> to face the enemy. <b>Q</b> forms square against cavalry. <b>K</b> switches to skirmish order. <b>V</b> sets an ambush: the unit lies still, is hard to spot, and holds its fire until the enemy is close, then opens with a volley that shakes them badly. It works best for light troops in woods. Garrisoned houses, earthworks and fort walls give strong cover and break charges.</li>
+ <li><b>Formations:</b> lines fire only to their front, so press <b>F</b> to face the enemy. <b>Q</b> forms square against cavalry. <b>O</b> folds infantry into a column to march and charge, and back into line to fire. <b>K</b> switches to skirmish order. <b>V</b> sets an ambush: the unit lies still, is hard to spot, and holds its fire until the enemy is close, then opens with a volley that shakes them badly. It works best for light troops in woods. Garrisoned houses, earthworks and fort walls give strong cover and break charges.</li>
  <li><b>On the lake:</b> ships need the wind. They can't sail within about 45° of the wind and are fastest with it on the beam. Long guns hit at range, and carronades smash at close range. Fire into an enemy's bow or stern to rake her. <b>R</b> sets full or battle sail, <b>H</b> heaves to, and <b>C</b> closes to board.</li>
  <li><b>Forts</b>: select your guns and click a stretch of the enemy wall to batter it. Once it is breached, or the gate is forced, storm through the gap. Infantry can climb a wooden or earth wall, slowly and under fire; a stone wall needs a breach. Reinforcements from neighbouring armies march on part-way through.</li>
  <li><b>Space</b> pauses, and you can still give orders while paused. Press <b>?</b> for a list of every control.</li>
@@ -592,6 +593,7 @@ function overlay(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,CW,CH);cons
  hx.textAlign='center';hx.font='italic 17px "IM Fell English",Georgia,serif';
  for(const[t,x,y]of TH.sc.labels){const p=G.proj(x,Math.max(0,HT(x,y))+30,y);if(!p)continue;const a=clamp(1.6-p[2]/2600,0,.9);if(a<.05)continue;hx.globalAlpha=a;hx.lineWidth=3.5;hx.strokeStyle='rgba(25,22,14,.75)';hx.strokeText(t,p[0],p[1]);hx.fillStyle='#fff6e0';hx.fillText(t,p[0],p[1])}
  hx.globalAlpha=1;
+ {const o=S.obj||(S.phase==='deploy'?S.objP:null);if(o)objDraw(o)}
  if(S.phase==='deploy'&&S.PS){const z=TH.sc.zones[S.PS],e=[[z[0]+10,z[1]+10],[z[2]-10,z[1]+10],[z[2]-10,z[3]-10],[z[0]+10,z[3]-10],[z[0]+10,z[1]+10]];
   hx.strokeStyle=SIDE[S.PS].c;hx.lineWidth=3;hx.setLineDash([12,8]);hx.beginPath();let on=false;
   for(let i=0;i<4;i++){const[a0,b0]=e[i],[a1,b1]=e[i+1];for(let t=0;t<=1.0001;t+=.02){const x=a0+(a1-a0)*t,y=b0+(b1-b0)*t,p=G.proj(x,Math.max(0,HT(x,y))+2,y);if(p){on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}else on=false}}hx.stroke();hx.setLineDash([])}
@@ -619,8 +621,18 @@ function overlay(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,CW,CH);cons
   hx.strokeStyle=placing?'#c9a24a':'rgba(255,250,225,.95)';hx.lineWidth=placing?7:4;hx.beginPath();pts.forEach((p,i)=>p&&(i?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1])));hx.stroke()}}}
 
 /* ---------- minimap ---------- */
+function objDraw(o){/* the key point on the ground, and its banner at the top of the field */const R=TH.OBJ_R,col=o.own?SIDE[o.own].c:'#e8dcb8';
+ hx.save();hx.lineWidth=3;hx.strokeStyle=col;if(o.cont||o.cs)hx.setLineDash([10,7]);hx.beginPath();let on=false;for(let i=0;i<=48;i++){const q=i/48*2*PI,x=o.x+Math.cos(q)*R,y=o.y+Math.sin(q)*R,p=G.proj(x,Math.max(0,HT(x,y))+2,y);if(p){on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}else on=false}hx.stroke();hx.setLineDash([]);
+ const b=G.proj(o.x,Math.max(0,HT(o.x,o.y)),o.y),t=G.proj(o.x,Math.max(0,HT(o.x,o.y))+70,o.y);if(b&&t){hx.strokeStyle='#2a2116';hx.lineWidth=2;hx.beginPath();hx.moveTo(b[0],b[1]);hx.lineTo(t[0],t[1]);hx.stroke();hx.fillStyle=col;hx.beginPath();hx.moveTo(t[0],t[1]);hx.lineTo(t[0]+22,t[1]+7);hx.lineTo(t[0],t[1]+14);hx.closePath();hx.fill();hx.strokeStyle='rgba(20,16,10,.8)';hx.lineWidth=1;hx.stroke()}
+ {const nm=o.n[0].toUpperCase()+o.n.slice(1),att=TH.sc.attacker,by=o.own?SIDE[o.own].n:'no one';let line;
+  if(o.cs&&o.p>0)line=`${SIDE[o.cs].n} are taking it · ${Math.round(o.p*100)}%`;else if(o.cont)line=`Contested · held by ${by}`;else if(o.own&&o.own!==o.start&&o.hold>0)line=`Held by ${by} · ${Math.floor(o.hold)} of ${o.need} s to win`;else line=`Held by ${by}${att&&o.own===o.start?` · ${SIDE[att].n} win by holding it ${Math.round(o.need/60)} minutes`:''}`;
+  const y0=MOB()?6:10;hx.font='17px "IM Fell English",Georgia,serif';const tn=hx.measureText(nm).width;hx.font='12px "Libre Franklin",sans-serif';const tw=Math.max(tn,hx.measureText(line).width)+34,W2=Math.min(CW-20,Math.max(220,tw)),X=CW/2-W2/2;
+  hx.fillStyle='rgba(236,229,211,.94)';hx.fillRect(X,y0,W2,40);hx.fillStyle=col;hx.fillRect(X,y0,5,40);hx.textAlign='left';hx.fillStyle='#24201a';hx.font='17px "IM Fell English",Georgia,serif';hx.fillText(nm,X+14,y0+17);hx.font='12px "Libre Franklin",sans-serif';hx.fillStyle='#4a4134';hx.fillText(line,X+14,y0+33);
+  const pr=o.cs&&o.p>0?o.p:o.own&&o.own!==o.start?o.hold/o.need:0;if(pr>0){hx.fillStyle=o.cs?SIDE[o.cs].c:col;hx.fillRect(X+5,y0+38,(W2-5)*Math.min(1,pr),2)}hx.textAlign='center'}
+ hx.restore()}
 function drawMM(){const sx=400/W,sy=276/H;mctx.drawImage(G.mmBg,0,0);
  for(const u of S.units){if(u.gone||!seen(u))continue;mctx.fillStyle=u.state==='rout'?'#ddd':u.s.woods?'#e09a3a':SIDE[u.side].c;const r=sel.has(u.id)?8:u.s.ship?7:5;mctx.fillRect(u.x*sx-r/2,u.y*sy-r/2,r,r)}
+ if(S.obj){const o=S.obj;mctx.strokeStyle=o.own?SIDE[o.own].c:'#e8dcb8';mctx.lineWidth=3;mctx.beginPath();mctx.arc(o.x*sx,o.y*sy,TH.OBJ_R*sx,0,2*PI);mctx.stroke();mctx.fillStyle='#fff8e0';mctx.fillRect(o.x*sx-2,o.y*sy-9,2,12);mctx.fillStyle=mctx.strokeStyle;mctx.fillRect(o.x*sx,o.y*sy-9,7,5)}
  const c=[[0,0],[CW,0],[CW,CH],[0,CH]].map(([a,b])=>G.ground(a,b));mctx.strokeStyle='#fff8e0';mctx.lineWidth=2;
  if(c.every(Boolean)){mctx.beginPath();c.forEach((p,i)=>{i?mctx.lineTo(p[0]*sx,p[1]*sy):mctx.moveTo(p[0]*sx,p[1]*sy)});mctx.closePath();mctx.stroke()}else{mctx.beginPath();mctx.arc(cam.tx*sx,cam.tz*sy,8,0,2*PI);mctx.stroke()}}
 
@@ -685,10 +697,10 @@ function hud(){
  else if(sel.size===1){const u=S.units[[...sel][0]];line(u.n,u.s.lbl+' · '+TH.status(u))}
  else line(sel.size+(nv?' ships':' units')+' selected',dep?'Click inside your zone, or right-drag a line':'Click to move them together, right-drag a line, or shift-click to add waypoints');
  const bat=S.phase==='battle'&&!RP;
- $('bc').textContent=nv?'Board (C)':'Charge (C)';$('br').textContent=nv?'Full sail (R)':'Run (R)';$('bh').textContent=nv?'Heave to (H)':'Halt (H)';$('bq').hidden=$('bk').hidden=$('bf').hidden=$('bv').hidden=nv;
+ $('bc').textContent=nv?'Board (C)':'Charge (C)';$('br').textContent=nv?'Full sail (R)':'Run (R)';$('bh').textContent=nv?'Heave to (H)':'Halt (H)';$('bq').hidden=$('bk').hidden=$('bo').hidden=$('bf').hidden=$('bv').hidden=nv;
  {const can=bat&&S.PS&&!(S.wd&&S.wd[S.PS]);$('bwd').hidden=!can;if(!wdArm)$('bwd').textContent=nv?'Break off the action':'Sound the retreat';}
  {const dg=!!(TH.sc&&TH.sc.dig)&&!nv;$('bdg').hidden=!dg||!bat;$('bdg').disabled=!ms.some(u=>TH.canDig(u)||u.dig);$('bdg').textContent=ms.length&&ms.every(u=>u.dig)?'Stop digging (D)':'Dig in (D)'}
- $('bc').disabled=$('bq').disabled=$('bh').disabled=$('br').disabled=!ms.length||!bat;$('bk').disabled=!ms.some(u=>u.s.inf);{const ok=ms.filter(u=>!u.s.gen&&!u.s.ship&&!(u.s.gun&&!u.s.gat));$('bv').disabled=!ok.length||!(bat||dep);$('bv').textContent=ok.length&&ok.every(u=>u.amb)?'Leave ambush (V)':'Ambush (V)'}$('bf').disabled=!ms.length;$('bd').disabled=!sel.size;
+ $('bc').disabled=$('bq').disabled=$('bh').disabled=$('br').disabled=!ms.length||!bat;$('bk').disabled=!ms.some(u=>u.s.inf);{const ins=ms.filter(u=>u.s.inf&&!u.garIn);$('bo').disabled=!ins.length;$('bo').textContent=ins.length&&ins.every(u=>u.col)?'Line (O)':'Column (O)'}{const ok=ms.filter(u=>!u.s.gen&&!u.s.ship&&!(u.s.gun&&!u.s.gat));$('bv').disabled=!ok.length||!(bat||dep);$('bv').textContent=ok.length&&ok.every(u=>u.amb)?'Leave ambush (V)':'Ambush (V)'}$('bf').disabled=!ms.length;$('bd').disabled=!sel.size;
  $('go').hidden=!dep||!S.PS||RP;$('we').hidden=$('wb').hidden=!(dep&&wl&&S.PS);$('wu').hidden=!(dep&&S.PS&&S.works.some(w=>w.side===S.PS));
  $('we').textContent='Earthwork (E) · '+wl;$('wb').textContent='Abatis (B) · '+wl;$('we').classList.toggle('on',placing==='earth');{const bl=S.PS?TH.workLeft(S.PS,'bridge'):0;$('wp').hidden=!(bl&&(dep||S.phase==='battle')&&S.PS&&!RP);$('wp').textContent='Pontoon bridge (P) · '+bl;$('wp').classList.toggle('on',placing==='bridge')}$('wb').classList.toggle('on',placing==='abatis');
  $('sv').hidden=!(S.PS&&(S.phase==='battle'||dep)&&!RP);$('ld').hidden=!hasSave();
@@ -755,6 +767,9 @@ const PLAY=[
   'Each settlement has its own tax rate. Low taxes cost a quarter of the income but calm the town and help it grow; very high taxes bring in half as much again, slow growth and stir up unrest quickly. Unrest comes in parts the screen lists: foreign rule, the garrison and troops in town, taxes, churches, distance from the capital, crowding, war-weariness and more.',
   'Troops come from the buildings that train them. Each settlement holds a few companies ready to raise (foot from the military buildings, light troops from the better ones, horsemen from the stables, guns from the artillery), and they refill a little each season. Militia and volunteers need none.',
   'Troops standing in one of your settlements are partly kept free: each feeds and quarters a few companies of foot at no pay, none in a village or camp, one in a town and up to four in a large city, and one to three in a fort. The dearest foot companies go free first. Horsemen, guns and armies out in the field always cost their pay.']],
+ ['fight','Column, line and the key point','Two things that decide a battle',['Infantry fight in line, two ranks deep, so every musket bears. Press O (or the Column button) to fold a unit into a column a few companies wide: it marches nearly a fifth faster, wheels quicker, charges harder and is harder to roll up from the flank, but only its front ranks can fire, and a roundshot ploughs through the whole depth of it. March in column, deploy into line before you come within musket range, and charge in column. Any formation you draw deeper than three ranks fires only with its front three. The computer does the same.',
+  'Every battle on the campaign map has a key point: the fort, the town, a bridge or ford, a hill or a crossroads, chosen from the ground where the battle is fought. Its flag and ring show on the field and the minimap, and a banner at the top says who holds it. The defenders hold it at the start. A side takes it by standing on it with no enemy there, which takes about forty seconds (less with more men). Attackers who take it and hold it for three minutes win the day, however the rest of the fight is going; in a battle where both armies met on the march, whoever holds it for three and a half minutes wins. Losing it shakes the nerve of the losers nearby.',
+  'The historical battles keep the victory they had, so they can still be won or lost as they were in their day.']],
  ['msgs','Messages and decisions','The column of icons down the left',['Each season\'s news lines up as round icons down the left of the map, each kind with its own icon: battles, reports, world events, diplomacy, unrest, agents\' news and more. Click one to read it; read ones fade, and most clear at the start of the next season.',
   'A decision (the gold icon) waits for your answer: an offer, a request, a choice an event puts to you. The season will not end until every decision is answered.',
   'Any window that can simply be closed closes with Esc, a click outside it, or the cross in its corner.']],
@@ -1008,10 +1023,11 @@ function verdict(w,R,view){/* the headline, how likely it was, and how close it 
  const after=!w?(Math.abs(A-.5)<.1?'Neither side could carry the field, and little separates them now.':A>.5?'Neither side carried the field, but yours is the stronger army now.':'Neither side carried the field, and the enemy is the stronger army now.')
   :won?(A>.85?'The enemy army is broken.':A>.65?'The field is yours, with strength to spare.':A>.5?'The field is yours, but only just.':'The field is yours, though the enemy still has more fight left in it.')
   :(A<.15?'Your army is broken.':A<.35?'The enemy holds the field, and your army is badly hurt.':A<.5?'The enemy holds the field, but it was close.':'The enemy holds the field, though your army has more fight left than theirs.');
+const objL=S.objWin&&S.obj?(S.objWin===view?` ${S.PS?'You':nm} took and held ${esc(S.obj.n)}.`:` The enemy took and held ${esc(S.obj.n)}.`):'';
  const ownL=S.loss[view]/Math.max(1,S.tot[view]),cost=won&&ownL>=.35?` It cost ${S.PS?'you':nm} ${Math.round(ownL*100)}% of ${S.PS?'your':'their'} men.`:'';
  const wL=w?S.loss[w]/Math.max(1,S.tot[w]):0,paid=w&&!won&&wL>=.45?` The enemy paid for it with ${Math.round(wL*100)}% of their men.`:'';
  const surp=w&&((won&&p<.35)||(!won&&p>.65))?(won?' A result few would have predicted.':' An upset.'):'';
- return{title,lost:w&&!won,line:`${before}. ${after}${cost}${paid}${surp}`,p,A}}
+ return{title,lost:w&&!won,line:`${before}. ${after}${objL}${cost}${paid}${surp}`,p,A}}
 function bop(lbl,v,view,o){/* a balance of power bar: one side's share against the other's */const a=Math.round(v*100);
  return`<div class="bop"><span class="bl">${lbl}</span><span class="bv" style="color:${inkC(SIDE[view].c)}">${a}%</span><span class="bb" role="img" aria-label="${lbl}: ${esc(SIDE[view].n)} ${a} percent, ${esc(SIDE[o].n)} ${100-a} percent"><i style="width:${a}%;background:${inkC(SIDE[view].c)}"></i><i style="width:${100-a}%;background:${inkC(SIDE[o].c)}"></i><b></b></span><span class="bv" style="color:${inkC(SIDE[o].c)}">${100-a}%</span></div>`}
 function ucard(u){/* one unit, as on the battle cards: what is left of it and what it did */const s=u.s,left=u.gone&&!u.surr&&!u.fled?0:Math.round(u.men),mx=Math.round(u.max),k=Math.round(u.kills||0);
@@ -1151,8 +1167,8 @@ function saveGroup(k){const us=selU();if(!us.length)return;const cx=us.reduce((a
 function reform(){const ids=[...sel].sort().join();const g=Object.values(groups).find(g=>g.ids.slice().sort().join()===ids)||Object.values(groups).find(g=>g.ids.some(i=>sel.has(i)));if(!g)return;
  const us=g.form.map(f=>S.units[f.id]).filter(u=>TH.live(u));if(!us.length)return;const cx=us.reduce((a,u)=>a+u.x,0)/us.length,cy=us.reduce((a,u)=>a+u.y,0)/us.length;
  TH.orders.place(g.form.filter(f=>TH.live(S.units[f.id])).map(f=>({u:S.units[f.id],x:cx+f.dx,y:cy+f.dy,a:f.a,ranks:f.ranks})))}
-const act=k=>{const su=selU().filter(u=>u.side===S.PS),O=TH.orders;if(k==='c')O.charge(su);else if(k==='h')O.halt(su);else if(k==='q')O.square(su);else if(k==='k')O.skirm(su);else if(k==='v')O.ambush(su);else if(k==='r')O.run(su);else if(k==='g')reform();else if(k==='f'){O.face(su);if(tut)tut.faced=true}else if(k==='esc'){if(placing)placing=null;else sel.clear()}hud()};
-for(const[id,k]of[['bc','c'],['bh','h'],['bq','q'],['bk','k'],['bv','v'],['br','r'],['bf','f'],['bd','esc']])$(id).addEventListener('click',()=>act(k));
+const act=k=>{const su=selU().filter(u=>u.side===S.PS),O=TH.orders;if(k==='c')O.charge(su);else if(k==='h')O.halt(su);else if(k==='q')O.square(su);else if(k==='k')O.skirm(su);else if(k==='o')O.column(su);else if(k==='v')O.ambush(su);else if(k==='r')O.run(su);else if(k==='g')reform();else if(k==='f'){O.face(su);if(tut)tut.faced=true}else if(k==='esc'){if(placing)placing=null;else sel.clear()}hud()};
+for(const[id,k]of[['bc','c'],['bh','h'],['bq','q'],['bk','k'],['bo','o'],['bv','v'],['br','r'],['bf','f'],['bd','esc']])$(id).addEventListener('click',()=>act(k));
 for(const b of document.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{spd=+b.dataset.s;for(const o of document.querySelectorAll('[data-s]'))o.classList.toggle('on',o===b)});
 $('snd').addEventListener('click',()=>{try{AU.setPref(AU.on?0:Math.max(1,AU.pref()))}catch(_){AU.on=false}$('snd').textContent=AU.on?'Sound on':'Sound off';if(AU.on&&S.phase==='menu')AU.play('us')});
 $('snd').textContent=AU.pref()>0?'Sound on':'Sound off';$('fsbat').onclick=toggleFS;if(!fsCan())$('fsbat').hidden=true;window.addEventListener('gl-snd',()=>{$('snd').textContent=AU.on?'Sound on':'Sound off'});
@@ -1179,7 +1195,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('i
  if(S.phase==='menu')return;
  if(/^[1-9]$/.test(k)&&S.PS){if(e.ctrlKey||e.metaKey){e.preventDefault();saveGroup(k)}else if(groups[k]){sel=new Set(groups[k].ids.filter(i=>!S.units[i].gone));const now=performance.now();
   if(lastKey.k===k&&now-lastKey.t<400){const us=selU();if(us.length){cam.tx=us.reduce((a,u)=>a+u.x,0)/us.length;cam.tz=us.reduce((a,u)=>a+u.y,0)/us.length;clampCam()}}lastKey={k,t:now};hud()}return}
- if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape'&&follow)stopFollow();else if(k==='l'){if(follow)stopFollow();else{const us=selU();if(us.length)setFollow(us[0].id)}}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrgv'.includes(k)&&k.length===1)act(k);else if(k==='y')useAbility('rally');else if(k==='u')useAbility('steady');else if(k==='i')useAbility('volley')});
+ if(e.code==='Space'){e.preventDefault();setPause(!paused)}else if(k==='escape'&&follow)stopFollow();else if(k==='l'){if(follow)stopFollow();else{const us=selU();if(us.length)setFollow(us[0].id)}}else if(k==='escape')act('esc');else if(k==='t')cycTrees();else if(k==='e')setPlace('earth');else if(k==='b')setPlace('abatis');else if(k==='p')setPlace('bridge');else if(k==='d'&&TH.sc&&TH.sc.dig){TH.orders.dig(selU());hud()}else if('chqfkrgvo'.includes(k)&&k.length===1)act(k);else if(k==='y')useAbility('rally');else if(k==='u')useAbility('steady');else if(k==='i')useAbility('volley')});
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function setPause(p){paused=p;$('pz').textContent=p?'Resume':'Pause';if(p&&tut)tut.paused=true}
