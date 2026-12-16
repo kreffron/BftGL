@@ -19,7 +19,7 @@ function eraKit(f,t){/* uniforms change over the century */const y=st.year,tr=F[
  return k}
 const defF0=(foes,sid)=>(foes[0]||{f:st.own[sid]}).f;
 function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite&&fieldSite.sid===sid?fieldSite:SI[sid],fld=s.k==='field',t=s.tr||{},seed0=(sid.length*977+st.turn*131+st.year)%2147483647;let sd=seed0||7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
- const PI=Math.PI,nU=a.u.length+foes.reduce((t,b)=>t+b.u.length,0)+gar.length+reA.reduce((t,b)=>t+b.u.length,0)+reD.reduce((t,b)=>t+b.u.length,0),hk0=fld?null:HISTB[sid],lowQ=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})(),big=!lowQ&&!(hk0&&window.SCEN&&SCEN.list.some(x=>x.id===hk0))&&(st.year>=1855||nU>24||(atTown&&!fld&&s.k!=='native'&&!/^fort_/.test(s.k)&&Math.max(lvOf(sid),HISTC[sid]&&HISTC[sid].minL||1)>=3)),W=big?4400:SCW,H=big?3000:SCH,defF=(foes[0]||{f:st.own[sid]}).f,[attS,defS]=sides(a.f,defF),yr=st.year,own=st.own[sid];
+ const PI=Math.PI,nU=a.u.length+foes.reduce((t,b)=>t+b.u.length,0)+gar.length+reA.reduce((t,b)=>t+b.u.length,0)+reD.reduce((t,b)=>t+b.u.length,0),hk0=fld?null:HISTB[sid],lowQ=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})(),big=!lowQ&&!(hk0&&window.SCEN&&SCEN.list.some(x=>x.id===hk0))&&(st.year>=1855||nU>24||(atTown&&!fld&&s.k!=='native'&&!/^fort_/.test(s.k)&&Math.max(lvOf(sid),HISTC[sid]&&HISTC[sid].minL||1)>=2)),W=big?4400:SCW,H=big?3000:SCH,defF=(foes[0]||{f:st.own[sid]}).f,[attS,defS]=sides(a.f,defF),yr=st.year,own=st.own[sid];
  const indOwn=s.k==='native'||(own&&F[own]&&F[own].troops==='ind');
  const ph=[R()*6,R()*6,R()*6],roll=(x,y)=>8*Math.sin(x/520+ph[0])*Math.cos(y/610+ph[1])+4*Math.sin(x/230+ph[2])*Math.sin(y/190)+2.5*Math.sin((x-y)/410);
  const labels=[],units=[],map=[];let G,amphib=false;
@@ -132,7 +132,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
    houses=houses.filter(h=>!inT(h[0],h[1],80));fences=fences.filter(f=>!inT(f[0][0],f[0][1],40)&&!inT(f[1][0],f[1][1],40));
    fields=fields.filter(f=>![[0,0],[f.w,0],[f.w,f.h],[0,f.h]].some(([u,v])=>inT(f.x+u*Math.cos(f.a)-v*Math.sin(f.a),f.y+u*Math.sin(f.a)+v*Math.cos(f.a),70)));
    woods=woods.filter(([x,y,r])=>{const d=Math.hypot(cx0-x,cy0-y)||1,k=Math.min(d,r*.85);return!plan.inTown(x+(cx0-x)/d*k,y+(cy0-y)/d*k,70)});
-   houses.push(...plan.houses);fences.push(...plan.fences);roads=plan.roads;
+   houses.push(...plan.houses);fences.push(...plan.fences);roads=plan.roads;woods.push(...plan.trees);
    if(kind){walls=plan.walls;fortGates=plan.gates;fortPoly=plan.poly;fortKind=kind;fortR=Math.max(plan.a,plan.b);fortDitch=plan.ditch;
     const dch=fortDitch,h0=height;if(dch)height=(x,y)=>{let v=h0(x,y);if(segDist(x,y,dch[0])[0]<20)v-=4;return v};
     const lp=plan.poly.reduce((a2,p)=>p[1]>a2[1]?p:a2,plan.poly[0]);labels.push([bName(defF,'def',bl(sid,'def'),sid),plan.cx,Math.min(H-120,lp[1]+70)])}
@@ -160,16 +160,25 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
   guns.forEach((o,i)=>put((i-(guns.length-1)/2)*200,170,o));
   horse.forEach((o,i)=>put(i%2?900:-900,230,o))};
  const defList=[...foes.flatMap(b=>b.u.map(u=>({u}))),...gar.map(u=>({u}))].slice(0,16),attList=a.u.map(u=>({u})).slice(0,14);
- if(fortPoly){const cx0=plan?plan.cx:AX,cy0=plan?plan.cy:AY,coats=F[defF].coats||{},tips=fortPoly.filter(([x,y])=>Math.hypot(x-cx0,y-cy0)>fortR*.8).map(([x,y])=>[cx0+(x-cx0)*.68,cy0+(y-cy0)*.68]);
+ if(fortPoly||plan){const cx0=plan?plan.cx:AX,cy0=plan?plan.cy:AY,coats=F[defF].coats||{},tips=fortPoly?fortPoly.filter(([x,y])=>Math.hypot(x-cx0,y-cy0)>fortR*.8).map(([x,y])=>[cx0+(x-cx0)*.68,cy0+(y-cy0)*.68]):[];
   const tipsS=plan&&plan.gunSpots.length?plan.gunSpots:tips.slice().sort((p,q)=>q[1]-p[1]);let gk=0,ik=0;const angs=[PI/2,PI/2-.7,PI/2+.7,0,PI,PI/2-1.4,PI/2+1.4,-PI/2,-PI/2+.8,-PI/2-.8];
-  /* the garrison mans the walls: foot just inside the parapet, most of it on the side the enemy comes from, one company kept back in the middle */
-  const spots=[];{const segs=walls.concat(fortGates);for(const[p0,p1]of segs){const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),n=Math.max(1,Math.round(L/60));for(let k=0;k<n;k++){const t2=(k+.5)/n,x=p0[0]+(p1[0]-p0[0])*t2,y=p0[1]+(p1[1]-p0[1])*t2,d=Math.hypot(x-cx0,y-cy0)||1,ix=x-(x-cx0)/d*30,iy=y-(y-cy0)/d*30;if(!water(ix,iy))spots.push([ix,iy,Math.hypot(ix-FA[0],iy-FA[1])])}}
+  /* the garrison mans the walls: foot just inside the parapet, most of it on the side the enemy comes from; the rest stand at the crossings of the streets behind, one company on the square */
+  const spots=[];if(fortPoly){const segs=walls.concat(fortGates);for(const[p0,p1]of segs){const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),n=Math.max(1,Math.round(L/60));for(let k=0;k<n;k++){const t2=(k+.5)/n,x=p0[0]+(p1[0]-p0[0])*t2,y=p0[1]+(p1[1]-p0[1])*t2,d=Math.hypot(x-cx0,y-cy0)||1,ix=x-(x-cx0)/d*30,iy=y-(y-cy0)/d*30;if(!water(ix,iy))spots.push([ix,iy,Math.hypot(ix-FA[0],iy-FA[1])])}}
    spots.sort((p,q)=>p[2]-q[2])}
-  const used=[],foot=defList.filter(o=>!KGUN[o.u.t]),keep=foot.length>=4?foot[foot.length-1]:null;
-  for(const o of defList){let x,y,f;if((KGUN[o.u.t])&&gk<tipsS.length){[x,y]=tipsS[gk++];f=Math.atan2(y-cy0,x-cx0)}
-   else{const sp=o!==keep&&spots.find(p=>!used.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<130));if(sp){used.push(sp);x=sp[0];y=sp[1];f=Math.atan2(y-cy0,x-cx0)}else{const q=angs[ik%angs.length];ik++;x=cx0+Math.cos(q)*30;y=cy0+Math.sin(q)*30;f=Math.atan2(FA[1]-cy0,FA[0]-cx0)}}
-   units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}}
- else place(defList,defS,FD,UD,false);place(attList,attS,FA,UA,true);if(ambushNow)for(const q of units){if(q[0]===defS)q[6]=R()<.5?0:Math.PI}
+  const ss=(plan?plan.spots:[]).map(([x,y])=>[x,y,Math.hypot(x-FA[0],y-FA[1])]).sort((p,q)=>p[2]-q[2]);
+  const used=[],foot=defList.filter(o=>!KGUN[o.u.t]&&!KHORSE[o.u.t]),keep=foot.length>=3?foot[foot.length-1]:null,onWall=fortPoly?Math.ceil(foot.length*.6):0;let fi=0;
+  const take=(list,gap)=>{const sp=list.find(p=>!used.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<gap));if(sp)used.push(sp);return sp};
+  for(const o of defList){let x,y,f,sp=null,out=false;
+   if(KGUN[o.u.t]){if(fortPoly&&gk<tipsS.length){[x,y]=tipsS[gk++];f=Math.atan2(y-cy0,x-cx0)}else sp=take(ss,150)}
+   else if(KHORSE[o.u.t])sp=take(ss.slice().reverse(),160);
+   else if(o===keep){x=cx0;y=cy0}
+   else{if(fi++<onWall){sp=take(spots,130);out=!!sp}if(!sp)sp=take(ss,150)}
+   if(sp){x=sp[0];y=sp[1];f=out?Math.atan2(y-cy0,x-cx0):Math.atan2(FA[1]-y,FA[0]-x)}
+   else if(x==null){const q=angs[ik%angs.length];ik++;x=cx0+Math.cos(q)*30;y=cy0+Math.sin(q)*30}
+   if(f==null)f=Math.atan2(FA[1]-cy0,FA[0]-cx0);
+   units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}
+  place(attList,attS,FA,UA,true)}
+ else{place(defList,defS,FD,UD,false);place(attList,attS,FA,UA,true)}if(ambushNow)for(const q of units){if(q[0]===defS)q[6]=R()<.5?0:Math.PI}
  /* reinforcements march on from their own edge of the field */
  const reinf=(arr,side,Fp,u0,att,t0)=>{let k=0;const fac=arr[0]&&arr[0].f;for(const b of arr){const coats=F[b.f].coats||{};for(const u of b.u.slice(0,10-k)){const v=[-u0[1],u0[0]],off=((k%5)-2)*220,x=clamp(Fp[0]-u0[0]*300+v[0]*off,150,W-150),y=clamp(Fp[1]-u0[1]*300+v[1]*off,150,H-150);const[lx,ly]=landFix(x,y);
    units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
@@ -179,7 +188,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
  const nm=hs?`${atTown?'':fld?'Battle near ':'Battle of '}${s.n}`:`${atTown?'':fld?'Battle near ':'Battle of '}${s.n}`,riv=(t.rn||[]).filter(n=>!(t.mid||[]).some(m=>m.n===n)).map(RIVN)[0]||(t.rn||[]).map(RIVN)[0];
  const sc={tech:{[attS]:batMods(a.f),[defS]:batMods(defF)},id:'camp_'+sid,objK:fort&&/^fort_/.test(s.k)?'fort':atTown?'town':'field',objN:s.n,name:nm,date:`${SEAS[st.season]} ${st.year}`,place:hs?hs.place:`${s.n}${!fld&&LAKE_OF[sid]&&D.L[LAKE_OF[sid]]?', on '+D.L[LAKE_OF[sid]].n:riv?', on the '+riv:''}${D.P[PROV_OF[sid]].n!==s.n?', '+D.P[PROV_OF[sid]].n+' district':''}`,
   blurb:`${a.n}'s ${F[a.f].short} army attacks ${foes[0]?foes[0].n+"'s "+F[defF].short+' army':'the '+F[defF].short+' garrison'}${atTown?' at '+s.n:''}.${hs?` The fighting is on the same ground as the ${hs.name.replace(/^The /,'')} battle of ${hs.date.slice(-4)}.`:''}`,hist:'A campaign battle. Its result carries back to the campaign map.',
-  win:null,attacker:attS,defendUntil:fort?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(foes.some(entrenched)&&!fort?3:0)+(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
+  win:null,attacker:attS,defendUntil:fort||plan?1e9:900,holdHouses:atTown?1:0,works:{[defS]:(foes.some(entrenched)&&!fort?3:0)+(fort?3:atTown?2:1)+(yr>=1850?2:0)+(yr>=1862?2:0),[attS]:yr>=1855?2:0},edge,face,
   season:SEASK[st.season],light:'afternoon',snow:st.season===3,weather:st.season===3?'clear':R()<.2?'rain':'clear',hasWater:!!(t.w||(t.mid||[]).length||streams.length||hs),
   water,height,swamps,woods,walls,streams,fences,fields,roads,houses,labels,
   dig:yr>=1861?2:yr>=1855?1:0,

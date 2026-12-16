@@ -268,7 +268,18 @@ function slotW(u,i,n){const[f,l]=slotL(u,i,n),c=Math.cos(u.a),sn=Math.sin(u.a);r
 function initSol(u){if(!SOLON(u)){u.sol=null;return}const n=Math.max(0,Math.round(u.men));u.men=n;u.sol=[];for(let i=0;i<n;i++)u.sol.push({x:u.x,y:u.y,a:u.a,u,foe:null,dead:0,mv:0});snapSol(u)}
 function snapSol(u){if(!u.sol)return;const n=u.sol.length;for(let i=0;i<n;i++){const o=u.sol[i],[x,y]=slotW(u,i,n);o.x=x;o.y=y;o.a=u.a+(u.sq?SQA[i%4]:0);o.foe=null}}
 const solR=u=>u.s.horse?2.3:u.s.gun?1.5:1.15,MASS=u=>u.s.horse?(u.chg||u.chgT>0?9:4):u.s.gun?2:(u.sq?2.5:1);
-function solBlocked(u,x,y){const c=code(x,y);return c===3||c===15||((c===4||c===9||c===14||(c===11&&!u.s.inf))&&(u.s.horse||u.s.gun))}
+function solBlocked(u,x,y){const c=code(x,y);if(c===6||c===15){/* the walls of a house, exactly, not the square of ground it stands on */for(const i of hNear(x,y))if(!ruined(i)&&inHouse(x,y,SC.houses[i],1.5))return true;if(c===6)return false}
+ return c===3||c===15||((c===4||c===9||c===14||(c===11&&!u.s.inf))&&(u.s.horse||u.s.gun))}
+/* in the streets a formed unit narrows to the width of the street, more ranks and fewer files, and opens out again where there is room */
+function wallAt(x,y){const c=code(x,y);if(c===3||c===9||c===14)return true;if(c===6||c===15){for(const i of hNear(x,y))if(!ruined(i)&&inHouse(x,y,SC.houses[i],3))return true}return false}
+function streetFit(u,dt){u.stT=(u.stT||0)-dt;if(u.stT>0)return;u.stT=.5;const s=u.s;
+ if(!s.inf||s.gun||s.horse||u.garIn||u.sq||u.sk||u.state==='rout'||!SC.houses||!SC.houses.length){if(u.stz&&(u.sq||u.sk||u.garIn)){if(!u.sq)u.ranks=u.stz.r0;u.stz=null}return}
+ const near=hNear(u.x,u.y).length>0;if(!near&&!u.stz)return;
+ const c=Math.cos(u.a),sn=Math.sin(u.a),max=Math.min(130,Math.ceil(u.men/u.ranks)*s.gap/2+10);let hc=max;
+ for(const fw of[0,22])for(const sd of[-1,1]){for(let d=4;d<=hc;d+=4){const x=u.x+c*fw-sn*d*sd,y=u.y+sn*fw+c*d*sd;if(wallAt(x,y)){hc=Math.min(hc,d-3);break}}}
+ const fa=Math.max(5,Math.floor(2*hc/s.gap)),base=u.stz?u.stz.r0:u.ranks,need=Math.max(base,Math.min(24,Math.ceil(u.men/fa)));
+ if(need>u.ranks&&Math.ceil(u.men/u.ranks)>fa*1.08){if(!u.stz)u.stz={r0:u.ranks};u.ranks=need;shape(u);u.stT=1.5}
+ else if(u.stz&&need<u.ranks){u.ranks=need;if(need<=u.stz.r0){u.ranks=u.stz.r0;u.stz=null}shape(u);u.stT=2}}
 const LADDER=u=>!!(SC&&SC.wallSide&&u.side!==SC.wallSide&&u.s.inf&&!u.s.horse&&!u.s.gun);/* storming parties carry scaling ladders */
 const SOLSLOW=[1,1,1,1,.65,1,1,.7,.4,.12,1,.2,.7,.7,.06,1];
 function solStep(u,dt){const A=u.sol;if(!A||u.gone)return;let n=A.length;
@@ -370,7 +381,7 @@ function approachPt(u,e,r){const dx=u.x-e.x,dy=u.y-e.y,d=Math.hypot(dx,dy)||1,k=
 function approach(u,e,r,o){let[x,y]=approachPt(u,e,r);
  if(u.s.woods||u.s.light){let best=null;for(let i=0;i<10;i++){const q=i/10*2*PI,px=x+Math.cos(q)*90,py=y+Math.sin(q)*90,c=code(px,py);if((c===1||c===2&&u.s.woods||BEHIND(c)||c===6)&&dTo(px,py,e)<rngOf(u)*.92){best=[px,py];break}}if(best)[x,y]=best}
  go(u,x,y,{keep:1,...o})}
-function setSq(u,on){if(!u.s.inf)return;if(on){if(u.garIn)leaveHouse(u);if(u.sk)setSk(u,false);if(u.col){u.col=0;u.ranks=u.r0||u.s.ranks||2}u.tx=null;u.path=null;u.chg=null;u.sqT=4;hk.float(u.x,u.y,'Forming square','#fff6d8')}else if(u.sq||u.sqT>0){u.sq=0;u.sqT=0;u.busy=1.5;shape(u)}}
+function setSq(u,on){if(!u.s.inf)return;if(u.stz){u.ranks=u.stz.r0;u.stz=null}if(on){if(u.garIn)leaveHouse(u);if(u.sk)setSk(u,false);if(u.col){u.col=0;u.ranks=u.r0||u.s.ranks||2}u.tx=null;u.path=null;u.chg=null;u.sqT=4;hk.float(u.x,u.y,'Forming square','#fff6d8')}else if(u.sq||u.sqT>0){u.sq=0;u.sqT=0;u.busy=1.5;shape(u)}}
 
 /* ---------------- the key point ----------------
 Every land battle has one place that matters most: the fort, the town, the bridge or ford, the hill. The defenders hold it at
@@ -416,13 +427,13 @@ charge, but only its front ranks can fire and a roundshot ploughs through the wh
 ranks: every musket bears. Any formation deeper than three ranks fires only with its front three. */
 const colRanks=u=>clamp(Math.round(Math.sqrt(Math.max(8,u.men)/2.2)),4,10);
 const fireF=u=>u.s.inf&&formed(u)&&u.ranks>3?3/u.ranks*(u.col?2/3:1):1;
-function setCol(u,on){if(!u.s.inf||u.garIn||!!u.col===on)return;if(u.sq||u.sqT>0){u.sq=0;u.sqT=0}if(u.sk)u.sk=0;
+function setCol(u,on){if(!u.s.inf||u.garIn||!!u.col===on)return;if(u.stz){u.ranks=u.stz.r0;u.stz=null}if(u.sq||u.sqT>0){u.sq=0;u.sqT=0}if(u.sk)u.sk=0;
  if(on){u.r0=u.ranks<=3?u.ranks:(u.s.ranks||2);u.col=1;u.ranks=colRanks(u)}else{u.col=0;u.ranks=u.r0||u.s.ranks||2}
  if(S.phase!=='deploy'){u.busy=2;hk.float(u.x,u.y,on?'Forming column':'Forming line','#fff6d8')}shape(u)}
 function setSk(u,on){if(!u.s.inf||!!u.sk===on||u.garIn)return;if(u.sq||u.sqT>0)setSq(u,false);if(on&&u.col){u.col=0;u.ranks=u.r0||u.s.ranks||2}u.sk=on?1:0;u.busy=2.5;shape(u);hk.float(u.x,u.y,on?'Skirmish order':'Forming line','#fff6d8')}
 
 function upd(u,dt){if(u.amb&&(u.tx!=null||u.chg||u.state==='melee'||u.garIn))u.amb=0;
- const s=u.s;if(u.flT>0)u.flT-=dt;if(u.busy>0)u.busy-=dt;if(u.wd)retreatTick(u);if(u.gone)return;
+ const s=u.s;if(u.flT>0)u.flT-=dt;if(u.busy>0)u.busy-=dt;if(u.wd)retreatTick(u);if(u.gone)return;streetFit(u,dt);
  if(S.AI[u.side]&&s.inf&&!s.light&&S.phase==='battle'&&u.state!=='rout'&&u.state!=='melee'&&!u.sq&&!u.sk&&!u.garIn&&!naval()&&(u.colT=(u.colT||rr(0,2))-dt)<=0){u.colT=2;
   const e=nearest(u,5000),d=e?dTo(u.x,u.y,e):1e9,r=rngOf(u),gunsOn=S.units.some(g=>live(g)&&g.side!==u.side&&g.s.gun&&!g.s.gat&&Math.hypot(g.x-u.x,g.y-u.y)<g.s.rg*.9);
   if(!u.col&&(u.tx!=null||u.chg)&&(u.chg?d<r*.9:d>r*1.9)&&!(gunsOn&&!u.chg&&d<r*3))setCol(u,true);else if(u.col&&!u.chg&&(d<r*1.4||u.tx==null||gunsOn&&d<r*3))setCol(u,false)}
