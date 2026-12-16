@@ -33,9 +33,6 @@ function research(T){for(const f in F){if(!alive(f)||f==='free')continue;const g
  if(!g.res||!TECHI[g.res]||has(f,g.res)){g.res=null;if(!isHuman(f)){const open=D.TECH.filter(t=>techOpen(f,t)).sort((x,y)=>techCost(x)-techCost(y));if(open.length)g.res=open[Math.floor(Math.random()*Math.min(3,open.length))].id}}
  if(!g.res)continue;g.rp+=rpOf(f)*T;const t=TECHI[g.res],c=techCost(t);
  if(g.rp>=c){g.rp-=c;g.tech.push(t.id);g.res=null;if(f===st.player){say(`Research complete: ${t.n}.`,f);sfx('research')}else if(hostile(f,st.player)&&['minie','breech','ironclads','railways'].includes(t.id))say(`Word comes that the ${F[f].short} have mastered ${t.n.toLowerCase()}.`,f)}}}
-function sieges(){for(const[sid,sg]of Object.entries(st.siege)){let a=st.armies.find(x=>x.id===sg.by);if(!a||a.at!==sid||!hostile(a.f,st.own[sid])){const f0=a?a.f:sg.f,nb=st.armies.find(x=>x.at===sid&&hostile(x.f,st.own[sid])&&f0&&(x.f===f0||allied(x.f,f0)));if(nb){sg.by=nb.id;a=nb}else{delete st.siege[sid];dirtyOver=true;continue}}
- sg.t+=(hasT(a,'engineer')?1.5:1)+(a.u.some(u=>u.t==='eng')?.35:0)+(a.u.some(u=>u.t==='how')?.35:0);st.gar[sid]=Math.round(st.gar[sid]*.85);const need=holdOf(sid)||1;
- if(sg.t>=need){say(`Starved and cut off, the garrison of ${SI[sid].n} surrenders.`,a.f);capture(sid,a.f)}}}
 async function navalBattles(){for(const l in st.fleet){const fl=st.fleet[l],fs=Object.keys(fl).filter(f=>fl[f]>0&&alive(f));
  for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++){const A=fs[i],B=fs[j];if(!hostile(A,B)||!(fl[A]>0&&fl[B]>0))continue;if(tutTruce()&&(A===st.player||B===st.player))continue;
   const pa=fleetPow(l,A),pb=fleetPow(l,B),edge=Math.max(pa,pb)/Math.max(.1,Math.min(pa,pb)),pl=st.player,mine=A===pl||B===pl;

@@ -102,7 +102,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l],yard=lk.ports.find(p=>canYard(p,f,l));if(!yard)continue;if(lk.river&&!atw&&Math.random()<.85)continue;const building=st.build.filter(b=>b.lake===l&&b.f===f).length;
   const foe=Object.keys(fl).filter(o=>o!==f&&(hostile(o,f)||BLOC(o)&&BLOC(o)!==BLOC(f))).reduce((t,o)=>Math.max(t,fleetPow(l,o)),0);
   if(g.gold>=shipCost(l,f)+80&&fleetPow(l,f)+building<=foe+1&&(atw||Math.random()<.25)){g.gold-=shipCost(l,f);st.build.push({lake:l,f,t:Math.max(1,2-fx(f,'ship',0)),k:nextKind(f,l)})}}
- for(const[sid,sg]of Object.entries(st.siege)){const a=st.armies.find(x=>x.id===sg.by);if(!a||a.f!==f)continue;const prog=sg.t/(holdOf(sid)||1),gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0);if(prog>=.34&&powerA(a)>gp*(2.2-1.4*prog)){st.breach=st.breach||{};st.breach[sid]=Math.min(.9,prog*.9);delete st.siege[sid];await battle(a,armyAt(sid).filter(b=>hostile(f,b.f)),sid,true)}}
+ for(const[sid,sg]of Object.entries(st.siege)){const a=st.armies.find(x=>x.id===sg.by);if(!a||a.f!==f)continue;const prog=sg.t/(holdOf(sid)||1),gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0);if(prog>=.34&&powerA(a)>gp*(2.2-1.4*prog-(sg.w&&sg.w.mine?.35:0)-(sg.w&&sg.w.battery?.15:0))){stormPrep(sid);await battle(a,armyAt(sid).filter(b=>hostile(f,b.f)),sid,true)}}
  if(!(window.AIX||{}).nomerge)aiMerge(f);
  const ind=F[f].troops==='ind',mine=D.S.filter(s=>st.own[s.id]===f);
  const free=st.armies.filter(x=>x.f===f&&!Object.values(st.siege).some(sg=>sg.by===x.id));if(!free.length)return;

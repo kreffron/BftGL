@@ -255,7 +255,7 @@ const SKIN=hx('#d9a27a'),SKIN2=hx('#a8683f'),BLK=hx('#1b1a19'),MUS=hx('#3b2a1c')
 const WARK={war:1,sco:1,rw:1,chf:1,ash:1,cno:1};
 const LEGS={hg:'#5a5a48',ash:'#4a4a3a',mr:'#5d4c34',met:'#4a4a3a',cno:'#6a5a40',qor:'#1f3a24',nwmp:'#1d1d2a',gre:'#d6cfbd',uct:'#6f86a8',eng:'#1d2a3a',rep:'#6f86a8',rkt:'#d6cfbd',hart:'#d6cfbd',how:'#d6cfbd',sco:'#8a6a40',rw:'#6a5a40',chf:'#7a3a2a',zou:'#b22234',shp:'#2f4a2f',mi:'#6f86a8',gat:'#6f86a8',line:'#d6cfbd',reg:'#cfcab8',mil:'#6b5a3c',can:'#cfc8b4',lt:'#2b3a2a',rif:'#5d4c34',war:'#8a6a40',cav:'#5d4c34',art:'#d6cfbd',gen:'#e6e0d0'};
 const HAT={hg:[1.9,.5,1.9,'#2a2a2a'],qor:[1.2,.75,1.35,'#1f3a24'],mr:[2,.5,2,'#3a2e20'],met:[1.9,.6,1.9,'#2a2a2a'],nwmp:[2.1,.55,2.1,'#6a5a3a'],gre:[1.2,2.1,1.2,'#1b1a19'],uct:[1.2,.75,1.35,'#2a3550'],eng:[1.15,1.3,1.15,'#1b1a19'],rep:[2,.5,2,'#2a2a2a'],rkt:[1.15,1.4,1.15,'#1b1a19'],hart:[1.3,1.6,1.3,'#1b1a19'],how:[1.15,1.4,1.15,'#1b1a19'],zou:[1,.75,1,'#b22234'],shp:[1.2,.75,1.35,'#2f4a2f'],mi:[2,.5,2,'#2a2a2a'],line:[1.15,1.4,1.15,'#1b1a19'],reg:[1.15,1.4,1.15,'#1b1a19'],can:[1.15,1.3,1.15,'#1b1a19'],art:[1.15,1.4,1.15,'#1b1a19'],mil:[1.9,.5,1.9,'#4a3a28'],rif:[1.9,.5,1.9,'#3e3020'],lt:[1.3,.9,1.3,'#1f2a1f']};
-let LOD=false;const Q={lod:1800,fx:1,men:1};function setMen(k){Q.men=k}function setQ(q){Q.lod=q==='low'?700:q==='medium'?1200:1800;Q.fx=q==='low'?.35:q==='medium'?.65:1}
+let LOD=false;const Q={lod:1800,fx:1,men:1,hd:2};function setMen(k){Q.men=k}function setQ(q){Q.lod=q==='low'?700:q==='medium'?1200:1800;Q.fx=q==='low'?.35:q==='medium'?.65:1;Q.hd=q==='low'?0:q==='medium'?1:2}
 const DLEG=hx('#3a3a40'),DSK=hx('#e0b89a'),LADW=hx('#8a6a44'),SAILC=hx('#e8e4d8'),SAILB=hx('#28324a');
 let MANY=null;/* a deck height for sailors, when set */
 function man(u,x,z,yaw,i,coat,mv,rt,aim,kneel,load){const t=u.t,b=mv?Math.abs(Math.sin(time*9+i*1.7))*.5:0,kd=kneel?1.3:0,h=(MANY!=null?MANY:HT(x,z))+b,c=Math.cos(yaw),sn=Math.sin(yaw);
@@ -312,7 +312,11 @@ function ship(u,sel,hov){if(u.s.fort){/* a shore battery: an earthen parapet, gu
   if(u.side==='us')put(dBox,fx-Math.cos(TH.S.wind)*2,y0+5+tall-1.5,fz-Math.sin(TH.S.wind)*2,TH.S.wind,3.5,2.5,.35,WHITE,.2)}
  if(u.vel>4&&Math.random()<.25){const[sx,sz]=toW(u,-L/2,rr(-3,3));puff(sx,-2.6,sz,rr(1.5,3),hx('#e8eeee'),.22,rr(2,3.5),.2);const[fx2,fz2]=toW(u,L/2+4,rr(-4,4));puff(fx2,-2.6,fz2,rr(1.5,2.5),hx('#e8eeee'),.28,1,.4)}}
 function garrison(u,coat,aim){const h=SC.houses[u.gar];if(!h)return;const n=Math.min(10,Math.ceil(u.men/8));for(let k=0;k<n;k++){const q=h[2]+k/n*2*PI,x=h[0]+Math.cos(q)*17,z=h[1]+Math.sin(q)*12;man(u,x,z,q,k,coat,false,false,aim&&k%2===0)}}
-function buildUnits(sel,hov){dBox.n=0;dSph.n=0;LOD=cam.dist>Q.lod;const S=TH.S,PS=S.PS;
+const BHT=[12,26,34,26,18,28,12,14],FIRE_C=hx('#ff8a2a'),FIRE_Y=hx('#ffd060'),SMOKE_D=hx('#3e3a36');
+function fireFx(S){if(!S.burn)return;for(const k in S.burn){const H=SC.houses[+k];if(!H)continue;const t=S.burn[k],bh=BHT[H[3]||0],g=HT(H[0],H[1]),f=Math.min(1,t/6);
+  if(Math.random()<.55*f+.2)puff(H[0]+rr(-9,9),g+bh*rr(.55,.95),H[1]+rr(-9,9),rr(3,6)*(.6+f*.6),Math.random()<.5?FIRE_C:FIRE_Y,.95,rr(.4,.8),rr(5,9));
+  if(Math.random()<.22*f+.05)puff(H[0]+rr(-6,6),g+bh+2,H[1]+rr(-6,6),rr(8,13),SMOKE_D,.55,rr(5,8),rr(3,5))}}
+function buildUnits(sel,hov){dBox.n=0;dSph.n=0;LOD=cam.dist>Q.lod;const S=TH.S,PS=S.PS;fireFx(S);
  for(const u of S.units){if(u.gone||(PS&&!TH.vis(u,PS)))continue;const s=u.s,n=Math.ceil(u.men),rt=u.state==='rout',mv=u.state==='move'||rt||!!u.chg,coat=hx(s.gen?TH.SIDE[u.side].c:(u.coat||s.coat)),aim=S.clock-u.lastFire<1.6,load=!aim&&!mv&&s.rg&&S.clock-u.lastFire<s.rl+1;
   if(s.ship){ship(u,sel,hov);continue}
   if(sel.has(u.id))ring(u,'#fff6d8',1);else if(hov===u.id)ring(u,'#d8d2b8',.6);
@@ -350,37 +354,38 @@ function buildUnits(sel,hov){dBox.n=0;dSph.n=0;LOD=cam.dist>Q.lod;const S=TH.S,P
 
 let wM=null,wSig='',wx='clear';const RAIN=hx('#b8c4cc');
 let pB=null,pR=null,pC=null,pS=null,pSig='';
-function buildProps(){/* houses and fences, whole, battered or knocked down */const S=TH.S,HP=S.hp||[],FS=S.fs||[],sig=(S.prV||0)+':'+HP.length+':'+FS.length+':'+(SC&&SC.id)+':'+(S.twV||0)+':'+(S.tw?S.tw.length:0);if(sig===pSig&&pB)return;pSig=sig;
+function buildProps(){/* houses and fences, whole, battered or knocked down */const S=TH.S,HP=S.hp||[],FS=S.fs||[],sig=(S.prV||0)+':'+HP.length+':'+FS.length+':'+(SC&&SC.id)+':'+(S.twV||0)+':'+(S.tw?S.tw.length:0)+':'+(S.burnV||0)+':'+Q.hd;if(sig===pSig&&pB)return;pSig=sig;
+ /* the detail a phone or a low setting leaves out: windows first, then chimneys, porticoes, crenels and the like */const mob=document.documentElement.classList.contains('mob'),WON=Q.hd>=2||(Q.hd===1&&!mob),DET=Q.hd>=2||(Q.hd===1&&!mob);
  if(!pB){pB=inst(GB,24000);pR=inst(GP,1600);pC=inst(GCn,200);pS=inst(GS,300)}pB.n=0;pR.n=0;pC.n=0;pS.n=0;const win=SC.season==='winter',WOOD=hx('#8a6a48'),WOOD2=hx('#6e5238'),ROOF=win?hx('#f4f7fa'):hx('#4e3a2a'),CH=hx('#5b4a3e'),RUB=hx('#5e5246'),CHAR=hx('#2e2824'),PICK=hx('#7a6346'),RAIL=hx('#6e5638');let sd=13;const R3=()=>(sd=(sd*16807)%2147483647)/2147483647;
  /* every kind of building: cottage, town house, church, hall, warehouse, blockhouse, longhouse */
  const KD=[[28,18,11],[28,18,19],[52,26,20],[42,28,18],[54,22,14],[26,26,13],[58,18,9],[66,10,16]],HMX=[70,90,170,150,120,200,80,90];
  const WIN=hx('#2b2723'),CLAP=['#d9d3c3','#cfc6ae','#b4ad9c','#c9b27a'].map(hx),BRK=['#8e4b3a','#9a5a42','#7d4636'].map(hx),SLATE=win?hx('#eef2f6'):hx('#4a4f57'),WHITE=hx('#e8e4da'),LOG=hx('#7a5e40'),LOG2=hx('#6a5036'),BARK=hx('#7a6a52'),BARK2=hx('#8a7a5e'),STO=hx('#8a8478'),SN=hx('#8f8a80'),EA=hx('#7a6248');
  const roof=(x,z,y,a,L,D,hr,col,half)=>{const c=Math.cos(a),sn=Math.sin(a),n=Math.max(1,Math.round(L/D)),sp=n>1?(L-D)/(n-1):0,s=(D+3)/1.414;for(let k=0;k<n;k++){if(half&&k>=Math.ceil(n/2))break;const o=-(L-D)/2+k*sp;put(pR,x+c*o,y,z+sn*o,a+PI/4,s,hr,s,col)}};
- const wins=(x,z,y,a,L,D,rows,tall)=>{const c=Math.cos(a),sn=Math.sin(a),n=Math.max(1,Math.floor(L/9));for(const sd of[-1,1])for(let r=0;r<rows;r++)for(let k=0;k<n;k++){const o=-L/2+(k+.5)*L/n;put(pB,x+c*o-sn*sd*(D/2+.15),y+3+r*8,z+sn*o+c*sd*(D/2+.15),a,2.4,tall||3.2,.5,WIN)}};
+ const wins=(x,z,y,a,L,D,rows,tall)=>{if(!WON)return;const c=Math.cos(a),sn=Math.sin(a),n=Math.max(1,Math.floor(L/9));for(const sd of[-1,1])for(let r=0;r<rows;r++)for(let k=0;k<n;k++){const o=-L/2+(k+.5)*L/n;put(pB,x+c*o-sn*sd*(D/2+.15),y+3+r*8,z+sn*o+c*sd*(D/2+.15),a,2.4,tall||3.2,.5,WIN)}};
  const at=(x,z,a,o,l=0)=>[x+Math.cos(a)*o-Math.sin(a)*l,z+Math.sin(a)*o+Math.cos(a)*l];
  SC.houses.forEach((H,i)=>{const[x,z,a]=H,k=H[3]||0,h=HT(x,z),mx=HMX[k],hp=HP[i]==null?mx:HP[i],c=Math.cos(a),sn=Math.sin(a),[L,D,Hh]=KD[k];
   if(hp<=0){/* a heap of timber, brick and slate, a chimney or the stump of the tower left standing */const ox=k===2?-7:0,[rx,rz]=at(x,z,a,ox);put(pB,rx,h-.4,rz,a,L*.92,1.4,D*.92,CHAR);
    for(let q=0,m=Math.round(L*D/40);q<m;q++){const px=rx+(R3()-.5)*L,pz=rz+(R3()-.5)*D;put(pB,px,h+.3,pz,R3()*3,3+R3()*7,1+R3()*2.4,1+R3()*1.8,R3()<.5?RUB:k===3?BRK[0]:WOOD2)}
    if(k===2){const[tx,tz]=at(x,z,a,26);put(pB,tx,h,tz,a,14,14,14,mix(WHITE,CHAR,.35))}else if(k<=1){const[cx,cz]=at(x,z,a,-L/2+3);put(pB,cx,h,cz,a,2.4,12,2.4,CH)}return}
-  const hurt=hp<mx*.5,dk=col=>hurt?mix(col,CHAR,.3):col;
-  if(k===0){put(pB,x,h,z,a,28,11,18,dk(WOOD));if(hurt){put(pR,x-c*4,h+11,z-sn*4,a+PI/4,14,6,14,ROOF);for(let q=0;q<3;q++)put(pB,x+c*(4+q*3),h+11.5,z+sn*(4+q*3),a+PI/2,.8,.8,17,CHAR)}else put(pR,x,h+11,z,a+PI/4,19,9,19,ROOF);put(pB,x+c*6,h+11,z+sn*6,a,2.4,8,2.4,CH)}
-  else if(k===1){const br=i%3===0,col=dk(br?BRK[i%BRK.length]:CLAP[i%CLAP.length]);put(pB,x,h,z,a,28,19,18,col);wins(x,z,h,a,28,18,2);roof(x,z,h+19,a,28,18,7,br?SLATE:ROOF,hurt);for(const o of[-12,12]){const[cx,cz]=at(x,z,a,o);put(pB,cx,h+19,cz,a,2.4,9,3,CH)}}
+  const burning=S.burn&&S.burn[i]!=null,hurt=hp<mx*.5||burning,dk=col=>burning?mix(col,CHAR,.45):hurt?mix(col,CHAR,.3):col;
+  if(k===0){put(pB,x,h,z,a,28,11,18,dk(WOOD));if(hurt){put(pR,x-c*4,h+11,z-sn*4,a+PI/4,14,6,14,ROOF);for(let q=0;q<3;q++)put(pB,x+c*(4+q*3),h+11.5,z+sn*(4+q*3),a+PI/2,.8,.8,17,CHAR)}else put(pR,x,h+11,z,a+PI/4,19,9,19,ROOF);if(DET)put(pB,x+c*6,h+11,z+sn*6,a,2.4,8,2.4,CH)}
+  else if(k===1){const br=i%3===0,col=dk(br?BRK[i%BRK.length]:CLAP[i%CLAP.length]);put(pB,x,h,z,a,28,19,18,col);wins(x,z,h,a,28,18,2);roof(x,z,h+19,a,28,18,7,br?SLATE:ROOF,hurt);if(DET)for(const o of[-12,12]){const[cx,cz]=at(x,z,a,o);put(pB,cx,h+19,cz,a,2.4,9,3,CH)}}
   else if(k===2){const[nx,nz]=at(x,z,a,-7);put(pB,nx,h,nz,a,52,20,26,dk(WHITE));wins(nx,nz,h+3,a,44,26,1,8);roof(nx,nz,h+20,a,52,26,11,ROOF,hurt);
    const[tx,tz]=at(x,z,a,26);put(pB,tx,h,tz,a,14,34,14,dk(WHITE));put(pB,tx,h+34,tz,a,11,7,11,WHITE);for(const sd of[-1,1]){const[px,pz]=at(tx,tz,a,0,sd*5.6);put(pB,px,h+35.5,pz,a,4,4,.4,WIN)}put(pC,tx,h+41,tz,a,7.5,28,7.5,SLATE);put(pB,tx,h+68,tz,a,.6,5,.6,WIN);put(pB,tx,h+70,tz,a,.5,.5,3.4,WIN)}
   else if(k===3){const col=dk(BRK[i%BRK.length]);put(pB,x,h,z,a,42,18,28,col);wins(x,z,h,a,42,28,2);roof(x,z,h+18,a,42,28,9,SLATE,hurt);
-   for(const o of[-12,-4,4,12]){const[px,pz]=at(x,z,a,o,15.5);put(pB,px,h,pz,a,1.8,15,1.8,WHITE)}{const[px,pz]=at(x,z,a,0,15.5);put(pB,px,h+15,pz,a,30,3,5,WHITE)}
+   if(DET)for(const o of[-12,-4,4,12]){const[px,pz]=at(x,z,a,o,15.5);put(pB,px,h,pz,a,1.8,15,1.8,WHITE)}{const[px,pz]=at(x,z,a,0,15.5);put(pB,px,h+15,pz,a,30,3,5,WHITE)}
    if(!hurt){put(pB,x,h+26,z,a,7,7,7,WHITE);put(pC,x,h+33,z,a,5,8,5,SLATE)}}
   else if(k===4){const col=dk(i%2?STO:hx('#7a6a58'));put(pB,x,h,z,a,54,14,22,col);for(const o of[-16,0,16])for(const sd of[-1,1]){const[px,pz]=at(x,z,a,o,sd*11.2);put(pB,px,h,pz,a,7,10,.6,WOOD2)}roof(x,z,h+14,a,54,22,6,ROOF,hurt)}
   else if(k===5){put(pB,x,h,z,a,26,13,26,dk(LOG));put(pB,x,h+13,z,a,32,10,32,dk(LOG2));for(let q=0;q<4;q++){const qa=a+q*PI/2,[px,pz]=at(x,z,qa,16.2);put(pB,px,h+17,pz,qa+PI/2,6,1.4,.5,WIN)}if(!hurt)put(pR,x,h+23,z,a+PI/4,24,10,24,ROOF);else put(pR,x,h+23,z,a+PI/4,14,6,14,ROOF)}
   else if(k===7){/* a ship on the stocks: the hull in frame and plank, shores along her sides, the slip running down into the water */const HL=dk(hx('#5e4632'));put(pS,x,h+6,z,a,31,8,7.5,HL);put(pB,x,h+5,z,a,52,6,12,HL);put(pB,x,h+11,z,a,46,.8,12.6,dk(hx('#8a6a48')));
-   for(let q=0;q<6;q++){const o=-24+q*9.6;for(const sd of[-1,1]){const[px,pz]=at(x,z,a,o,sd*9);put(pB,px,h,pz,a+sd*.35,1,10,1,WOOD2)}}const[mx,mz]=at(x,z,a,6);if(!hurt)put(pB,mx,h+11,mz,a,.9,20,.9,WOOD2);put(pB,x,h-.6,z,a,70,1.2,18,hx('#6e5a44'))}
+   if(DET)for(let q=0;q<6;q++){const o=-24+q*9.6;for(const sd of[-1,1]){const[px,pz]=at(x,z,a,o,sd*9);put(pB,px,h,pz,a+sd*.35,1,10,1,WOOD2)}}const[mx,mz]=at(x,z,a,6);if(!hurt)put(pB,mx,h+11,mz,a,.9,20,.9,WOOD2);put(pB,x,h-.6,z,a,70,1.2,18,hx('#6e5a44'))}
   else if(k===6){put(pB,x,h,z,a,58,5,18,dk(BARK));put(pS,x,h+5,z,a,29,hurt?5:9,10,dk(BARK2));const[ex,ez]=at(x,z,a,29.2);put(pB,ex,h,ez,a,.5,6,4,WIN)}});
  /* towers on the walls */
  const TW=S.tw||[],[fx,fz]=SC.fortC||[0,0];for(const T of TW){const h=HT(T.x,T.y),a0=Math.atan2(T.y-fz,T.x-fx);
   if(T.dead){for(let q=0;q<9;q++)put(pB,T.x+(R3()-.5)*22,h+.3,T.y+(R3()-.5)*22,R3()*3,4+R3()*6,1+R3()*3,3+R3()*4,T.k==='stone'?SN:T.k==='earth'?EA:WOOD2);continue}
   let top;if(T.k==='wood'){put(pB,T.x,h,T.y,a0,18,20,18,LOG);put(pB,T.x,h+20,T.y,a0,23,9,23,LOG2);put(pR,T.x,h+29,T.y,a0+PI/4,17,9,17,ROOF);top=38}
   else if(T.k==='earth'){put(pB,T.x,h-1,T.y,a0,28,9,28,EA);for(const sd of[-1,1]){const[px,pz]=at(T.x,T.y,a0,8,sd*6);put(pB,px,h+8,pz,a0,9,1.4,1.4,WIN)}top=10}
-  else{put(pB,T.x,h-1,T.y,a0,24,22,24,SN);for(let q=0;q<8;q++){const qa=a0+q*PI/4,[px,pz]=at(T.x,T.y,qa,10.5);put(pB,px,h+21,pz,qa,3.4,3,3.4,SN)}const[px,pz]=at(T.x,T.y,a0,10);put(pB,px,h+15,pz,a0,8,1.4,1.4,WIN);top=21}
+  else{put(pB,T.x,h-1,T.y,a0,24,22,24,SN);if(DET)for(let q=0;q<8;q++){const qa=a0+q*PI/4,[px,pz]=at(T.x,T.y,qa,10.5);put(pB,px,h+21,pz,qa,3.4,3,3.4,SN)}const[px,pz]=at(T.x,T.y,a0,10);put(pB,px,h+15,pz,a0,8,1.4,1.4,WIN);top=21}
   put(pB,T.x,h+top,T.y,0,.7,13,.7,WOOD2);const fc=hx(T.own==='gb'?'#b23a2e':T.own==='us'?'#2f4f8f':'#d8d2c0'),[px,pz]=at(T.x,T.y,a0+PI/2,3.4);put(pB,px,h+top+8,pz,a0+PI/2,6.5,4,.3,fc)}
  for(const f of FS){const L=Math.hypot(f.x1-f.x0,f.y1-f.y0),yaw=Math.atan2(f.y1-f.y0,f.x1-f.x0);
   if(f.gap){/* a gateway: two posts and the gate swung open */for(const t of[.1,.9]){const x=f.x0+(f.x1-f.x0)*t,z=f.y0+(f.y1-f.y0)*t;put(pB,x,HT(x,z),z,yaw,2.2,8,2.2,PICK)}const x=f.x0+(f.x1-f.x0)*.1,z=f.y0+(f.y1-f.y0)*.1;put(pB,x+Math.cos(yaw+1.2)*7,HT(x,z)+1,z+Math.sin(yaw+1.2)*7,yaw+1.2,14,5,.5,RAIL);continue}

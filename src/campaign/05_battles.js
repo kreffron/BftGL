@@ -18,7 +18,7 @@ async function arrive(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),
   if(!gu.length){capture(sid,a.f);return}
   {const sg=st.siege[sid],by=sg&&st.armies.find(b=>b.id===sg.by);if(by&&by.at===sid&&by.f!==a.f&&!hostile(by.f,a.f)&&allied(by.f,a.f)&&a.f!==st.player){say(`${a.n} joins the siege of ${s.n}.`,a.f);return}}
   if(holdOf(s.id)){/* fortified: siege or storm */
-   const pl=a.f===st.player,choice=pl?await ask(`${s.n}`,`<p>${esc(KN[s.k])}, held by the ${esc(F[st.own[sid]].short)} with about ${st.gar[sid]} men. A siege takes ${holdOf(s.id)} season${holdOf(s.id)>1?'s':''} if nobody relieves them. Or you can storm the walls now.</p>`,[['siege','Lay siege','Dig in and starve them out. Your army stays here.'],['storm','Storm it',a.land?(landCover(a)==='guns'?'Fight for the walls now, under the guns of your warships.':'Fight for the walls now, straight from the boats and with no warships to cover you.'):'Fight for the walls now, on the battlefield or by auto-resolve.'],...(a.land&&a.from&&allied(st.own[a.from],a.f)?[['raid','Raid and re-embark',`Burn the stores, carry off what gold you can, and sail back to ${SI[a.from].n}.`]]:[])]):(powerA(a)>gu.reduce((t,u)=>t+powerU(u),0)*2.6?'storm':'siege');
+   const pl=a.f===st.player,choice=pl?await ask(`${s.n}`,`<p>${esc(KN[s.k])}, held by the ${esc(F[st.own[sid]].short)} with about ${st.gar[sid]} men. Their stores last ${storesOf(s.id)} seasons if nobody relieves them. Each season your men dig siege works (ladders, a battery if you brought guns, approach trenches, then a mine) and every work is there when you storm; but sickness thins your lines, and a strong garrison will sally out. Or you can storm the walls now.</p>`,[['siege','Lay siege','Dig in, starve them out and dig your works. Your army stays here.'],['storm','Storm it',a.land?(landCover(a)==='guns'?'Fight for the walls now, under the guns of your warships.':'Fight for the walls now, straight from the boats and with no warships to cover you.'):'Fight for the walls now, on the battlefield or by auto-resolve.'],...(a.land&&a.from&&allied(st.own[a.from],a.f)?[['raid','Raid and re-embark',`Burn the stores, carry off what gold you can, and sail back to ${SI[a.from].n}.`]]:[])]):(powerA(a)>gu.reduce((t,u)=>t+powerU(u),0)*2.6?'storm':'siege');
    if(choice==='raid'){raid(a,sid);return}
    if(choice==='siege'){st.siege[sid]=st.siege[sid]&&st.armies.some(b=>b.id===st.siege[sid].by&&b.at===sid&&!hostile(b.f,a.f))?{...st.siege[sid],by:a.id}:{by:a.id,t:0,f:a.f};dirtyOver=true;say(`${a.n} lays siege to ${s.n}.`,a.f);return}}
   await battle(a,[],sid,true)}}
@@ -38,8 +38,8 @@ async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defende
  const defUnits=[...foes.flatMap(b=>b.u.map(u=>({u,b}))),...gar.map(u=>({u,b:null}))];
  const near=(f0,ex)=>st.armies.filter(b=>b!==a&&!ex.includes(b)&&b.u.length&&allied(b.f,f0)&&ADJ[sid].some(e=>e.to===b.at&&e.k!=='lake')&&!Object.values(st.siege).some(sg=>sg.by===b.id)&&!armyAt(b.at).some(x=>hostile(x.f,b.f))).slice(0,2);
  const reA=near(a.f,[]),reD=near(defF,foes);
- const brk=fort?((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(holdOf(s.id)||1)*.9):0)):0;
- const defMul=meetMul*(ambushNow?.55:1)*(foes.some(entrenched)&&!fort?1.3:1)*(foes.some(forcedNow)?.8:1)*1.15*(fort?1+([1,1.35,1.6,1.9][holdOf(s.id)]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a);
+ const swk=fort?((st.swk&&st.swk[sid])||(st.siege[sid]&&st.siege[sid].w)||{}):{},brk=fort?Math.min(.95,((st.breach&&st.breach[sid])||(st.siege[sid]?Math.min(.9,st.siege[sid].t/(holdOf(s.id)||1)*.9):0))+(swk.battery?.12:0)+(swk.mine?.18:0)):0;
+ const defMul=meetMul*(ambushNow?.55:1)*(foes.some(entrenched)&&!fort?1.3:1)*(foes.some(forcedNow)?.8:1)*1.15*(fort?1+([1,1.35,1.6,1.9][holdOf(s.id)]-1)*(1-.6*brk):atTown?1.15:1)*(st.season===3?1.05:1)*landMul(a)*(swk.ladders?.95:1)*(swk.trench?.95:1);
  let res=null;
  if(involved){sfx('battle');const iAtt=a.f===pl;const mine=iAtt?a:D_,their=iAtt?(D_||{n:`${s.n} garrison`,f:defF}):a;
   const list=(arr)=>arr.map(u=>`${esc(u.n)} <span class="mut">${Math.round(u.s*100)}%</span>`).join('<br>');
@@ -67,7 +67,7 @@ function oddsTxt(pa,pd,iAtt){const r=iAtt?pa/pd:pd/pa;return r>1.8?'strongly in 
 let fieldFin=false,lastHow=null;
 function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){const s=SI[sid];lastFin={aWin};
  a.u=applyLoss(a.u,lossA);for(const b of foes)b.u=applyLoss(b.u,lossD);for(const b of reA)b.u=applyLoss(b.u,lossA*.6);for(const b of reD)b.u=applyLoss(b.u,lossD*.6);
- for(const x of[...reA,...reD])if(!x.u.length)st.armies=st.armies.filter(y=>y!==x);if(st.breach)delete st.breach[sid];
+ for(const x of[...reA,...reD])if(!x.u.length)st.armies=st.armies.filter(y=>y!==x);if(st.breach)delete st.breach[sid];if(st.swk)delete st.swk[sid];
  {const R=battleRating||rateAuto(aWin,lossA,lossD,...(battleOdds||[1,1]));battleRating=null;battleOdds=null;applyRating(R,aWin?[a,...reA]:foes,aWin?foes:[a],sid)}
  spoils(aWin?[a,...reA]:foes.length?foes:reD,aWin?[a,...reA]:[a],aWin?foes:[a],aWin);
  if(gar.length){const before=st.gar[sid];st.gar[sid]=Math.round(before*(1-lossD*rnd(.8,1.2)));if(aWin)st.gar[sid]=0}
