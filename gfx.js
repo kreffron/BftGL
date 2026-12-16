@@ -353,7 +353,7 @@ let pB=null,pR=null,pC=null,pS=null,pSig='';
 function buildProps(){/* houses and fences, whole, battered or knocked down */const S=TH.S,HP=S.hp||[],FS=S.fs||[],sig=(S.prV||0)+':'+HP.length+':'+FS.length+':'+(SC&&SC.id)+':'+(S.twV||0)+':'+(S.tw?S.tw.length:0);if(sig===pSig&&pB)return;pSig=sig;
  if(!pB){pB=inst(GB,24000);pR=inst(GP,1600);pC=inst(GCn,200);pS=inst(GS,300)}pB.n=0;pR.n=0;pC.n=0;pS.n=0;const win=SC.season==='winter',WOOD=hx('#8a6a48'),WOOD2=hx('#6e5238'),ROOF=win?hx('#f4f7fa'):hx('#4e3a2a'),CH=hx('#5b4a3e'),RUB=hx('#5e5246'),CHAR=hx('#2e2824'),PICK=hx('#7a6346'),RAIL=hx('#6e5638');let sd=13;const R3=()=>(sd=(sd*16807)%2147483647)/2147483647;
  /* every kind of building: cottage, town house, church, hall, warehouse, blockhouse, longhouse */
- const KD=[[28,18,11],[28,18,19],[52,26,20],[42,28,18],[54,22,14],[26,26,13],[58,18,9]],HMX=[70,90,170,150,120,200,80];
+ const KD=[[28,18,11],[28,18,19],[52,26,20],[42,28,18],[54,22,14],[26,26,13],[58,18,9],[66,10,16]],HMX=[70,90,170,150,120,200,80,90];
  const WIN=hx('#2b2723'),CLAP=['#d9d3c3','#cfc6ae','#b4ad9c','#c9b27a'].map(hx),BRK=['#8e4b3a','#9a5a42','#7d4636'].map(hx),SLATE=win?hx('#eef2f6'):hx('#4a4f57'),WHITE=hx('#e8e4da'),LOG=hx('#7a5e40'),LOG2=hx('#6a5036'),BARK=hx('#7a6a52'),BARK2=hx('#8a7a5e'),STO=hx('#8a8478'),SN=hx('#8f8a80'),EA=hx('#7a6248');
  const roof=(x,z,y,a,L,D,hr,col,half)=>{const c=Math.cos(a),sn=Math.sin(a),n=Math.max(1,Math.round(L/D)),sp=n>1?(L-D)/(n-1):0,s=(D+3)/1.414;for(let k=0;k<n;k++){if(half&&k>=Math.ceil(n/2))break;const o=-(L-D)/2+k*sp;put(pR,x+c*o,y,z+sn*o,a+PI/4,s,hr,s,col)}};
  const wins=(x,z,y,a,L,D,rows,tall)=>{const c=Math.cos(a),sn=Math.sin(a),n=Math.max(1,Math.floor(L/9));for(const sd of[-1,1])for(let r=0;r<rows;r++)for(let k=0;k<n;k++){const o=-L/2+(k+.5)*L/n;put(pB,x+c*o-sn*sd*(D/2+.15),y+3+r*8,z+sn*o+c*sd*(D/2+.15),a,2.4,tall||3.2,.5,WIN)}};
@@ -372,6 +372,8 @@ function buildProps(){/* houses and fences, whole, battered or knocked down */co
    if(!hurt){put(pB,x,h+26,z,a,7,7,7,WHITE);put(pC,x,h+33,z,a,5,8,5,SLATE)}}
   else if(k===4){const col=dk(i%2?STO:hx('#7a6a58'));put(pB,x,h,z,a,54,14,22,col);for(const o of[-16,0,16])for(const sd of[-1,1]){const[px,pz]=at(x,z,a,o,sd*11.2);put(pB,px,h,pz,a,7,10,.6,WOOD2)}roof(x,z,h+14,a,54,22,6,ROOF,hurt)}
   else if(k===5){put(pB,x,h,z,a,26,13,26,dk(LOG));put(pB,x,h+13,z,a,32,10,32,dk(LOG2));for(let q=0;q<4;q++){const qa=a+q*PI/2,[px,pz]=at(x,z,qa,16.2);put(pB,px,h+17,pz,qa+PI/2,6,1.4,.5,WIN)}if(!hurt)put(pR,x,h+23,z,a+PI/4,24,10,24,ROOF);else put(pR,x,h+23,z,a+PI/4,14,6,14,ROOF)}
+  else if(k===7){/* a ship on the stocks: the hull in frame and plank, shores along her sides, the slip running down into the water */const HL=dk(hx('#5e4632'));put(pS,x,h+6,z,a,31,8,7.5,HL);put(pB,x,h+5,z,a,52,6,12,HL);put(pB,x,h+11,z,a,46,.8,12.6,dk(hx('#8a6a48')));
+   for(let q=0;q<6;q++){const o=-24+q*9.6;for(const sd of[-1,1]){const[px,pz]=at(x,z,a,o,sd*9);put(pB,px,h,pz,a+sd*.35,1,10,1,WOOD2)}}const[mx,mz]=at(x,z,a,6);if(!hurt)put(pB,mx,h+11,mz,a,.9,20,.9,WOOD2);put(pB,x,h-.6,z,a,70,1.2,18,hx('#6e5a44'))}
   else if(k===6){put(pB,x,h,z,a,58,5,18,dk(BARK));put(pS,x,h+5,z,a,29,hurt?5:9,10,dk(BARK2));const[ex,ez]=at(x,z,a,29.2);put(pB,ex,h,ez,a,.5,6,4,WIN)}});
  /* towers on the walls */
  const TW=S.tw||[],[fx,fz]=SC.fortC||[0,0];for(const T of TW){const h=HT(T.x,T.y),a0=Math.atan2(T.y-fz,T.x-fx);

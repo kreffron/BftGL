@@ -5,26 +5,71 @@ waterfront. It grows with its level, as Medieval II's settlements do: a village 
 blocks, a large town, a city, and a great city whose square is a citadel inside the outer walls. Walls follow the
 edge of the town with towers along them and a gate wherever a road comes in; the roads end in its streets.
 House entries are [x,y,yaw,kind]: 0 cottage, 1 town house, 2 church, 3 hall, 4 warehouse, 5 blockhouse, 6 longhouse. */
-const HK_={cot:0,row:1,church:2,hall:3,store:4,block:5,long:6},HSZ_=[[16,11],[15,10],[33,14],[22,15],[28,12],[14,14],[30,10]];
-function townPlan(o){const{cx,cy,lvl,ty,kind,water,R,FA}=o,PI=Math.PI,civ=ty!=='ind';
- /* the grid is squared to the road, turned so the long side of the town lies across the field */
- let ra=((o.ra%PI)+PI)%PI;if(ra>PI/2)ra-=PI;if(Math.abs(ra)>PI/4)ra+=ra>0?-PI/2:PI/2;
+const HK_={cot:0,row:1,church:2,hall:3,store:4,block:5,long:6,hull:7},HSZ_=[[16,11],[15,10],[33,14],[22,15],[28,12],[14,14],[30,10],[34,9]];
+/* the larger places as they were, at least in part: how their streets ran, what stood on the square, the fort that guarded
+them and where it stood, the navy yard, the common, the hill. The level and the defences still decide how big the town is
+and how strong its walls; these only shape it. plan: grid, radial (streets fanning out from the square, after L'Enfant's
+Washington), river (a long town strung along the water), crooked (old lanes), twin (an upper town on the heights over a
+lower town on the water). A fort stands on the shore beyond the end of town, on a point out in the water, or on the heights
+behind; minL is the least size the place is drawn at. */
+const HISTC={
+ york:{church:"St. James' Church",hall:'Parliament Buildings',square:'Market Square',street:'King Street',fort:{n:'Fort York',at:'shore-end'},yard:'Dockyard'},
+ kingston:{church:"St. George's Church",square:'Market Square',street:'King Street',fort:{n:'Fort Henry',at:'point'},yard:'Navy Yard, Point Frederick',minL:3},
+ montreal:{plan:'river',church:'Notre-Dame',hall:'Château Ramezay',square:"Place d'Armes",common:'Champ de Mars',street:'Rue Notre-Dame',minL:4},
+ quebec:{plan:'twin',church:'Notre-Dame Cathedral',hall:'Château Saint-Louis',square:"Place d'Armes",street:'Rue Saint-Louis',citadel:'Citadel, Cap Diamant',minL:4},
+ troisrivieres:{plan:'river',church:'Parish Church',street:'Rue Notre-Dame'},
+ halifax:{church:"St. Paul's Church",square:'Grand Parade',citadel:'Citadel Hill',yard:'Naval Dockyard',minL:3},
+ saintjohn:{fort:{n:'Fort Howe',at:'height'}},
+ buffalo:{plan:'radial',square:'Niagara Square',street:'Main Street',minL:2},
+ sackets:{fort:{n:'Fort Tompkins',at:'shore-end'},yard:'Navy Yard'},
+ albany:{plan:'river',church:"St. Peter's Church",hall:'Capitol',street:'State Street'},
+ plattsburgh:{fort:{n:'Fort Moreau',at:'height'}},
+ presqueisle:{yard:'Navy Yard, Erie'},
+ cleveland:{square:'Public Square'},
+ pittsburgh:{fort:{n:'Fort Pitt',at:'point'},square:'Market Square',street:'Market Street'},
+ cincinnati:{square:'Public Landing',street:'Main Street'},
+ stlouis:{plan:'river',street:'Rue Royale',fort:{n:'Fort San Carlos',at:'height'}},
+ philadelphia:{plan:'penn',church:'Christ Church',hall:'State House',square:'Centre Square',street:'Market Street',minL:4},
+ newyork:{plan:'crooked',church:'Trinity Church',hall:'City Hall',street:'Broadway',fort:{n:'Castle Clinton',at:'point'},minL:4},
+ boston:{plan:'crooked',church:'Old North Church',hall:'Faneuil Hall',hall2:'Old State House',common:'Boston Common',hill:'Beacon Hill',street:'State Street',minL:4},
+ baltimore:{church:'St. Paul\'s Church',fort:{n:'Fort McHenry',at:'point'},hill:'Federal Hill',street:'Baltimore Street',minL:4},
+ washington:{plan:'radial',hall:'The Capitol',hall2:"President's House",street:'Pennsylvania Avenue',minL:3},
+ norfolk:{fort:{n:'Fort Norfolk',at:'shore-end'},yard:'Gosport Navy Yard'},
+ portsmouth:{fort:{n:'Fort Constitution',at:'point'},yard:'Navy Yard'},
+ portland:{fort:{n:'Fort Preble',at:'point'}},
+ richmond:{hall:'Virginia Capitol',hill:'Shockoe Hill'}};
+function townPlan(o){const{lvl,ty,kind,water,R,FA}=o,PI=Math.PI,civ=ty!=='ind',hist=o.hist||{},labels=[],hills=[],clear=[],keep=[],radials=[];let cx=o.cx,cy=o.cy;
+ const sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+ /* where the water lies: a town on a lake or river runs along the shore, its waterfront on the water */
+ let wv=[0,0],nw=0;for(const r of[300,550,850])for(let k=0;k<24;k++){const q=k/24*2*PI;if(water(cx+Math.cos(q)*r,cy+Math.sin(q)*r)){wv[0]+=Math.cos(q)*300/r;wv[1]+=Math.sin(q)*300/r;nw++}}
+ const wet=civ&&nw>=3&&Math.hypot(wv[0],wv[1])>1.2,qa=Math.atan2(wv[1],wv[0]);
+ /* otherwise the grid is squared to the road, turned so the long side of the town lies across the field */
+ let ra;if(wet)ra=qa+PI/2;else{ra=((o.ra%PI)+PI)%PI;if(ra>PI/2)ra-=PI;if(Math.abs(ra)>PI/4)ra+=ra>0?-PI/2:PI/2}
  const ca=Math.cos(ra),sa=Math.sin(ra),toW=(u,v)=>[cx+u*ca-v*sa,cy+u*sa+v*ca],toL=(x,y)=>{const dx=x-cx,dy=y-cy;return[dx*ca+dy*sa,-dx*sa+dy*ca]};
  const houses=[],fences=[],towers=[],gunSpots=[];
  const L=civ?Math.min(Math.max(1,lvl),ty==='naval'?3:5):Math.min(Math.max(1,lvl),3);
- const P=civ?[null,{nx:3,ny:2,bw:150,bh:96,st:52,sp:66,fill:.62,pl:[40,30]},{nx:3,ny:3,bw:150,bh:104,st:52,sp:46,fill:.82,pl:[75,52]},{nx:5,ny:3,bw:156,bh:108,st:54,sp:40,fill:.9,pl:[78,54]},
+ let P=civ?[null,{nx:3,ny:2,bw:150,bh:96,st:52,sp:66,fill:.62,pl:[40,30]},{nx:3,ny:3,bw:150,bh:104,st:52,sp:46,fill:.82,pl:[75,52]},{nx:5,ny:3,bw:156,bh:108,st:54,sp:40,fill:.9,pl:[78,54]},
   {nx:5,ny:5,bw:160,bh:110,st:56,sp:34,fill:.95,pl:[80,55],cut:1},{nx:7,ny:5,bw:160,bh:110,st:56,sp:33,fill:.97,pl:[80,55],cut:1}][L]:null;
- const cit=civ&&!!kind&&(L>=5||(L>=4&&kind!=='wood'));
+ if(P&&hist.plan==='river'&&L>=2)P=Object.assign({},P,{nx:P.nx+2,ny:Math.max(2,P.ny-1)});
+ const citH=civ&&!!kind&&!!hist.citadel&&L>=3,cit=!citH&&civ&&!!kind&&(L>=5||(L>=4&&kind!=='wood'));
  let Ex,Ey,sexp;if(civ){Ex=P.nx/2*(P.bw+P.st);Ey=P.ny/2*(P.bh+P.st);sexp=P.cut?2.4:4}else{Ex=Ey=[0,170,230,290][L]+40;sexp=2}
+ /* bring the waterfront down to the water, then keep the whole place on the field and clear of the attackers' ground */
+ if(wet){let ds=0;while(ds<1600&&!water(cx+Math.cos(qa)*ds,cy+Math.sin(qa)*ds))ds+=10;const m=clamp(ds-(Ey-10),-500,600);cx+=Math.cos(qa)*m;cy+=Math.sin(qa)*m}
+ {const ex=Ex+70,ey=Ey+70;let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9;for(const[u,v]of[[ex,ey],[ex,-ey],[-ex,ey],[-ex,-ey]]){const[x,y]=toW(u,v);y0=Math.min(y0,y);y1=Math.max(y1,y);x0=Math.min(x0,x);x1=Math.max(x1,x)}
+  if(o.yMax&&y1>o.yMax)cy-=y1-o.yMax;else if(y0<120)cy+=Math.min(120-y0,o.yMax?o.yMax-y1:1e9);if(o.W){if(x0<150)cx+=150-x0;else if(x1>o.W-150)cx-=x1-(o.W-150)}}
  const sup=(a,b,n,t)=>{const c=Math.cos(t),s=Math.sin(t);return[a*Math.sign(c)*Math.pow(Math.abs(c),2/n),b*Math.sign(s)*Math.pow(Math.abs(s),2/n)]};
  const inSup=(u,v,a,b,n=sexp)=>Math.pow(Math.abs(u/a),n)+Math.pow(Math.abs(v/b),n)<=1;
- const addH=(u,v,yaw,k)=>{const[x,y]=toW(u,v);if(water(x,y))return false;const[hl,hw]=HSZ_[k],c=Math.cos(yaw),s=Math.sin(yaw);
-  for(const[f,l]of[[hl,hw],[hl,-hw],[-hl,hw],[-hl,-hw]])if(water(x+f*c-l*s,y+f*s+l*c))return false;houses.push([x,y,yaw,k]);return true};
+ const addH=(u,v,yaw,k,to=houses)=>{const[x,y]=toW(u,v);if(water(x,y))return false;const[hl,hw]=HSZ_[k],c=Math.cos(yaw),s=Math.sin(yaw);
+  for(const[f,l]of[[hl,hw],[hl,-hw],[-hl,hw],[-hl,-hw]])if(water(x+f*c-l*s,y+f*s+l*c))return false;to.push([x,y,yaw,k]);return true};
+ const named={},nameLm=(lm,p)=>{const key=lm==='church'?(named.church?null:'church'):named.hall?(named.hall2?null:'hall2'):'hall';if(!key)return;named[key]=1;if(hist[key])labels.push([hist[key],p[0],p[1]-58])};
  const nearWater=(u,v,r)=>{for(let k=0;k<8;k++){const q=k/8*2*PI,[x,y]=toW(u+Math.cos(q)*r,v+Math.sin(q)*r);if(water(x,y))return true}return false};
  let streets=[];
- if(civ){const pU=P.bw+P.st,pV=P.bh+P.st,key=(i,j)=>i+','+j,have=new Set(),blocks=[];
+ if(civ){const pU=P.bw+P.st,pV=P.bh+P.st,key=(i,j)=>i+','+j,have=new Set(),blocks=[],sqs=[],com=[];
   for(let i=0;i<P.nx;i++)for(let j=0;j<P.ny;j++){const bu=(i-(P.nx-1)/2)*pU,bv=(j-(P.ny-1)/2)*pV;
    if(Math.abs(bu)<P.pl[0]+P.bw/2&&Math.abs(bv)<P.pl[1]+P.bh/2)continue;if(P.cut&&(bu/Ex)**2+(bv/Ey)**2>1.02)continue;
+   const mi=(P.nx-1)/2,mj=(P.ny-1)/2;
+   if(hist.plan==='penn'&&L>=3&&Math.abs(i-mi)===Math.max(1,Math.round(mi*.6))&&Math.abs(j-mj)===Math.max(1,Math.round(mj*.6))){sqs.push([bu,bv]);continue}
+   if(hist.common&&L>=2&&j===P.ny-1&&Math.abs(i-mi)<=(L>=4?1:.5)){com.push([bu,bv]);continue}
    const[x,y]=toW(bu,bv);if(water(x,y))continue;have.add(key(i,j));blocks.push({bu,bv,i,j})}
   const plazaAt=(i,j)=>{const bu=(i-(P.nx-1)/2)*pU,bv=(j-(P.ny-1)/2)*pV;return Math.abs(bu)<P.pl[0]+P.bw/2&&Math.abs(bv)<P.pl[1]+P.bh/2};
   /* faces: the four sides of each block, each fronting a street; the ones on the square take the church and the hall */
@@ -35,7 +80,7 @@ function townPlan(o){const{cx,cy,lvl,ty,kind,water,R,FA}=o,PI=Math.PI,civ=ty!=='
    if(L>=3){const side=sqF.find(f=>!land.has(f));if(side)land.set(side,'hall')}}
   if(L>=4){const far=faces.filter(f=>!f.sq&&!f.out&&f.dj!==0&&Math.abs(f.b.bu)>pU*1.2);if(far.length)land.set(far[(R()*far.length)|0],'church')}
   for(const f of faces){const{b,di,dj}=f,vf=dj!==0,fl=vf?P.bw:P.bh,ox=b.bu+di*P.bw/2,oy=b.bv+dj*P.bh/2,yaw=ra+(vf?0:PI/2),inn=[-di,-dj];
-   const lm=land.get(f);if(lm){const k=lm==='church'?HK_.church:HK_.hall,d=HSZ_[k][1]+4;addH(ox+inn[0]*d,oy+inn[1]*d,yaw+(lm==='church'&&(di+dj)<0?PI:0),k);continue}
+   const lm=land.get(f);if(lm){const k=lm==='church'?HK_.church:HK_.hall,d=HSZ_[k][1]+4,lu=ox+inn[0]*d,lv=oy+inn[1]*d;if(addH(lu,lv,yaw+(lm==='church'&&(di+dj)<0?PI:0),k,keep))nameLm(lm,toW(lu,lv));continue}
    const wet=L>=2&&nearWater(ox,oy,90);
    const span=vf?fl/2:fl/2-26,fill=f.out?P.fill*.6:P.fill;
    if(wet&&vf){for(let t=-span+30;t<=span-30+1;t+=62){if(R()>fill+.1)continue;const d=HSZ_[4][1]+3;addH(ox+inn[0]*d+(vf?t:0),oy+inn[1]*d+(vf?0:t),yaw,HK_.store)}continue}
@@ -51,7 +96,18 @@ function townPlan(o){const{cx,cy,lvl,ty,kind,water,R,FA}=o,PI=Math.PI,civ=ty!=='
   for(let i=0;i<=P.nx;i++){const u=(i-P.nx/2)*pU,s=clipLine([u,-Ey-60],[u,Ey+60],Ex+30,Ey+30);if(s)streets.push(s)}
   for(let j=0;j<=P.ny;j++){const v=(j-P.ny/2)*pV,s=clipLine([-Ex-60,v],[Ex+60,v],Ex+30,Ey+30);if(s)streets.push(s)}
   /* a blockhouse on the corner of the square, where a walled town has no citadel */
-  if(kind&&!cit&&L>=2)addH(P.bw/2-26,-(P.bh/2-26),ra,HK_.block)}
+  if(kind&&!cit&&L>=2)addH(P.bw/2-26,-(P.bh/2-26),ra,HK_.block);
+  /* eight streets fanning out from the square, cut through the blocks */
+  if(hist.plan==='radial'&&L>=2)for(let k=0;k<8;k++){const q=k*PI/4,du=Math.cos(q),dv=Math.sin(q);let t1=0;for(let t=60;t<2400;t+=20){if(!inSup(du*t,dv*t,Ex+30,Ey+30))break;t1=t}if(t1>260){const sg=[[du*180,dv*180],[du*t1,dv*t1]];streets.push(sg);radials.push(sg.map(([u,v])=>toW(u,v)))}}
+  /* old lanes: the houses set every which way */
+  if(hist.plan==='crooked')for(const h of houses)if(h[3]<=1){h[2]+=(R()-.5)*.45;h[0]+=(R()-.5)*9;h[1]+=(R()-.5)*9}
+  /* an upper town on the heights, a lower town along the water below the cliff */
+  if(hist.plan==='twin'&&L>=2){const vc=-Ey+P.bh+P.st;hills.push({type:'plateau',v:vc,h:30});labels.push(['Upper Town',...toW(-Ex*.45,Ey*.35)]);labels.push(['Lower Town',...toW(-Ex*.45,-Ey+P.bh*.4)])}
+  if(hist.hill&&L>=2&&!(o.have&&o.have.has(hist.hill))){const[x,y]=toW(Ex*.5,Ey*.5);hills.push({x,y,r:260,h:26});labels.push([hist.hill,x,y-40])}
+  if(sqs.length){for(const[u,v]of sqs){const[x,y]=toW(u,v);labels.push(['Square',x,y])}}
+  if(com.length){const u=com.reduce((t,c)=>t+c[0],0)/com.length,v=com.reduce((t,c)=>t+c[1],0)/com.length,[x,y]=toW(u,v);labels.push([hist.common,x,y])}
+  if(hist.square){const[x,y]=toW(0,P.pl[1]+22);labels.push([hist.square,x,y])}
+  if(hist.street){const[x,y]=toW(Ex*.42,(P.ny%2)?pV/2:0);labels.push([hist.street,x,y])}}
  else{/* an Indigenous town: longhouses round the council ground, cabins between */const nL=[0,6,10,14][L],rr0=[0,140,190,240][L];
   for(let k=0;k<nL;k++){const q=k/nL*2*PI+R()*.15,r=rr0*(.92+R()*.16);addH(Math.cos(q)*r,Math.sin(q)*r*.85,ra+q+PI/2,HK_.long)}
   for(let k=0;k<Math.round(nL*.6);k++){const q=R()*2*PI,r=rr0*(.45+R()*.25),u=Math.cos(q)*r,v=Math.sin(q)*r*.85,[x,y]=toW(u,v);if(!houses.some(h=>Math.hypot(h[0]-x,h[1]-y)<55))addH(u,v,ra+R()*PI,HK_.cot)}}
@@ -90,6 +146,34 @@ function townPlan(o){const{cx,cy,lvl,ty,kind,water,R,FA}=o,PI=Math.PI,civ=ty!=='
     if(kind==='stone'){for(const sd of[-1,1]){const tx=A[0]+ux*(s+sd*(g+10)),ty=A[1]+uy*(s+sd*(g+10));if(!towers.some(t=>Math.hypot(t[0]-tx,t[1]-ty)<40))towers.push([tx,ty,kind])}}
     else{const tx=A[0]+ux*(s+g+12),ty=A[1]+uy*(s+g+12);if(!towers.some(t=>Math.hypot(t[0]-tx,t[1]-ty)<60))towers.push([tx,ty,kind])}}
    if(Lk>s0+2)walls.push([[A[0]+ux*s0,A[1]+uy*s0],B])}}
+ /* the place's own fort: on the shore beyond the end of town, on a point out in the water, or on the heights behind */
+ const okAt=(x,y,h)=>{if(x<180||y<140||x>(o.W||1e9)-180||y>(o.yMax||1e9)-40||water(x,y))return false;for(let k=0;k<12;k++){const q=k/12*2*PI;if(water(x+Math.cos(q)*h*1.45,y+Math.sin(q)*h*1.45))return false}const[u,v]=toL(x,y);return!inSup(u,v,a+h+70,b+h+70)};
+ const wetN=(x,y,r)=>{let n=0;for(let k=0;k<16;k++){const q=k/16*2*PI;if(water(x+Math.cos(q)*r,y+Math.sin(q)*r))n++}return n};
+ const site=(at,h)=>{let best=null,bs=-1e9;
+  if(at==='point'){for(let r=Math.min(a,b)+h+120;r<Math.max(a,b)+1100;r+=60)for(let k=0;k<36;k++){const q=k/36*2*PI,x=cx+Math.cos(q)*r,y=cy+Math.sin(q)*r;if(!okAt(x,y,h))continue;const sc=wetN(x,y,h*2.3)*10-r*.01;if(sc>bs){bs=sc;best=[x,y]}}if(bs<40)best=null}
+  if(!best&&at==='height'){for(const u of[0,-a*.45,a*.45]){for(let v=b+h+60;v<b+h+520;v+=40){const[x,y]=toW(u,v);if(okAt(x,y,h)){best=[x,y];break}}if(best)break}}
+  if(!best){bs=-1e9;for(const sd of[1,-1])for(let t=a+h+40;t<a+h+520;t+=40)for(let v=-b-250;v<=b;v+=30){const[x,y]=toW(sd*t,v);if(!okAt(x,y,h))continue;const sc=(wet?wetN(x,y,h*2.2)*6:0)-t*.02-Math.abs(v)*.01;if(sc>bs){bs=sc;best=[x,y]}}}
+  return best};
+ const work=(px,py,kd,name)=>{const h=kd==='wood'?85:kd==='earth'?105:115,g=20,pl=[];
+  if(kd==='wood')for(let k=0;k<4;k++){const q=PI/4+k*PI/2;pl.push([Math.cos(q)*h*1.41,Math.sin(q)*h*1.41])}else for(let k=0;k<8;k++){const q=k*PI/4,r=k%2?h*1.35:h*.95;pl.push([Math.cos(q)*r,Math.sin(q)*r])}
+  const P2=pl.map(([u,v])=>[px+u*ca-v*sa,py+u*sa+v*ca]);let gi=0,gd=1e9;P2.forEach((A,k)=>{const B=P2[(k+1)%P2.length],d=Math.hypot((A[0]+B[0])/2-cx,(A[1]+B[1])/2-cy);if(d<gd){gd=d;gi=k}});
+  for(let k=0;k<P2.length;k++){const A=P2[k],B=P2[(k+1)%P2.length];if(k!==gi){walls.push([A,B]);continue}const Lk=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/Lk,uy=(B[1]-A[1])/Lk,s2=Lk/2;
+   walls.push([A,[A[0]+ux*(s2-g),A[1]+uy*(s2-g)]]);gates.push([[A[0]+ux*(s2-g),A[1]+uy*(s2-g)],[A[0]+ux*(s2+g),A[1]+uy*(s2+g)]]);walls.push([[A[0]+ux*(s2+g),A[1]+uy*(s2+g)],B]);
+   const gm=[A[0]+ux*s2,A[1]+uy*s2],dd=Math.hypot(gm[0]-px,gm[1]-py)||1,go=[gm[0]+(gm[0]-px)/dd*50,gm[1]+(gm[1]-py)/dd*50];
+   let be=null,bd=1e9;const tg=gateAt.length?gateAt.map(q=>q.p):ends.map(en=>toW(en.e[0],en.e[1]));for(const w of tg){const d=Math.hypot(w[0]-go[0],w[1]-go[1]);if(d<bd){bd=d;be=w}}
+   const rd=[gm,go,be||[cx,cy]];newRoads.push(rd);links.push(rd)}
+  for(let k=kd==='wood'?0:1;k<P2.length;k+=kd==='wood'?1:2){const[x,y]=P2[k];towers.push([x,y,kd])}
+  const[lu,lv]=toL(px,py);addH(lu-h*.32,lv-h*.28,ra,HK_.block,keep);addH(lu+h*.3,lv+h*.32,ra,HK_.store,keep);
+  clear.push([px,py,h*1.55+30]);labels.push([name,px,py-h*1.45-34]);return h};
+ let fortAt=null;
+ if(hist.fort&&kind&&civ){const h0=kind==='wood'?85:kind==='earth'?105:115,p=site(hist.fort.at,h0);if(p){work(p[0],p[1],kind,hist.fort.n);fortAt=p;if(hist.fort.at==='height')hills.push({x:p[0],y:p[1],r:h0*2.6,h:16})}}
+ if(citH){const kd=kind==='wood'?'earth':kind,h0=kd==='earth'?105:115,p=site('height',h0);if(p){work(p[0],p[1],kd,hist.citadel);hills.push({x:p[0],y:p[1],r:h0*2.8,h:24})}}
+ /* the navy yard: ships on the stocks at the water's edge, storehouses behind */
+ if(hist.yard&&wet&&civ){const fs=fortAt?Math.sign(toL(fortAt[0],fortAt[1])[0])||1:1,pts=[];
+  for(let t=a*.15;t<a+320&&pts.length<3;t+=45){const u=-fs*t;let vs=null;for(let v=60;v>-(b+420);v-=10){const[x,y]=toW(u,v);if(water(x,y)){vs=v+10;break}}if(vs==null)continue;const[x,y]=toW(u,vs);if(x<200||x>(o.W||1e9)-200||y<160||y>(o.yMax||1e9))continue;
+   if(pts.some(p=>Math.abs(p[0]-u)<110))continue;pts.push([u,vs])}
+  pts.forEach(([u,vs],i)=>{const[x,y]=toW(u,vs+14);keep.push([x,y,ra-PI/2,HK_.hull]);clear.push([x,y,62]);if(i<2){const[x2,y2]=toW(u,vs+92);if(!water(x2,y2)){keep.push([x2,y2,ra,HK_.store]);clear.push([x2,y2,46])}}});
+  if(pts.length){const[x,y]=toW(pts[0][0],pts[0][1]+150);labels.push([hist.yard,x,y])}}
  /* the citadel on the square: a bastioned work with a blockhouse, the last place to hold */
  let inner=null;if(cit){const Cu=P.bw/2+P.st*.45,Cv=P.bh/2+P.st*.45,rect=[[Cu,-Cv],[Cu,Cv],[-Cu,Cv],[-Cu,-Cv]],ip=[];
   for(let k=0;k<4;k++){const c=rect[k],pv=rect[(k+3)%4],nx2=rect[(k+1)%4],d1=Math.hypot(pv[0]-c[0],pv[1]-c[1]),d2=Math.hypot(nx2[0]-c[0],nx2[1]-c[1]);
@@ -104,7 +188,9 @@ function townPlan(o){const{cx,cy,lvl,ty,kind,water,R,FA}=o,PI=Math.PI,civ=ty!=='
  /* clear the houses out of the way of the roads in, the walls and the gates */
  const lineD=(x,y,pl)=>{let m=1e9;for(let k=0;k<pl.length-1;k++)m=Math.min(m,segDist(x,y,[pl[k],pl[k+1]])[0]);return m};
  for(let i=houses.length-1;i>=0;i--){const[x,y,,k]=houses[i],r=Math.max(...HSZ_[k]),r2=(HSZ_[k][0]+HSZ_[k][1])/2;
-  if(links.some(l=>lineD(x,y,l)<r+14)||walls.concat(gates).some(w=>segDist(x,y,w)[0]<r2+22))houses.splice(i,1)}
+  if(links.some(l=>lineD(x,y,l)<r+14)||radials.some(l=>lineD(x,y,l)<r+10)||(o.streams||[]).some(l=>lineD(x,y,l)<r2+16)||clear.some(([qx,qy,qr])=>Math.hypot(x-qx,y-qy)<qr+r2)||walls.concat(gates).some(w=>segDist(x,y,w)[0]<r2+22))houses.splice(i,1)}
+ houses.push(...keep);
+ const hAdd=hills.length?(x,y)=>{let e=0;for(const H of hills){if(H.type==='plateau'){const[u,v]=toL(x,y),f=1-sm((Math.abs(u)-a-120)/300);if(f>0)e+=H.h*sm((v-H.v+30)/60)*f}else{const d=Math.hypot(x-H.x,y-H.y);if(d<H.r)e+=H.h*sm(1-d/H.r)}}return e}:null;
  const roads=newRoads.concat(streets.map(s=>s.map(([u,v])=>toW(u,v))));
- return{houses,fences,roads,walls,gates,towers,poly,ditch,inner,gunSpots:gunSpots.sort((p,q)=>Math.hypot(p[0]-FA[0],p[1]-FA[1])-Math.hypot(q[0]-FA[0],q[1]-FA[1])),
+ return{houses,fences,roads,walls,gates,towers,poly,ditch,inner,labels,hAdd,cx,cy,gunSpots:gunSpots.sort((p,q)=>Math.hypot(p[0]-FA[0],p[1]-FA[1])-Math.hypot(q[0]-FA[0],q[1]-FA[1])),
   a,b,ra,toL,inTown:(x,y,m=0)=>{const[u,v]=toL(x,y);return inSup(u,v,a+m,b+m)},cit,L}}

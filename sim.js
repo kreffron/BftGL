@@ -93,7 +93,7 @@ function towerStep(dt){if(!S.tw||!S.tw.length)return;S.twT=(S.twT||0)+dt;if(S.tw
 /* houses and fences are solid: houses block everyone, fences stop horse and guns and slow the foot who climb them; cannon knock both down */
 const HOUSE_HP=70,FENCE_HP=26;
 /* kinds of building: cottage, town house, church, hall, warehouse, blockhouse, longhouse: their half-length and half-width, how much shot they take, how many men can fight from them */
-const HSZ=[[16,11],[15,10],[33,14],[22,15],[28,12],[14,14],[30,10]],HHP=[70,90,170,150,120,200,80],HCAP=[50,60,120,100,90,80,70],hK=h=>h&&h[3]||0;
+const HSZ=[[16,11],[15,10],[33,14],[22,15],[28,12],[14,14],[30,10],[34,9]],HHP=[70,90,170,150,120,200,80,90],HCAP=[50,60,120,100,90,80,70,30],hK=h=>h&&h[3]||0;
 const hMax=i=>HHP[hK(SC.houses[i])],hCap=i=>i==null||!SC.houses[i]?50:HCAP[hK(SC.houses[i])];
 function inHouse(x,y,h,pad=0){const z=HSZ[hK(h)],c=Math.cos(-(h[2]||0)),s=Math.sin(-(h[2]||0)),dx=x-h[0],dy=y-h[1];return Math.abs(dx*c-dy*s)<z[0]+pad&&Math.abs(dx*s+dy*c)<z[1]+pad}
 /* houses by 120-yard squares, so a crowded town is quick to look up */
