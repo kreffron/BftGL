@@ -1,0 +1,110 @@
+/* ---------------- towns and cities as battle maps ----------------
+A settlement is laid out on a street grid squared to its main road: blocks of houses fronting the streets with yards
+behind, an open square in the middle with the church and the court or market house on it, warehouses on the
+waterfront. It grows with its level, as Medieval II's settlements do: a village round a green, a town of a few
+blocks, a large town, a city, and a great city whose square is a citadel inside the outer walls. Walls follow the
+edge of the town with towers along them and a gate wherever a road comes in; the roads end in its streets.
+House entries are [x,y,yaw,kind]: 0 cottage, 1 town house, 2 church, 3 hall, 4 warehouse, 5 blockhouse, 6 longhouse. */
+const HK_={cot:0,row:1,church:2,hall:3,store:4,block:5,long:6},HSZ_=[[16,11],[15,10],[33,14],[22,15],[28,12],[14,14],[30,10]];
+function townPlan(o){const{cx,cy,lvl,ty,kind,water,R,FA}=o,PI=Math.PI,civ=ty!=='ind';
+ /* the grid is squared to the road, turned so the long side of the town lies across the field */
+ let ra=((o.ra%PI)+PI)%PI;if(ra>PI/2)ra-=PI;if(Math.abs(ra)>PI/4)ra+=ra>0?-PI/2:PI/2;
+ const ca=Math.cos(ra),sa=Math.sin(ra),toW=(u,v)=>[cx+u*ca-v*sa,cy+u*sa+v*ca],toL=(x,y)=>{const dx=x-cx,dy=y-cy;return[dx*ca+dy*sa,-dx*sa+dy*ca]};
+ const houses=[],fences=[],towers=[],gunSpots=[];
+ const L=civ?Math.min(Math.max(1,lvl),ty==='naval'?3:5):Math.min(Math.max(1,lvl),3);
+ const P=civ?[null,{nx:3,ny:2,bw:150,bh:96,st:52,sp:66,fill:.62,pl:[40,30]},{nx:3,ny:3,bw:150,bh:104,st:52,sp:46,fill:.82,pl:[75,52]},{nx:5,ny:3,bw:156,bh:108,st:54,sp:40,fill:.9,pl:[78,54]},
+  {nx:5,ny:5,bw:160,bh:110,st:56,sp:34,fill:.95,pl:[80,55],cut:1},{nx:7,ny:5,bw:160,bh:110,st:56,sp:33,fill:.97,pl:[80,55],cut:1}][L]:null;
+ const cit=civ&&!!kind&&(L>=5||(L>=4&&kind!=='wood'));
+ let Ex,Ey,sexp;if(civ){Ex=P.nx/2*(P.bw+P.st);Ey=P.ny/2*(P.bh+P.st);sexp=P.cut?2.4:4}else{Ex=Ey=[0,170,230,290][L]+40;sexp=2}
+ const sup=(a,b,n,t)=>{const c=Math.cos(t),s=Math.sin(t);return[a*Math.sign(c)*Math.pow(Math.abs(c),2/n),b*Math.sign(s)*Math.pow(Math.abs(s),2/n)]};
+ const inSup=(u,v,a,b,n=sexp)=>Math.pow(Math.abs(u/a),n)+Math.pow(Math.abs(v/b),n)<=1;
+ const addH=(u,v,yaw,k)=>{const[x,y]=toW(u,v);if(water(x,y))return false;const[hl,hw]=HSZ_[k],c=Math.cos(yaw),s=Math.sin(yaw);
+  for(const[f,l]of[[hl,hw],[hl,-hw],[-hl,hw],[-hl,-hw]])if(water(x+f*c-l*s,y+f*s+l*c))return false;houses.push([x,y,yaw,k]);return true};
+ const nearWater=(u,v,r)=>{for(let k=0;k<8;k++){const q=k/8*2*PI,[x,y]=toW(u+Math.cos(q)*r,v+Math.sin(q)*r);if(water(x,y))return true}return false};
+ let streets=[];
+ if(civ){const pU=P.bw+P.st,pV=P.bh+P.st,key=(i,j)=>i+','+j,have=new Set(),blocks=[];
+  for(let i=0;i<P.nx;i++)for(let j=0;j<P.ny;j++){const bu=(i-(P.nx-1)/2)*pU,bv=(j-(P.ny-1)/2)*pV;
+   if(Math.abs(bu)<P.pl[0]+P.bw/2&&Math.abs(bv)<P.pl[1]+P.bh/2)continue;if(P.cut&&(bu/Ex)**2+(bv/Ey)**2>1.02)continue;
+   const[x,y]=toW(bu,bv);if(water(x,y))continue;have.add(key(i,j));blocks.push({bu,bv,i,j})}
+  const plazaAt=(i,j)=>{const bu=(i-(P.nx-1)/2)*pU,bv=(j-(P.ny-1)/2)*pV;return Math.abs(bu)<P.pl[0]+P.bw/2&&Math.abs(bv)<P.pl[1]+P.bh/2};
+  /* faces: the four sides of each block, each fronting a street; the ones on the square take the church and the hall */
+  const faces=[];for(const b of blocks)for(const[di,dj]of[[0,-1],[0,1],[-1,0],[1,0]]){const ni=b.i+di,nj=b.j+dj,sq=plazaAt(ni,nj),out=!have.has(key(ni,nj))&&!sq;faces.push({b,di,dj,sq,out})}
+  const sqF=faces.filter(f=>f.sq).sort((p,q)=>(Math.abs(p.dj)-Math.abs(q.dj))||(p.dj-q.dj)||(p.di-q.di)),land=new Map();
+  if(sqF.length){const vF=sqF.filter(f=>f.dj!==0),first=(vF.find(f=>f.dj>0)||sqF[0]);land.set(first,'church');
+   const opp=sqF.find(f=>f!==first&&f.di===-first.di&&f.dj===-first.dj);if(L>=2&&opp)land.set(opp,'hall');
+   if(L>=3){const side=sqF.find(f=>!land.has(f));if(side)land.set(side,'hall')}}
+  if(L>=4){const far=faces.filter(f=>!f.sq&&!f.out&&f.dj!==0&&Math.abs(f.b.bu)>pU*1.2);if(far.length)land.set(far[(R()*far.length)|0],'church')}
+  for(const f of faces){const{b,di,dj}=f,vf=dj!==0,fl=vf?P.bw:P.bh,ox=b.bu+di*P.bw/2,oy=b.bv+dj*P.bh/2,yaw=ra+(vf?0:PI/2),inn=[-di,-dj];
+   const lm=land.get(f);if(lm){const k=lm==='church'?HK_.church:HK_.hall,d=HSZ_[k][1]+4;addH(ox+inn[0]*d,oy+inn[1]*d,yaw+(lm==='church'&&(di+dj)<0?PI:0),k);continue}
+   const wet=L>=2&&nearWater(ox,oy,90);
+   const span=vf?fl/2:fl/2-26,fill=f.out?P.fill*.6:P.fill;
+   if(wet&&vf){for(let t=-span+30;t<=span-30+1;t+=62){if(R()>fill+.1)continue;const d=HSZ_[4][1]+3;addH(ox+inn[0]*d+(vf?t:0),oy+inn[1]*d+(vf?0:t),yaw,HK_.store)}continue}
+   const pick=()=>L<=2?(R()<.72?HK_.cot:HK_.row):L===3?(R()<.5?HK_.cot:HK_.row):(R()<.9?HK_.row:HK_.cot);
+   const sp=P.sp,n=Math.max(1,Math.floor((2*span-26)/sp)+1),t0=-(n-1)*sp/2;
+   for(let q=0;q<n;q++){const t=t0+q*sp;if(!vf&&Math.abs(t)>span-14)continue;if(R()>fill)continue;const k=pick(),d=HSZ_[k][1]+3,jit=L<=3?R()*.08-.04:0;
+    addH(ox+inn[0]*d+(vf?t:0),oy+inn[1]*d+(vf?0:t),yaw+jit,k)}}
+  /* yards behind the houses, fenced, in the smaller places */
+  if(L<=3)for(const b of blocks){const a=toW(b.bu-P.bw/2+30,b.bv),c=toW(b.bu+P.bw/2-30,b.bv);if(!water(a[0],a[1])&&!water(c[0],c[1]))fences.push([a,c]);
+   if(L<=2&&R()<.6){const e=toW(b.bu,b.bv-P.bh/2+28),g=toW(b.bu,b.bv+P.bh/2-28);if(!water(e[0],e[1])&&!water(g[0],g[1]))fences.push([e,g])}}
+  /* the streets themselves, as roads: every line between the blocks, out to the edge of the town */
+  const clipLine=(p0,p1,a,b)=>{let s0=null,s1=null;for(let k=0;k<=60;k++){const t=k/60,u=p0[0]+(p1[0]-p0[0])*t,v=p0[1]+(p1[1]-p0[1])*t;if(inSup(u,v,a,b)){if(s0==null)s0=t;s1=t}}return s0==null||s1-s0<.05?null:[[p0[0]+(p1[0]-p0[0])*s0,p0[1]+(p1[1]-p0[1])*s0],[p0[0]+(p1[0]-p0[0])*s1,p0[1]+(p1[1]-p0[1])*s1]]};
+  for(let i=0;i<=P.nx;i++){const u=(i-P.nx/2)*pU,s=clipLine([u,-Ey-60],[u,Ey+60],Ex+30,Ey+30);if(s)streets.push(s)}
+  for(let j=0;j<=P.ny;j++){const v=(j-P.ny/2)*pV,s=clipLine([-Ex-60,v],[Ex+60,v],Ex+30,Ey+30);if(s)streets.push(s)}
+  /* a blockhouse on the corner of the square, where a walled town has no citadel */
+  if(kind&&!cit&&L>=2)addH(P.bw/2-26,-(P.bh/2-26),ra,HK_.block)}
+ else{/* an Indigenous town: longhouses round the council ground, cabins between */const nL=[0,6,10,14][L],rr0=[0,140,190,240][L];
+  for(let k=0;k<nL;k++){const q=k/nL*2*PI+R()*.15,r=rr0*(.92+R()*.16);addH(Math.cos(q)*r,Math.sin(q)*r*.85,ra+q+PI/2,HK_.long)}
+  for(let k=0;k<Math.round(nL*.6);k++){const q=R()*2*PI,r=rr0*(.45+R()*.25),u=Math.cos(q)*r,v=Math.sin(q)*r*.85,[x,y]=toW(u,v);if(!houses.some(h=>Math.hypot(h[0]-x,h[1]-y)<55))addH(u,v,ra+R()*PI,HK_.cot)}}
+ /* the outer wall: a palisade with blockhouse towers, or an earthwork or stone trace with bastions */
+ let walls=[],gates=[],poly=null,ditch=null,a=Ex+(civ?65:40),b=Ey+(civ?65:40);
+ if(kind){const N=kind==='wood'?28:24,pts=[];for(let k=0;k<N;k++){const t=(k/N)*2*PI;let[u,v]=sup(a,b,sexp,t);if(kind!=='wood'){const m=k%2?1.1:.97;u*=m;v*=m}pts.push([u,v])}
+  poly=pts.map(([u,v])=>toW(u,v));
+  const tw=kind==='wood'?pts.map((p,k)=>k%4===0?k:-1).filter(k=>k>=0):pts.map((p,k)=>k%4===1?k:-1).filter(k=>k>=0);
+  for(const k of tw){const[x,y]=poly[k];if(!water(x,y))towers.push([x,y,kind])}
+  for(let k=0;k<pts.length;k++){if(kind==='wood'?k%2:k%2===0)continue;const[u,v]=pts[k],d=Math.hypot(u,v),[x,y]=toW(u*(1-45/d),v*(1-45/d));if(!water(x,y))gunSpots.push([x,y])}
+  if(kind!=='wood')ditch=[poly.concat([poly[0]]).map(([x,y])=>[cx+(x-cx)*1.1,cy+(y-cy)*1.1])]}
+ /* roads: cut where they enter the town and led in through a gate to the end of the nearest street */
+ const ends=[];for(const s of streets)for(const[e,f]of[[s[0],s[1]],[s[1],s[0]]]){const d=Math.hypot(e[0]-f[0],e[1]-f[1])||1;ends.push({e,dir:[(e[0]-f[0])/d,(e[1]-f[1])/d]})}
+ if(!civ){for(let k=0;k<6;k++){const q=k/6*2*PI;ends.push({e:[Math.cos(q)*(Ex-50),Math.sin(q)*(Ey-50)],dir:[Math.cos(q),Math.sin(q)]})}}
+ const ca2=a+(kind?45:25),cb2=b+(kind?45:25),gateAt=[],newRoads=[],links=[];
+ const polyHit=(p,d)=>{/* where a ray from p (local) meets the wall */let best=null;if(!poly)return null;const pl=poly.map(([x,y])=>toL(x,y));for(let k=0;k<pl.length;k++){const A=pl[k],B=pl[(k+1)%pl.length],ex=B[0]-A[0],ey=B[1]-A[1],den=d[0]*ey-d[1]*ex;if(Math.abs(den)<1e-9)continue;
+   const t=((A[0]-p[0])*ey-(A[1]-p[1])*ex)/den,s=((A[0]-p[0])*d[1]-(A[1]-p[1])*d[0])/den;if(t>0&&s>=0&&s<=1&&(!best||t<best.t))best={t,k,s}}return best};
+ const link=(Pin)=>{/* Pin: local point where a road reaches the town; returns world polyline into the streets */
+  let best=null,bd=1e9;for(const en of ends){const d=Math.hypot(en.e[0]-Pin[0],en.e[1]-Pin[1]);if(d<bd){bd=d;best=en}}if(!best)return null;
+  const out=[],E=best.e;let G=null;if(poly){const h=polyHit(E,best.dir);if(h){G=[E[0]+best.dir[0]*h.t,E[1]+best.dir[1]*h.t];const gw=toW(G[0],G[1]);let g=gateAt.find(q=>Math.hypot(q.p[0]-gw[0],q.p[1]-gw[1])<110);if(!g){g={p:gw,k:h.k};gateAt.push(g)}G=toL(g.p[0],g.p[1])}}
+  const o2=G?[G[0]+best.dir[0]*55,G[1]+best.dir[1]*55]:[E[0]+best.dir[0]*40,E[1]+best.dir[1]*40];
+  out.push(toW(o2[0],o2[1]));if(G)out.push(toW(G[0],G[1]));out.push(toW(E[0],E[1]));return out};
+ for(const r of o.roads){let cur=[];const flush=()=>{if(cur.length>1)newRoads.push(cur);cur=[]};
+  for(let k=0;k<r.length;k++){const[u,v]=toL(r[k][0],r[k][1]),inn=inSup(u,v,ca2,cb2);
+   if(!inn){if(k>0&&cur.length===0){const[pu,pv]=toL(r[k-1][0],r[k-1][1]);if(inSup(pu,pv,ca2,cb2)){const l=link([u,v]);if(l){cur=l.reverse();links.push(l)}}}cur.push(r[k])}
+   else if(cur.length){const l=link(toL(cur[cur.length-1][0],cur[cur.length-1][1]));if(l){links.push(l);cur.push(...l)}flush()}}
+  flush()}
+ /* every walled place has a gate facing the enemy's approach */
+ if(poly){let bk=0,bd=1e9;poly.forEach((p,k)=>{const q=poly[(k+1)%poly.length],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],d=Math.hypot(m[0]-FA[0],m[1]-FA[1]);if(d<bd&&!water(m[0],m[1])){bd=d;bk=k}});
+  const m=[(poly[bk][0]+poly[(bk+1)%poly.length][0])/2,(poly[bk][1]+poly[(bk+1)%poly.length][1])/2];if(!gateAt.some(g=>Math.hypot(g.p[0]-m[0],g.p[1]-m[1])<300)){gateAt.push({p:m,k:bk});
+   if(civ){const[mu,mv]=toL(m[0],m[1]);let be=null,bd2=1e9;for(const en of ends){const d=Math.hypot(en.e[0]-mu,en.e[1]-mv);if(d<bd2){bd2=d;be=en}}if(be)links.push([m,toW(be.e[0],be.e[1])])}}
+  /* cut the wall into stretches with the gates in them */
+  const g=24;for(let k=0;k<poly.length;k++){const A=poly[k],B=poly[(k+1)%poly.length];if(water((A[0]+B[0])/2,(A[1]+B[1])/2)&&water(A[0],A[1]))continue;const Lk=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/Lk,uy=(B[1]-A[1])/Lk;
+   const gs=gateAt.filter(q=>q.k===k).map(q=>clamp(((q.p[0]-A[0])*ux+(q.p[1]-A[1])*uy),g+4,Lk-g-4)).sort((p,q)=>p-q);let s0=0;
+   for(const s of gs){if(s-g>s0+2)walls.push([[A[0]+ux*s0,A[1]+uy*s0],[A[0]+ux*(s-g),A[1]+uy*(s-g)]]);gates.push([[A[0]+ux*(s-g),A[1]+uy*(s-g)],[A[0]+ux*(s+g),A[1]+uy*(s+g)]]);s0=s+g;
+    if(kind==='stone'){for(const sd of[-1,1]){const tx=A[0]+ux*(s+sd*(g+10)),ty=A[1]+uy*(s+sd*(g+10));if(!towers.some(t=>Math.hypot(t[0]-tx,t[1]-ty)<40))towers.push([tx,ty,kind])}}
+    else{const tx=A[0]+ux*(s+g+12),ty=A[1]+uy*(s+g+12);if(!towers.some(t=>Math.hypot(t[0]-tx,t[1]-ty)<60))towers.push([tx,ty,kind])}}
+   if(Lk>s0+2)walls.push([[A[0]+ux*s0,A[1]+uy*s0],B])}}
+ /* the citadel on the square: a bastioned work with a blockhouse, the last place to hold */
+ let inner=null;if(cit){const Cu=P.bw/2+P.st*.45,Cv=P.bh/2+P.st*.45,rect=[[Cu,-Cv],[Cu,Cv],[-Cu,Cv],[-Cu,-Cv]],ip=[];
+  for(let k=0;k<4;k++){const c=rect[k],pv=rect[(k+3)%4],nx2=rect[(k+1)%4],d1=Math.hypot(pv[0]-c[0],pv[1]-c[1]),d2=Math.hypot(nx2[0]-c[0],nx2[1]-c[1]);
+   ip.push([c[0]+(pv[0]-c[0])/d1*30,c[1]+(pv[1]-c[1])/d1*30]);ip.push([c[0]*1.16,c[1]*1.2]);ip.push([c[0]+(nx2[0]-c[0])/d2*30,c[1]+(nx2[1]-c[1])/d2*30])}
+  inner=ip.map(([u,v])=>toW(u,v));
+  for(let k=0;k<inner.length;k++){const A=inner[k],B=inner[(k+1)%inner.length],[mu,mv]=toL((A[0]+B[0])/2,(A[1]+B[1])/2);
+   if(Math.abs(mu)<5&&Math.abs(Math.abs(mv)-Cv)<3){/* a gate in the middle of each long side */const Lk=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/Lk,uy=(B[1]-A[1])/Lk,g=20,s=Lk/2;
+    walls.push([A,[A[0]+ux*(s-g),A[1]+uy*(s-g)]]);gates.push([[A[0]+ux*(s-g),A[1]+uy*(s-g)],[A[0]+ux*(s+g),A[1]+uy*(s+g)]]);walls.push([[A[0]+ux*(s+g),A[1]+uy*(s+g)],B])}
+   else walls.push([A,B])}
+  for(let k=1;k<inner.length;k+=3){const[x,y]=inner[k];towers.push([x,y,kind])}
+  addH(-Cu*.55,-Cv*.35,ra,HK_.block);addH(Cu*.5,Cv*.3,ra,HK_.store)}
+ /* clear the houses out of the way of the roads in, the walls and the gates */
+ const lineD=(x,y,pl)=>{let m=1e9;for(let k=0;k<pl.length-1;k++)m=Math.min(m,segDist(x,y,[pl[k],pl[k+1]])[0]);return m};
+ for(let i=houses.length-1;i>=0;i--){const[x,y,,k]=houses[i],r=Math.max(...HSZ_[k]),r2=(HSZ_[k][0]+HSZ_[k][1])/2;
+  if(links.some(l=>lineD(x,y,l)<r+14)||walls.concat(gates).some(w=>segDist(x,y,w)[0]<r2+22))houses.splice(i,1)}
+ const roads=newRoads.concat(streets.map(s=>s.map(([u,v])=>toW(u,v))));
+ return{houses,fences,roads,walls,gates,towers,poly,ditch,inner,gunSpots:gunSpots.sort((p,q)=>Math.hypot(p[0]-FA[0],p[1]-FA[1])-Math.hypot(q[0]-FA[0],q[1]-FA[1])),
+  a,b,ra,toL,inTown:(x,y,m=0)=>{const[u,v]=toL(x,y);return inSup(u,v,a+m,b+m)},cit,L}}
