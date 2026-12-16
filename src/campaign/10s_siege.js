@@ -19,5 +19,20 @@ function sieges(){for(const[sid,sg]of Object.entries(st.siege)){let a=st.armies.
  const had=swList(sg.w).length;swDig(sg,a);const got=swList(sg.w).slice(had);if(got.length)say(`Before ${s.n}, ${a.n}'s men finish ${got.map(x=>x[1].toLowerCase()).join(' and ')}.`,a.f);
  /* sickness in the siege lines */const sick=st.season===3?.06:.03;for(const u of a.u)u.s=Math.max(.15,u.s*(1-sick));
  /* the garrison sallies out against the newest works */const gp=garUnits(sid).reduce((t,u)=>t+powerU(u),0),ap=Math.max(1,powerA(a));
- if(gp>ap*.45&&Math.random()<clamp(gp/ap,.2,.6)){const w=swList(sg.w),last=w[w.length-1],wreck=last&&Math.random()<.6;if(wreck)delete sg.w[last[0]];for(const u of a.u)u.s=Math.max(.15,u.s*(1-.03-Math.random()*.04));st.gar[sid]=Math.round(st.gar[sid]*.94);
+ if(st.own[sid]!==st.player&&gp>ap*.45&&Math.random()<clamp(gp/ap,.2,.6)){const w=swList(sg.w),last=w[w.length-1],wreck=last&&Math.random()<.6;if(wreck)delete sg.w[last[0]];for(const u of a.u)u.s=Math.max(.15,u.s*(1-.03-Math.random()*.04));st.gar[sid]=Math.round(st.gar[sid]*.94);
   say(`The garrison of ${s.n} sallies out against ${a.n}'s siege lines${wreck?` and wrecks the ${last[1].toLowerCase()}`:''}.`,a.f)}}}
+
+/* your own garrison sallies out: it marches out of the gates to fight the besiegers in the open before the town. Win and the
+siege is broken; lose and the survivors fall back inside. Once a season. */
+function canSally(sid){const sg=st.siege[sid];if(!sg||st.own[sid]!==st.player)return'Not your town under siege';if(sg.sallied===st.turn)return'The garrison has already sallied this season';
+ if(!st.armies.some(b=>b.id===sg.by&&b.at===sid))return'No besieging army in the lines';if((st.gar[sid]||0)<100)return'Too few men in the garrison to sally';return''}
+async function sallyOut(sid){if(canSally(sid))return;const sg=st.siege[sid],by=st.armies.find(b=>b.id===sg.by),s=SI[sid];sg.sallied=st.turn;
+ const u=garUnits(sid).filter(x=>x.t!=='art');if(!u.length)return;const keep=Math.max(0,(st.gar[sid]||0)-u.reduce((t,x)=>t+MEN(x.t)*x.s,0));
+ const sa={id:'sally_'+sid+'_'+st.turn,f:st.player,n:`${s.n} garrison`,at:sid,from:sid,u,mp:0,path:[],sally:1};st.armies.push(sa);
+ say(`The garrison of ${s.n} sallies out against ${by.n}.`,st.player);
+ try{await battle(sa,[by],sid,false)}finally{
+  const left=st.armies.includes(sa)?sa.u.reduce((t,x)=>t+MEN(x.t)*x.s,0):0;st.armies=st.armies.filter(x=>x!==sa);if(sel===sa)sel=null;
+  st.gar[sid]=Math.round(keep+left);const sg2=st.siege[sid],b2=sg2&&st.armies.find(b=>b.id===sg2.by);
+  if(sg2&&(!b2||b2.at!==sid)){delete st.siege[sid];say(`The siege of ${s.n} is broken.`,st.player)}
+  else if(sg2&&b2&&lastFin&&lastFin.aWin){/* a win that leaves the besiegers in their lines still costs them their newest works */const w=swList(sg2.w),last=w[w.length-1];if(last){delete sg2.w[last[0]];say(`The sally wrecks ${b2.n}'s ${last[1].toLowerCase()}.`,st.player)}}
+  dirtyOver=true;save();panel()}}
