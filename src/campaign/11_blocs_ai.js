@@ -97,7 +97,7 @@ function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(cons
  for(const s of D.S){if(v.has(s.id))continue;for(const[e,r]of eyes)if(Math.hypot(e.x-s.x,e.y-s.y)<r){v.add(s.id);break}}for(const l in D.L)if(Object.keys(st.fleet[l]||{}).some(g=>allied(g,f)&&st.fleet[l][g]>0))for(const p of D.L[l].ports)v.add(p);return v}
 async function aiTurnNew(f){AIV=fogOn()?aiSight(f):null;try{return await aiTurnNew0(f)}finally{AIV=null}}
 async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
- aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);
+ aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);
  if(income(f)<0&&g.gold<120){const own=st.armies.filter(x=>x.f===f);const all=own.flatMap(x=>x.u.map(u=>[x,u])).sort((p,q)=>powerU(p[1])-powerU(q[1]));for(let k=0;k<2&&all.length>1&&income(f)<0;k++){const[x,u]=all.shift();x.u=x.u.filter(y=>y!==u);g.mp=(g.mp||0)+MEN(u.t)*u.s*.8}st.armies=st.armies.filter(x=>x.u.length)}
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l],yard=lk.ports.find(p=>canYard(p,f,l));if(!yard)continue;if(lk.river&&!atw&&Math.random()<.85)continue;const building=st.build.filter(b=>b.lake===l&&b.f===f).length;
   const foe=Object.keys(fl).filter(o=>o!==f&&(hostile(o,f)||BLOC(o)&&BLOC(o)!==BLOC(f))).reduce((t,o)=>Math.max(t,fleetPow(l,o)),0);
@@ -190,3 +190,9 @@ function recruit(f,sid,t,quiet){const g=st.fac[f],c=costOf(f,t);if(g.gold<c)retu
  if(!a){const names=GENS[f]||['Officer'],used=new Set(st.armies.map(x=>x.n));let nm0=names.find(x=>!used.has(x));if(!nm0)nm0=names[st.nid%names.length]+' '+['II','III','IV','V'][st.nid%4];a={id:st.nid++,f,n:nm0,title:'New command',at:sid,from:sid,u:[],mp:0,path:[]};st.armies.push(a)}
  const tr=F[f].troops,nm={line:'Regiment of Foot',reg:'Infantry regiment',lt:'Light company',rif:'Rifle company',can:'Militia',mil:'Volunteers',war:'Warriors',cav:tr==='ind'?'Mounted warriors':'Mounted riflemen',drg:'Dragoons',art:'Battery'}[t];
  a.u.push({t,n:`${SI[sid].n} ${nm}`,s:.7,v:0});a.mp=0;if(!quiet)say(`${U[t].n} raised at ${SI[sid].n}.`,f);return a}
+
+/* a nation with far more gold than it can spend sends half the surplus to the ally that needs it most, rather than sitting on it */
+function aiShare(f){const g=st.fac[f];if(!g||st.scn||isHuman(f))return;const towns=D.S.filter(s=>st.own[s.id]===f).length,cap=2500+400*towns;if(g.gold<=cap)return;
+ const pals=Object.keys(st.fac).filter(o=>o!==f&&o!=='free'&&alive(o)&&allied(o,f));if(!pals.length)return;
+ const to=pals.sort((a,b)=>((atWar(b)?1:0)-(atWar(a)?1:0))||(st.fac[a].gold-st.fac[b].gold))[0],amt=Math.round((g.gold-cap)*.5/50)*50;if(amt<100)return;
+ g.gold-=amt;st.fac[to].gold+=amt;if(isHuman(to))msgAdd({k:'dip',t:`${F[f].name} sends you ${amt} gold`,html:`<p>Your allies in ${esc(F[f].name)} have more in their treasury than they can use, and send ${amt} gold for the common cause.</p>`})}

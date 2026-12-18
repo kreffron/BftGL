@@ -4,7 +4,7 @@ let conHome=null;
 function conLayout(){if(!root||!window.TW)return;const ft=root.querySelector('footer'),mm=root.querySelector('#gcmm'),hb=root.querySelector('.hbs'),mapw=root.querySelector('.mapw'),hd=root.querySelector('header');
  if(!conHome){conHome={mmNext:mm.nextSibling,hbNext:hb.nextSibling};
   const sl=document.createElement('div');sl.id='gcsel';sl.className='consel';ft.insertBefore(sl,ft.querySelector('#gcrep'));
-  const IC={gcnat:'nation',gcres:'research',gcdip:'diplo',gcagt:'agents',gcsave:'save',gcsnd:'sound',gcenc:'book',gcfs:'fs',gcmenu:'menu',gcrep:'report',gcnext:'next'};
+  const IC={gcnat:'nation',gcres:'research',gcdip:'diplo',gcagt:'agents',gcsave:'save',gcsnd:'sound',gcenc:'book',gcfs:'fs',gcopt:'cog',gcmenu:'menu',gcrep:'report',gcnext:'next'};
   conHome.ic=IC;sl.addEventListener('click',e=>{const c=e.target.closest('[data-con]');if(!c)return;const k=c.dataset.con;
    if(k==='army'&&sel){const a=sel;cam.x=armyPos(a)[0];cam.y=armyPos(a)[1];clampCam();need=true}else if(k==='town'&&selS){const b=root.querySelector('#gcl [data-set]');if(b)b.click()}})}
  const desk=!isMob();root.classList.toggle('con',desk);

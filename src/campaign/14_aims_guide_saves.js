@@ -102,11 +102,12 @@ function advice0(){const pl=st.player,g=st.fac[pl],out=[],mine=D.S.filter(s=>st.
  return out.sort((a,b)=>b.p-a.p).slice(0,5)}
 let advActs=[];
 /* the advisor who speaks in the corner, as in Medieval II: a secretary of state, a governor's secretary, or an elder of the council */
-const advisorTitle=f=>F[f].troops==='ind'?'An elder of the council':F[f].bloc==='crown'||/brit|canad|crown/i.test(F[f].name)?"The governor's secretary":'Your secretary of state';
+const advisorTitle=f=>F[f].troops==='ind'?'An elder of the council':BLOC(f)==='crown'||['gb','lc','mar'].includes(f)?"The governor's secretary":'Your secretary of state';
 const advisorName=f=>'advisor|'+f;
 function advisorHTML(){if(!st)return'';const pl=st.player;advActs=[];let h='';
  if(!tutOn()&&!guideOff()&&!(st.guide&&st.guide.off)){const steps=GUIDE.map(([k,t,d])=>({k,t,d,ok:guideDone(k)}));if(steps.some(s=>!s.ok)){const nx=steps.find(s=>!s.ok);
   h+=`<div class="guide"><div style="display:flex;justify-content:space-between;align-items:center"><b>Getting started</b><button class="lk" data-gd="off">Hide</button></div>${steps.map(s=>`<div class="gstep${s.ok?' ok':''}${s===nx?' nx':''}">${s.ok?'✓':'○'} ${esc(s.t)}</div>`).join('')}<p class="mut" style="font-size:12px;margin:4px 0 0">${esc(nx.d)}</p></div>`}}
+ if(typeof misHTML==='function')h+=misHTML()+ctaHTML();
  const adv=advice();if(adv.length){const items=adv.map((a,i)=>{advActs[i]=a.act;return`<button class="adv" data-adv="${i}">${esc(a.t)}</button>`}).join('');
   h+=window.TW?`<div class="advbox"><div class="advp">${portrait(advisorName(pl),pl,74,st.year)}<span>${esc(advisorTitle(pl))}</span></div><div class="advs">${items}</div></div>`:`<h3 style="margin-top:6px">Advisor</h3>${items}`}
  return h}

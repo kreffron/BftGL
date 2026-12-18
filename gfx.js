@@ -11,6 +11,7 @@ const HT=(x,z)=>SC?SC.height(x,z):0;
 const LIGHTS={
  afternoon:{L:[-.55,.42,.72],sun:[1.08,.88,.66],sky:[.42,.46,.53],gnd:[.24,.19,.13],fog:[.82,.79,.7],top:[.42,.6,.82],hor:[.88,.84,.74],fd:1/4600,shadow:1},
  dawn:{L:[.62,.26,-.74],sun:[1.05,.8,.64],sky:[.5,.55,.66],gnd:[.3,.3,.34],fog:[.8,.82,.88],top:[.5,.6,.76],hor:[.98,.84,.74],fd:1/3600,shadow:1},
+ dusk:{L:[.72,.2,.44],sun:[1.12,.72,.46],sky:[.46,.38,.42],gnd:[.2,.15,.12],fog:[.78,.62,.52],top:[.34,.38,.58],hor:[.98,.68,.48],fd:1/3400,shadow:1},
  night:{L:[.3,.62,.42],sun:[.5,.56,.78],sky:[.26,.3,.42],gnd:[.08,.08,.11],fog:[.07,.09,.15],top:[.02,.03,.08],hor:[.12,.15,.24],fd:1/2600,shadow:.6}};
 const SEASON={
  autumn:{g1:'#7a8a42',g2:'#a8a05a',floor:'#6b5a30',sw1:'#56633a',sw2:'#6d7442',road:'#a8925f',sand:'#bcae80',field:['#9c7a4a','#b5925a'],trees:['#c0612b','#d88b2e','#a8452a','#e0b040','#6f7d3a','#8c3b25','#c77a2a','#556b2f'],grass:['#8f9a4c','#a59a52','#7b8a40','#b09a5a']},
@@ -109,12 +110,16 @@ function init(cv){gl=cv.getContext('webgl2',{antialias:true});if(!gl)return fals
 /* ---------- scene building ---------- */
 let SEA,TCOL,GRASS,mmBg=document.createElement('canvas');mmBg.width=400;mmBg.height=276;
 function inField(f,x,y){const c=Math.cos(-f.a),s=Math.sin(-f.a),dx=x-f.x,dy=y-f.y,lx=dx*c-dy*s,ly=dx*s+dy*c;return Math.abs(lx)<f.w/2&&Math.abs(ly)<f.h/2?lx:null}
-function tcol(x,y){const sc=SC,c0=TH.code(x,y),n=clamp(.5+.28*Math.sin(x*.013+1)*Math.sin(y*.011)+.22*Math.sin(x*.031+y*.027),0,1);
+/* woods and fields bucketed by 160-unit cells, so colouring each ground vertex looks only at the few nearby (same order, same result) */
+let TB=null;function tbuild(sc){const C=160,m=new Map(),add=(k,i,x0,y0,x1,y1)=>{for(let cy=Math.floor(y0/C);cy<=Math.floor(y1/C);cy++)for(let cx=Math.floor(x0/C);cx<=Math.floor(x1/C);cx++){const key=cx+','+cy;let e=m.get(key);if(!e)m.set(key,e={w:[],f:[]});e[k].push(i)}};
+ sc.woods.forEach(([wx,wy,wr],i)=>add('w',i,wx-wr*1.3,wy-wr*1.3,wx+wr*1.3,wy+wr*1.3));
+ sc.fields.forEach((f,i)=>{const r=Math.hypot(f.w,f.h)/2+1;add('f',i,f.x-r,f.y-r,f.x+r,f.y+r)});TB={sc,C,m,E:{w:[],f:[]}}}
+function tcol(x,y){const sc=SC;if(!TB||TB.sc!==sc)tbuild(sc);const cell=TB.m.get(Math.floor(x/TB.C)+','+Math.floor(y/TB.C))||TB.E;const c0=TH.code(x,y),n=clamp(.5+.28*Math.sin(x*.013+1)*Math.sin(y*.011)+.22*Math.sin(x*.031+y*.027),0,1);
  if(c0===3)return hx('#33555f');if(c0===5)return mix(hx('#bcd2dc'),hx('#d8e6ee'),n);
  let c=mix(hx(SEA.g1),hx(SEA.g2),n);
- for(const f of sc.fields){const lx=inField(f,x,y);if(lx!=null){const s=.5+.5*Math.sin(lx*.5);c=mix(hx(SEA.field[0]),hx(SEA.field[1]),s*.7+n*.3);break}}
+ for(const fi of cell.f){const f=sc.fields[fi],lx=inField(f,x,y);if(lx!=null){const s=.5+.5*Math.sin(lx*.5);c=mix(hx(SEA.field[0]),hx(SEA.field[1]),s*.7+n*.3);break}}
  if(sc.water(x-45,y)||sc.water(x+45,y)||sc.water(x,y-45)||sc.water(x,y+45))c=mix(c,hx(SEA.sand),.55);
- if(c0!==3&&c0!==1)for(const[wx,wy,wr]of sc.woods){const d=Math.hypot(x-wx,y-wy);if(d<wr*1.3){c=mix(c,mix(hx(SEA.floor),hx(SEA.g1),.55),clamp((wr*1.3-d)/(wr*.4),0,1)*.45);break}}
+ if(c0!==3&&c0!==1)for(const wi of cell.w){const[wx,wy,wr]=sc.woods[wi];const d=Math.hypot(x-wx,y-wy);if(d<wr*1.3){c=mix(c,mix(hx(SEA.floor),hx(SEA.g1),.55),clamp((wr*1.3-d)/(wr*.4),0,1)*.45);break}}
  for(const i of TH.hNear(x,y)){const[hx_,hz]=sc.houses[i],d=Math.hypot(x-hx_,y-hz);if(d<48){c=mix(c,hx(SEA.road),clamp(1-d/48,0,1)*.35);break}}
  if(c0===2)c=mix(hx(SEA.sw1),hx(SEA.sw2),n);else if(c0===1)c=mix(c,hx(SEA.floor),.6);else if(c0===10)c=mix(hx(sc.season==='winter'?'#c5d8e2':'#4f7a84'),c,.25);else if(c0===9)c=hx('#7a6248');
  for(const r of sc.roads)for(let i=0;i<r.length-1;i++){const[a,b]=r[i],[cc,d]=r[i+1],dx=cc-a,dy=d-b,l=dx*dx+dy*dy||1,t=clamp(((x-a)*dx+(y-b)*dy)/l,0,1),dd=Math.hypot(x-a-dx*t,y-b-dy*t);if(dd<12)c=mix(hx(SEA.road),c,dd/12*.4)}
@@ -131,7 +136,8 @@ function scene(sc){W=TH.W;H=TH.H;SC=sc;SEA=SEASON[sc.season];LT=LIGHTS[sc.light]
  for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i,b=a+1,c=a+NX,d=c+1;I.push(a,c,b,b,c,d)}
  /* coarse outer ring so the land runs out to the horizon */
  const OS=80,OX0=-4000,OZ0=-4000,OX1=W+4000,OZ1=H+4000,ONX=(OX1-OX0)/OS+1|0,ONZ=(OZ1-OZ0)/OS+1|0,base=P.length/3;
- for(let j=0;j<ONZ;j++)for(let i=0;i<ONX;i++){const x=OX0+i*OS,z=OZ0+j*OS,h=HT(x,z)-.8;P.push(x,h,z);N.push(0,1,0);const c=tcol(x,z);C.push(c[0]*.97,c[1]*.97,c[2]*.97)}
+ const inner=(x,z)=>x>X0+OS&&x+OS<X1-OS&&z>Z0+OS&&z+OS<Z1-OS,used=(i,j)=>{for(let b=-1;b<=0;b++)for(let a=-1;a<=0;a++){const ii=i+a,jj=j+b;if(ii>=0&&jj>=0&&ii<ONX-1&&jj<ONZ-1&&!inner(OX0+ii*OS,OZ0+jj*OS))return true}return false};
+ for(let j=0;j<ONZ;j++)for(let i=0;i<ONX;i++){const x=OX0+i*OS,z=OZ0+j*OS;if(!used(i,j)){P.push(x,0,z);N.push(0,1,0);C.push(0,0,0);continue}const h=HT(x,z)-.8;P.push(x,h,z);N.push(0,1,0);const c=tcol(x,z);C.push(c[0]*.97,c[1]*.97,c[2]*.97)}
  for(let j=0;j<ONZ-1;j++)for(let i=0;i<ONX-1;i++){const x=OX0+i*OS,z=OZ0+j*OS;if(x>X0+OS&&x+OS<X1-OS&&z>Z0+OS&&z+OS<Z1-OS)continue;const a=base+j*ONX+i,b=a+1,c=a+ONX,d=c+1;I.push(a,c,b,b,c,d)}
  const tg=geo({P,N,C,I});terrain=inst(tg,1);put(terrain,0,0,0,0,1,1,1,[1,1,1]);upload(terrain);
  if(sc.type==='naval'||sc.water(-300,H/2)||sc.water(W+300,H/2)||sc.water(W/2,-300)||sc.water(W/2,H+300)||sc.water(W/2,H/2)||sc.hasWater||(sc.streams||[]).length||sc.id==='detroit'||sc.id==='chippawa'){water=inst(GB,1);put(water,W/2,-3.2,H/2,0,W+8000,.1,H+8000,hx(sc.type==='naval'?'#3a6a7c':'#3e6e80'));upload(water)}
@@ -188,26 +194,28 @@ function scene(sc){W=TH.W;H=TH.H;SC=sc;SEA=SEASON[sc.season];LT=LIGHTS[sc.light]
    if(R()<.07*(1+m)){const fc=FL[R()*FL.length|0];for(let k=0,q=1+R()*3|0;k<q;k++)put(sFl,x+rr(-2.5,2.5),h+1.2*sz+R()*.8,z+rr(-2.5,2.5),0,.42,.32,.42,fc,.35)}}}
  for(const k in st)upload(st[k]);
  /* minimap */
- const g=mmBg.getContext('2d'),im=g.createImageData(400,276);for(let j=0;j<276;j++)for(let i=0;i<400;i++){const x=i/400*W,y=j/276*H,c=tcol(x,y),sh=clamp(1+(HT(x-8,y)-HT(x+8,y))*.03,.75,1.2),o=(j*400+i)*4;im.data[o]=c[0]*255*sh;im.data[o+1]=c[1]*255*sh;im.data[o+2]=c[2]*255*sh;im.data[o+3]=255}
- g.putImageData(im,0,0);g.fillStyle=win?'#5b4a3a':'#a8562a';for(const[cx,cy,r]of sc.woods){g.globalAlpha=.55;g.beginPath();g.arc(cx/W*400,cy/H*276,r/W*400,0,2*PI);g.fill()}g.globalAlpha=1;
+ /* the radar's ground, worked out at half size and scaled up: a quarter of the work, and the radar is small on screen */
+ const g=mmBg.getContext('2d'),hw=200,hh=138,sm=document.createElement('canvas');sm.width=hw;sm.height=hh;const sg2=sm.getContext('2d'),im=sg2.createImageData(hw,hh);for(let j=0;j<hh;j++)for(let i=0;i<hw;i++){const x=(i+.5)/hw*W,y=(j+.5)/hh*H,c=tcol(x,y),sh=clamp(1+(HT(x-8,y)-HT(x+8,y))*.03,.75,1.2),o=(j*hw+i)*4;im.data[o]=c[0]*255*sh;im.data[o+1]=c[1]*255*sh;im.data[o+2]=c[2]*255*sh;im.data[o+3]=255}
+ sg2.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(sm,0,0,400,276);g.fillStyle=win?'#5b4a3a':'#a8562a';for(const[cx,cy,r]of sc.woods){g.globalAlpha=.55;g.beginPath();g.arc(cx/W*400,cy/H*276,r/W*400,0,2*PI);g.fill()}g.globalAlpha=1;
  g.fillStyle='#4e3a2a';for(const[x,y]of sc.houses)g.fillRect(x/W*400-2,y/H*276-2,4,4);
  snow=[];if(sc.snow)for(let i=0;i<900;i++)snow.push([rr(-500,500),rr(0,260),rr(-500,500),rr(.4,1)]);
- smk=[];balls=[];deb=[];imp=[];dying=[];walk=[];dead=[];deadM&&(deadM.n=0);deadN=-1;wSig='x';pSig='';haze=0}
+ smk=[];balls=[];deb=[];imp=[];dying=[];walk=[];dead=[];deadM&&(deadM.n=0);deadN=-1;scor=[];scorN=-1;scorM&&(scorM.n=0);wSig='x';pSig='';haze=0}
 
 /* ---------- effects ---------- */
-let smk=[],balls=[],dying=[],dead=[],deadN=-1,deadM=null,snow=[];
+let smk=[],balls=[],dying=[],dead=[],deadN=-1,deadM=null,snow=[];let scor=[],scorN=-1,scorM=null;/* the ground scorched and torn where shot and shell came down; it stays for the rest of the battle */
+const scorch=(x,z,r)=>{if(scor.length<3600)scor.push(x,z,r)};
 let haze=0;function puff(x,y,z,r,c,a,l,up=3){if(smk.length<4200*Q.fx&&(Q.fx>=1||Math.random()<Q.fx+.25))smk.push({x,y,z,r,c,a,l,m:l,vx:rr(-2,2),vy:rr(.4,up),vz:rr(-2,2),g:l>2?2.4:3.5})}
 const SMK=hx('#d4d0c6'),FL=hx('#ffb347'),DUST=hx('#8a7350');
 function fire(u,t,big){haze=Math.min(1,haze+(big?.012:.008));const h=Math.max(-2.5,HT(u.x,u.y));
  if(big===2){const sd=u.lastSide||1,n=Math.max(3,Math.ceil((u.C+u.L)/4));for(let i=0;i<n;i++){const[x,z]=toW(u,rr(-u.hd*.7,u.hd*.7),sd*(u.hw+3));puff(x,4,z,rr(5,9),SMK,.36,rr(5,9),2);if(i%2===0)puff(x,4,z,4,FL,1,.12)}
   {const tx=t.x+rr(-14,14),tz=t.y+rr(-14,14),hitShip=t.s&&t.s.ship&&Math.random()<.55;balls.push({x0:u.x,z0:u.y,x1:tx,z1:tz,l:.5,w:1});imp.push({t:.5,x:tx,z:tz,k:hitShip?(t.s.fort?'wall':'ship'):TH.water(tx,tz)?'water':'land'});if(Math.random()<.5){const mx=tx+rr(-30,30),mz=tz+rr(-30,30);imp.push({t:.55,x:mx,z:mz,k:TH.water(mx,mz)?'water':'land'})}}return}
- if(big){const[mx,mz]=toW(u,16,0);for(let i=0;i<8;i++)puff(mx+rr(-4,4),h+3+rr(0,3),mz+rr(-4,4),rr(6,11),SMK,.3,rr(6,10),2.5);puff(mx,h+3,mz,8,FL,1,.15);puff(mx,h+3,mz,5,EMBER,1,.22);const tx=t.x+rr(-15,15),tz=t.y+rr(-15,15);balls.push({x0:mx,z0:mz,x1:tx,z1:tz,l:.5});
+ if(big){const[mx,mz]=toW(u,16,0);for(let i=0;i<8;i++)puff(mx+rr(-4,4),h+3+rr(0,3),mz+rr(-4,4),rr(6,11),SMK,.3,rr(9,15),2);puff(mx,h+3,mz,8,FL,1,.15);puff(mx,h+3,mz,5,EMBER,1,.22);const tx=t.x+rr(-15,15),tz=t.y+rr(-15,15);balls.push({x0:mx,z0:mz,x1:tx,z1:tz,l:.5});
   const shell=TH.sc&&TH.sc.dig>=1&&!u.s.gat&&Math.random()<.6;imp.push({t:.5,x:tx,z:tz,k:shell?'shell':TH.water(tx,tz)?'water':u.wallT!=null?'wall':'land'});
   if(!shell&&!TH.water(tx,tz)){/* round shot skips on along the ground */const a=Math.atan2(tz-mz,tx-mx),bx=tx+Math.cos(a)*rr(40,90),bz=tz+Math.sin(a)*rr(40,90);balls.push({x0:tx,z0:tz,x1:bx,z1:bz,l:.35,lo:1});imp.push({t:.82,x:bx,z:bz,k:TH.water(bx,bz)?'water':'land'})}return}
  const pts=[];if(u.sq){for(let i=0;i<12;i++){const s=rr(-u.hw,u.hw),k=i%4;pts.push(toW(u,k===0?u.hd:k===1?-u.hd:s,k<2?s:k===2?u.hw:-u.hw))}}
  else if(TH.formed(u)){const k=Math.min(18,3+u.hw/5|0);for(let i=0;i<k;i++)pts.push(toW(u,u.hd+3,rr(-u.hw,u.hw)))}
  else{const off=u.sk?u.offS:u.off;for(let i=0;i<8;i++){const o=off[(Math.random()*Math.ceil(u.men))|0]||[0,0];pts.push(toW(u,o[0],o[1]))}}
- pts.forEach(([x,z],i)=>{const hh=HT(x,z);puff(x,hh+4,z,rr(4,7),SMK,.24,rr(5,8.5),1.6);if(i%3===0)puff(x,hh+4,z,2.8,FL,1,.1)})}
+ pts.forEach(([x,z],i)=>{const hh=HT(x,z);puff(x,hh+4,z,rr(4,7),SMK,.24,rr(6.5,11),1.3);if(i%3===0)puff(x,hh+4,z,2.8,FL,1,.1)})}
 let walk=[];function walker(k,e){/* a man leaving the field on his own: a straggler running, or a wounded man limping */if(walk.length<300)walk.push({k,x:e.x,z:e.y,u:e.u,tx:e.tx,tz:e.ty,t:0,life:k==='straggler'?14:24,sp:k==='straggler'?e.u.s.sp*1.15:e.u.s.sp*.28,i:Math.random()*99|0,c:hx(e.u.coat||e.u.s.coat)})}
 function sailorFall(e){const w=dying.length<400;if(w)dying.push({x:e.x,z:e.y,yaw:e.a+(Math.random()<.5?PI/2:-PI/2),t:0,c:SAILC,deck:1})}
 function decal(x,y,u){if(dying.length<400)dying.push({x,z:y,yaw:rr(0,6.28),t:0,c:hx(u.s.gen?TH.SIDE[u.side].c:(u.coat||u.s.coat))});else if(dead.length<24000)dead.push(x,y,0)}
@@ -217,9 +225,9 @@ function debris(x,y,z,n,c,sp,sz=1){n=Math.ceil(n*Q.fx);for(let i=0;i<n&&deb.leng
 function impact(x,z,k){const h=HT(x,z);
  if(k==='water'){for(let i=0;i<5;i++)puff(x+rr(-3,3),-1.5,z+rr(-3,3),rr(1.8,3.5),SPL,.6,rr(.5,1.1),11);debris(x,-2,z,10,SPL,5,.8)}
  else if(k==='ship'){debris(x,1,z,12,WOOD,7);puff(x,3,z,2.5,FL,1,.14);puff(x,4,z,rr(3,5),DARKS,.35,rr(1.5,3),2)}
- else if(k==='shell'){const y=h+12+rr(0,8);puff(x,y,z,6,FL,1,.16);puff(x,y,z,4,EMBER,1,.25);for(let i=0;i<6;i++)puff(x+rr(-7,7),y+rr(-3,3),z+rr(-7,7),rr(5,9),DARKS,.5,rr(2.5,4.5),.8);debris(x,y,z,10,BLK,8,.6)}
+ else if(k==='shell'){scorch(x,z,rr(5,8));const y=h+12+rr(0,8);puff(x,y,z,6,FL,1,.16);puff(x,y,z,4,EMBER,1,.25);for(let i=0;i<6;i++)puff(x+rr(-7,7),y+rr(-3,3),z+rr(-7,7),rr(5,9),DARKS,.5,rr(2.5,4.5),.8);debris(x,y,z,10,BLK,8,.6)}
  else if(k==='wall'){for(let i=0;i<7;i++)puff(x+rr(-8,8),h+4,z+rr(-8,8),rr(5,9),DUST,.55,rr(1,2),2.5);debris(x,h+4,z,12,hx('#8a8070'),7)}
- else{for(let i=0;i<5;i++)puff(x+rr(-7,7),h+1.5,z+rr(-7,7),rr(3.5,7),DUST,.6,rr(.8,1.5),3.5);debris(x,h+1,z,12,EARTHC,6)}}
+ else{scorch(x,z,rr(3,5));for(let i=0;i<5;i++)puff(x+rr(-7,7),h+1.5,z+rr(-7,7),rr(3.5,7),DUST,.6,rr(.8,1.5),3.5);debris(x,h+1,z,12,EARTHC,6)}}
 function breach(x,z){const h=HT(x,z);for(let i=0;i<26;i++)puff(x+rr(-28,28),h+rr(2,10),z+rr(-28,28),rr(8,16),DUST,.55,rr(3,6),3);debris(x,h+5,z,40,hx('#7b7366'),10,1.6);puff(x,h+6,z,10,FL,.8,.2)}
 function dustAt(x,z,a){const h=HT(x,z);puff(x+rr(-6,6),h+1,z+rr(-6,6),rr(3,6),DUST,a,rr(1,2),1)}
 let bankT=0;function fx(dt){for(let i=walk.length-1;i>=0;i--){const w=walk[i];w.t+=dt;const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz)||1,lm=w.k==='wounded'?.55+.45*Math.abs(Math.sin(w.t*3.2+w.i)):1;w.x+=dx/d*w.sp*lm*dt;w.z+=dz/d*w.sp*lm*dt;w.yaw=Math.atan2(dz,dx);if(w.t>w.life||d<20)walk.splice(i,1)}
@@ -350,6 +358,8 @@ function buildUnits(sel,hov){dBox.n=0;dSph.n=0;LOD=cam.dist>Q.lod;const S=TH.S,P
   put(dBox,d.x,h,d.z,d.yaw,1.1,Math.max(.5,lg),1.2,DLEG);put(dBox,d.x-c*bk,h+Math.max(.3,lg*.9),d.z-sn*bk,d.yaw,1.2+2.6*q,2.6*(1-q)+.6,1.7,d.c);put(dSph,d.x-c*(bk*2.1),h+Math.max(.6,lg+2.4*(1-q)),d.z-sn*(bk*2.1),0,.75,.75,.75,DSK)}
  upload(dBox);upload(dSph);buildWorks();buildProps();
  if(!deadM)deadM=inst(GB,12000);
+ if(!scorM)scorM=inst(GB,1200);
+ if(scor.length/3!==scorN){scorM.n=0;for(let i=0;i<scor.length;i+=3){const x=scor[i],z=scor[i+1],r=scor[i+2];put(scorM,x,HT(x,z)+.04,z,(i*2.17)%6.28,r*2,.06,r*1.7,hx(i%2?'#2a2218':'#3a2e20'))}upload(scorM);scorN=scor.length/3}
  if(dead.length/3!==deadN){deadM.n=0;for(let i=0;i<dead.length;i+=3){const x=dead[i],z=dead[i+1];put(deadM,x,HT(x,z)+.05,z,dead[i+2]||(i*1.37)%6.28,4,.7,1.6,hx(i%9?'#4a3b2c':'#6b2a22'))}upload(deadM);deadN=dead.length/3}}
 
 let wM=null,wSig='',wx='clear';const RAIN=hx('#b8c4cc');
@@ -423,7 +433,7 @@ function render(o){
  /* sky */
  gl.depthMask(false);setLit(0);const skyR=cam.dist*3+5000;sky.arr.set([EYE[0],EYE[1]-skyR*.15,EYE[2],0,skyR,skyR,skyR],0);upload(sky);drawM(sky);gl.depthMask(true);
  setLit(1);drawM(terrain);if(water){setLit(2);drawM(water)}setLit(0);
- for(const M of[deadM,wM,pB,pR,pC,pS,st.sBox,st.sSph,st.sCone,st.sPyr,st.sGrass,st.sFr,st.sFl,dBox,dSph])drawM(M);
+ for(const M of[scorM,deadM,wM,pB,pR,pC,pS,st.sBox,st.sSph,st.sCone,st.sPyr,st.sGrass,st.sFr,st.sFl,dBox,dSph])drawM(M);
  /* sprites */
  spr.n=0;const a=spr.arr,night=LT===LIGHTS.night;
  for(const p of smk){if(spr.n>=4000)break;const q=spr.n*8,al=Math.min(1,p.l/p.m*1.4)*p.a;a[q]=p.x;a[q+1]=p.y;a[q+2]=p.z;a[q+3]=p.r;a[q+4]=p.c[0];a[q+5]=p.c[1];a[q+6]=p.c[2];a[q+7]=al;spr.n++}

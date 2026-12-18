@@ -37,9 +37,17 @@ html.tw h1,html.tw h2,html.tw h3{{CZ};font-weight:600}
 html.tw button:focus-visible,html.tw select:focus-visible,html.tw a:focus-visible{outline:2px solid #F3DA90;outline-offset:2px}
 html.tw ::selection{background:#C9A24B;color:#1A1006}
 
+/* text size: panels, letters and buttons grow; the battlefield and the map do not */
+html.tw #title .tcol,html.tw .tools,html.tw .bar,html.tw .cards,html.tw .pan,html.tw #uinf,html.tw #keyref .kp,html.tw #enc .ep,html.tw #tutc,
+html.tw #gc header,html.tw #gc aside,html.tw #gc .mbox,html.tw #gc #gcsel,html.tw #gc .hbs,html.tw #gc #gclog,html.tw #gc .views,html.tw #gc .dq{zoom:var(--uiz,1)}
+/* the settings panel */
+html.tw #gc .optr{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;margin:8px 0}html.tw #gc .optr .pick{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+html.tw #gc .optr .ab.on{{GOLDB}}html.tw #gc .optk{font-size:14.5px;line-height:1.6;color:#4A3826;margin:4px 0 14px}
+
 /* ---------- the title page ---------- */
 html.tw #title{background:#0B1220;color:#EFE3C2}
-html.tw #title .tmap{filter:saturate(1) brightness(.6) contrast(1.05)}
+/* the title page opens on a painting of the war, as the old campaign games did */
+html.tw #title .tmap{background:#0B1220 var(--twtitle,url(art/erie.jpg)) 50% 42%/cover no-repeat;filter:saturate(.9) brightness(.62) contrast(1.05);transform-origin:50% 45%}
 html.tw #title .tshade{background:radial-gradient(ellipse 70% 80% at 50% 45%,rgba(11,18,32,.45),rgba(6,10,18,.92))}
 html.tw #title .tcol{max-width:none;align-items:center;text-align:center;margin:0 auto}
 html.tw #title .tcol.wide{max-width:1180px;align-items:stretch;text-align:left}
@@ -112,7 +120,11 @@ html.tw #sl a{color:#E8C46A!important}
 
 /* the unit scroll above the cards */
 html.tw #uinf{position:absolute;left:10px;bottom:calc(var(--sh,110px) + 12px);z-index:4;display:flex;gap:12px;width:min(360px,60%);padding:10px 12px;{PARCH};border-radius:2px;{THIN};pointer-events:none}
-html.tw #uinf[hidden]{display:none}
+html.tw #uinf[hidden]{display:none}html.tw #uinf .up.pl{background:#E9DCB8}html.tw #uinf .up .twplate{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+/* paintings: framed, captioned along the foot */
+html.tw .twp{position:relative;margin:0;width:100%;height:100%;overflow:hidden;background:#1A140C}html.tw .twp img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.12) contrast(1.04)}
+html.tw .twp figcaption{position:absolute;right:0;bottom:0;padding:3px 10px;font-size:12px;font-style:italic;line-height:1.3;color:#E8DAB4;background:linear-gradient(90deg,rgba(10,8,4,0),rgba(10,8,4,.72) 22%)}
+html.tw #gc .evpic.art{height:170px}html.tw #gc .evpic.art.endpic{height:210px}html.tw #gc .evpic.art.slim{height:110px}html.tw #gc .evpic.art .twp{line-height:1.3}
 html.tw #uinf .up{flex:none;width:84px;height:122px;overflow:hidden;box-shadow:0 0 0 1px #1A1209,0 0 0 2px #9C7A35}html.tw #uinf .up svg{display:block}
 html.tw #uinf .ux{flex:1;min-width:0}
 html.tw #uinf .un{margin:0;{CZ};font-weight:700;font-size:15px;color:#5E1610;line-height:1.15}
@@ -162,7 +174,9 @@ html.tw .card.rout .pt{filter:brightness(.6) saturate(.6)}html.tw .card.gone{opa
 html.tw .cards:not(.strip) .card{{LEATHER};border:0;border-radius:2px;{THIN};grid-template-columns:44px minmax(0,1fr);position:relative}
 html.tw .cards:not(.strip) .card .pt{grid-row:span 4;width:44px;height:64px;overflow:hidden;box-shadow:0 0 0 1px #9C7A35}
 html.tw .cards:not(.strip) .card.sel{box-shadow:0 0 0 1px #1A1209,0 0 0 3px #F3DA90}
-html.tw .cards:not(.strip) .card .twch,html.tw .cards:not(.strip) .card .tab{display:none}
+html.tw .card .ups{position:absolute;left:3px;bottom:16px;display:flex;gap:1px;z-index:2;pointer-events:auto}html.tw .card .ups .upi{width:11px;height:11px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+html.tw #gc .card .ups{top:15px;bottom:auto;left:2px;flex-direction:column}html.tw #gc .card .ups .upi{width:9px;height:9px}
+html.tw .cards:not(.strip) .card .ups,html.tw .cards:not(.strip) .card .twch,html.tw .cards:not(.strip) .card .tab{display:none}
 html.tw .cn{{CZ};font-weight:700;color:#F1E3BE}
 html.tw .field.hasStrip #mm,html.tw .field.hasStrip #log{bottom:calc(var(--sh,110px) + 10px)}
 
@@ -415,6 +429,15 @@ html.tw #gc .natc .natu{display:flex;flex-direction:column;align-items:center;wi
 html.tw #gc .natc .natu .card{position:relative;display:block;width:50px;height:72px;padding:0;border:0;min-height:0;border-radius:0;overflow:hidden;box-shadow:0 0 0 1px #0E0A05,0 0 0 2px #9C7A35}
 html.tw #gc .natc .natu .card .pt{position:absolute;inset:0}html.tw #gc .natc .natun{font-size:11px;line-height:1.15;text-align:center;margin-top:4px;color:#5A4632}
 @media (max-width:760px){html.tw #gc .f2c{grid-template-columns:1fr}html.tw #gc .chr{flex-direction:column}}
+/* orders from home, calls to arms, the head of state */
+html.tw #gc .misbox{margin:8px 0;padding:8px 10px 6px;{PARCH};box-shadow:@THINS@;border-radius:2px;position:relative}
+html.tw #gc .misbox h3{margin:0 0 4px;font-size:13px;color:#5E1610}html.tw #gc .misbox p{margin:0 0 4px;font-size:14px;line-height:1.35}
+html.tw #gc .misbox::after{content:"";position:absolute;right:8px;top:8px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#B5362A,#5E1A10);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+html.tw #gc .misbox.cta::after{background:radial-gradient(circle at 40% 35%,#3A5A96,#14264B)}
+html.tw #gc .dqi.k-mis{background:radial-gradient(circle at 36% 30%,#B5362A,#4E1714 70%)}
+html.tw #gc .hos{display:flex;gap:10px;align-items:center;margin:4px 0 8px}html.tw #gc .hos>svg{flex:none;border-radius:50%;box-shadow:@THINS@}
+html.tw #gc .hos b{display:block;{CZ};font-size:14px}html.tw #gc .hos .mut{font-size:13px}
+html.tw #gc .hmet{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}html.tw #gc .hmet .ab{min-height:30px;padding:2px 10px;font-size:12.5px}
 /* the tutorial card */
 html.tw #tutc.cdock{position:fixed;left:10px!important;top:auto!important;bottom:10px!important;width:min(380px,32vw);max-height:calc(100vh - 80px);overflow:auto;z-index:70}
 html.tw #tutc{{LEATHERA};border:0;border-radius:2px;{GILT};color:#EFE3C2}
@@ -424,6 +447,13 @@ html.tw #tutc button:hover{{PLAQUEH}}
 /* phones */
 html.tw #gc.mob.mnu .hbs{{LEATHER};border:0;border-radius:2px;{THIN}}
 html.tw #gc .lpx{{ROUND}}
+/* phones: a tidier side panel, the portrait never squeezed under the name, a smaller close button, a slimmer map bar */
+html.tw #gc aside button[data-x=career]{flex:none}
+html.tw #gc.mob .lpx{width:28px;height:28px;min-height:0;font-size:16px;line-height:1;padding:0}
+html.tw #gc.mob aside h2{font-size:17px;line-height:1.15;padding-right:30px}
+html.tw #gc.mob aside{font-size:13.5px}
+html.tw #gc.mob .acards{gap:5px}html.tw #gc.mob .acards .card{width:38px;height:55px}html.tw #gc.mob .acards .card .cnum{font-size:11px}
+html.tw #gc.mob .views{padding:3px}html.tw #gc.mob .views .vb button{font-size:11px;padding:3px 7px;min-height:24px}html.tw #gc.mob .views .vh,html.tw #gc.mob .views p{display:none}
 html.tw #gc.mob .dqi{width:36px;height:36px;padding:7px}
 html.tw.mob .bar button.twr{width:36px;height:36px}html.tw.mob .bar button.twr::before{width:18px;height:18px}
 html.tw.mob .bar{padding:4px 6px;gap:8px}

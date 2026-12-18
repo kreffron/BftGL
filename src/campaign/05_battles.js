@@ -83,8 +83,8 @@ function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){cons
 /* ---------------- 3D battles ---------------- */
 let pendingBattle=null;
 function sides(af,df){let aS=F[af].bside,dS=F[df].bside;if(aS===dS)aS=aS==='gb'?'us':'gb';return[aS,aS==='gb'?'us':'gb']}
-let SIDE0=null;function setSideNames(af,df){const SIDE=window.TH.SIDE,[aS,dS]=sides(af,df);if(!SIDE0)SIDE0=JSON.parse(JSON.stringify(SIDE));SIDE[aS].n=F[af].name;SIDE[aS].c=F[af].col;SIDE[dS].n=F[df].name;SIDE[dS].c=F[df].col}
-function resetSideNames(){if(!SIDE0)return;const SIDE=window.TH.SIDE;for(const k in SIDE0)Object.assign(SIDE[k],SIDE0[k])}
+let SIDE0=null;function setSideNames(af,df){const SIDE=window.TH.SIDE,[aS,dS]=sides(af,df);if(!SIDE0)SIDE0=JSON.parse(JSON.stringify(SIDE));SIDE[aS].n=F[af].name;SIDE[aS].c=F[af].col;SIDE[dS].n=F[df].name;SIDE[dS].c=F[df].col;SIDE[aS].bl=BLOC(af)||'';SIDE[dS].bl=BLOC(df)||''}
+function resetSideNames(){if(!SIDE0)return;const SIDE=window.TH.SIDE;for(const k in SIDE0){Object.assign(SIDE[k],SIDE0[k]);delete SIDE[k].bl}}
 function fieldBattle(a,foes,gar,sid,fort,atTown,iAtt,reA=[],reD=[]){return new Promise(res=>{
  const df=(foes[0]||{f:st.own[sid]}).f,[aS,dS]=sides(a.f,df),sc=genScenario(a,foes,gar,sid,fort,atTown,reA,reD),side=iAtt?aS:dS;
  setSideNames(a.f,df);pendingBattle={a,foes,gar,sid,atTown,map:sc._map,res,aSide:aS,reA,reD};

@@ -6,6 +6,7 @@ in the column for an answer, and the season cannot end until they are answered. 
 turn ends; unread ones stay. */
 let pendQ=[],QA=false,dqN=0;/* decisions waiting (kept in memory, not saved), and the switch that files asks here */
 const MK={/* kind: label, icon (24 x 24, drawn in ink) */
+ mis:['Orders from home','<path d="M6 3h10l3 3v15H6zM9 8h7M9 11h7M9 14h4"/><circle cx="16" cy="17" r="3"/>'],
  dec:['Decision to make','<path d="M20 3C11 5 7 10 5 20M5 20l2-1M20 3c-1 5-4 9-9 11M9 9l3 3"/>'],
  world:['World event','<path d="M7 4h11a2 2 0 0 1 0 4h-2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10M7 4a2 2 0 0 0-2 2v11M7 4a2 2 0 0 1 2 2v2h9M9 11h5M9 14h5"/>'],
  report:['Season report','<path d="M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"/>'],
@@ -27,7 +28,9 @@ function evScene(k,t){t=String(t||'').toLowerCase();if(k==='dip')return'dip';if(
  if(/siege|besieg|storm|garrison|walls|fort\b/.test(t))return'siege';if(/fleet|ship|squadron|lake|gunboat|naval/.test(t))return'naval';if(/battle|army|defeat|victory|march|invad|attack|war\b/.test(t))return'battle';
  if(/treaty|peace|alliance|trade|envoy|offer|truce|join/.test(t))return'dip';if(/riot|revolt|fire|plague|sick|fever|unrest|rebel/.test(t))return'unrest';if(/winter|snow|ice|frost/.test(t))return'winter';if(/spy|agent|secret/.test(t))return'agent';
  if(/research|invent|study|discover|college/.test(t))return'res';return k==='battle'?'battle':'town'}
-const evPic=(k,t,slim)=>window.TW&&!isMob()?`<div class="evpic${slim?' slim':''}">${TW.scene(evScene(k,t),520,slim?110:170,String(t||'').length)}</div>`:'';
+const evPic=(k,t,slim)=>{if(!window.TW||isMob())return'';const sc=evScene(k,t),n=String(t||'').length,yr=st&&st.year,nia=/niagara|queenston|chippawa|fort erie|fort george|lundy|black rock/i.test(String(t||''))&&n%2,nat=/\b(ojibwe|odawa|ottawa|potawatomi|shawnee|miami|wyandot|lenape|sauk|six nations|mohawk|haudenosaunee|cherokee|chickasaw|confederacy of tecumseh|tecumseh|the nations|council fire|warriors)\b/i.test(String(t||''))&&(sc==='dip'||sc==='town'||sc==='agent'||sc==='unrest'),pk=!TW.paintFor?null:nat?'huron_kane':nia&&(sc==='battle'||sc==='siege'||sc==='town')?'niagara_view':TW.paintFor(sc,n>>1,yr);
+ /* a painting of the war for some battles and every few naval reports; the drawn scenes for the rest */
+ return`<div class="evpic${slim?' slim':''}${pk?' art':''}">${pk?TW.painting(pk):TW.scene(sc,520,slim?110:170,n)}</div>`};
 const whenNow=()=>tf()>1?`${st.year}`:`${SEAS[st.season]} ${st.year}`;
 function msgAdd(m){if(!st)return null;st.msgs=st.msgs||[];m.id=st.mid=(st.mid||0)+1;m.turn=st.turn;m.f=m.f||st.player;m.when=m.when||whenNow();m.read=!!m.read;st.msgs.push(m);
  if(st.msgs.length>28)st.msgs.splice(0,st.msgs.length-28);drawQ();return m}

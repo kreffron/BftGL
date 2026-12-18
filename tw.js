@@ -42,6 +42,7 @@ const IC={
  cross:'<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" fill="none"/>',tick:'<path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3" fill="none"/>',
  retreat:'<path d="M21 4l-8 8 8 8v-5l-3-3 3-3zM12 4l-8 8 8 8v-5l-3-3 3-3z"/>',
  garrison:'<path d="M3 21V10l9-7 9 7v11h-6v-6H9v6z"/>',
+ cog:'<path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>',
  sound:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" stroke="currentColor" stroke-width="2" fill="none"/>',
  fs:'<path d="M3 9V3h6v2.5H5.5V9zM21 9V3h-6v2.5h3.5V9zM3 15v6h6v-2.5H5.5V15zM21 15v6h-6v-2.5h3.5V15z"/>',
  report:'<path fill-rule="evenodd" d="M5 2h11l4 4v16H5zm3 6v1.6h9V8zm0 4v1.6h9V12zm0 4v1.6h6V16z"/>',
@@ -239,7 +240,55 @@ function roundOrders(){const bar=D.querySelector('.bar');if(!bar)return;const bs
  const css=Object.keys(IC).map(n=>`html.tw button.twr[data-ic="${n}"]::before{-webkit-mask-image:${mask(n)};mask-image:${mask(n)}}`).join('\n');
  const s=D.createElement('style');s.id='twic';s.textContent=css;D.head.appendChild(s)}
 
-D.documentElement.classList.add('tw');D.documentElement.style.setProperty('--twhg',mask('hourglass'));
+D.documentElement.classList.add('tw');
+/* text size for the panels, letters and buttons; the battlefield and the map keep their own scale */
+const uiz=()=>{try{return+(localStorage.getItem('gl_uiz')||1)||1}catch(e){return 1}};
+const setUiz=v=>{try{localStorage.setItem('gl_uiz',String(v))}catch(e){}D.documentElement.style.setProperty('--uiz',v);dispatchEvent(new Event('resize'))};
+D.documentElement.style.setProperty('--uiz',uiz());
+/* the title page opens on one of the lakes, a different painting each visit */
+{const T=['erie','ontario','superior'],k=T[Math.floor(Math.random()*T.length)];D.documentElement.style.setProperty('--twtitle',`url(art/${k}.jpg)`)}D.documentElement.style.setProperty('--twhg',mask('hourglass'));
 function init(){roundOrders()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init);else init();
-return{pennant,building,roundBtn,scene,portrait,unit,kindOf,chevrons,icon,IC,banner,laurel,union,shade,lum,colours,mask}})();
+/* upgrade marks: a small gilt disc with a sign for each improvement */
+const UPI={aim:'<circle cx="8" cy="8" r="3.6" fill="none" stroke="#2a1d08" stroke-width="1.3"/><path d="M8 2.6v2.6M8 10.8v2.6M2.6 8h2.6M10.8 8h2.6" stroke="#2a1d08" stroke-width="1.3"/>',
+ range:'<path d="M3 11.5 13 4.5M10 4.2l3 .3-.8 2.9" fill="none" stroke="#2a1d08" stroke-width="1.4" stroke-linecap="round"/>',
+ reload:'<path d="M12.2 6.2A4.4 4.4 0 1 0 12.4 10" fill="none" stroke="#2a1d08" stroke-width="1.4"/><path d="M12.6 3.4v3.2H9.4z" fill="#2a1d08"/>',
+ shot:'<circle cx="8" cy="8.4" r="3.4" fill="#2a1d08"/><path d="M10.6 4.2l1.6-1.6" stroke="#2a1d08" stroke-width="1.3"/>',
+ drill:'<path d="M5 13V3M5 3.4h6.4l-1.6 2.2 1.6 2.2H5" fill="#2a1d08" stroke="#2a1d08" stroke-width="1.1" stroke-linejoin="round"/>',
+ blade:'<path d="M4 12 12 4M10 3.6l2.4 2.4M4.6 9.4l2 2" stroke="#2a1d08" stroke-width="1.4" stroke-linecap="round"/>',
+ hon:'<path d="M8 2.8l1.5 3.2 3.4.4-2.5 2.3.7 3.4L8 10.4l-3.1 1.7.7-3.4-2.5-2.3 3.4-.4z" fill="#2a1d08"/>'};
+const upIcon=k=>`<svg class="upi" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4" fill="#d6b25e" stroke="#5a3d10" stroke-width=".8"/>${UPI[k]||''}</svg>`;
+/* period pictures supplied by the player: two battle paintings, one of the Lake Erie fight, and uniform plates */
+const ART={erie:{src:'art/erie.jpg',cap:'The Battle of Lake Erie, by Julian Oliver Davidson',pos:'50% 45%'},
+ lundy:{src:'art/lundy.jpg',cap:"The Battle of Lundy's Lane, 1814",pos:'50% 40%'},
+ queenston:{src:'art/queenston.jpg',cap:'The Battle of Queenston Heights, by John David Kelly, 1896',pos:'50% 55%'},
+ us_inf:{src:'art/us_inf.jpg',cap:'United States infantry, War of 1812. Plate by H. A. Ogden'},
+ us_off:{src:'art/us_off.jpg',cap:'A United States general and staff, War of 1812. Plate by H. A. Ogden'},
+ us_navy:{src:'art/us_navy.jpg',cap:'A United States sailor, War of 1812. Plate by H. A. Ogden'},
+ york:{src:'art/york.jpg',cap:'York Light Infantry Volunteers, 1813: a serjeant and a private. Aquatint by J. C. Stadler'},
+ ra_drivers:{src:'art/ra_drivers.jpg',cap:'Royal Artillery Drivers. Aquatint by J. C. Stadler'},
+ staff_corps:{src:'art/staff_corps.jpg',cap:'The Cavalry Staff Corps. Aquatint by J. C. Stadler'},
+ mackinac:{src:'art/mackinac.jpg',cap:'Mackinac from the fort, an engraving of 1890',pos:'50% 60%'},
+ niagara_fort:{src:'art/niagara_fort.jpg',cap:'Fort Niagara, a watercolour of 1824',pos:'50% 62%'},
+ dearborn:{src:'art/dearborn.jpg',cap:'Old Fort Dearborn, built in 1803',pos:'50% 45%'},
+ detroit_siege:{src:'art/detroit_siege.jpg',cap:'The siege of Fort Detroit, 1763',pos:'50% 55%'},
+ sumter:{src:'art/sumter.jpg',cap:'The attack on Fort Sumter, 1861, an engraving',pos:'50% 60%'},
+ perry_birch:{src:'art/perry_birch.jpg',cap:"Perry's Victory on Lake Erie, by Thomas Birch, about 1814",pos:'50% 62%'},
+ ontario:{src:'art/ontario.jpg',cap:'Summer, Lake Ontario, by Jasper Francis Cropsey',pos:'50% 50%'},
+ superior:{src:'art/superior.jpg',cap:'The Shores of Lake Superior, by Thomas Moran',pos:'50% 55%'},
+ huron_kane:{src:'art/huron_kane.jpg',cap:'An encampment on Lake Huron, by Paul Kane',pos:'50% 55%'},
+ michigan_ice:{src:'art/michigan_ice.jpg',cap:"La Salle's party crossing Lake Michigan on the ice, by George Catlin",pos:'50% 60%'},
+ niagara_view:{src:'art/niagara_view.jpg',cap:"The Niagara River, from W. R. Callington's survey of 1837",pos:'50% 50%'}};
+/* a painting for a kind of scene, or null to keep the drawn one */
+/* which picture suits a kind of scene in a given year: the War of 1812 pictures early, the forts and harbours of their own years, the Civil War engraving late */
+const paintFor=(kind,seed,yr)=>{seed=Math.abs(seed|0);yr=+yr||1812;
+ if(kind==='naval')return seed%2?'erie':'perry_birch';
+ if(kind==='winter')return'michigan_ice';
+ if(kind==='native')return'huron_kane';
+ if(kind==='battle')return yr<1850?(seed%2?'lundy':'queenston'):(seed%2?'sumter':null);
+ if(kind==='siege')return yr<1820?(seed%2?'detroit_siege':'queenston'):yr<1850?(seed%2?'detroit_siege':'niagara_fort'):'sumter';
+ if(kind==='town')return yr<1815?(seed%2?'dearborn':'niagara_fort'):yr<1850?(seed%3?'niagara_fort':'dearborn'):'mackinac';
+ return null};
+const painting=(key,cls)=>{const a=ART[key];if(!a)return'';return`<figure class="twp${cls?' '+cls:''}"><img src="${a.src}" alt="${a.cap}" decoding="async" style="object-position:${a.pos||'50% 50%'}"><figcaption>${a.cap}</figcaption></figure>`};
+const plate=key=>{const a=ART[key];return a?`<img class="twplate" src="${a.src}" alt="${a.cap}" title="${a.cap}" decoding="async">`:''};
+return{ART,paintFor,painting,plate,upIcon,uiz,setUiz,pennant,building,roundBtn,scene,portrait,unit,kindOf,chevrons,icon,IC,banner,laurel,union,shade,lum,colours,mask}})();

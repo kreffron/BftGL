@@ -432,7 +432,7 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 @media(max-width:760px){#gc aside{width:min(300px,calc(100% - 24px))}#gc aside.lp{width:min(340px,calc(100% - 24px))}#gc .rp{display:none}}`;document.head.appendChild(s)}
 function shell(){css();root=document.createElement('div');root.id='gc';root.hidden=true;root.innerHTML=`
 <header><div><h1 id="gct">Autumn 1812</h1><div class="s" id="gcs"></div></div>
-<div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcagt" title="Your envoys, spies and traders (G)">Agents</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb" id="gcenc" title="Units, nations, technologies, battles and events">Encyclopedia</button><button class="hb fsb" id="gcfs">Full screen</button><button class="hb" id="gcmenu">Menu</button></div></header>
+<div class="res" id="gcr"></div><div class="hbs"><button class="hb" id="gcnat">Nation</button><button class="hb" id="gcres">Research</button><button class="hb" id="gcdip">Diplomacy</button><button class="hb" id="gcagt" title="Your envoys, spies and traders (G)">Agents</button><button class="hb" id="gcsave">Saves</button><button class="hb" id="gcsnd" title="Silent, sound, or sound and music">Silent</button><button class="hb" id="gcenc" title="Units, nations, technologies, battles and events">Encyclopedia</button><button class="hb fsb" id="gcfs">Full screen</button><button class="hb" id="gcopt" title="Text size, colours, sound and keys (O)">Settings</button><button class="hb" id="gcmenu">Menu</button></div></header>
 <div class="mapw"><canvas id="gccv"></canvas><aside class="lp" id="gcl" hidden></aside><aside class="rp" id="gcrp"></aside><div class="views" id="gcview"></div><ol class="dq" id="gcdq" hidden aria-label="Messages this turn"></ol><canvas id="gcmm" width="300" height="183" aria-label="Overview map: click to move there"></canvas><div class="modal" id="gcm" hidden></div></div>
 <footer><div id="gclog"></div><button class="hb" id="gcrep" title="What happened last turn">Report</button><button class="hb" id="gcnext">Next army</button><button class="hb gold" id="gcend">End season</button></footer>`;
  document.body.appendChild(root);cv=root.querySelector('#gccv');mmCv=root.querySelector('#gcmm');{const go=e=>{const r=mmCv.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*D.W;cam.y=(e.clientY-r.top)/r.height*D.H;clampCam();need=true;mmT=0};let dn=false;mmCv.addEventListener('pointerdown',e=>{dn=true;go(e)});mmCv.addEventListener('pointermove',e=>{if(dn)go(e)});addEventListener('pointerup',()=>{dn=false})}cx=cv.getContext('2d');ov=root.querySelector('#gcm');wireQ();mobSetup();
@@ -444,7 +444,7 @@ function shell(){css();root=document.createElement('div');root.id='gc';root.hidd
  provImg=new Image();provImg.onload=()=>{overCv.width=provImg.width;overCv.height=provImg.height;const t=document.createElement('canvas');t.width=provImg.width;t.height=provImg.height;const c=t.getContext('2d');c.drawImage(provImg,0,0);provData=c.getImageData(0,0,t.width,t.height);dirtyOver=true;need=true};provImg.src='provmap.png';
  root.querySelector('#gcend').onclick=()=>{if(!busy)endTurn()};
  root.querySelector('#gcnext').onclick=nextArmy;root.querySelector('#gcrep').onclick=()=>{if(st&&!busy&&st.rep)showReport()};root.querySelector('#gcsnd').onclick=sndCycle;root.querySelector('#gcsnd').textContent=sndLabel();
- root.querySelector('#gcenc').onclick=()=>{if(window.GL&&GL.enc)GL.enc()};{const fb=root.querySelector('#gcfs');if(window.GL&&GL.fsCan&&GL.fsCan()){fb.onclick=()=>GL.fs();fb.textContent=GL.fsOn()?'Exit full screen':'Full screen'}else fb.hidden=true}root.querySelector('#gcmenu').onclick=()=>{close();window.GL&&window.GL.menu()};
+ root.querySelector('#gcenc').onclick=()=>{if(window.GL&&GL.enc)GL.enc()};{const fb=root.querySelector('#gcfs');if(window.GL&&GL.fsCan&&GL.fsCan()){fb.onclick=()=>GL.fs();fb.textContent=GL.fsOn()?'Exit full screen':'Full screen'}else fb.hidden=true}root.querySelector('#gcmenu').onclick=()=>{close();window.GL&&window.GL.menu()};{const ob=root.querySelector('#gcopt');if(ob)ob.onclick=()=>{if(!busy)showOptions()}}if(typeof applyCB==='function')applyCB();
  root.querySelector('#gcres').onclick=()=>{if(st&&!busy)showResearch()};root.querySelector('#gcagt').onclick=()=>{if(st&&!busy)showAgents()};root.querySelector('#gcnat').onclick=()=>{if(st&&!busy)showNation()};root.querySelector('#gcsave').onclick=()=>{if(st&&!busy)showSaves(false)};root.querySelector('#gcdip').onclick=()=>{if(st&&!busy)showDiplomacy()};
  input()}
 
@@ -465,6 +465,7 @@ function input(){
  const tp={};cv.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:cam.z};drag=null}},{passive:true});
  cv.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const[a,b]=e.touches;cam.z=clamp(pinch.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.d,zMin(),ZMAX);clampCam()}},{passive:true});
  cv.addEventListener('touchend',()=>{pinch=null},{passive:true});
+ addEventListener('keydown',e=>{if(typeof campKeys==='function')campKeys(e)});
  addEventListener('keydown',e=>{if(root.hidden||busy||!ov.hidden)return;if(e.key==='Enter'&&e.shiftKey)endTurn();else if(e.key==='Tab'){e.preventDefault();nextArmy()}else if((e.key==='g'||e.key==='G')&&!e.ctrlKey&&!e.metaKey){nextAgent()}else if(e.key==='Escape'){sel=null;selS=null;preview=null;panel()}})}
 function nodeAt(x,y){let b=null,bd=Math.max(16,30/cam.z);for(const s of D.S){const d=Math.hypot(POS[s.id][0]-x,POS[s.id][1]-y-8*ks());if(d<bd){bd=d;b=s.id}}return b}
 function armyPos(a){const k=ks();if(inField(a)){/* in the open: where it stands, nudged apart from others on the same spot */const near=st.armies.filter(b=>b.fld&&Math.abs(b.x-a.x)<10&&Math.abs(b.y-a.y)<10),i=near.indexOf(a);return[a.x+(i>0?i*22*k:0),a.y]}const here=armyAt(a.at),i=here.indexOf(a),p=POS[a.at];return[p[0]+(24+i*24)*k,p[1]+8*k]}
@@ -630,8 +631,8 @@ function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){cons
 /* ---------------- 3D battles ---------------- */
 let pendingBattle=null;
 function sides(af,df){let aS=F[af].bside,dS=F[df].bside;if(aS===dS)aS=aS==='gb'?'us':'gb';return[aS,aS==='gb'?'us':'gb']}
-let SIDE0=null;function setSideNames(af,df){const SIDE=window.TH.SIDE,[aS,dS]=sides(af,df);if(!SIDE0)SIDE0=JSON.parse(JSON.stringify(SIDE));SIDE[aS].n=F[af].name;SIDE[aS].c=F[af].col;SIDE[dS].n=F[df].name;SIDE[dS].c=F[df].col}
-function resetSideNames(){if(!SIDE0)return;const SIDE=window.TH.SIDE;for(const k in SIDE0)Object.assign(SIDE[k],SIDE0[k])}
+let SIDE0=null;function setSideNames(af,df){const SIDE=window.TH.SIDE,[aS,dS]=sides(af,df);if(!SIDE0)SIDE0=JSON.parse(JSON.stringify(SIDE));SIDE[aS].n=F[af].name;SIDE[aS].c=F[af].col;SIDE[dS].n=F[df].name;SIDE[dS].c=F[df].col;SIDE[aS].bl=BLOC(af)||'';SIDE[dS].bl=BLOC(df)||''}
+function resetSideNames(){if(!SIDE0)return;const SIDE=window.TH.SIDE;for(const k in SIDE0){Object.assign(SIDE[k],SIDE0[k]);delete SIDE[k].bl}}
 function fieldBattle(a,foes,gar,sid,fort,atTown,iAtt,reA=[],reD=[]){return new Promise(res=>{
  const df=(foes[0]||{f:st.own[sid]}).f,[aS,dS]=sides(a.f,df),sc=genScenario(a,foes,gar,sid,fort,atTown,reA,reD),side=iAtt?aS:dS;
  setSideNames(a.f,df);pendingBattle={a,foes,gar,sid,atTown,map:sc._map,res,aSide:aS,reA,reD};
@@ -1194,7 +1195,7 @@ async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(myPend().lengt
  for(const a of st.armies){a.mp=mpOf(a);a.sup=supplyOf(a).k}
  sieges();await aiDiplomacy();await aiAmbitions();
  say(T>1&&tf()>1?`The year ${st.year}. Peace holds, so a year passes each turn.`:`${SEAS[st.season]} ${st.year} begins.`,st.player);
- await events();
+ await events();await callsTurn();await fameTurn();await missionsTurn();
  checkAims();checkEnd();save();await backupNudge();busy=false;histRec();panel();hotAfterWorld();repEnd(repLab);sfx('season');qAfterTurn()}
 const goldCap=f=>900+70*(countProv()[f]||0);
 const dif=()=>st&&st.diff!=null?st.diff:1,aiMul=f=>isHuman(f)?1:[.8,1,1.25][dif()];
@@ -1905,7 +1906,7 @@ function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(cons
  for(const s of D.S){if(v.has(s.id))continue;for(const[e,r]of eyes)if(Math.hypot(e.x-s.x,e.y-s.y)<r){v.add(s.id);break}}for(const l in D.L)if(Object.keys(st.fleet[l]||{}).some(g=>allied(g,f)&&st.fleet[l][g]>0))for(const p of D.L[l].ports)v.add(p);return v}
 async function aiTurnNew(f){AIV=fogOn()?aiSight(f):null;try{return await aiTurnNew0(f)}finally{AIV=null}}
 async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
- aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);
+ aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);
  if(income(f)<0&&g.gold<120){const own=st.armies.filter(x=>x.f===f);const all=own.flatMap(x=>x.u.map(u=>[x,u])).sort((p,q)=>powerU(p[1])-powerU(q[1]));for(let k=0;k<2&&all.length>1&&income(f)<0;k++){const[x,u]=all.shift();x.u=x.u.filter(y=>y!==u);g.mp=(g.mp||0)+MEN(u.t)*u.s*.8}st.armies=st.armies.filter(x=>x.u.length)}
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l],yard=lk.ports.find(p=>canYard(p,f,l));if(!yard)continue;if(lk.river&&!atw&&Math.random()<.85)continue;const building=st.build.filter(b=>b.lake===l&&b.f===f).length;
   const foe=Object.keys(fl).filter(o=>o!==f&&(hostile(o,f)||BLOC(o)&&BLOC(o)!==BLOC(f))).reduce((t,o)=>Math.max(t,fleetPow(l,o)),0);
@@ -1998,6 +1999,12 @@ function recruit(f,sid,t,quiet){const g=st.fac[f],c=costOf(f,t);if(g.gold<c)retu
  if(!a){const names=GENS[f]||['Officer'],used=new Set(st.armies.map(x=>x.n));let nm0=names.find(x=>!used.has(x));if(!nm0)nm0=names[st.nid%names.length]+' '+['II','III','IV','V'][st.nid%4];a={id:st.nid++,f,n:nm0,title:'New command',at:sid,from:sid,u:[],mp:0,path:[]};st.armies.push(a)}
  const tr=F[f].troops,nm={line:'Regiment of Foot',reg:'Infantry regiment',lt:'Light company',rif:'Rifle company',can:'Militia',mil:'Volunteers',war:'Warriors',cav:tr==='ind'?'Mounted warriors':'Mounted riflemen',drg:'Dragoons',art:'Battery'}[t];
  a.u.push({t,n:`${SI[sid].n} ${nm}`,s:.7,v:0});a.mp=0;if(!quiet)say(`${U[t].n} raised at ${SI[sid].n}.`,f);return a}
+
+/* a nation with far more gold than it can spend sends half the surplus to the ally that needs it most, rather than sitting on it */
+function aiShare(f){const g=st.fac[f];if(!g||st.scn||isHuman(f))return;const towns=D.S.filter(s=>st.own[s.id]===f).length,cap=2500+400*towns;if(g.gold<=cap)return;
+ const pals=Object.keys(st.fac).filter(o=>o!==f&&o!=='free'&&alive(o)&&allied(o,f));if(!pals.length)return;
+ const to=pals.sort((a,b)=>((atWar(b)?1:0)-(atWar(a)?1:0))||(st.fac[a].gold-st.fac[b].gold))[0],amt=Math.round((g.gold-cap)*.5/50)*50;if(amt<100)return;
+ g.gold-=amt;st.fac[to].gold+=amt;if(isHuman(to))msgAdd({k:'dip',t:`${F[f].name} sends you ${amt} gold`,html:`<p>Your allies in ${esc(F[f].name)} have more in their treasury than they can use, and send ${amt} gold for the common cause.</p>`})}
 
 /* ---------------- buildings, manpower and training ---------------- */
 const catOf=t=>KGUN[t]?'gun':KHORSE[t]?'horse':KLIGHT[t]&&t!=='war'?'light':'line';
@@ -2396,7 +2403,7 @@ async function election(f){const a=approval(f),war=atWar(f);st.eT=st.eT||{};
  const gain=(countProv()[f]||0)-((st.eT[f]!=null)?st.eT[f]:(countProv()[f]||0));let v=a+(k==='war'?(gain>0?6:gain<0?-6:0):k==='peace'?5:k==='spend'?10:0)+rnd(-8,8);if(k==='spend')st.fac[f].gold-=250;
  st.eT[f]=countProv()[f]||0;
  if(v>=50){st.ww[f]=Math.max(0,ww(f)-20);st.fac[f].gold+=150;say(`Your party wins the election with ${Math.round(v)}% of the vote. A fresh mandate: weariness falls, and the legislature votes 150 gold.`,f)}
- else{st.ww[f]=Math.max(0,ww(f)-30);st.fac[f].gold=Math.round(st.fac[f].gold*.75);say(`Your party loses the election (${Math.round(v)}%). The new legislature cuts spending by a quarter${war?' and demands peace':''}.`,f);
+ else{st.ww[f]=Math.max(0,ww(f)-30);st.fac[f].gold=Math.round(st.fac[f].gold*.75);say(`Your party loses the election (${Math.round(v)}%). The new legislature cuts spending by a quarter${war?' and demands peace':''}.`,f);if(typeof newHead==='function')newHead(f,'after the election');
   if(war){const foe=st.war.filter(p=>p.split('|').includes(f)).map(p=>p.split('|').find(x=>x!==f))[0];if(foe){const k2=await ask('A new legislature',`<p>The new majority demands peace with ${esc(F[foe].name)}.</p>`,[['yes','Make peace','Each side keeps what it holds.'],['no','Defy them','Unrest rises in every town.']]);
    if(k2==='yes'){const L=BLOC(f)&&!isLead(f)&&BLOC(foe)!==BLOC(f)?leaderOf(BLOC(f)):null;if(L&&hostile(L,foe)){if(Math.random()<.6)makePeace(L,foe)}else makePeace(f,foe)}else{st.unrest=st.unrest||{};for(const s of D.S)if(st.own[s.id]===f)st.unrest[s.id]=Math.min(100,unr(s.id)+12)}}}}}
 async function newGovernor(f){const used=new Set(Object.values(st.gov).map(g=>g.n)),L=GOVN[f],i0=Math.min(L.length-1,Math.max(0,Math.floor((st.year-1800)/7)));const pick=k=>{for(let i=i0+k;i<L.length+i0+k;i++){const n=L[i%L.length];if(!used.has(n)){used.add(n);return n}}return L[(i0+k)%L.length]};
@@ -2404,7 +2411,7 @@ async function newGovernor(f){const used=new Set(Object.values(st.gov).map(g=>g.
  if(f===st.player){const k=await ask('A new governor',`<p>London is sending ${esc(F[f].name)} a new governor, and asks whom you would prefer.</p>`,c.map((g,i)=>[String(i),`Sir ${g.n}, ${GOVT[g.tr].n}`,GOVT[g.tr].d]));ch=c[+k]||c[0]}
  st.gov[f]={n:ch.n,tr:ch.tr,until:st.year+6};if(f===st.player)say(`Sir ${ch.n} arrives as governor.`,f)}
 function politicsHTML(f){const w=ww(f),g=govOf(f);const col=w>=70?'#c0583f':w>=40?'#d1a52c':'#6fae5a';
- return`<h3>At home</h3><div class="grow" style="display:grid;grid-template-columns:110px 40px 1fr;gap:8px;align-items:center"><span>War-weariness</span><span style="text-align:right">${w}</span><span class="gbar"><i style="width:${w}%;background:${col}"></i></span></div>
+ return`${typeof headHTML==='function'?headHTML(f):''}<h3>At home</h3><div class="grow" style="display:grid;grid-template-columns:110px 40px 1fr;gap:8px;align-items:center"><span>War-weariness</span><span style="text-align:right">${w}</span><span class="gbar"><i style="width:${w}%;background:${col}"></i></span></div>
  <p class="mut" style="font-size:13px">${w<40?'Your people bear the war well enough.':w<70?`Income is down ${Math.round((1-wwInc(f))*100)}%${w>=50?' and the towns are restless':''}.`:`Income is down ${Math.round((1-wwInc(f))*100)}%, the towns are restless, and a peace party is loud.`} Weariness grows with every season at war and every town lost, and fades in peace.</p>
  ${BLOC(f)==='union'&&st.mode==='century'?`<p class="mut" style="font-size:13px">Elections every four years; the next in ${st.elec===st.year?st.year+4:st.year+((4-st.year%4)%4)}. Your party stands at about ${approval(f)}%.</p>`:''}
  ${g?`<p class="mut" style="font-size:13px">Governor: Sir ${esc(g.n)}, ${esc(GOVT[g.tr].n)}, until ${g.until}. ${esc(GOVT[g.tr].d)}</p>`:''}`}
@@ -2672,6 +2679,91 @@ function agAdvice(add){/* the advisor's word on agents */const pl=st.player;if(s
  const foe=st.ag.find(g=>g.f!==pl&&hostile(g.f,pl)&&!g.fld&&st.own[g.at]===pl&&agShown(g));if(foe)add(7,`${anA(F[foe.f].short)} ${F[foe.f].short} ${AGT[foe.t].n.toLowerCase()} is in ${SI[foe.at].n}. A spy of yours there can unmask them.`,()=>focusAg(foe));
  const come=st.ag.find(g=>g.mis&&g.mis.to===pl);if(come)add(6,`An envoy of the ${F[come.f].short} is coming${come.mis.k==='peace'?' with talk of peace':' to talk'}.`,()=>focusAg(come))}
 const agEnc=()=>({types:Object.fromEntries(Object.entries(AGT).map(([k,a])=>[k,{n:a.n,c:a.c,d:a.d,lore:AGLORE[k]}])),traits:AGTR});
+/* ---------------- orders from home, calls to arms, heads of state, famous generals, and the standings ----------------
+Orders: every so often your government (Congress, the Governor-General's council, or the council of your nation) sets you a
+task with a deadline: take a town, build something, sign a treaty, make peace, hold a threatened town, or raise more men.
+Done in time, it pays in gold and goodwill; missed, it costs both. A mission is offered in the column of messages and kept in
+the right-hand panel with its deadline.
+Calls to arms: now and then the leader of a bloc proclaims a cause against an enemy town. Members are asked to send troops;
+those who answer share the reward if the town falls in time, and the leader remembers those who did not.
+Heads of state: every nation has a named head (a governor, a governor-general's man, or a chief) shown in the Nation panel. The
+states' governors change when an election is lost.
+Fame: a general who wins again and again is talked of for office. Let him stand and he leaves the army for a political prize;
+keep him and he grumbles.
+Standings: once a year (once a season in the 1812 war) each nation's towns, treasury, men under arms and warships are written
+down for the charts in the history and at the end. */
+
+/* ---------- the standings ---------- */
+function statsNow(){const c=countProv(),x={};for(const f in F){if(f==='free'||!alive(f))continue;let men=0;for(const a of st.armies)if(a.f===f)men+=a.u.reduce((s,u)=>s+MEN(u.t)*u.s,0);
+ for(const s of D.S)if(st.own[s.id]===f)men+=st.gar[s.id]||0;let sh=0;for(const l in st.fleet)sh+=st.fleet[l][f]||0;x[f]=[c[f]||0,Math.round(st.fac[f].gold),Math.round(men/10)*10,sh]}return x}
+
+/* ---------- heads of state ---------- */
+const HEADN={us:['Clinton','Tompkins','Morris','Livingston','Van Buren','Marcy','Seward','Fish','Hunt','Clark','Dix','Fenton','Hoffman','Tilden','Robinson','Cornell','Hill','Flower'],
+ ind:['Blackbird','Walks-Far','Red Cloud of the Lakes','Stands-Tall','Little Turtle the Younger','Grey Eagle','Two Rivers','White Pine','Thunder-Over-Water','Long Hair','Swift Canoe']};
+const headTitle=f=>F[f].troops==='ind'?'Head of the council':BLOC(f)==='crown'||['gb','lc','mar'].includes(f)?'Governor':'Governor';
+function headOf(f){st.head=st.head||{};if(govOf&&govOf(f))return{n:'Sir '+govOf(f).n,since:govOf(f).until-6,title:'Governor'};
+ if(!st.head[f]){const L=HEADN[F[f].troops==='ind'?'ind':'us'],i=(Object.keys(F).indexOf(f)*7+Math.floor((st.year-1800)/4))%L.length;st.head[f]={n:L[i],since:st.year}}
+ return{...st.head[f],title:headTitle(f)}}
+function newHead(f,why){st.head=st.head||{};const L=HEADN[F[f].troops==='ind'?'ind':'us'],used=new Set(Object.values(st.head).map(h=>h.n));let n=L[Math.floor(Math.random()*L.length)];for(let i=0;i<L.length&&used.has(n);i++)n=L[(L.indexOf(n)+1)%L.length];
+ st.head[f]={n,since:st.year};if(f===st.player&&why)say(`${n} takes office as ${headTitle(f).toLowerCase()} of ${F[f].name}${why?', '+why:''}.`,f)}
+function headHTML(f){const h=headOf(f);return`<div class="hos">${portrait('head|'+h.n+'|'+f,f,64,st.year)}<div><b>${esc(h.title)} ${esc(h.n)}</b><span class="mut">In office since ${h.since}. Approval about ${approval(f)}%.</span></div></div>`}
+
+/* ---------- orders from home ---------- */
+const MISFROM=f=>F[f].troops==='ind'?'the council':BLOC(f)==='crown'||['gb','lc','mar'].includes(f)?'the Governor-General':'the legislature';
+const misOn=()=>st&&st.mode!=='scenario'&&!st.scn&&!(st.tut&&!st.tut.done)&&alive(st.player);
+function misBorderFoes(pl){const out=[];for(const s of D.S){const o=st.own[s.id];if(!o||o===pl||!hostile(pl,o))continue;if(ADJ[s.id].some(e=>st.own[e.to]===pl))out.push(s.id)}return out}
+function misPick(){const pl=st.player,c=countProv(),opts=[];
+ const foes=misBorderFoes(pl);if(foes.length){const sid=foes.sort((a,b)=>(st.gar[a]||0)-(st.gar[b]||0))[Math.floor(Math.random()*Math.min(3,foes.length))];opts.push({k:'take',sid,by:st.turn+6,gold:300+Math.round((SI[sid].g||200)/2),t:`Take ${SI[sid].n}`,d:`${MISFROM(pl)[0].toUpperCase()+MISFROM(pl).slice(1)} wants ${SI[sid].n} taken from ${F[st.own[sid]].name}.`})}
+ const mine=D.S.filter(s=>st.own[s.id]===pl&&!st.siege[s.id]).sort((a,b)=>popOf(b.id)-popOf(a.id));
+ if(mine.length){const sid=mine[Math.floor(Math.random()*Math.min(3,mine.length))].id,b=['mkt','def','farm','road','church','bar'].filter(b=>BLD[b]&&bl(sid,b)<4)[Math.floor(Math.random()*4)]||'mkt';
+  opts.push({k:'build',sid,b,lv:bl(sid,b)+1,by:st.turn+5,gold:220,t:`Improve the ${BLD[b].n.toLowerCase()} at ${SI[sid].n}`,d:`Raise the ${BLD[b].n.toLowerCase()} at ${SI[sid].n} to the next level.`})}
+ const peaceful=Object.keys(F).filter(f=>f!==pl&&f!=='free'&&alive(f)&&!hostile(pl,f)&&!(st.trade||[]).includes(pk(pl,f))&&!allied(pl,f));
+ if(peaceful.length){const f=peaceful[Math.floor(Math.random()*peaceful.length)];opts.push({k:'trade',o:f,by:st.turn+5,gold:180,t:`A treaty of trade with ${F[f].short}`,d:`Merchants want a trade agreement signed with ${F[f].name}.`})}
+ if(atWar(pl)&&ww(pl)>=45){const foe=st.war.filter(p=>p.split('|').includes(pl)).map(p=>p.split('|').find(x=>x!==pl))[0];if(foe)opts.push({k:'peace',o:foe,by:st.turn+6,gold:150,ww:15,t:`Peace with ${F[foe].short}`,d:`The people are tired. Make peace with ${F[foe].name}.`})}
+ const threat=D.S.filter(s=>st.own[s.id]===pl&&ADJ[s.id].some(e=>st.armies.some(a=>a.at===e.to&&hostile(a.f,pl))));
+ if(threat.length){const sid=threat[0].id;opts.push({k:'hold',sid,by:st.turn+4,gold:200,t:`Hold ${SI[sid].n}`,d:`The enemy is close to ${SI[sid].n}. It must not fall.`})}
+ const men=statsNow()[pl]?statsNow()[pl][2]:0;opts.push({k:'raise',n:Math.round((men*1.2+500)/100)*100,by:st.turn+5,gold:160,t:'Raise more men',d:`Bring the men under arms up to ${Math.round((men*1.2+500)/100)*100}.`});
+ return opts.length?opts[Math.floor(Math.random()*opts.length)]:null}
+function misDone(m){const pl=st.player;if(m.k==='take')return st.own[m.sid]===pl;if(m.k==='build')return bl(m.sid,m.b)>=m.lv&&st.own[m.sid]===pl;if(m.k==='trade')return (st.trade||[]).includes(pk(pl,m.o));
+ if(m.k==='peace')return!hostile(pl,m.o);if(m.k==='hold')return st.turn>=m.by&&st.own[m.sid]===pl;if(m.k==='raise')return(statsNow()[pl]||[0,0,0])[2]>=m.n;return false}
+function misFailed(m){const pl=st.player;if(m.k==='hold'&&st.own[m.sid]!==pl)return true;if(m.k==='trade'&&hostile(pl,m.o))return true;return st.turn>m.by}
+async function missionsTurn(){if(!misOn())return;const pl=st.player;const m=st.mis;
+ if(m){if(misDone(m)){st.fac[pl].gold+=m.gold;if(m.ww)st.ww[pl]=Math.max(0,ww(pl)-m.ww);st.eT=st.eT||{};st.misDone=(st.misDone||0)+1;st.mis=null;st.misNext=st.turn+3;
+   msgAdd({k:'mis',t:`Orders carried out: ${m.t}`,html:`<p>${esc(MISFROM(pl)[0].toUpperCase()+MISFROM(pl).slice(1))} is pleased. You receive ${m.gold} gold${m.ww?' and the people take heart':''}.</p>`});tpAdd(`Orders carried out: ${m.t}`,true);return}
+  if(misFailed(m)){st.misFail=(st.misFail||0)+1;st.ww=st.ww||{};st.ww[pl]=Math.min(100,ww(pl)+(m.k==='hold'?6:3));st.mis=null;st.misNext=st.turn+3;
+   msgAdd({k:'mis',t:`Orders not carried out: ${m.t}`,html:`<p>${esc(MISFROM(pl)[0].toUpperCase()+MISFROM(pl).slice(1))} is displeased${m.k==='hold'?', and the loss is felt across the country':''}. The people grow a little wearier of the war. Missions cost nothing to ignore except this.</p>`});return}
+  return}
+ if((st.misNext||0)>st.turn)return;const n=misPick();if(!n)return;st.mis=n;
+ msgAdd({k:'mis',t:`Orders: ${n.t}`,html:`<p>${esc(n.d)}</p><p>Deadline: ${misWhen(n.by)}. Reward: ${n.gold} gold${n.ww?' and less weariness':''}. If you fail: ${Math.round(n.gold/2)} gold withheld and more weariness.</p>`})}
+function misWhen(turn){const d=turn-st.turn;return d<=0?'this season':`${d} season${d>1?'s':''}`}
+function misHTML(){const m=st&&st.mis;if(!m)return'';const left=m.by-st.turn;return`<div class="misbox"><h3>Orders from ${esc(MISFROM(st.player))}</h3><p><b>${esc(m.t)}</b><br><span class="mut">${esc(m.d)}</span></p><p class="mut">${left>0?`${left} season${left>1?'s':''} left`:'Due now'} · reward ${m.gold} gold</p></div>`}
+
+/* ---------- calls to arms ---------- */
+async function callsTurn(){if(!st||st.mode==='scenario'||st.scn)return;st.cta=st.cta||null;const pl=st.player;
+ const c=st.cta;if(c){const fell=BLOC(st.own[c.sid])===c.b||st.own[c.sid]===c.L;
+  if(fell||st.turn>c.by){const ans=c.yes||[];for(const f of ans)if(alive(f)){st.fac[f].gold+=fell?250:0}
+   if(ans.includes(pl)||c.no&&c.no.includes(pl))msgAdd({k:'dip',t:`The call to arms for ${SI[c.sid].n}`,html:`<p>${fell?`${SI[c.sid].n} has fallen to the ${BN[c.b]}.`:`The ${BN[c.b]} failed to take ${SI[c.sid].n} in time.`} ${ans.includes(pl)?(fell?'Your share of the reward is 250 gold.':'Your troops come home with nothing.'):'You stayed out of it, and the leaders remember.'}</p>`});
+   if(c.no&&c.no.includes(pl)&&fell){st.rel=st.rel||{};st.rel[pk(pl,c.L)]=(st.rel[pk(pl,c.L)]||0)-20}
+   st.cta=null;st.ctaNext=st.turn+12;return}return}
+ if((st.ctaNext||st.turn+4)>st.turn){if(st.ctaNext==null)st.ctaNext=st.turn+4;return}
+ for(const b of['union','crown']){const L=leaderOf(b);if(!L||!alive(L))continue;const foes=st.war.filter(p=>p.split('|').includes(L)).map(p=>p.split('|').find(x=>x!==L));if(!foes.length)continue;
+  const targets=D.S.filter(s=>foes.includes(st.own[s.id])&&ADJ[s.id].some(e=>BLOC(st.own[e.to])===b)).sort((x,y)=>popOf(y.id)-popOf(x.id));if(!targets.length)continue;
+  const sid=targets[0].id,mem=members(b).filter(f=>f!==L&&alive(f));st.cta={b,L,sid,by:st.turn+6,yes:[],no:[]};st.ctaN=(st.ctaN||0)+1;st.ctaNext=st.turn+12;
+  for(const f of mem){if(f===pl)continue;if(Math.random()<.7){st.cta.yes.push(f);if(!hostile(f,st.own[sid]))declare(f,st.own[sid],true,true)}else st.cta.no.push(f)}
+  if(mem.includes(pl)){const k=await ask(`A call to arms`,`<p>${esc(F[L].name)}, leading the ${esc(BN[b])}, proclaims a campaign to take <b>${esc(SI[sid].n)}</b> from ${esc(F[st.own[sid]].name)} within six seasons, and calls on every member to send troops.</p><p class="mut">If the town falls in time, everyone who answered shares the spoils.</p>`,
+   [['yes','Answer the call',`War with ${F[st.own[sid]].short} if you are not already; 250 gold if the town falls in time.`],['no','Stay out of it',`${F[L].short} will remember.`]]);
+   if(k==='yes'){st.cta.yes.push(pl);if(!hostile(pl,st.own[sid]))declare(pl,st.own[sid])}else st.cta.no.push(pl)}
+  else say(`${F[L].name} calls the ${BN[b]} to arms against ${SI[sid].n}.`,pl);
+  tpAdd(`The ${BN[b]} is called to arms against ${SI[sid].n}`,mem.includes(pl));break}}
+function ctaHTML(){const c=st&&st.cta;if(!c||!(c.yes||[]).includes(st.player))return'';const left=c.by-st.turn;return`<div class="misbox cta"><h3>Call to arms</h3><p><b>Take ${esc(SI[c.sid].n)}</b><br><span class="mut">With the ${esc(BN[c.b])}. ${left>0?`${left} season${left>1?'s':''} left.`:'Due now.'}</span></p></div>`}
+
+/* ---------- a famous general ---------- */
+async function fameTurn(){if(!st||st.mode==='scenario'||st.scn||!alive(st.player))return;const pl=st.player;st.fame=st.fame||{};
+ for(const a of st.armies.filter(a=>a.f===pl)){const g=gen(a),w=(g.car||[]).filter(x=>x.w).length;if(w<4||st.fame[a.n])continue;st.fame[a.n]=st.year;
+  const k=await ask(`${a.n}, the hero of the hour`,`<p>After ${w} victories, ${esc(a.n)} is toasted in every tavern. His friends talk of him for ${F[pl].troops==='ind'?'a seat at the head of the council':'high office'}.</p>`,
+   [['run','Let him stand','He leaves the army for office: approval rises and weariness falls by 15. A new general takes his army.'],['keep','Keep him in uniform','He stays, but his pride is wounded: he will want the next big command.']]);
+  if(k==='run'){st.ww=st.ww||{};st.ww[pl]=Math.max(0,ww(pl)-15);st.fac[pl].gold+=100;newHead(pl,'swept in on his fame');st.head[pl].n=a.n.split(' ').pop();newCommander(a,'politics');say(`${a.n} leaves the army for office.`,pl)}
+  else say(`${a.n} stays with the army, though he lets it be known he deserves better.`,pl);break}}
 
 /* ---------- great aims: what victory means for each nation ---------- */
 const AIMS={
@@ -2776,11 +2868,12 @@ function advice0(){const pl=st.player,g=st.fac[pl],out=[],mine=D.S.filter(s=>st.
  return out.sort((a,b)=>b.p-a.p).slice(0,5)}
 let advActs=[];
 /* the advisor who speaks in the corner, as in Medieval II: a secretary of state, a governor's secretary, or an elder of the council */
-const advisorTitle=f=>F[f].troops==='ind'?'An elder of the council':F[f].bloc==='crown'||/brit|canad|crown/i.test(F[f].name)?"The governor's secretary":'Your secretary of state';
+const advisorTitle=f=>F[f].troops==='ind'?'An elder of the council':BLOC(f)==='crown'||['gb','lc','mar'].includes(f)?"The governor's secretary":'Your secretary of state';
 const advisorName=f=>'advisor|'+f;
 function advisorHTML(){if(!st)return'';const pl=st.player;advActs=[];let h='';
  if(!tutOn()&&!guideOff()&&!(st.guide&&st.guide.off)){const steps=GUIDE.map(([k,t,d])=>({k,t,d,ok:guideDone(k)}));if(steps.some(s=>!s.ok)){const nx=steps.find(s=>!s.ok);
   h+=`<div class="guide"><div style="display:flex;justify-content:space-between;align-items:center"><b>Getting started</b><button class="lk" data-gd="off">Hide</button></div>${steps.map(s=>`<div class="gstep${s.ok?' ok':''}${s===nx?' nx':''}">${s.ok?'✓':'○'} ${esc(s.t)}</div>`).join('')}<p class="mut" style="font-size:12px;margin:4px 0 0">${esc(nx.d)}</p></div>`}}
+ if(typeof misHTML==='function')h+=misHTML()+ctaHTML();
  const adv=advice();if(adv.length){const items=adv.map((a,i)=>{advActs[i]=a.act;return`<button class="adv" data-adv="${i}">${esc(a.t)}</button>`}).join('');
   h+=window.TW?`<div class="advbox"><div class="advp">${portrait(advisorName(pl),pl,74,st.year)}<span>${esc(advisorTitle(pl))}</span></div><div class="advs">${items}</div></div>`:`<h3 style="margin-top:6px">Advisor</h3>${items}`}
  return h}
@@ -2863,7 +2956,7 @@ function panel(){need=true;if(!root||!st)return;agEnsure();if(selG&&!st.ag.inclu
   L.hidden=false;L.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><button data-x="career" title="${esc(a.n)}'s career" style="padding:0;border:0;background:none;cursor:pointer;border-bottom:3px solid ${F[a.f].col};border-radius:50%">${portrait(a.n,a.f,46,st.year)}</button><div><h2>${esc(a.n)}'s army</h2><div class="mut">${esc(rankN(a))} ${esc(a.n)} · ${esc(F[a.f].short)} · ${inField(a)?`in ${countryName(gridInit().cellOf(a.x,a.y))} near ${esc(SI[a.at].n)}`:`at ${esc(SI[a.at].n)}`}</div><div class="mut" style="font-size:12px">${careerLine(gen(a))} · <a href="#" data-x="career" style="color:inherit">career</a>${mine?` · <a href="#" data-x="repl" style="color:inherit" title="Retire him and choose another (60 gold)">replace</a>`:''}</div></div></div>
   ${(()=>{const g=gen(a),nx=XPR[g.rk+1];return`<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${g.tr.map(t=>`<span title="${esc(TRAITS[t].d)}" style="font-size:12px;padding:1px 7px;border-radius:9px;background:${BADTR.has(t)?'#4a3328':'#2f3b2a'};border:1px solid #5a5040;cursor:help">${esc(TRAITS[t].n)}</span>`).join('')||'<span class="mut" style="font-size:12px">No reputation yet</span>'}${folChips(a,mine)}
    ${g.w?`<span style="font-size:12px;color:#e08a6a">Wounded · a deputy commands (−10%)</span>`:''}</div>${nx?`<div class="mut" style="font-size:12px;margin-top:3px">Experience ${g.xp} of ${nx} for ${esc((RANKS[F[a.f].troops]||RANKS.us)[g.rk+1])}</div>`:'<div class="mut" style="font-size:12px;margin-top:3px">Highest rank</div>'}`})()}
-  ${window.TW?`<div class="acards">${a.u.map(u=>{const m=Math.round(MEN(u.t)*u.s),c=F[a.f].col;return`<span class="card${u.s<.4?' hurt':''}" role="img" aria-label="${esc(u.n)}, ${m} men" title="${esc(u.n)} · ${m} men${u.v?' · '+'★'.repeat(u.v):''}${u.h&&u.h.length?' · battle honours: '+esc(u.h.join(', ')):''}${u.sig?' · signature troops':''}"><span class="pt">${TW.unit(u.t,(F[a.f].coats||{})[u.t],c,46,66)}</span>${TW.chevrons(u.v)}<span class="tab" style="background:${c}"></span><span class="cnum">${m}</span></span>`}).join('')}</div>`:''}
+  ${window.TW?`<div class="acards">${a.u.map(u=>{const m=Math.round(MEN(u.t)*u.s),c=F[a.f].col;return`<span class="card${u.s<.4?' hurt':''}" role="img" aria-label="${esc(u.n)}, ${m} men" title="${esc(u.n)} · ${m} men${u.v?' · '+'★'.repeat(u.v):''}${u.h&&u.h.length?' · battle honours: '+esc(u.h.join(', ')):''}${u.sig?' · signature troops':''}"><span class="pt">${TW.unit(u.t,(F[a.f].coats||{})[u.t],c,46,66)}</span>${TW.chevrons(u.v)}<span class="tab" style="background:${c}"></span>${campUps(a.f,u)}<span class="cnum">${m}</span></span>`}).join('')}</div>`:''}
   ${window.TW?'':`<div style="margin-top:8px">${a.u.map(u=>`<div class="grow"><span title="${u.h&&u.h.length?'Battle honours: '+esc(u.h.join(', ')):'No battle honours yet'}${u.sig?' · signature troops':''}">${esc(u.n)}${u.v?` <span style="color:#e9c98a">${'★'.repeat(u.v)}</span>`:''}${u.h&&u.h.length?` <span class="mut" style="font-size:11px">⚑${u.h.length}</span>`:''}</span><span class="mut" style="text-align:right">${Math.round(MEN(u.t)*u.s)}</span><span class="gbar"><i style="width:${Math.round(u.s*100)}%;background:${u.s>.7?'#6fae5a':u.s>.4?'#d1a52c':'#c0583f'}"></i></span></div>`).join('')}</div>`}
   <div class="mut" style="display:flex;justify-content:space-between;margin-top:4px"><span>${menA(a)} men</span><span>${mine?`March left: ${Math.max(0,Math.round(a.mp))} of ${Math.round(mpOf(a))} miles`:''}</span></div>
   ${(()=>{const sp=supplyOf(a),r=attrition(a,sp,1);return`<p style="margin-top:8px;color:${sp.k==='cut'?'#e08a6a':r?'#d9b56a':'#9cc48a'}">${supTxt(sp)}${r?` · loses about ${Math.round(r*100)}% a season${st.season===3?' in winter':''}`:''}</p>`})()}
@@ -2955,7 +3048,7 @@ let conHome=null;
 function conLayout(){if(!root||!window.TW)return;const ft=root.querySelector('footer'),mm=root.querySelector('#gcmm'),hb=root.querySelector('.hbs'),mapw=root.querySelector('.mapw'),hd=root.querySelector('header');
  if(!conHome){conHome={mmNext:mm.nextSibling,hbNext:hb.nextSibling};
   const sl=document.createElement('div');sl.id='gcsel';sl.className='consel';ft.insertBefore(sl,ft.querySelector('#gcrep'));
-  const IC={gcnat:'nation',gcres:'research',gcdip:'diplo',gcagt:'agents',gcsave:'save',gcsnd:'sound',gcenc:'book',gcfs:'fs',gcmenu:'menu',gcrep:'report',gcnext:'next'};
+  const IC={gcnat:'nation',gcres:'research',gcdip:'diplo',gcagt:'agents',gcsave:'save',gcsnd:'sound',gcenc:'book',gcfs:'fs',gcopt:'cog',gcmenu:'menu',gcrep:'report',gcnext:'next'};
   conHome.ic=IC;sl.addEventListener('click',e=>{const c=e.target.closest('[data-con]');if(!c)return;const k=c.dataset.con;
    if(k==='army'&&sel){const a=sel;cam.x=armyPos(a)[0];cam.y=armyPos(a)[1];clampCam();need=true}else if(k==='town'&&selS){const b=root.querySelector('#gcl [data-set]');if(b)b.click()}})}
  const desk=!isMob();root.classList.toggle('con',desk);
@@ -2979,6 +3072,7 @@ in the column for an answer, and the season cannot end until they are answered. 
 turn ends; unread ones stay. */
 let pendQ=[],QA=false,dqN=0;/* decisions waiting (kept in memory, not saved), and the switch that files asks here */
 const MK={/* kind: label, icon (24 x 24, drawn in ink) */
+ mis:['Orders from home','<path d="M6 3h10l3 3v15H6zM9 8h7M9 11h7M9 14h4"/><circle cx="16" cy="17" r="3"/>'],
  dec:['Decision to make','<path d="M20 3C11 5 7 10 5 20M5 20l2-1M20 3c-1 5-4 9-9 11M9 9l3 3"/>'],
  world:['World event','<path d="M7 4h11a2 2 0 0 1 0 4h-2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10M7 4a2 2 0 0 0-2 2v11M7 4a2 2 0 0 1 2 2v2h9M9 11h5M9 14h5"/>'],
  report:['Season report','<path d="M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"/>'],
@@ -3000,7 +3094,9 @@ function evScene(k,t){t=String(t||'').toLowerCase();if(k==='dip')return'dip';if(
  if(/siege|besieg|storm|garrison|walls|fort\b/.test(t))return'siege';if(/fleet|ship|squadron|lake|gunboat|naval/.test(t))return'naval';if(/battle|army|defeat|victory|march|invad|attack|war\b/.test(t))return'battle';
  if(/treaty|peace|alliance|trade|envoy|offer|truce|join/.test(t))return'dip';if(/riot|revolt|fire|plague|sick|fever|unrest|rebel/.test(t))return'unrest';if(/winter|snow|ice|frost/.test(t))return'winter';if(/spy|agent|secret/.test(t))return'agent';
  if(/research|invent|study|discover|college/.test(t))return'res';return k==='battle'?'battle':'town'}
-const evPic=(k,t,slim)=>window.TW&&!isMob()?`<div class="evpic${slim?' slim':''}">${TW.scene(evScene(k,t),520,slim?110:170,String(t||'').length)}</div>`:'';
+const evPic=(k,t,slim)=>{if(!window.TW||isMob())return'';const sc=evScene(k,t),n=String(t||'').length,yr=st&&st.year,nia=/niagara|queenston|chippawa|fort erie|fort george|lundy|black rock/i.test(String(t||''))&&n%2,nat=/\b(ojibwe|odawa|ottawa|potawatomi|shawnee|miami|wyandot|lenape|sauk|six nations|mohawk|haudenosaunee|cherokee|chickasaw|confederacy of tecumseh|tecumseh|the nations|council fire|warriors)\b/i.test(String(t||''))&&(sc==='dip'||sc==='town'||sc==='agent'||sc==='unrest'),pk=!TW.paintFor?null:nat?'huron_kane':nia&&(sc==='battle'||sc==='siege'||sc==='town')?'niagara_view':TW.paintFor(sc,n>>1,yr);
+ /* a painting of the war for some battles and every few naval reports; the drawn scenes for the rest */
+ return`<div class="evpic${slim?' slim':''}${pk?' art':''}">${pk?TW.painting(pk):TW.scene(sc,520,slim?110:170,n)}</div>`};
 const whenNow=()=>tf()>1?`${st.year}`:`${SEAS[st.season]} ${st.year}`;
 function msgAdd(m){if(!st)return null;st.msgs=st.msgs||[];m.id=st.mid=(st.mid||0)+1;m.turn=st.turn;m.f=m.f||st.player;m.when=m.when||whenNow();m.read=!!m.read;st.msgs.push(m);
  if(st.msgs.length>28)st.msgs.splice(0,st.msgs.length-28);drawQ();return m}
@@ -3053,6 +3149,37 @@ function ovDismissBtn(){/* the button that closes whatever is open, if it can si
  if(!b)b=[...box.querySelectorAll('button')].find(x=>/^(close|carry on|back|done|cancel|not now|keep playing|continue|back to the map)$/i.test(x.textContent.trim()));return b}
 function ovDecorate(){/* a close cross in the corner of anything that can be closed */const box=ov&&ov.querySelector('.mbox');if(!box||box.querySelector('.mx'))return;if(!ovDismissBtn())return;
  const x=document.createElement('button');x.className='mx';x.type='button';x.setAttribute('aria-label','Close');x.title='Close (Esc)';x.textContent='×';x.onclick=()=>{const b=ovDismissBtn();if(b)b.click()};box.prepend(x)}
+/* ---------------- settings: text size, colours that work for colour-blind players, spoken replies, keyboard control ----------------
+Text size scales the panels, letters and buttons (not the map itself). The colour-blind setting swaps every nation's colour
+for one from Paul Tol's palettes, chosen so that neighbours stay apart for the common kinds of colour blindness. */
+const CBP=['#4477AA','#EE6677','#228833','#CCBB44','#66CCEE','#AA3377','#332288','#88CCEE','#44AA99','#117733','#999933','#DDCC77','#CC6677','#882255','#AA4499','#77AADD','#EE8866','#EEDD88','#FFAABB','#99DDFF','#44BB99','#BBCC33','#AAAA00','#BBBBBB','#EE7733','#0077BB','#33BBEE','#EE3377'];
+const cbOn=()=>{try{return localStorage.getItem('gl_cb')==='1'}catch(e){return false}};
+function applyCB(){const on=cbOn();let i=0;for(const f in F){if(F[f].col0==null)F[f].col0=F[f].col;F[f].col=on&&f!=='free'?CBP[i++%CBP.length]:F[f].col0}dirtyOver=true;need=true}
+function showOptions(){if(!ov)return;const z=window.TW&&TW.uiz?TW.uiz():1,vox=(()=>{try{return localStorage.getItem('gl_vox')!=='0'}catch(e){return true}})();
+ const row=(lab,k,opts,cur)=>`<div class="optr"><span>${lab}</span><div class="pick" role="group" aria-label="${lab}">${opts.map(([v,t])=>`<button class="ab${String(v)===String(cur)?' on':''}" aria-pressed="${String(v)===String(cur)}" data-o="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+ ov.hidden=false;ov.innerHTML=`<div class="mbox" style="width:min(620px,100%)"><h2>Settings</h2>
+  ${row('Text size','z',[[1,'Normal'],[1.15,'Large'],[1.3,'Larger']],z)}
+  ${row('Nation colours','cb',[['0','As painted'],['1','Colour-blind friendly']],cbOn()?'1':'0')}
+  ${row('Spoken replies in battle','vox',[['1','On'],['0','Off']],vox?'1':'0')}
+  ${row('Sound','snd',[['0','Off'],['1','Sound'],['2','Sound and music']],window.AU&&AU.pref?AU.pref():0)}
+  <h3>Keys on the campaign map</h3><p class="optk">N nation · R research · D diplomacy · A agents · H history · O settings · Tab next army · G next agent · arrow keys move the map · + and − zoom · Shift+Enter end the season · Esc clear the selection</p>
+  <div class="pick"><button data-o="close" class="ab">Close</button></div></div>`;
+ ov.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o,v=b.dataset.v;
+  if(k==='close'){ov.onclick=null;ov.hidden=true;ov.innerHTML='';panel();return}
+  if(k==='z'&&window.TW)TW.setUiz(+v);if(k==='cb'){try{localStorage.setItem('gl_cb',v)}catch(e){}applyCB()}if(k==='vox'){try{localStorage.setItem('gl_vox',v)}catch(e){}}
+  if(k==='snd'&&window.AU){AU.setPref(+v);const sb=root.querySelector('#gcsnd');if(sb)sb.textContent=sndLabel()}showOptions()}}
+function campKeys(e){/* the campaign by keyboard */if(!root||root.hidden||busy||!ov.hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+ const k=e.key,click=id=>{const b=root.querySelector(id);if(b&&!b.disabled&&!b.hidden){e.preventDefault();b.click()}};
+ if(k==='n'||k==='N')click('#gcnat');else if(k==='r'||k==='R')click('#gcres');else if(k==='d'||k==='D')click('#gcdip');else if(k==='a'||k==='A')click('#gcagt');else if(k==='o'||k==='O'){e.preventDefault();showOptions()}
+ else if((k==='h'||k==='H')&&typeof showHistory==='function'&&st&&st.hist&&st.hist.length){e.preventDefault();showHistory()}
+ else if(k.startsWith('Arrow')){e.preventDefault();const s=90/cam.z;if(k==='ArrowLeft')cam.x-=s;if(k==='ArrowRight')cam.x+=s;if(k==='ArrowUp')cam.y-=s;if(k==='ArrowDown')cam.y+=s;clampCam();need=true}
+ else if(k==='+'||k==='='){cam.z*=1.15;clampCam();need=true}else if(k==='-'||k==='_'){cam.z/=1.15;clampCam();need=true}}
+
+/* gilt marks on a unit's card for what its nation's research has given it, and its battle honours */
+const CUPN={acc:['aim','Better aim'],rg:['range','Longer range'],rl:['reload','Faster loading'],dm:['shot','Heavier shot'],mo:['drill','Steadier'],ml:['blade','Better in close fighting']};
+function campUps(f,u){if(!window.TW||!TW.upIcon||!window.TH)return'';const s=TH.T[u.t];if(!s)return'';const k=s.gun?'art':s.horse?'cav':s.woods?'war':s.light?'light':s.inf?'inf':null,tm=k&&batMods(f)[k]||{};
+ const m=Object.keys(tm).filter(q=>CUPN[q]&&(q==='mo'?tm[q]>0:q==='rl'?tm[q]<.999:tm[q]>1.001));if(u.h&&u.h.length)m.push('hon');if(!m.length)return'';
+ const tip=m.map(q=>q==='hon'?'battle honours':CUPN[q][1]).join(', ');return`<span class="ups" title="${tip}">${m.slice(0,4).map(q=>TW.upIcon(q==='hon'?'hon':CUPN[q][0])).join('')}</span>`}
 /* ---------------- turning points, the end of a campaign, and short campaigns ----------------
 Turning points are noted as they happen: events, big battles, cities taken and lost, wars and peace. The ending screen
 shows the standings, the map then and now, the generals' careers and those turning points.
@@ -3068,13 +3195,13 @@ function showEnding(win,msg,title){if(!ov||window.CAMP_AUTO)return Promise.resol
  const tps=(st.tp||[]).filter(x=>x.mine).slice(-14);
  const rk=g=>(RANKS[F[pl].troops]||RANKS.us)[g.rk||0];
  ov.hidden=false;ov.innerHTML=`<div class="mbox ppr" style="width:min(980px,100%)">
-  <p class="gk ${win?'won':'lost'}">${win?'Victory':'Defeat'}</p><h2 style="margin-top:2px">${esc(title||(sc?sc.n:win?'The century is yours':'The century ends'))}</h2><p>${esc(msg)}</p>
+  <p class="gk ${win?'won':'lost'}">${win?'Victory':'Defeat'}</p><h2 style="margin-top:2px">${esc(title||(sc?sc.n:win?'The century is yours':'The century ends'))}</h2><p>${esc(msg)}</p>${window.TW&&TW.painting&&!isMob()?`<div class="evpic art endpic">${TW.painting(st.year>=1850?(win?'mackinac':'sumter'):(win?'erie':'queenston'))}</div>`:''}
   ${P&&H.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0"><figure style="margin:0"><canvas id="endA" width="${P.W}" height="${P.H}" style="width:100%;border:1px solid #b9ab8c"></canvas><figcaption class="mut" style="font-size:12px">${st.mode==='war'?SEAS[H[0].s]+' ':''}${H[0].y}</figcaption></figure><figure style="margin:0"><canvas id="endB" width="${P.W}" height="${P.H}" style="width:100%;border:1px solid #b9ab8c"></canvas><figcaption class="mut" style="font-size:12px">${st.mode==='war'?SEAS[st.season]+' ':''}${st.year}</figcaption></figure></div>`:''}
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">
    <div><h3>Standings</h3><table style="width:100%;font-size:13px;border-collapse:collapse">${show.map(([f,s])=>{const i=rank.findIndex(r=>r[0]===f);return`<tr style="${f===pl?'font-weight:600':''}"><td style="padding:2px 6px">${i+1}</td><td style="padding:2px 6px"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${F[f].col};margin-right:6px"></span>${esc((st.fn[f]&&st.fn[f].name)||F[f].name)}</td><td style="padding:2px 6px;text-align:right" title="Regions at the start, and now">${st.start[f]||0} → ${c[f]||0}</td><td style="padding:2px 6px;text-align:right">${s}</td></tr>`}).join('')}</table></div>
    <div><h3>Your generals</h3>${gens.length?gens.map(x=>`<div style="display:flex;gap:10px;align-items:center;margin:6px 0">${portrait(x.n,x.f,40)}<div><b>${esc(rk(x.g))} ${esc(x.n)}</b>${x.why==='fallen'?' <span class="mut">(fell in battle)</span>':x.why==='replaced'?' <span class="mut">(retired)</span>':''}<div class="mut" style="font-size:12px">${careerLine(x.g)}${(x.g.tr||[]).length?' · '+x.g.tr.map(t=>TRAITS[t].n).join(', '):''}</div></div></div>`).join(''):'<p class="mut">No generals of note.</p>'}</div></div>
   ${tps.length?`<h3>Turning points</h3><ol style="font-size:14px;padding-left:1.2em;columns:2 300px">${tps.map(x=>`<li>${st.mode==='war'||st.scn?SEAS[x.s]+' ':''}${x.y}: ${esc(x.t)}</li>`).join('')}</ol>`:''}
-  <div class="pick"><button data-k="hist">See how it unfolded<small>Replay the map from the first turn</small></button>${sc?`<button data-k="menu">Back to the menu</button>`:''}<button data-k="ok">${sc?'Keep playing on this map':'Carry on'}</button></div></div>`;
+  <div class="pick"><button data-k="hist">See how it unfolded<small>Replay the map, and chart towns, treasure, men and warships over the years</small></button>${sc?`<button data-k="menu">Back to the menu</button>`:''}<button data-k="ok">${sc?'Keep playing on this map':'Carry on'}</button></div></div>`;
  if(P&&H.length){paintMap(ov.querySelector('#endA'),H[0]);paintMap(ov.querySelector('#endB'),H[H.length-1])}
  return new Promise(res=>{ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;ov.hidden=true;ov.innerHTML='';
   if(k==='hist')setTimeout(showHistory,50);else if(k==='menu'){close();window.GL.menu()}else panel();res(k)})})}
@@ -3404,7 +3531,7 @@ Once a year (once a season in the 1812 war) the owner of every town is written d
 screen replays the map from the first turn to now, with a chart of the towns each of the leading nations held. */
 const FKEYS=Object.keys(F);
 function histRec(){if(!st)return;st.hist=st.hist||[];const key=st.mode==='war'?st.turn:st.year,last=st.hist[st.hist.length-1];
- const o=D.S.map(s=>String.fromCharCode(48+Math.max(0,FKEYS.indexOf(st.own[s.id])))).join('');if(last&&last.k===key){last.o=o;return}st.hist.push({k:key,y:st.year,s:st.season,o})}
+ const o=D.S.map(s=>String.fromCharCode(48+Math.max(0,FKEYS.indexOf(st.own[s.id])))).join('');const x=typeof statsNow==='function'?statsNow():null;if(last&&last.k===key){last.o=o;if(x)last.x=x;return}st.hist.push({k:key,y:st.year,s:st.season,o,x})}
 let histPx=null;
 function histPixels(){if(histPx||!provData)return histPx;const W0=provData.width,H0=provData.height,S=2,W=Math.floor(W0/S),H=Math.floor(H0/S),d=provData.data,r=new Int16Array(W*H);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=d[((y*S)*W0+x*S)*4];r[y*W+x]=v===255?-1:v}histPx={W,H,r};return histPx}
@@ -3414,14 +3541,18 @@ function histCounts(h){const c={};for(const ch of h.o){const f=FKEYS[ch.charCode
 function showHistory(){const H=st.hist||[];if(!H.length||!ov)return;const P=histPixels();
  const tops=(()=>{const best={};for(const h of H){const c=histCounts(h);for(const f in c)if(f!=='free')best[f]=Math.max(best[f]||0,c[f])}return Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0])})();
  if(!tops.includes(st.player)&&FKEYS.includes(st.player))tops.push(st.player);
- const maxN=Math.max(1,...H.flatMap(h=>{const c=histCounts(h);return tops.map(f=>c[f]||0)}));
- const cw=560,ch=170,px=i=>30+i/Math.max(1,H.length-1)*(cw-40),py=n=>ch-20-n/maxN*(ch-36);
- const lines=tops.map(f=>`<polyline fill="none" stroke="${F[f].col}" stroke-width="${f===st.player?3.2:1.8}" points="${H.map((h,i)=>px(i).toFixed(1)+','+py(histCounts(h)[f]||0).toFixed(1)).join(' ')}"/>`).join('');
+ const cw=560,ch=170,px=i=>30+i/Math.max(1,H.length-1)*(cw-40);
+ /* the standings: towns from the map record; treasury, men and warships from the yearly figures (kept since this version) */
+ const MET=[['Towns held',h=>histCounts(h)],['Treasury',h=>h.x?Object.fromEntries(Object.entries(h.x).map(([f,v])=>[f,v[1]])):null],['Men under arms',h=>h.x?Object.fromEntries(Object.entries(h.x).map(([f,v])=>[f,v[2]])):null],['Warships',h=>h.x?Object.fromEntries(Object.entries(h.x).map(([f,v])=>[f,v[3]])):null]];
+ const lineSet=m=>{const get=MET[m][1],vals=H.map(get),maxN=Math.max(1,...vals.flatMap(c=>c?tops.map(f=>c[f]||0):[0])),py=n=>ch-20-n/maxN*(ch-36);
+  return tops.map(f=>{const pts=H.map((h,i)=>vals[i]?px(i).toFixed(1)+','+py(vals[i][f]||0).toFixed(1):null).filter(Boolean);return pts.length>1?`<polyline fill="none" stroke="${F[f].col}" stroke-width="${f===st.player?3.2:1.8}" points="${pts.join(' ')}"/>`:''}).join('')+`<text x="34" y="12" font-size="11" fill="#c9c2b0">${MET[m][0]} (most: ${maxN.toLocaleString()})</text>`};
+ const lines=lineSet(0);
  ov.hidden=false;ov.innerHTML=`<div class="mbox" style="width:min(900px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>How it unfolded</h2>
   <div style="position:relative"><canvas id="hcv" width="${P?P.W:960}" height="${P?P.H:587}" style="width:100%;border-radius:6px;background:#93adb4"></canvas><div id="hyr" style="position:absolute;left:12px;top:8px;font:400 34px/1 "EB Garamond",Georgia,serif;color:#1d1a16;text-shadow:0 0 6px #f2eee2"></div></div>
   <div style="display:flex;gap:10px;align-items:center;margin:8px 0"><button class="hb gold" data-h="play">▶ Play</button><input type="range" id="hsl" min="0" max="${H.length-1}" value="${H.length-1}" style="flex:1"></div>
+  <div class="hmet" role="group" aria-label="Chart">${MET.map((m,i)=>`<button class="ab${i?'':' on'}" data-hm="${i}" aria-pressed="${!i}">${m[0]}</button>`).join('')}</div>
   <svg viewBox="0 0 ${cw} ${ch}" style="width:100%;max-width:${cw}px" role="img" aria-label="Towns held by the leading nations over time"><line x1="30" y1="${ch-20}" x2="${cw-10}" y2="${ch-20}" stroke="#777"/><line x1="30" y1="12" x2="30" y2="${ch-20}" stroke="#777"/>
-   <text x="34" y="12" font-size="11" fill="#c9c2b0">Towns held</text><text x="30" y="${ch-6}" font-size="11" fill="#c9c2b0">${H[0].y}</text><text x="${cw-10}" y="${ch-6}" font-size="11" fill="#c9c2b0" text-anchor="end">${H[H.length-1].y}</text>${lines}<line id="hmk" x1="0" x2="0" y1="12" y2="${ch-20}" stroke="#e9c98a" stroke-dasharray="3 3"/></svg>
+   <text x="30" y="${ch-6}" font-size="11" fill="#c9c2b0">${H[0].y}</text><text x="${cw-10}" y="${ch-6}" font-size="11" fill="#c9c2b0" text-anchor="end">${H[H.length-1].y}</text><g id="hlines">${lines}</g><line id="hmk" x1="0" x2="0" y1="12" y2="${ch-20}" stroke="#e9c98a" stroke-dasharray="3 3"/></svg>
   <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:4px 0 10px">${tops.map(f=>`<span><i style="display:inline-block;width:12px;height:4px;background:${F[f].col};vertical-align:middle;margin-right:5px"></i>${esc(F[f].name)}${f===st.player?' (you)':''}</span>`).join('')}</div>
   <div class="pick"><button data-k="close">Close</button></div></div>`;
  const cvH=ov.querySelector('#hcv'),g=cvH.getContext('2d'),sl=ov.querySelector('#hsl'),yr=ov.querySelector('#hyr'),mk=ov.querySelector('#hmk');let timer=null;
@@ -3429,6 +3560,7 @@ function showHistory(){const H=st.hist||[];if(!H.length||!ov)return;const P=hist
   if(baseImg.complete)g.drawImage(baseImg,0,0,cvH.width,cvH.height);if(!P)return;const col=D.P.map(p=>{const f=FKEYS[h.o.charCodeAt(SIDX[p.cap])-48];return hexRGB(F[f]&&f!=='free'?F[f].col:'#7a7466')});
   const img=g.getImageData(0,0,P.W,P.H),o=img.data;for(let k=0;k<P.r.length;k++){const rg=P.r[k];if(rg<0)continue;const c=col[rg];if(!c)continue;const j=k*4;o[j]=o[j]*.45+c[0]*.55;o[j+1]=o[j+1]*.45+c[1]*.55;o[j+2]=o[j+2]*.45+c[2]*.55}g.putImageData(img,0,0)};
  sl.oninput=()=>draw(+sl.value);draw(H.length-1);
+ ov.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{ov.querySelector('#hlines').innerHTML=lineSet(+b.dataset.hm);ov.querySelectorAll('[data-hm]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
  const play=ov.querySelector('[data-h="play"]');play.onclick=()=>{if(timer){clearInterval(timer);timer=null;play.textContent='▶ Play';return}if(+sl.value>=H.length-1)sl.value=0;play.textContent='❚❚ Pause';timer=setInterval(()=>{const v=+sl.value+1;if(v>=H.length){clearInterval(timer);timer=null;play.textContent='▶ Play';return}sl.value=v;draw(v)},Math.max(60,Math.min(400,9000/H.length)))};
  ov.querySelector('[data-k="close"]').onclick=()=>{if(timer)clearInterval(timer);ov.hidden=true;ov.innerHTML='';panel()}}
 /* ---------------- map labels that suit the zoom ----------------
@@ -3485,7 +3617,14 @@ function drawRegionNames(){const z=cam.z;if(z<.8||z>2.3||!st)return;const G=regi
 
 /* ---------------- drawing ---------------- */
 const ks=()=>clamp(.66,.42/cam.z,1.5/cam.z),tk=()=>1/cam.z,spr=ks;
-function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)return;const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+/* smoke rising from a besieged town: two drifting columns, redrawn a few times a second while any siege is on */
+let smkT=0;const smkOn=()=>{try{return!matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.getItem('gl_q')!=='low'}catch(e){return true}};
+function siegeSmoke(px,py,k,id){const T=performance.now()/1000,h=[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);cx.save();
+ for(let c=0;c<2;c++){const ox=(c?14:-10)*k+(h%7-3)*k,oy=-6*k;for(let i=0;i<6;i++){const f=((T*.22+i/6+c*.37+h*.013)%1),r=(4+f*13)*k,a=.42*(1-f)*(f<.12?f/.12:1);
+  cx.fillStyle=`rgba(${70+f*90|0},${66+f*86|0},${62+f*80|0},${a.toFixed(3)})`;cx.beginPath();cx.arc(px+ox+Math.sin(T*.7+i+c)*3*k+f*22*k,py+oy-f*58*k,r,0,7);cx.fill()}}
+ /* a glow at the foot of the columns where something is burning */
+ const g=cx.createRadialGradient(px,py-4*k,0,px,py-4*k,16*k);g.addColorStop(0,`rgba(255,${150+Math.sin(T*5+h)*30|0},60,.35)`);g.addColorStop(1,'rgba(255,120,40,0)');cx.fillStyle=g;cx.beginPath();cx.arc(px,py-4*k,16*k,0,7);cx.fill();cx.restore()}
+function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)return;if(!need&&st&&st.siege&&t-smkT>110&&Object.keys(st.siege).length&&smkOn()){smkT=t;need=true}const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
  if(!need&&!anim.length&&cv.width===Math.round(r.width*dpr)&&cv.height===Math.round(r.height*dpr))return;need=false;
  if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);clampCam()}
  if(!st){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#93adb4';cx.fillRect(0,0,cv.width,cv.height);const z0=cam.z*dpr;cx.setTransform(z0,0,0,z0,(r.width/2-cam.x*cam.z)*dpr,(r.height/2-cam.y*cam.z)*dpr);if(baseImg.complete)cx.drawImage(baseImg,0,0,D.W,D.H);return}
@@ -3505,7 +3644,7 @@ function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)retur
   label(last.x,last.y-40*k,`${turns?`${turns+1} seasons`:'This season'}${g&&g.k==='a'?': attack':g&&g.k==='t'&&hostile(sel.f,st.own[g.id])?': attack':''}`,tk(),'#1d1a16','#f2c94c')}
  /* settlements */
  const t1=tk(),items=[],LBL=labelPlan();for(const s of D.S){const fs=fogSt(s.id);if(fs==='u')continue;const mem=fs==='e'?st.fog.mem[s.id]||{}:null,o=mem?mem.o||st.own[s.id]:st.own[s.id],sk0=mem&&mem.k||s.k,key=`${sk0}_${o}`,im=IMG[key]||IMG[`${sk0}_any`],[px,py]=POS[s.id];items.push({y:py,f:()=>{const sk=k*lvScale(s,mem);if(mem)cx.globalAlpha=.75;if(!mem)drawWalls(s.id,px,py,sk,0);if(im&&im.complete)drawSpr(im,PC[key]||PC[`${sk0}_any`],px,py,sk);if(!mem){drawWalls(s.id,px,py,sk,1);if(o===st.player&&qOf(s.id).length)drawWorks(px,py,sk)}cx.globalAlpha=1;
-  if(st.siege[s.id]&&!mem){const tn=IMG.tent;for(let i=0;i<7;i++){const q=Math.PI*(.1+i*.13);if(tn.complete)drawSpr(tn,PC.tent,px+Math.cos(q+Math.PI)*36*k,py+Math.sin(q)*15*k+8*k,k)}}
+  if(st.siege[s.id]&&!mem){const tn=IMG.tent;for(let i=0;i<7;i++){const q=Math.PI*(.1+i*.13);if(tn.complete)drawSpr(tn,PC.tent,px+Math.cos(q+Math.PI)*36*k,py+Math.sin(q)*15*k+8*k,k)}siegeSmoke(px,py,k,s.id)}
   const cap=s.t>=2;if(LBL.has(s.id))plate(px,py+24*sk,s.n,F[o].col,t1*(cap?1:.88),selS===s.id,!mem&&(cam.z>1.8||selS===s.id)?st.gar[s.id]:null);
   if(o===st.player&&unr(s.id)>=40){const u=unr(s.id),fx_=px+20*sk,fy=py-26*sk;cx.fillStyle=u>=70?'#d8452c':'#e0a030';cx.beginPath();cx.moveTo(fx_,fy-9*k);cx.quadraticCurveTo(fx_+6*k,fy-2*k,fx_+4*k,fy+3*k);cx.quadraticCurveTo(fx_,fy+6*k,fx_-4*k,fy+3*k);cx.quadraticCurveTo(fx_-6*k,fy-2*k,fx_,fy-9*k);cx.fill();cx.strokeStyle='#2a1a10';cx.lineWidth=1/cam.z;cx.stroke()}}})}
  /* armies */
@@ -3621,4 +3760,4 @@ function openSaves(){openFor(()=>{st=null;showSaves(true)})}
 function slotCount(){let n=0;for(let i=1;i<=NSLOT;i++)if(slotInfo(i))n++;return n}
 function startTutorial(){openFor(()=>{st=null;newGame('gb','1812');st.diff=0;tutSetup();save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;focusStart();sel=null;panel()})}
 function savedInfo(){const sv=load();if(!sv||!F[sv.player]||sv.done&&!sv.done.ack)return null;const nm=(sv.fn&&sv.fn[sv.player]&&sv.fn[sv.player].name)||F[sv.player].name0;return{name:nm,when:sv.mode==='war'?`${SEAS[sv.season].toLowerCase()} ${sv.year}`:String(sv.year),turn:sv.turn,two:!!(sv.hot&&sv.hot.length>1)}}
-return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,FOLLOW,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{sallyOut,canSally,hostile,F,CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},fieldNavalX:fieldNaval,freeUp,income0,fortKindOf,holdOf,meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
+return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,FOLLOW,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{evPic,ask,sallyOut,canSally,hostile,F,CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},fieldNavalX:fieldNaval,freeUp,income0,fortKindOf,holdOf,meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
