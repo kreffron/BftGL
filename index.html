@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Great Lakes">
 <title>Battle for the Great Lakes</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="A 3D real-time tactics game in the style of Total War about the War of 1812 on the Great Lakes, drawn like painted miniatures on a tabletop. A grand campaign map from Lake Superior to Cape Breton with provinces, roads, fleets, sieges and playable British, American and Indigenous factions. Ten battles, from Detroit and Queenston Heights to Beaver Dams, Crysler's Farm, Chippawa and Lundy's Lane, plus a sailing battle on Lake Erie with wind and broadsides. Includes fog of war and ambushes, garrisoned houses, earthworks and forts, weather, campaigns, replays, a tutorial and an AI-versus-AI watch mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Libre+Franklin:wght@400;600;700&display=swap">
@@ -134,6 +135,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading Battle for the Great Lakes"><div class="sp1">Battle for the</div><div class="sp2">Great Lakes</div><div class="spbar"><i></i></div><div class="sp3">Raising the armies…</div></div>
+<style>#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 40%,#1C2D47,#060A12);color:#E8C46A;font-family:Cinzel,"EB Garamond",Georgia,serif;transition:opacity .6s}
+#splash.out{opacity:0;pointer-events:none}#splash .sp1{font-size:clamp(14px,2.4vw,22px);letter-spacing:.24em;font-weight:600}#splash .sp2{font-size:clamp(34px,7vw,72px);font-weight:700;letter-spacing:.04em;color:#F3DA90;text-shadow:0 2px 0 #6E5019,0 6px 18px rgba(0,0,0,.6)}
+#splash .spbar{width:min(260px,60vw);height:3px;margin-top:18px;background:rgba(201,162,75,.25);overflow:hidden}#splash .spbar i{display:block;width:40%;height:100%;background:#C9A24B;animation:spb 1.4s ease-in-out infinite}
+#splash .sp3{margin-top:10px;font:italic 15px "EB Garamond",Georgia,serif;color:#B4A882}@keyframes spb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){#splash .spbar i{animation:none;width:100%}}</style>
 <style>
 .top{max-width:1240px;margin:0 auto;padding:22px max(3vw,12px) 12px}
 .top h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0}
@@ -929,13 +935,13 @@ function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():n
   <ul class="tmenu">${ci?item('cont','Continue',`${esc(ci.name)}, ${esc(ci.when)}, turn ${ci.turn}${ci.two?', two players':''}.`,true):''}
   ${item('gc','Grand campaign','Lead a state, a colony or a nation through the century, starting in 1800, 1812, 1837, 1861 or 1866.',!ci)}
   ${item('short','Short campaigns','Four turning points, each over in five to ten seasons, from the Niagara in 1812 to the Fenian raids.')}
-  ${item('camp','The War of 1812 in battles',camp?`Continue as the ${camp.side==='gb'?'British':'Americans'}, battle ${Math.min(camp.res.length+1,cs.length)} of ${cs.length}.`:'Fight the war in order as one side, in five battles or all ten.')}
-  ${item('single','Single battle','Any of twelve battles, from Detroit in 1812 to Ridgeway in 1866.')}
+  ${item('camp','The War of 1812 in battles',camp?`Continue as the ${camp.side==='gb'?'British':'Americans'}, battle ${Math.min(camp.res.length+1,cs.length)} of ${cs.length}.`:'Fight the war in order as one side, in five battles or all twelve.')}
+  ${item('single','Single battle','Any of fourteen battles, from Detroit in 1812 to Ridgeway in 1866.')}
   ${item('custom','Custom battle','Choose the era, both armies and the ground, and fight the computer.')}
   ${item('learn','Learn to play','A guided first campaign, or a battle drill.')}
   ${window.CAMP&&CAMP.slotCount&&CAMP.slotCount()?item('slots','Load a campaign',`${CAMP.slotCount()} saved campaign${CAMP.slotCount()>1?'s':''} in this browser, or a save file.`):''}
   ${hasSave()?item('load','Load saved battle','Pick up the battle you saved.'):''}</ul>
-  <div class="tfoot">${fsCan()?`<button data-t="fs" class="fsb">${fsOn()?'Exit full screen':'Full screen'}</button>`:''}<button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="enc">Encyclopedia</button><button data-t="about">About</button></div>`;
+  <div class="tfoot">${fsCan()?`<button data-t="fs" class="fsb">${fsOn()?'Exit full screen':'Full screen'}</button>`:''}<button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="enc">Encyclopedia</button><button data-t="about">About</button><button data-t="inst" class="tinst" hidden>Install as an app</button><claude-share></claude-share></div>`;
  const bn=window.TW&&(!view||view==='home')?`<div class="twbn twbl" aria-hidden="true">${TW.banner('us')}</div><div class="twbn twbr" aria-hidden="true">${TW.banner('gb')}</div>`:'';
  return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div>${bn}<div class="tcol${view==='custom'||view==='short'?' wide':''}">${body}</div>`}
 /* ---------- custom battle builder ---------- */
@@ -972,6 +978,7 @@ function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titl
    const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
    if(k==='home'||k==='learn'||k==='about'||k==='custom'||k==='short'){showTitle(k);return}
    if(k==='cgo'){hideTitle();CAMP.customBattle({era:cb.era,site:cb.site,a:cb.a,b:cb.b,ua:cb.ua.slice(),ub:cb.ub.slice(),role:cb.role,vet:cb.vet,diff:cb.diff});return}
+   if(k==='inst'){if(window.INST)INST.go();return}
    if(k==='fs'){toggleFS();return}
    if(k==='enc'){openEnc();return}
    if(k==='snd'){AU.setPref((AU.pref()+1)%3);if(AU.on&&AU.tune)AU.tune(0);showTitle();return}
@@ -979,15 +986,15 @@ function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titl
    if(k==='cont')CAMP.continueSaved();else if(k==='gc')CAMP.open();else if(k==='tutc')CAMP.startTutorial();else if(k==='slots')CAMP.openSaves();
    else if(k==='tutb')launch(SCL.find(s=>s.id==='thames'),'gb',{tut:1});else if(k==='load')loadGame();
    else{ov.hidden=false;if(k==='single')showSingle();else if(k==='camp'){if(camp)showCamp();else showCampSide()}}})}
- titleEl.innerHTML=titleHTML(view||'home');titleEl.hidden=false;document.body.style.overflow='hidden';if(!view&&AU.on&&AU.tune&&!titleEl._tune){titleEl._tune=1;setTimeout(()=>AU.tune(Math.floor(Math.random()*AU.TUNES.length)),400)}
+ titleEl.innerHTML=titleHTML(view||'home');titleEl.hidden=false;if(window.INST)INST.show();document.body.style.overflow='hidden';if(!view&&AU.on&&AU.tune&&!titleEl._tune){titleEl._tune=1;setTimeout(()=>AU.tune(Math.floor(Math.random()*AU.TUNES.length)),400)}
  const f=titleEl.querySelector('.tmenu button');if(f&&view)f.focus({preventScroll:true})}
 function hideTitle(){if(titleEl)titleEl.hidden=true;document.body.style.overflow=''}
 function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;ov.innerHTML='';cardsEl.innerHTML='';placeCards();sel.clear();if(window.CAMP&&CAMP.close)CAMP.close();showTitle();return;
  const cs=camp&&SCL.filter(s=>camp.list.includes(s.id));
- ov.innerHTML=`<div class="pan"><h2>Battle for the Great Lakes</h2><p>A century of war and rivalry from Lake Superior to Cape Breton: a grand campaign from 1800 to 1900, and twelve real-time battles from 1812 to 1866 with formations, fog of war, fieldworks, weather and morale.</p>
+ ov.innerHTML=`<div class="pan"><h2>Battle for the Great Lakes</h2><p>A century of war and rivalry from Lake Superior to Cape Breton: a grand campaign from 1800 to 1900, and fourteen real-time battles from 1812 to 1866 with formations, fog of war, fieldworks, weather and morale.</p>
  <div class="pick"><button class="opt" data-a="camp"><span>The War of 1812 in battles</span><small>${camp?'Continue as the '+(camp.side==='gb'?'British':'Americans')+', battle '+Math.min(camp.res.length+1,cs.length)+' of '+cs.length:'Fight the war in order as one side, in a short campaign of 5 battles or the full one with all 10.'}</small></button>
  <button class="opt" data-a="gc" style="border-color:#c9a24a"><span>Grand campaign</span><small>Command a whole side on the map of the Great Lakes, a season at a time: march armies, take towns, build fleets and fight the battles yourself.</small></button>
- <button class="opt" data-a="single"><span>Single battle</span><small>Pick any of the twelve battles, from Detroit in 1812 to Ridgeway in 1866, and either side, or watch the AI fight it out.</small></button>
+ <button class="opt" data-a="single"><span>Single battle</span><small>Pick any of the fourteen battles, from Detroit in 1812 to Ridgeway in 1866, and either side, or watch the AI fight it out.</small></button>
  <button class="opt" data-a="tut"><span>Tutorial</span><small>Learn the drill at the Thames, commanding the British with step-by-step tips.</small></button>
  ${hasSave()?'<button class="opt" data-a="load"><span>Load saved battle</span><small>Pick up where you left off.</small></button>':''}</div>
  <p class="note" style="margin-top:12px">The battles are loosely based on history. Numbers are scaled down and the units are simplified.</p></div>`;AU.play(Math.random()<.5?'gb':'us')}
@@ -1002,7 +1009,7 @@ const LAKES=`<svg viewBox="0 0 640 340" role="img" aria-label="Stylized map of t
  <path d="M432 158 C436 148 440 140 445 131" stroke="#8fb3c4" stroke-width="4" fill="none"/><path d="M136 190 C160 180 190 172 240 150" stroke="#9fbccb" stroke-width="2" fill="none"/>
  <g font-family="IM Fell English,Georgia,serif" font-style="italic" fill="#4a5a52" font-size="15"><text x="250" y="232">Lake Erie</text><text x="505" y="112">Lake Ontario</text><text x="60" y="60">Lake Huron</text></g>
  <g font-family="IM Fell English,Georgia,serif" fill="#6b5a40" font-size="17"><text x="300" y="70">Upper Canada</text><text x="230" y="310">United States</text></g>`;
-const MARK={detroit:[104,214],queenston:[452,124],frenchtown:[94,272],stoney:[424,106],beaver:[460,142],lakeerie:[150,250],thames:[190,166],crysler:[620,68],chippawa:[430,164],lundy:[452,160],ridgeway:[428,178],stdenis:[632,46]};
+const MARK={detroit:[104,214],queenston:[452,124],frenchtown:[94,272],stoney:[424,106],beaver:[460,142],lakeerie:[150,250],thames:[190,166],crysler:[620,68],chippawa:[430,164],lundy:[452,160],ridgeway:[428,178],stdenis:[632,46],chateauguay:[628,62],champlain:[652,92]};
 function campList(){return SCL.filter(s=>camp.list.includes(s.id))}
 function showCamp(){const c=camp,L=campList();let mk='';L.forEach((s,i)=>{const[x,y]=MARK[s.id],r=c.res[i],col=!r?(i===c.res.length?'#c9a24a':'#7d7a6e'):r.w===c.side?SIDE[c.side].c:r.w?SIDE[r.w].c:'#7d7a6e';
   mk+=`<circle cx="${x}" cy="${y}" r="${i===c.res.length?9:7.5}" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-size="10" font-weight="700" fill="#fff">${i+1}</text>`});
@@ -1014,9 +1021,9 @@ function showCamp(){const c=camp,L=campList();let mk='';L.forEach((s,i)=>{const[
  <div class="btns">${done?'':`<button class="btn ${c.side}" data-c="next">Fight ${esc(next.name)}</button>`}<button class="btn" data-c="reset">${done?'New campaign':'Abandon campaign'}</button><button class="btn" data-a="menu">Menu</button></div></div></div><p class="note">Stylized map, not to scale. Numbers follow the order of the battles.</p></div>`}
 function showCampSide(){ov.innerHTML=`<div class="pan"><h2>Choose your side</h2><p>Each victory makes your army more veteran. Each defeat leaves your regiments understrength for the next fight.</p>
  <div class="pick"><button class="gb" data-cs="gb" data-len="short">The British and their allies: short campaign<small>Queenston Heights, Frenchtown, Lake Erie, the Thames and Lundy's Lane.</small></button>
- <button class="gb" data-cs="gb" data-len="full">The British and their allies: full campaign<small>All ten battles, from Detroit in 1812 to Lundy's Lane in 1814.</small></button>
+ <button class="gb" data-cs="gb" data-len="full">The British and their allies: full campaign<small>All twelve battles, from Detroit in 1812 to Lake Champlain in 1814.</small></button>
  <button class="us" data-cs="us" data-len="short">The United States: short campaign<small>Queenston Heights, Frenchtown, Lake Erie, the Thames and Lundy's Lane.</small></button>
- <button class="us" data-cs="us" data-len="full">The United States: full campaign<small>All ten battles, from Detroit in 1812 to Lundy's Lane in 1814.</small></button></div>
+ <button class="us" data-cs="us" data-len="full">The United States: full campaign<small>All twelve battles, from Detroit in 1812 to Lake Champlain in 1814.</small></button></div>
  <div class="btns"><button class="btn" data-a="menu">Back</button></div></div>`}
 /* ---------- the general's address before battle, written for the day: who, where, the odds and the task ---------- */
 function speech(sc,side,chief,mine,theirs,nv){const h=[...String(sc.id||sc.name)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),pick=a=>a[Math.abs(h+a.length*13)%a.length];
@@ -1043,7 +1050,7 @@ function loading(sc,side,mine,theirs){/* a painted plate, the general's words an
  let el=document.getElementById('loadc');if(!el){el=document.createElement('div');el.id='loadc';document.body.appendChild(el)}
  const kind=sc.type==='naval'?'naval':/fort|town|siege|walls/i.test(sc.id+' '+(sc.site||'')+' '+(sc.blurb||''))?'siege':'battle',q=QUOTES[(Date.now()/1000|0)%QUOTES.length],tip=TIPS[(Date.now()/7000|0)%TIPS.length];
  const gen=sc.units.find(u=>u[0]===side&&TH.T[u[1]]&&TH.T[u[1]].gen),chief=gen?gen[2].replace(/ and (his )?staff$/i,''):'',sp=speech(sc,side,chief,mine,theirs,sc.type==='naval');
- const pk=window.TW&&TW.paintFor?/thames|moraviantown/i.test((sc.id||'')+' '+(sc.name||''))&&kind==='battle'?'thames_raisin':TW.paintFor(kind,(sc.id||'').length+(sc.name||'').length,(String(sc.date||'').match(/1[789]\d\d/)||[1812])[0]):null;
+ const pk=window.TW&&TW.paintFor?sc.id==='champlain'?'champlain':sc.id==='lakeerie'?['erie','perry_birch','powell_erie'][Date.now()/1000%3|0]:/thames|moraviantown/i.test((sc.id||'')+' '+(sc.name||''))&&kind==='battle'?'thames_raisin':TW.paintFor(kind,(sc.id||'').length+(sc.name||'').length,(String(sc.date||'').match(/1[789]\d\d/)||[1812])[0]):null;
  el.innerHTML=`<div class="lp">${pk?TW.painting(pk):window.TW?TW.scene(kind,960,420,(sc.id||'').length+3):''}</div><div class="lt"><p class="lk">${esc(sc.place||'')}${sc.date?', '+esc(sc.date):''}</p><h2>${esc(sc.name)}</h2>
   <blockquote><p>${esc(sp.text)}</p><footer>${esc(sp.who)}, to the troops</footer></blockquote><p class="lq">“${esc(q[0])}” <span>${esc(q[1])}</span></p><p class="ltip"><b>Advice</b> ${esc(tip)}</p></div>`;
  el.hidden=false;el.classList.remove('out');clearTimeout(el._t)}
@@ -1087,10 +1094,10 @@ function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t
  <text x="34" y="12" font-size="11" fill="currentColor">Fighting strength</text><text x="${w-10}" y="${h-6}" font-size="11" text-anchor="end" fill="currentColor">${fmt(T)}</text><text x="30" y="${h-6}" font-size="11" fill="currentColor">0:00</text></svg>`}
 /* the odds before the battle. A unit is worth its recruiting points (the campaign's balance sheet), scaled by
    strength, veterancy and difficulty; the chance of victory is a logistic in the log of the two armies' worth,
-   with the defender's edge. For the twelve historical battles the base chance is measured instead: the computer
+   with the defender's edge. For the fourteen historical battles the base chance is measured instead: the computer
    fought each one against itself ten times, and the result is shrunk toward even. */
 let PTS=null;const ptsOf=t=>{if(!PTS){try{PTS=CAMP.encData().U}catch(e){PTS={}}}return PTS[t]&&PTS[t].p};
-const ODDS_K=4.5,ODDS_D=1.1,ODDS0={detroit:.83,queenston:.75,frenchtown:.92,stoney:.61,beaver:.67,thames:.08,crysler:.83,chippawa:.17,lundy:.45,stdenis:.33,ridgeway:.35,lakeerie:.13}/* chance the British side wins, AI against AI */;
+const ODDS_K=4.5,ODDS_D=1.1,ODDS0={detroit:.83,queenston:.75,frenchtown:.92,stoney:.61,beaver:.67,thames:.08,crysler:.83,chippawa:.17,lundy:.45,stdenis:.33,ridgeway:.35,lakeerie:.13,chateauguay:.7,champlain:.2}/* chance the British side wins, AI against AI */;
 function fval(u,now,raw){const s=u.s;if(s.gen)return 0;const full=TH.T&&TH.T[u.t]?TH.T[u.t].men:u.max,pt=ptsOf(u.t)||(s.ship?full*.06*(s.fort?1.4:1):full*.08);
  const frac=now?(u.gone||u.surr||u.fled||u.struck?0:(s.ship&&u.hmax?Math.max(.05,u.hull/u.hmax):u.men/full)*(u.state==='rout'?.15:1)):raw?1:u.max/full;
  return pt*frac*(raw?1:(u.dm||1)*(1+.05*(u.vet||0)))}
@@ -1376,6 +1383,20 @@ function loop(t){const rdt0=(t-last)/1000,rdt=Math.min(.05,rdt0);last=t;
 requestAnimationFrame(loop);setTimeout(()=>setGQ(GQ,false),0);
 }
 }
+</script>
+<script>
+/* Installing the game as an app. Inside the Claude desktop app the artifact installs with its own window and icon;
+   in a browser that offers it, as an app on the phone or computer. The button only shows where one of these works. */
+window.INST={dt:null,pwa:null,
+ async state(){try{if(!INST.dt&&window.claude&&claude.use)INST.dt=await claude.use('desktop')}catch(e){}try{const s=INST.dt&&INST.dt.install&&await INST.dt.install.state();if(s==='available'||s==='installed')return s}catch(e){}return INST.pwa?'available':null},
+ async show(){const s=await INST.state(),b=document.querySelector('#title .tinst');if(!b)return;b.hidden=!s;b.textContent=s==='installed'?'Open the app':'Install as an app'},
+ async go(){try{const s=INST.dt&&INST.dt.install&&await INST.dt.install.state();if(s==='installed'&&INST.dt.install.open){INST.dt.install.open();return}if(s==='available'){await INST.dt.install.request();INST.show();return}}catch(e){}
+  if(INST.pwa){INST.pwa.prompt();try{await INST.pwa.userChoice}catch(e){}INST.pwa=null;INST.show()}}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.pwa=e;INST.show()});INST.show();
+/* play offline: a service worker keeps a copy of the game's files, where the page is its own top window on https */
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+/* the opening plate fades once everything has loaded */
+addEventListener('load',()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),700)}});
 </script>
 </body>
 </html>

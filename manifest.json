@@ -1,2 +1,33 @@
-{"name":"Battle for the Great Lakes","short_name":"Great Lakes","start_url":"./index.html","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#16232b","theme_color":"#16232b",
- "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+ "name": "Battle for the Great Lakes",
+ "short_name": "Great Lakes",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#16232b",
+ "theme_color": "#16232b",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "id": "./index.html",
+ "description": "A Total War-style strategy game of the Great Lakes, 1800 to 1900: a grand campaign map and real-time battles in 3D.",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "categories": [
+  "games",
+  "education"
+ ],
+ "lang": "en"
+}

@@ -257,6 +257,51 @@ const ridgeway={id:'ridgeway',name:'Ridgeway',date:'2 June 1866',place:'Canada W
  ['gb','rif',"Queen's Own Rifles",1350,1800,null,null,{coat:'#1f3a26',legs:'#1f2a20',men:240}],['gb','rif',"Queen's Own Rifles",1850,1800,null,null,{coat:'#1f3a26',legs:'#1f2a20',men:220}],
  ['gb','line','13th Battalion (Hamilton)',1600,1980,null,null,{men:260}],['gb','can','York and Caledonia rifle companies',2200,1950,null,null,{men:110}],['gb','gen','Booker and staff',1600,2110,'all']]};
 
-const all=[detroit,queenston,frenchtown,stoney,beaver,lakeerie,thames,crysler,chippawa,lundy,stdenis,ridgeway];
+
+/* ---------------- Châteauguay, 26 October 1813 ---------------- */
+const cgRiver=y=>2250+70*Math.sin(y/420)+25*Math.sin(y/150+2),cgRoad=y=>cgRiver(y)-170+15*Math.sin(y/230);
+const cgRav=[x=>760+40*Math.sin(x/260),x=>1180+35*Math.sin(x/300+1)];
+const chateauguay={id:'chateauguay',name:'Châteauguay',date:'26 October 1813',place:'Lower Canada, on the Châteauguay River',
+ blurb:"General Hampton's army is marching on Montreal by the Châteauguay road. Lieutenant-Colonel de Salaberry has felled trees across the road and the woods, behind a line of ravines. His Voltigeurs, Fencibles, militia and Kahnawake warriors are hidden in the forest. An American column under Colonel Purdy has crossed the river at night to turn the position from the far bank.",
+ hist:"Historically a Canadian victory. Bugles sounding all through the woods convinced Hampton he faced a much larger force. Purdy's column was lost in the swamps of the far bank and driven back at the ford, and Hampton turned for home. Montreal was safe.",
+ win:'gb',attacker:'us',defendUntil:1e9,vet:{gb:2},quality:{us:.9},works:{gb:3},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'autumn',light:'afternoon',
+ water:(x,y)=>Math.abs(x-cgRiver(y))<55&&!(Math.abs(y-1500)<40),
+ height:(x,y)=>{const d=Math.abs(x-cgRiver(y));if(d<55&&!(Math.abs(y-1500)<40))return -9;let h=Math.max(.5,roll(x,y)*.6+8);if(d<140)h=.5+(h-.5)*Math.max(0,d-55)/85;for(const f of cgRav){const q=Math.abs(y-f(x));if(q<55&&x<cgRiver(y)-60)h-=8*(1-q/55)**1.5}return h},
+ swamps:[{x:2800,y:1150,rx:300,ry:420,k:5,p:1}],
+ woods:[[500,500,330],[1100,450,300],[1700,500,280],[450,1050,300],[1000,1000,260],[1500,980,240],[2750,500,300],[2950,1700,280],[600,1700,280],[1200,1800,260],[1750,1650,220],[2700,2050,220]],
+ streams:cgRav.map(f=>line(f,-20,2150,40)),
+ fences:[[[300,700],[2140,700]],[[400,1130],[2120,1130]]],
+ fields:[{x:1500,y:2050,w:420,h:200,a:0}],
+ roads:[line(cgRoad,-20,H+20,40,true)],houses:[[cgRoad(2060)-80,2060,0],[cgRoad(2100)+60,2100,.1]],
+ labels:[['Châteauguay River',cgRiver(300)+90,300],['The ford',cgRiver(1500)+80,1500],['Abatis',1200,660],['Ravine',800,cgRav[0](800)+40],["Hampton's road",cgRoad(2100)-140,2120]],
+ zones:{gb:[200,200,3100,1050],us:[400,1450,3100,2150]},
+ units:[
+ ['gb','lt','Canadian Voltigeurs',1600,980,null,null,{coat:'#6b6f6a'}],['gb','can','Canadian Fencibles',1100,880],['gb','can','Select Embodied Militia',1900,850],
+ ['gb','war','Kahnawake warriors',700,950],['gb','can','Militia at the ford',2700,1300],['gb','lt','Voltigeurs, second line',1500,560,null,null,{coat:'#6b6f6a'}],['gb','gen','de Salaberry and staff',1400,420,'all'],
+ ['us','reg','4th Infantry',1500,1650],['us','reg','10th and 31st Infantry',1900,1700],['us','reg','33rd Infantry',1100,1700],['us','reg',"Purdy's column",2750,1850],
+ ['us','drg','Light dragoons',1800,1950],['us','art','U.S. artillery',1600,1900],['us','gen','Hampton and staff',1700,2080,'all']]};
+
+/* ---------------- Lake Champlain, 11 September 1814 ---------------- */
+const lcHead=(x,y)=>y<620+0.35*(x-2200)&&x>2050,lcShore=y=>420+60*Math.sin(y/300);
+const lcIsl=[[1100,1800,120,80]];
+const champlain={id:'champlain',type:'naval',name:'Lake Champlain',date:'11 September 1814',place:'Plattsburgh Bay, New York',
+ blurb:"Captain Downie's squadron rounds Cumberland Head to attack. Commodore Macdonough has anchored across Plattsburgh Bay, with springs on his cables so his ships can swing to bring fresh broadsides to bear. The British army waits ashore to storm Plattsburgh as soon as the lake is won. The wind is light and fitful from the north.",
+ hist:"Historically a decisive American victory. Downie was killed early. When Saratoga's engaged side was wrecked, Macdonough wound her round on her anchors and fought on with a fresh broadside, and Confiance struck. Prevost called off the land attack and the British army withdrew to Canada.",
+ win:'us',attacker:'gb',defendUntil:0,quality:{gb:.85},works:{},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'autumn',light:'afternoon',wind:3*PI/4,
+ water:(x,y)=>x>lcShore(y)&&!lcHead(x,y)&&!lcIsl.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1),
+ height:(x,y)=>{let h=-20;const sh=x-lcShore(y);if(sh<80)h=Math.max(h,4-sh*.15);if(lcHead(x,y))h=Math.max(h,6);for(const[cx,cy,rx,ry]of lcIsl){const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<1.3)h=Math.max(h,-6+16*(1-d))}return h},
+ swamps:[],woods:[[200,900,180],[2700,250,220],[2900,500,160],...lcIsl.map(([x,y,rx])=>[x,y,rx*.6])],fences:[],fields:[],roads:[],houses:[[300,1500,0],[260,1560,.1],[330,1620,0],[250,1680,.2]],
+ labels:[['Cumberland Head',2750,420],['Plattsburgh',200,1450],['Crab Island',1100,1930],['Plattsburgh Bay',2300,1000]],
+ zones:{gb:[1000,150,2400,800],us:[900,1150,2700,1650]},
+ units:[
+ ['gb','ship','Confiance',1700,450,null,null,{L:27,C:6,hull:130,men:270}],['gb','brig','Linnet',1350,520,null,null,{L:16,hull:60,men:100}],
+ ['gb','schr','Chubb',1950,560,null,null,{L:1,C:10,hull:30,men:40}],['gb','schr','Finch',2150,600,null,null,{L:4,C:7,hull:30,men:40}],
+ ['gb','schr','Gunboats',1200,350,null,null,{L:1,piv:1,hull:14,men:35,len:16}],['gb','schr','Gunboats',2050,350,null,null,{L:1,piv:1,hull:14,men:35,len:16}],
+ ['us','brig','Eagle',1300,1350,null,null,{L:8,C:12,hull:65,men:140}],['us','ship','Saratoga',1650,1380,null,null,{L:8,C:18,hull:100,men:210}],
+ ['us','schr','Ticonderoga',2000,1400,null,null,{L:12,C:5,hull:55,men:110,len:30}],['us','schr','Preble',2300,1420,null,null,{L:7,hull:25,men:30}],
+ ['us','schr','Gunboats',1500,1550,null,null,{L:1,piv:1,hull:14,men:35,len:16}],['us','schr','Gunboats',1900,1560,null,null,{L:1,piv:1,hull:14,men:35,len:16}],
+ ['us','bat','Crab Island battery',1100,1720,null,null,{L:2,hull:60,men:40}]]};
+
+const all=[detroit,queenston,frenchtown,stoney,beaver,lakeerie,thames,chateauguay,crysler,chippawa,lundy,champlain,stdenis,ridgeway];
 return{list:all,short:['queenston','frenchtown','lakeerie','thames','lundy'],W,H,inSw,swR,sm};
 })();
