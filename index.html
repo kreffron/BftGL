@@ -336,12 +336,13 @@ function mobBat(){const m=matchMedia(MOBQB).matches;document.documentElement.cla
 <div class="field" id="field">
  <canvas id="cv"></canvas>
  <canvas id="hud"></canvas>
- <canvas id="mm" width="400" height="276" aria-label="Minimap: click to move the camera"></canvas>
+ <canvas id="mm" width="400" height="400" aria-label="Minimap: click to move the camera"></canvas>
  <div id="log"></div>
  <div id="alr" aria-live="polite"></div>
  <div id="ros" hidden><button id="rosh" aria-expanded="true">Your army ▾</button><div id="rosl"></div></div>
  <div id="tips" hidden></div>
  <div id="tip" hidden></div>
+ <div id="uinf" hidden aria-live="off"></div>
  <div id="rp" hidden><button id="rpp">Pause</button><button id="rps">4×</button><input id="rpr" type="range" min="0" max="1000" value="0" aria-label="Replay time"><span id="rpt">0:00</span><button id="rpx">Exit replay</button></div>
  <div class="ov" id="ov"></div>
 </div>
@@ -458,6 +459,7 @@ function mobBat(){const m=matchMedia(MOBQB).matches;document.documentElement.cla
 <details class="help">
 <summary>How to command</summary>
 <ul>
+ <li><b>Unit cards:</b> hover a card for the unit's scroll: what it is good at and how it stands. Drag one card onto another to put them in a group, which then moves and is selected together; drag a grouped card onto the empty tray to take it out. Ctrl and a number also saves a group, and the number alone picks it up again.</li>
  <li><b>Camera:</b> pan with WASD, the arrow keys or alt-drag. Middle-drag rotates and tilts the view, and Z and X also rotate it. Scroll to zoom. On a touchscreen, use two fingers. <b>T</b> cycles the trees between full, thinned and hidden.</li>
  <li><b>Deploy:</b> place units inside your dashed zone, or right-drag a line to spread them along it. If you have fieldworks, press <b>E</b> for an earthwork or <b>B</b> for an abatis (a barricade of felled trees), then drag where it should go. Click a house with infantry selected to garrison it.</li>
   <li><b>Every soldier counts:</b> each man takes his own place, his own shot and his own fight. Muskets pick out the men in front of them, a roundshot ploughs a lane through the ranks (deep columns and squares suffer most), shells burst among them, and canister sprays the front at close range. In melee the men pair off and the press spreads along the line; the ranks close up over the fallen.</li>
@@ -606,6 +608,7 @@ function overlay(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,CW,CH);cons
  hx.lineWidth=1.5;hx.setLineDash([6,5]);
  for(const u of S.units)if(!u.gone&&sel.has(u.id)&&u.tx!=null&&u.state!=='rout'){const pts=[[u.x,u.y],...(u.path||[]),[u.tx,u.ty],...(u.q||[])].map(([x,y])=>G.proj(x,Math.max(0,HT(x,y))+2,y));hx.strokeStyle=u.chg?'rgba(255,120,90,.9)':u.run?'rgba(255,214,120,.95)':'rgba(255,250,225,.9)';hx.beginPath();let on=false;for(const p of pts){if(!p){on=false;continue}on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}hx.stroke()}
  hx.setLineDash([]);
+ drawRings();
  for(const u of S.units){if(u.gone||!seen(u))continue;const p=G.proj(u.x,baseY(u)+(u.s.ship?62:(u.s.gen?31:25)*k),u.y);if(!p||p[0]<-40||p[0]>CW+40||p[1]<-40||p[1]>CH+40)continue;
   const m=clamp(u.mo/80,0,1);hx.globalAlpha=u.state==='rout'?.5:1;
   {/* the unit's pennant on its pole, gold-edged when selected, over a gilt-rimmed strip of morale and fatigue */const sl=sel.has(u.id),top=p[1]-31,x0=p[0]-14;hx.strokeStyle='#2a1c0c';hx.lineWidth=1.6;hx.beginPath();hx.moveTo(x0,p[1]-7);hx.lineTo(x0,top-2);hx.stroke();
@@ -626,6 +629,38 @@ function overlay(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,CW,CH);cons
  if(drag&&drag.box&&(drag.b===2||placing)&&drag.g){const g=G.ground(drag.cx,drag.cy);if(g){const n=24,pts=[];for(let i=0;i<=n;i++){const x=drag.g[0]+(g[0]-drag.g[0])*i/n,y=drag.g[1]+(g[1]-drag.g[1])*i/n;pts.push(G.proj(x,Math.max(0,HT(x,y))+2,y))}
   hx.strokeStyle=placing?'#c9a24a':'rgba(255,250,225,.95)';hx.lineWidth=placing?7:4;hx.beginPath();pts.forEach((p,i)=>p&&(i?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1])));hx.stroke()}}}
 
+/* ---------- the unit scroll: what a unit is good at, and how it stands now; for the card under the pointer, or the one unit selected ---------- */
+const uinfEl=$('uinf');let cardHov=null,uinfId=null,UMAX=null;
+function umax(){if(UMAX)return UMAX;const v=Object.values(TH.T).filter(s=>!s.ship);const m=f=>Math.max(...v.map(f));UMAX={fp:m(s=>s.gun?(s.dmg||1)*.12:(s.acc||0)*14/(s.rl||14)),rg:m(s=>s.rg||0),ml:m(s=>s.ml||0),chg:m(s=>s.chg||1),mo:m(s=>s.mo||0),sp:m(s=>s.sp||0)};return UMAX}
+function uAbil(s){const a=[];if(s.gen)a.push('Rallies and steadies troops near him');if(s.aura==='war')a.push('Warriors near the chief fight harder');if(s.light)a.push('Skirmishes in open order');if(s.woods)a.push('Hides and fights well in woods');if(s.close&&s.inf)a.push('Can form square against horse');
+ if(s.horse&&!s.gen)a.push(s.rg?'Mounted: fights on foot or in the saddle':'Mounted: charges home');if(s.chg>=2)a.push('Charges very hard');if(s.eng)a.push('Digs works and breaches walls');if(s.wall)a.push('Batters walls');if(s.rkt)a.push('Rockets: terrifying, wildly inaccurate');if(s.see)a.push('Spots hidden enemies');if(s.gat)a.push('Rapid fire');return a.slice(0,4)}
+function uinfTick(){if(!uinfEl)return;const u=cardHov!=null?S.units[cardHov]:sel.size===1?S.units[[...sel][0]]:null;
+ if(!u||u.gone||S.phase==='menu'||!S.PS||u.s.fort){if(!uinfEl.hidden){uinfEl.hidden=true;field.classList.remove('uinfOn')}uinfId=null;return}
+ const s=u.s,en=u.side!==S.PS,M=umax();
+ if(uinfId!==u.id){uinfId=u.id;const fp=s.gun?(s.dmg||1)*.12:(s.acc||0)*14/(s.rl||14);
+  const bar=(l,v,mx)=>`<div class="ub"><span>${l}</span><i><b style="width:${Math.round(clamp(v/(mx||1),0,1)*100)}%"></b></i></div>`;
+  const stats=s.ship?'':[bar(s.gun?'Cannon':'Musketry',fp,M.fp),s.rg?bar('Range',s.rg,M.rg):'',bar('Melee',s.ml||0,M.ml),bar('Charge',s.chg||1,M.chg),bar('Morale',s.mo||0,M.mo),bar('Speed',s.sp||0,M.sp)].join('');
+  const ab=uAbil(s);
+  uinfEl.innerHTML=`<div class="up">${window.TW?TW.unit(u.t,u.coat||s.coat,SIDE[u.side].c,84,122):''}</div><div class="ux"><p class="un">${esc(u.n)}</p><p class="ut">${esc(s.lbl)}${u.vet?' · '+'★'.repeat(Math.min(3,u.vet)):''} · ${esc(SIDE[u.side].n)}</p>${stats}${ab.length?`<ul class="ua">${ab.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="uc2"></p></div>`;
+  uinfEl.hidden=false;field.classList.add('uinfOn')}
+ const c=uinfEl.querySelector('.uc2'),men=s.ship?'Hull '+Math.round(u.hull/u.hmax*100)+'%':en?'About '+Math.round(u.men/10)*10+' men':Math.ceil(u.men)+' of '+u.max+' men';
+ const t=men+' · '+TH.status(u)+(!en&&s.ammo?' · '+Math.floor(u.ammo)+' rounds':'')+(!en&&!s.ship?' · '+(u.fat<.25?'fresh':u.fat<.55?'tiring':u.fat<.8?'tired':'exhausted'):'');if(c.textContent!==t)c.textContent=t}
+cardsEl.addEventListener('pointerover',e=>{const b=e.target.closest('.card');const id=b?+b.dataset.id:null;if(id!==cardHov){cardHov=id;uinfTick()}});
+cardsEl.addEventListener('pointerleave',()=>{cardHov=null;uinfTick()});
+
+/* ---------- rings on the ground under each unit: green for yours, red for the enemy, gold when selected, pale when the pointer is over it ---------- */
+function ringBox(u){const ca=Math.cos(u.a||0),sa=Math.sin(u.a||0);let f0=-1e9,f1=1e9,l0=1e9,l1=-1e9,n=0;
+ if(u.sol&&u.sol.length){f0=1e9;f1=-1e9;for(const q of u.sol){if(q.dead)continue;const dx=q.x-u.x,dy=q.y-u.y,f=dx*ca+dy*sa,l=-dx*sa+dy*ca;if(f<f0)f0=f;if(f>f1)f1=f;if(l<l0)l0=l;if(l>l1)l1=l;n++}}
+ if(!n){const r=u.s.ship?(u.s.len||30)*.7:u.s.horse||u.s.gun?18:Math.max(16,Math.sqrt(u.men)*3.2);return{ca,sa,fc:0,lc:0,fr:u.s.ship?r*.45:r*.5,lr:r}}
+ return{ca,sa,fc:(f0+f1)/2,lc:(l0+l1)/2,fr:Math.max(6,(f1-f0)/2)+6,lr:Math.max(8,(l1-l0)/2)+7}}
+function drawRings(){if(S.phase==='menu')return;hx.save();
+ for(const u of S.units){if(u.gone||!seen(u)||u.s.fort)continue;const sl=sel.has(u.id),hv=hov===u.id,mine=u.side===S.PS;if(!S.PS&&!sl&&!hv)continue;
+  const b=ringBox(u),cx=u.x+b.fc*b.ca-b.lc*b.sa,cy=u.y+b.fc*b.sa+b.lc*b.ca;let on=false;hx.beginPath();
+  for(let i=0;i<=28;i++){const t=i/28*2*PI,ef=Math.cos(t)*b.fr,el=Math.sin(t)*b.lr,x=cx+ef*b.ca-el*b.sa,y=cy+ef*b.sa+el*b.ca,p=G.proj(x,Math.max(0,HT(x,y))+1.5,y);if(!p){on=false;continue}on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}
+  hx.strokeStyle=sl?'rgba(243,218,144,.95)':hv?'rgba(255,250,232,.85)':mine?'rgba(120,205,110,.5)':'rgba(230,90,70,.5)';hx.lineWidth=sl?2.6:hv?2:1.4;hx.stroke();
+  if(sl){hx.strokeStyle='rgba(243,218,144,.25)';hx.lineWidth=6;hx.stroke()}}
+ hx.restore()}
+
 /* ---------- minimap ---------- */
 function objDraw(o){/* the key point on the ground, and its banner at the top of the field */const R=TH.OBJ_R,col=o.own?SIDE[o.own].c:'#e8dcb8';
  hx.save();hx.lineWidth=3;hx.strokeStyle=col;if(o.cont||o.cs)hx.setLineDash([10,7]);hx.beginPath();let on=false;for(let i=0;i<=48;i++){const q=i/48*2*PI,x=o.x+Math.cos(q)*R,y=o.y+Math.sin(q)*R,p=G.proj(x,Math.max(0,HT(x,y))+2,y);if(p){on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}else on=false}hx.stroke();hx.setLineDash([]);
@@ -638,11 +673,15 @@ function objDraw(o){/* the key point on the ground, and its banner at the top of
   hx.fillStyle=col;hx.fillRect(X,y0,5,42);hx.textAlign='left';hx.fillStyle='#f1e3be';hx.font=F1;hx.fillText(nm,X+14,y0+18);hx.font=F2;hx.fillStyle='#cdbb8e';hx.fillText(line,X+14,y0+34);
   const pr=o.cs&&o.p>0?o.p:o.own&&o.own!==o.start?o.hold/o.need:0;if(pr>0){hx.fillStyle=o.cs?SIDE[o.cs].c:col;hx.fillRect(X+5,y0+38,(W2-5)*Math.min(1,pr),2)}hx.textAlign='center'}
  hx.restore()}
-function drawMM(){const sx=400/W,sy=276/H;mctx.drawImage(G.mmBg,0,0);
- for(const u of S.units){if(u.gone||!seen(u))continue;mctx.fillStyle=u.state==='rout'?'#ddd':u.s.woods?'#e09a3a':SIDE[u.side].c;const r=sel.has(u.id)?8:u.s.ship?7:5;mctx.fillRect(u.x*sx-r/2,u.y*sy-r/2,r,r)}
+/* the radar: the whole field inside a round gilt frame, as in Total War */
+const MMF=.82,MMW=400*MMF,MMH=276*MMF,MMX=(400-MMW)/2,MMY=(400-MMH)/2;
+function drawMM(){const sx=MMW/W,sy=MMH/H;mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,400,400);mctx.save();mctx.beginPath();mctx.arc(200,200,200,0,2*PI);mctx.clip();
+ {const g=mctx.createRadialGradient(200,200,80,200,200,200);g.addColorStop(0,'#2a3a52');g.addColorStop(1,'#0e1626');mctx.fillStyle=g;mctx.fillRect(0,0,400,400)}
+ mctx.translate(MMX,MMY);mctx.drawImage(G.mmBg,0,0,MMW,MMH);mctx.strokeStyle='rgba(201,162,75,.6)';mctx.lineWidth=1.5;mctx.strokeRect(0,0,MMW,MMH);
+ for(const u of S.units){if(u.gone||!seen(u))continue;mctx.fillStyle=u.state==='rout'?'#ddd':u.s.woods?'#e09a3a':SIDE[u.side].c;const big=sel.has(u.id),bw=u.s.ship?9:u.s.inf&&u.state!=='rout'?12:7,bh=u.s.ship?5:4;mctx.save();mctx.translate(u.x*sx,u.y*sy);mctx.rotate((u.a||0)+PI/2);mctx.fillRect(-bw/2,-bh/2,bw,bh);if(big){mctx.strokeStyle='#f3da90';mctx.lineWidth=2;mctx.strokeRect(-bw/2-1.5,-bh/2-1.5,bw+3,bh+3)}mctx.restore()}
  if(S.obj){const o=S.obj;mctx.strokeStyle=o.own?SIDE[o.own].c:'#e8dcb8';mctx.lineWidth=3;mctx.beginPath();mctx.arc(o.x*sx,o.y*sy,TH.OBJ_R*sx,0,2*PI);mctx.stroke();mctx.fillStyle='#fff8e0';mctx.fillRect(o.x*sx-2,o.y*sy-9,2,12);mctx.fillStyle=mctx.strokeStyle;mctx.fillRect(o.x*sx,o.y*sy-9,7,5)}
  const c=[[0,0],[CW,0],[CW,CH],[0,CH]].map(([a,b])=>G.ground(a,b));mctx.strokeStyle='#fff8e0';mctx.lineWidth=2;
- if(c.every(Boolean)){mctx.beginPath();c.forEach((p,i)=>{i?mctx.lineTo(p[0]*sx,p[1]*sy):mctx.moveTo(p[0]*sx,p[1]*sy)});mctx.closePath();mctx.stroke()}else{mctx.beginPath();mctx.arc(cam.tx*sx,cam.tz*sy,8,0,2*PI);mctx.stroke()}}
+ if(c.every(Boolean)){mctx.beginPath();c.forEach((p,i)=>{i?mctx.lineTo(p[0]*sx,p[1]*sy):mctx.moveTo(p[0]*sx,p[1]*sy)});mctx.closePath();mctx.stroke()}else{mctx.beginPath();mctx.arc(cam.tx*sx,cam.tz*sy,8,0,2*PI);mctx.stroke()}mctx.restore()}
 
 /* ---------- cards, HUD and tooltip ---------- */
 function icon(u){const s=u.s,coat=u.coat||s.coat;
@@ -655,7 +694,8 @@ function icon(u){const s=u.s,coat=u.coat||s.coat;
  return`<rect x="3" y="7" width="34" height="6" rx="1" fill="${coat}"/><rect x="3" y="16" width="34" height="6" rx="1" fill="${coat}" opacity=".7"/>`}
 /* a unit's card: its painted portrait in its own colours, with chevrons for experience and a pennant for its side */
 function cardArt(u){if(!window.TW)return`<svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg>`;const c=SIDE[u.side].c;return`<span class="pt">${TW.unit(u.t,u.coat||u.s.coat,c)}</span>${TW.chevrons(u.vet)}<span class="tab" style="background:${c}"></span>`}
-function buildCards(){buildRoster();cardsEl.innerHTML=S.PS?S.units.filter(u=>u.side===S.PS).map(u=>`<button class="card" data-id="${u.id}">${cardArt(u)}<span class="cn"></span><span class="cm"></span><span class="mb"><i><b></b></i><s><b></b></s></span><span class="cs"></span><span class="cnum" aria-hidden="true"></span></button>`).join(''):'';placeCards()}
+function buildCards(){buildRoster();cardsEl.innerHTML=S.PS?S.units.filter(u=>u.side===S.PS).map(u=>`<button class="card" data-id="${u.id}">${cardArt(u)}<span class="cn"></span><span class="cm"></span><span class="mb"><i><b></b></i><s><b></b></s></span><span class="cs"></span><span class="cnum" aria-hidden="true"></span><span class="gnum" aria-hidden="true"></span></button>`).join(''):'';placeCards()}
+const groupOf=id=>{for(const k in groups)if(groups[k].ids.includes(id))return k;return null};
 
 /* ---------- the roster and alerts: who is wavering, routing, short of cartridges ---------- */
 const rosEl=$('ros'),roslEl=$('rosl'),alrEl=$('alr');let rosOpen=true,alrKey='',lossLog={};
@@ -692,12 +732,12 @@ if(innerWidth>=900||MOB()){rosOpen=false;roslEl.hidden=true;$('rosh').textConten
 const selU=()=>[...sel].map(i=>S.units[i]).filter(u=>u&&!u.gone);
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 function hud(){
- $('clk').textContent=fmt(S.clock);rosterTick();
+ $('clk').textContent=fmt(S.clock);rosterTick();uinfTick();
  for(const sd of['gb','us']){const m=S.units.filter(u=>TH.live(u)&&u.side===sd).reduce((a,u)=>a+Math.ceil(u.men),0);$('s'+sd).textContent=m;$('b'+sd).style.width=(S.tot[sd]?m/S.tot[sd]*100:0)+'%'}
  for(const el of cardsEl.children){const u=S.units[+el.dataset.id];el.querySelector('.cn').textContent=u.n;
   el.querySelector('.cm').textContent=u.s.ship?'Hull '+Math.round(u.hull/u.hmax*100)+'% · crew '+Math.ceil(u.men):u.gone?'0 men':Math.ceil(u.men)+' men'+(u.s.ammo?' · '+Math.floor(u.ammo)+' rounds':'');
   const[mi,fi]=el.querySelectorAll('.mb b');mi.style.width=(u.gone?0:clamp(u.mo/80,0,1)*100)+'%';mi.style.background=u.mo>45?'#5f9b4b':u.mo>25?'#d1a52c':'#c9462e';fi.style.width=((1-u.fat)*100)+'%';
-  el.querySelector('.cs').textContent=TH.status(u);{const n=el.querySelector('.cnum');if(n){const v=u.s.ship?Math.round(u.hull/u.hmax*100)+'%':u.gone?'0':String(Math.ceil(u.men));if(n.textContent!==v)n.textContent=v}const t=u.n+' · '+el.querySelector('.cm').textContent+' · '+TH.status(u);if(el.title!==t)el.title=t}el.classList.toggle('sel',sel.has(u.id));el.classList.toggle('rout',u.state==='rout');el.classList.toggle('gone',!!u.gone)}
+  el.querySelector('.cs').textContent=TH.status(u);{const n=el.querySelector('.cnum');if(n){const v=u.s.ship?Math.round(u.hull/u.hmax*100)+'%':u.gone?'0':String(Math.ceil(u.men));if(n.textContent!==v)n.textContent=v}const gk=groupOf(u.id),gn=el.querySelector('.gnum');if(gn&&gn.textContent!==(gk||''))gn.textContent=gk||'';const t=u.n+' · '+el.querySelector('.cm').textContent+' · '+TH.status(u)+(gk?' · group '+gk:'');if(el.title!==t)el.title=t}el.classList.toggle('sel',sel.has(u.id));el.classList.toggle('rout',u.state==='rout');el.classList.toggle('gone',!!u.gone)}
  const ms=selU().filter(TH.live),sl=$('sl'),dep=S.phase==='deploy',nv=naval(),wl=S.PS?TH.workLeft(S.PS):0;
  const line=(a,b)=>{sl.textContent=a;if(ms.length===1&&!RP){const l=document.createElement('a');l.href='#';l.dataset.enc='units:'+ms[0].t;l.textContent=' about';l.style.cssText='font-size:12px;color:#e0b866;margin-left:6px';sl.appendChild(l)}const sm=document.createElement('small');sm.textContent=b;sl.appendChild(sm)};
  if(RP)line('Replay','Watching the battle again. Use the controls at the bottom of the field.');
@@ -948,6 +988,38 @@ function showCampSide(){ov.innerHTML=`<div class="pan"><h2>Choose your side</h2>
  <button class="us" data-cs="us" data-len="short">The United States: short campaign<small>Queenston Heights, Frenchtown, Lake Erie, the Thames and Lundy's Lane.</small></button>
  <button class="us" data-cs="us" data-len="full">The United States: full campaign<small>All ten battles, from Detroit in 1812 to Lundy's Lane in 1814.</small></button></div>
  <div class="btns"><button class="btn" data-a="menu">Back</button></div></div>`}
+/* ---------- the general's address before battle, written for the day: who, where, the odds and the task ---------- */
+function speech(sc,side,chief,mine,theirs,nv){const h=[...String(sc.id||sc.name)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),pick=a=>a[Math.abs(h+a.length*13)%a.length];
+ const me=SIDE[side]||{n:'our side'},en=SIDE[side==='gb'?'us':'gb']||{n:'the enemy'},nm=(me.n||'').toLowerCase(),r=theirs?mine/theirs:1,att=sc.attacker===side,place=String(sc.name||sc.place||'this ground').replace(/^(the )?(battle|siege|attack|fight) (of|at|on|for|near) /i,'').split(',')[0];
+ const open=/brit|crown|canad|king/.test(nm)?pick(['Soldiers of the King!','Men of the Crown, and you loyal militia!','Redcoats, Canadians, friends of the Crown!'])
+  :/americ|union|state|republic/.test(nm)?pick(['Soldiers of the Republic!','Men of the United States!','Volunteers, regulars, citizens!'])
+  :/nation|warrior|confeder|shawnee|ojibwe|anishin|haud/.test(nm)?pick(['Warriors!','Brothers!','Men of our nations!']):pick(['Soldiers!','Men!']);
+ const odds=r<.75?pick(['They are more than we are. Good: there is the more honour for each of us.','Count them if you like. I counted you, and you are enough.','We are outnumbered today, and the man who stands firm will be remembered for it.'])
+  :r>1.35?pick(['We have the numbers. Do not squander them; keep your ranks and let weight tell.','We are the stronger today. Strength wins nothing unless it is used together.','They are fewer than we are, and they know it. Show them they are right to be afraid.'])
+  :pick(['We meet them man for man, and it is discipline, not numbers, that will decide it.','The scales are even. Steadiness will tip them.','It will be a close day, and close days are won by the side that does not break first.']);
+ const task=nv?pick(['Keep the wind if you can, the guns run out smartly, and do not fire until the broadside will tell.','Gunners, aim low and fire on the roll. Topmen, be quick with the sails.'])
+  :att?pick([`We go forward to take ${place}. Keep your dressing, close up the gaps, and do not stop to fire until I tell you.`,`${place} is ours by nightfall if every company keeps its place in the line.`,`Forward, steadily. When the order comes to charge, go in all together and do not look back.`])
+  :pick([`We hold ${place}. Let them come to us, and let them pay for every yard.`,`Nobody leaves this line. Fire low, fire together, and let them break themselves on us.`,`Keep your heads down until they are close, then give them a volley they will remember.`]);
+ const enl=pick([`The ${en.n} think we will run. Prove them wrong.`,`I know the ${en.n}. They are brave, but they are not steady, and steadiness is ours.`,`Look to your officers, look to your colours, and leave the ${en.n} to me.`]);
+ const close=/brit|crown|canad|king/.test(nm)?pick(['God save the King!','For King and country!','Stand fast, and the day is ours!'])
+  :/americ|union|state|republic/.test(nm)?pick(['For the Union!','Remember the Raisin!','Forward, and the day is ours!']):pick(['For our homes and our people!','Stand together, and we cannot fail!']);
+ return{who:chief||'Your general',text:`${open} ${odds} ${task} ${enl} ${close}`}}
+const QUOTES=[['We have met the enemy and they are ours.','Oliver Hazard Perry, after Lake Erie, 1813'],['Don\'t give up the ship!','James Lawrence, aboard the Chesapeake, 1813'],['Push on, brave York Volunteers!','attributed to Isaac Brock at Queenston, 1812'],
+ ['Those are regulars, by God!','attributed to Phineas Riall at Chippawa, 1814'],['Remember the Raisin!','the Kentuckians\' cry after Frenchtown, 1813'],['I propose to fight it out on this line if it takes all summer.','Ulysses S. Grant, 1864']];
+const TIPS=['A square stops cavalry cold, but cannon tear it apart.','Light troops and warriors fight best from the woods; in the open, horsemen will ride them down.','Tired men shoot badly and break easily. Rest them before you need them.',
+ 'Watch the cartridges on each card. A unit with none left can only use the bayonet.','Your general steadies the units near him. Keep him close, but out of the front rank.','Drag one card onto another to group them; press Ctrl and a number to save a group.',
+ 'Attack a line from the flank and it will waver long before it breaks from the front.','Ladders and fascines dug before the battle let your men climb the walls far faster.','Torch a house the enemy holds, and the men inside must come out.','Hold the objective long enough and the battle is yours, whatever the losses.'];
+function loading(sc,side,mine,theirs){/* a painted plate, the general's words and a line from the war, while the field is built; it fades by itself */
+ let el=document.getElementById('loadc');if(!el){el=document.createElement('div');el.id='loadc';document.body.appendChild(el)}
+ const kind=sc.type==='naval'?'naval':/fort|town|siege|walls/i.test(sc.id+' '+(sc.site||'')+' '+(sc.blurb||''))?'siege':'battle',q=QUOTES[(Date.now()/1000|0)%QUOTES.length],tip=TIPS[(Date.now()/7000|0)%TIPS.length];
+ const gen=sc.units.find(u=>u[0]===side&&TH.T[u[1]]&&TH.T[u[1]].gen),chief=gen?gen[2].replace(/ and (his )?staff$/i,''):'',sp=speech(sc,side,chief,mine,theirs,sc.type==='naval');
+ el.innerHTML=`<div class="lp">${window.TW?TW.scene(kind,960,420,(sc.id||'').length+3):''}</div><div class="lt"><p class="lk">${esc(sc.place||'')}${sc.date?', '+esc(sc.date):''}</p><h2>${esc(sc.name)}</h2>
+  <blockquote><p>${esc(sp.text)}</p><footer>${esc(sp.who)}, to the troops</footer></blockquote><p class="lq">“${esc(q[0])}” <span>${esc(q[1])}</span></p><p class="ltip"><b>Advice</b> ${esc(tip)}</p></div>`;
+ el.hidden=false;el.classList.remove('out');clearTimeout(el._t)}
+function loadDone(){const el=document.getElementById('loadc');if(!el||el.hidden)return;clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.add('out');el._t=setTimeout(()=>{el.hidden=true},700)},2400)}
+function vbanner(R,me,draw){/* the word sweeps across the field before the record of the battle */let el=document.getElementById('vban');if(!el){el=document.createElement('div');el.id='vban';field.appendChild(el)}
+ const word=(R&&R.title)||(draw?'Drawn':me?'Victory':'Defeat');el.className=draw?'draw':me?'win':'lose';el.innerHTML=`<div class="vb">${window.TW?TW.laurel(0,90,66):''}<div><p class="vw">${esc(word)}</p><p class="vs">${esc(R&&R.place||'')}</p></div>${window.TW?TW.laurel(1,90,66):''}</div>`;
+ el.hidden=false;void el.offsetWidth;el.classList.add('in');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.add('gone');setTimeout(()=>{el.hidden=true;el.classList.remove('in','gone')},600)},2600);el.onclick=()=>{el.hidden=true}}
 /* a row of unit cards for the briefing: your own with their numbers, the enemy's as the scouts report them */
 function bcards(list,men){if(!window.TW)return'';const sc_=list.length&&list[0];return`<div class="bcards">${list.map(u=>{const ex=u[7]||{},T=TH.T[u[1]]||{},c=SIDE[u[0]]?SIDE[u[0]].c:'#8C2A1C',m=men?men(u):0;
  return`<span class="card" role="img" aria-label="${esc(u[2])}${m?', '+m+(T.ship?' crew':' men'):''}" title="${esc(u[2])}${m?' · '+m+(T.ship?' crew':' men'):' · '+esc(T.lbl||'')}"><span class="pt">${TW.unit(u[1],ex.coat,c,54,78)}</span>${TW.chevrons(ex.vet)}<span class="tab" style="background:${c}"></span>${m?`<span class="cnum">${m}</span>`:''}</span>`}).join('')}</div>`}
@@ -969,11 +1041,12 @@ function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===si
    <section><h3>The enemy</h3><p>${esc(eLine)}</p>${bcards(theirs.filter(u=>!TH.T[u[1]].gen),null)}
    ${(sc.works&&sc.works[side])?`<p class="nt">You may build ${words(sc.works[side])} fieldwork${sc.works[side]>1?'s':''} before the battle.</p>`:''}
    ${opts.note?`<p class="nt">${esc(opts.note)}</p>`:''}${links}</section></div>
+  ${(()=>{const sp=speech(sc,side,chief,tot,eMen,nv);return`<section class="spch"><h3>${esc(sp.who)} addresses the troops</h3><blockquote><p>${esc(sp.text)}</p></blockquote></section>`})()}
   <div class="bfo"><label>Difficulty <select id="o-diff">${["Easy","Normal","Hard"].map((n,i)=>`<option value="${i}" ${(opts.diff!=null?opts.diff:1)===i?"selected":""}>${n}</option>`).join("")}</select></label>
    ${camp_||nv?'':`<label>Weather <select id="o-wx"><option value="hist">As it was (${esc(sc.weather||'clear')})</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label><label class="ck"><input type="checkbox" id="o-fog" checked> Fog of war</label>`}
    <span class="sp"></span>${opts.mode==='cbat'?btn('data-c="gcauto"','Auto-resolve instead'):opts.mode==='custom'?btn('data-custom="edit"','Back'):btn('data-a="menu"','Back')}${btn('data-go="1"',nv?'Place your ships':'Deploy your troops',1)}</div></article></div>`;ov.scrollTop=0;
- ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;launch(sc,side,o)}}
-function launch(sc,side,opts={}){hideTitle();curSc=sc;const ownSides=opts.mode==='cbat'||opts.mode==='custom';if(!ownSides&&window.CAMP)CAMP.resetSides();if(sc.sides&&!ownSides)for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
+ ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;loading(sc,side,tot,eMen);launch(sc,side,o);loadDone()}}
+function launch(sc,side,opts={}){hideTitle();curSc=sc;const ownSides=opts.mode==='cbat'||opts.mode==='custom';if(!ownSides&&window.CAMP)CAMP.resetSides();if(sc.sides&&!ownSides)for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);S._ban=0;W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
  if(side==='ai'){TH.begin();focusArmy(sc.attacker);cam.dist=1500;cam.pitch=.8}else{focusArmy(side);TH.hk.msg(sc.type==='naval'?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',side)}
  tut=opts.tut?{i:0,moved:false,paused:false,faced:false}:null;$('sub').textContent=sc.name;$('sub').title=sc.name+', '+sc.date;hud()}
 function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t||1,w=560,h=150,px=t=>t/T*(w-40)+30,py=(v,sd)=>h-20-(v/S.tot[sd])*(h-34);
@@ -1093,7 +1166,7 @@ function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,
  if(mode==='cbat'&&!S.cbatDone){S.cbatDone=1;CAMP.battleResult(w,R)}
  if(mode==='camp'&&camp&&side&&!camp.counted){camp.res.push({id:sc.id,w,ml:side==='gb'?gl_:ul,el:side==='gb'?ul:gl_});if(me)camp.vet=Math.min(2,(camp.vet||0)+1);camp.str=me?1:.9;camp.counted=1;saveCamp()}
  const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison/i.test(e.txt)).slice(0,14).map(e=>`<li>${fmt(e.t)}: ${esc(e.txt)}</li>`).join('');
- ov.hidden=false;ov.innerHTML=`<div class="pan endp gzp">${gazette(w,R,side,me)}</div>`;ov.scrollTop=0;
+ ov.hidden=false;ov.innerHTML=`<div class="pan endp gzp">${gazette(w,R,side,me)}</div>`;ov.scrollTop=0;if(side&&!S._ban){S._ban=1;const rt=ov.querySelector('.res');vbanner({title:rt?rt.textContent:'',place:sc.name},me,!w)}
  if(AU.battleEnd&&side)AU.battleEnd(me);else AU.play(w||'us')}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.custom){if(d.custom==='again'&&CAMP.customLast)CAMP.customBattle(CAMP.customLast);else{ov.hidden=true;showTitle('custom')}return}
@@ -1165,11 +1238,26 @@ cv.addEventListener('pointerup',e=>{if(endPtr(e))return;if(!drag)return;const d=
  else if(h&&su.length){if(S.phase==='battle'){O.attack(su,h,{run:dbl});if(tut)tut.faced=true}}
  else if(su.length&&d.g&&!naval()&&O.bombard(su,d.g[0],d.g[1])){}else if(su.length&&d.g){const hi=naval()?-1:TH.houseAt(d.g[0],d.g[1]);if(hi>=0&&O.garrison(su,hi)){}else{O.move(su,d.g[0],d.g[1],{run:dbl&&S.phase==='battle',queue:d.sh&&S.phase==='battle'});if(tut)tut.moved=true}}
  hud()});
-const mmGo=e=>{const r=mm.getBoundingClientRect();cam.tx=(e.clientX-r.left)/r.width*W;cam.tz=(e.clientY-r.top)/r.height*H;clampCam()};
+const mmGo=e=>{const r=mm.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*400,py=(e.clientY-r.top)/r.height*400;cam.tx=clamp((px-MMX)/MMW,0,1)*W;cam.tz=clamp((py-MMY)/MMH,0,1)*H;clampCam()};
 let mmDown=false;mm.addEventListener('pointerdown',e=>{mmDown=true;try{mm.setPointerCapture(e.pointerId)}catch(_){}mmGo(e)});mm.addEventListener('pointermove',e=>{if(mmDown)mmGo(e)});mm.addEventListener('pointerup',()=>{mmDown=false});
 cardsEl.addEventListener('dblclick',e=>{const b=e.target.closest('.card');if(!b)return;const u=S.units[+(b.dataset.id||b.dataset.u||-1)];if(u)setFollow(u.id)});
-cardsEl.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id,u=S.units[id];if(u.gone)return;
- if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else{if(sel.size===1&&sel.has(id)){cam.tx=u.x;cam.tz=u.y;clampCam()}sel.clear();sel.add(id)}hud()});
+cardsEl.addEventListener('click',e=>{if(cDrag&&cDrag.moved){cDrag=null;return}cDrag=null;const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id,u=S.units[id];if(u.gone)return;
+ const gk=!e.shiftKey&&groupOf(id),gi=gk?groups[gk].ids.filter(i=>!S.units[i].gone):null;
+ if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}
+ else if(gi&&gi.length>1){/* a card in a group picks up the whole group; a second click finds it */if(gi.length===sel.size&&gi.every(i=>sel.has(i))){cam.tx=gi.reduce((a,i)=>a+S.units[i].x,0)/gi.length;cam.tz=gi.reduce((a,i)=>a+S.units[i].y,0)/gi.length;clampCam()}sel=new Set(gi)}
+ else{if(sel.size===1&&sel.has(id)){cam.tx=u.x;cam.tz=u.y;clampCam()}sel.clear();sel.add(id)}hud()});
+/* drag one card onto another to put them in a group, as in Total War; drag a grouped card onto the empty tray to take it out */
+let cDrag=null;
+cardsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.card');if(!b||e.button!==0||!S.PS)return;cDrag={id:+b.dataset.id,x:e.clientX,y:e.clientY,moved:false,el:b}});
+addEventListener('pointermove',e=>{if(!cDrag)return;if(!cDrag.moved&&Math.hypot(e.clientX-cDrag.x,e.clientY-cDrag.y)>10){cDrag.moved=true;cDrag.el.classList.add('drag');cardsEl.classList.add('dragging')}
+ if(cDrag.moved){for(const c of cardsEl.children)c.classList.toggle('dropon',c!==cDrag.el&&c.contains(document.elementFromPoint(e.clientX,e.clientY)))}});
+addEventListener('pointerup',e=>{if(!cDrag)return;const d=cDrag;cardsEl.classList.remove('dragging');d.el.classList.remove('drag');for(const c of cardsEl.children)c.classList.remove('dropon');if(!d.moved){cDrag=null;return}
+ const over=document.elementFromPoint(e.clientX,e.clientY),tb=over&&over.closest&&over.closest('.card'),movers=sel.has(d.id)&&sel.size>1?[...sel]:[d.id];
+ for(const k in groups){groups[k].ids=groups[k].ids.filter(i=>!movers.includes(i));if(!groups[k].ids.length)delete groups[k]}
+ if(tb&&cardsEl.contains(tb)&&+tb.dataset.id!==d.id){const tid=+tb.dataset.id;let k=groupOf(tid);if(!k)k=['1','2','3','4','5','6','7','8','9'].find(x=>!groups[x]);
+  if(k){const ids=[...new Set([...(groups[k]?groups[k].ids:[tid]),...movers])].filter(i=>!S.units[i].gone);const keep=sel;sel=new Set(ids);saveGroup(k);sel=keep}}
+ else if(cardsEl.contains(over)||over===cardsEl)TH.hk.msg('Taken out of its group',S.PS);
+ setTimeout(()=>{cDrag=null},0);hud()});
 $('mn').addEventListener('click',showMenu);
 $('pz').addEventListener('click',()=>setPause(!paused));
 $('go').addEventListener('click',()=>{placing=null;TH.begin();hud()});

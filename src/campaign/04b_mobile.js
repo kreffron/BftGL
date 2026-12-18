@@ -5,7 +5,7 @@ the nation's numbers and a menu button for the rest, a slim footer, a narrower p
 overview map hidden until asked for from the menu, and smaller message icons. The same screen on a computer is unchanged. */
 const MOBQ='(max-height:560px),(max-width:760px)';
 const isMob=()=>!!(root&&root.classList.contains('mob'));
-function mobLayout(){if(!root)return;const m=matchMedia(MOBQ).matches;if(m!==isMob()){root.classList.toggle('mob',m);if(!m)root.classList.remove('rpo','mmo','mnu');need=true}}
+function mobLayout(){if(!root)return;const m=matchMedia(MOBQ).matches;if(m!==isMob()){root.classList.toggle('mob',m);if(!m)root.classList.remove('rpo','mmo','mnu');need=true}if(typeof conLayout==='function'&&(root.classList.contains('con')===m||!conHome))conLayout()}
 function mobSetup(){
  if(!document.getElementById('mobcss')){const c=document.createElement('style');c.id='mobcss';c.textContent=`
 #gc.mob{font-size:13px}

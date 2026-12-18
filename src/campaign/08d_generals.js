@@ -63,6 +63,8 @@ async function chooseSuccessor(a,old,why){/* the player picks who takes over */c
  const c=cs[+k]||cs[0];a.n=c.n;a.g={xp:c.xp,rk:c.rk,tr:c.tr.slice(),w:0,y0:st.year,car:[]};say(`${a.n} takes command.`,a.f)}
 async function replaceGeneral(a){if(st.fac[a.f].gold<60)return false;st.fac[a.f].gold-=60;const old=a.n;retireGen(a,'replaced');await chooseSuccessor(a,old,'replaced');return true}
 function showCareer(a){const g=gen(a),c=(g.car||[]).slice().reverse();
- return ask(`${rankN(a)} ${a.n}`,`<div style="display:flex;gap:16px;align-items:flex-start">${portrait(a.n,a.f,110)}<div><p style="margin-top:0">${esc(F[a.f].name)}. In command since ${g.y0||st.year}. ${careerLine(g)}.</p>
-  <p>${g.tr.map(t=>`<b>${esc(TRAITS[t].n)}</b>: ${esc(TRAITS[t].d)}`).join('<br>')||'<span class="mut">No reputation yet.</span>'}</p></div></div>
+ return ask(`${rankN(a)} ${a.n}`,`<div class="chr"><div class="chrp">${portrait(a.n,a.f,120)}<span class="chrs" aria-label="Rank ${g.rk+1}">${'★'.repeat(Math.min(5,g.rk+1))}<i>${'★'.repeat(Math.max(0,5-Math.min(5,g.rk+1)))}</i></span><span class="chrf" style="background:${F[a.f].col}">${esc(F[a.f].short)}</span></div>
+  <div class="chrx"><p style="margin-top:0">${esc(F[a.f].name)}. In command since ${g.y0||st.year}. ${careerLine(g)}.${g.xp!=null&&XPR[g.rk+1]?` Experience ${g.xp} of ${XPR[g.rk+1]} for the next rank.`:''}</p>
+  <h3>Reputation</h3><div class="chrt">${g.tr.map(t=>`<div class="chrti${BADTR.has(t)?' bad':''}"><b>${esc(TRAITS[t].n)}</b><span>${esc(TRAITS[t].d)}</span></div>`).join('')||'<span class="mut">No reputation yet.</span>'}</div>
+  ${typeof folChips==='function'?(x=>x?`<h3>Followers</h3><div class="chrfol">${x}</div>`:'')(folChips(a,false)):''}</div></div>
   ${c.length?`<h3>Battles</h3><table class="lst">${c.map(x=>`<tr><td style="padding:2px 6px">${SEAS[x.s]} ${x.y}</td><td style="padding:2px 6px">${esc(SI[x.at]?SI[x.at].n:x.at)}</td><td class="${x.w?'won':'lost'}" style="padding:2px 6px">${x.w?(x.k?RATE[x.k].w:'Victory'):(x.k?RATE[x.k].l[0].toUpperCase()+RATE[x.k].l.slice(1):'Defeat')}</td></tr>`).join('')}</table>`:''}`,[['ok','Close','']],'ppr car')}

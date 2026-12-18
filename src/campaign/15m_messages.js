@@ -22,6 +22,12 @@ const MK={/* kind: label, icon (24 x 24, drawn in ink) */
  done:['Decision made','<path d="M12 3 20 7v6c0 4-3 7-8 8-5-1-8-4-8-8V7zM8 12l3 3 5-6"/>']};
 const REPK={'Agents':'agent','Generals':'gen','Battles and sieges':'battle','Unrest':'unrest','Diplomacy':'dip','Research':'res','Building and growth':'build','On the water':'naval','Other news':'other'};
 const dqIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${(MK[k]||MK.other)[1]}</svg>`;
+/* a painted plate at the head of a scroll, chosen by what the news is about */
+function evScene(k,t){t=String(t||'').toLowerCase();if(k==='dip')return'dip';if(k==='unrest')return'unrest';if(k==='res')return'res';if(k==='build')return'build';if(k==='naval')return'naval';if(k==='agent')return'agent';if(k==='gen')return'gen';
+ if(/siege|besieg|storm|garrison|walls|fort\b/.test(t))return'siege';if(/fleet|ship|squadron|lake|gunboat|naval/.test(t))return'naval';if(/battle|army|defeat|victory|march|invad|attack|war\b/.test(t))return'battle';
+ if(/treaty|peace|alliance|trade|envoy|offer|truce|join/.test(t))return'dip';if(/riot|revolt|fire|plague|sick|fever|unrest|rebel/.test(t))return'unrest';if(/winter|snow|ice|frost/.test(t))return'winter';if(/spy|agent|secret/.test(t))return'agent';
+ if(/research|invent|study|discover|college/.test(t))return'res';return k==='battle'?'battle':'town'}
+const evPic=(k,t,slim)=>window.TW&&!isMob()?`<div class="evpic${slim?' slim':''}">${TW.scene(evScene(k,t),520,slim?110:170,String(t||'').length)}</div>`:'';
 const whenNow=()=>tf()>1?`${st.year}`:`${SEAS[st.season]} ${st.year}`;
 function msgAdd(m){if(!st)return null;st.msgs=st.msgs||[];m.id=st.mid=(st.mid||0)+1;m.turn=st.turn;m.f=m.f||st.player;m.when=m.when||whenNow();m.read=!!m.read;st.msgs.push(m);
  if(st.msgs.length>28)st.msgs.splice(0,st.msgs.length-28);drawQ();return m}
@@ -44,13 +50,13 @@ function jumpTo(sid){if(!sid||!POS[sid])return;selS=sid;sel=null;selG=null;cam.x
 function msgOpen(m){if(m.k==='report'){m.read=true;drawQ();return showReport()}m.read=true;drawQ();const go=[];
  const L=m.lines||[],two=L.some(x=>x.g==='mine')&&L.some(x=>x.g==='near');let gp=null;const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
  const body=m.html||`<div class="dqb">${L.map(x=>{const i=x.sid?go.push(x.sid)-1:-1,hd=two&&x.g!==gp?`<h3>${x.g==='mine'?'Your realm':'Friends and enemies'}</h3>`:'';gp=x.g;return`${hd}<p class="rl${i>=0?' go':''}" ${i>=0?`data-go="${i}"`:''}><span>${esc(cap(x.t))}</span>${i>=0?'<span class="mut">Show</span>':''}</p>`}).join('')}</div>`;
- ov.hidden=false;ov.innerHTML=`<div class="mbox msg"><p class="gk">${esc((MK[m.k]||MK.other)[0])}, ${esc(m.when)}</p><h2>${esc(m.h||m.t)}</h2>${body}
+ ov.hidden=false;ov.innerHTML=`<div class="mbox msg"><p class="gk">${esc((MK[m.k]||MK.other)[0])}, ${esc(m.when)}</p><h2>${esc(m.h||m.t)}</h2>${evPic(m.k,(m.h||m.t)+' '+(m.lines||[]).slice(0,3).map(x=>x.t).join(' '),m.lines&&m.lines.length>6)}${body}
   <div class="pick"><button data-mq="drop">Dismiss</button><button data-mq="keep">Close</button></div></div>`;
  const shut=()=>{ov.hidden=true;ov.innerHTML='';panel()};
  ov.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{shut();jumpTo(go[+e.dataset.go])});
  ov.querySelector('[data-mq="drop"]').onclick=()=>{st.msgs=st.msgs.filter(x=>x!==m);shut();save()};ov.querySelector('[data-mq="keep"]').onclick=shut}
 function openDec(d){/* a decision from the column: answer it now, or leave it for later */ov.hidden=false;
- ov.innerHTML=`<div class="mbox${d.cls?' '+d.cls:''}"><p class="gk">Decision to make, ${esc(d.when)}</p><h2>${esc(d.t)}</h2>${d.html}<div class="pick">${d.btns.map(([k,l,s])=>`<button data-k="${k}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div>
+ ov.innerHTML=`<div class="mbox${d.cls?' '+d.cls:''}"><p class="gk">Decision to make, ${esc(d.when)}</p><h2>${esc(d.t)}</h2>${evPic('dec',d.t+' '+d.html.slice(0,300))}${d.html}<div class="pick">${d.btns.map(([k,l,s])=>`<button data-k="${k}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div>
   <p class="mut later"><button class="lnk" data-mq="keep">Decide later</button> The season cannot end until you decide.</p></div>`;
  ov.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{ov.hidden=true;ov.innerHTML='';pendQ=pendQ.filter(x=>x!==d);
   const l=(d.btns.find(x=>x[0]===b.dataset.k)||[])[1]||'';msgAdd({k:'done',t:d.t,html:`${d.html}<p class="chose">You chose: ${esc(l)}.</p>`,read:true,when:d.when});d.res(b.dataset.k);panel()});

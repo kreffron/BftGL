@@ -66,7 +66,8 @@ function tutPlace(){/* put the card where it covers least of what this step need
  const cost=(x,y,w0,h0)=>{let c=0;for(const[a,b,c2,d,w]of obs){const ox=Math.max(0,Math.min(x+w0,c2)-Math.max(x,a)),oy=Math.max(0,Math.min(y+h0,d)-Math.max(y,b));c+=ox*oy*w}return c};
  const bestFor=(w0,h0,cur)=>{const Xs=X.map(x=>x===R.width-cw-m?R.width-w0-m:x===(R.width-cw)/2?(R.width-w0)/2:x),Ys=[m,(R.height-h0)/2,R.height-h0-m];let best=cur,bc=cur?cost(cur[0],cur[1],w0,h0)*.92:1e18;/* stay put unless somewhere is clearly better */
   for(const x of Xs)for(const y of Ys){const xx=clamp(x,m,Math.max(m,R.width-w0-m)),yy=clamp(y,m,Math.max(m,R.height-h0-m)),c=cost(xx,yy,w0,h0);if(c<bc-1){bc=c;best=[xx,yy]}}return[best,bc]};
- tutCard.classList.toggle('dock',tutMin&&!!mb);if(tutMin&&mb){const want=tutUser!=null?tutUser:true;if(want!==tutMin){tutMin=want;tutRender(true)}return}/* folded while a window is open: it waits in the corner of the footer, over the season's news */
+ if(mb&&root.classList.contains('con')&&tutUser!==true){/* with the console along the bottom, an open window leaves the corner over the overview map free: the card waits there, whole */tutCard.classList.add('cdock');tutCard.classList.remove('dock');tutCard.style.left='';tutCard.style.top='';if(tutMin){tutMin=false;tutRender(true)}return}
+ tutCard.classList.remove('cdock');tutCard.classList.toggle('dock',tutMin&&!!mb);if(tutMin&&mb){const want=tutUser!=null?tutUser:true;if(want!==tutMin){tutMin=want;tutRender(true)}return}/* folded while a window is open: it waits in the corner of the footer, over the season's news */
  if(!tutMin)tutFull=[cw,ch];const[best]=bestFor(cw,ch,[parseFloat(tutCard.style.left)||m,parseFloat(tutCard.style.top)||m]);
  tutCard.style.left=best[0]+'px';tutCard.style.top=best[1]+'px';tutCard.style.bottom='auto';
  /* with a window open and no clear spot for the whole card, fold it down to its title until the player opens it */

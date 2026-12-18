@@ -98,7 +98,8 @@ html.tw #go{{GOLDB};padding:0 16px}
 html.tw #go:hover{background:linear-gradient(#FFE9A8,#D8B25A 55%,#B48A35)!important;border-color:#6E5019!important}
 html.tw .setp{{LEATHER};border:0;border-radius:2px;{THIN}}
 html.tw .field{border:0;background:#0B1220}
-html.tw #mm{border:0;border-radius:2px;{THIN}}
+html.tw #mm{border:0;width:190px;height:190px;border-radius:50%;box-shadow:@GILTS@,0 8px 18px rgba(0,0,0,.55);background:#0e1626}
+html.tw.mob #mm{width:104px;height:104px}
 html.tw #log div{{LEATHERA};border-radius:2px;color:#EFE3C2;box-shadow:@THINS@;border-left:4px solid var(--c)}
 html.tw #tip{{LEATHERA};border-radius:2px;{THIN};color:#EFE3C2}html.tw #tip b{{CZ};color:#F1E3BE}
 html.tw #tips{{PARCH};border-radius:2px;{THIN}}html.tw #tips b{{CZ};color:#5E1610}
@@ -109,14 +110,29 @@ html.tw #rp{{LEATHERA};border-radius:2px;{THIN}}html.tw #rp button{{PLAQUE}}
 html.tw #sl{color:#F1E3BE;{CZ};font-weight:700;font-size:15px}html.tw #sl small{font-family:"EB Garamond",serif;letter-spacing:0;font-weight:400;color:#B4A882;font-size:14px}
 html.tw #sl a{color:#E8C46A!important}
 
+/* the unit scroll above the cards */
+html.tw #uinf{position:absolute;left:10px;bottom:calc(var(--sh,110px) + 12px);z-index:4;display:flex;gap:12px;width:min(360px,60%);padding:10px 12px;{PARCH};border-radius:2px;{THIN};pointer-events:none}
+html.tw #uinf[hidden]{display:none}
+html.tw #uinf .up{flex:none;width:84px;height:122px;overflow:hidden;box-shadow:0 0 0 1px #1A1209,0 0 0 2px #9C7A35}html.tw #uinf .up svg{display:block}
+html.tw #uinf .ux{flex:1;min-width:0}
+html.tw #uinf .un{margin:0;{CZ};font-weight:700;font-size:15px;color:#5E1610;line-height:1.15}
+html.tw #uinf .ut{margin:1px 0 6px;font-size:13.5px;font-style:italic;color:#5A4632}
+html.tw #uinf .ub{display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;font-size:13px;line-height:1.25;color:#3A2C20}
+html.tw #uinf .ub i{display:block;height:6px;background:rgba(60,40,10,.18);box-shadow:inset 0 0 0 1px rgba(110,80,25,.4)}html.tw #uinf .ub b{display:block;height:100%;background:linear-gradient(#C9A24B,#8C6E2E)}
+html.tw #uinf .ua{margin:6px 0 0;padding:0 0 0 14px;font-size:13px;line-height:1.3;color:#2A1D10}
+html.tw #uinf .uc2{margin:6px 0 0;font-size:13px;color:#5E1610;border-top:1px solid rgba(110,80,25,.35);padding-top:4px}
+html.tw .field.uinfOn #log{display:none}
+html.tw.mob #uinf{display:none}
+@media (max-height:700px){html.tw #uinf{display:none}}
+
 /* round order buttons with their word on hover */
-html.tw .bar button.twr{position:relative;display:inline-grid;place-items:center;width:42px;height:42px;min-height:0;min-width:0;padding:0;font-size:0;flex:none;{ROUND}}
-html.tw .bar button.twr[hidden]{display:none}
-html.tw .bar button.twr::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:no-repeat center/contain;mask:no-repeat center/contain}
-html.tw .bar button.twr:not(:disabled):hover,html.tw .bar button.twr.on{background:radial-gradient(circle at 36% 30%,#F6DD94,#B48A35 70%);color:#2A1B08}
-html.tw .bar button.twr:disabled{opacity:.38;filter:grayscale(.6)}
-html.tw .bar button.twr::after{content:attr(data-l);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;{LEATHERA};box-shadow:@THINS@;color:#F1E3BE;padding:4px 9px;border-radius:2px;font:600 13px Cinzel,Georgia,serif;letter-spacing:.03em;z-index:9}
-html.tw .bar button.twr:hover::after,html.tw .bar button.twr:focus-visible::after{opacity:1}
+html.tw button.twr{position:relative;display:inline-grid;place-items:center;width:42px;height:42px;min-height:0;min-width:0;padding:0;font-size:0;flex:none;{ROUND}}
+html.tw button.twr[hidden]{display:none}
+html.tw button.twr::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:no-repeat center/contain;mask:no-repeat center/contain}
+html.tw button.twr:not(:disabled):hover,html.tw button.twr.on{background:radial-gradient(circle at 36% 30%,#F6DD94,#B48A35 70%);color:#2A1B08}
+html.tw button.twr:disabled{opacity:.38;filter:grayscale(.6)}
+html.tw button.twr::after{content:attr(data-l);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;{LEATHERA};box-shadow:@THINS@;color:#F1E3BE;padding:4px 9px;border-radius:2px;font:600 13px Cinzel,Georgia,serif;letter-spacing:.03em;z-index:9}
+html.tw button.twr:hover::after,html.tw button.twr:focus-visible::after{opacity:1}
 html.tw .gab{border-right:1px solid rgba(201,162,75,.4);gap:8px;padding-right:12px}
 html.tw .gab button.twr{background:radial-gradient(circle at 36% 30%,#9A4A3A,#4E1714 70%)}
 html.tw #bwd{{PLAQUE};background:linear-gradient(#7A2A20,#4E1714);border-color:#B8913F!important;color:#F6E0C8!important;min-height:40px;{CZ};font-weight:600}
@@ -140,6 +156,8 @@ html.tw .cards.strip .card.sel{transform:translateY(-6px);box-shadow:0 0 0 1px #
 html.tw .cards.strip .card.warn{box-shadow:0 0 0 1px #0E0A05,0 0 0 3px #E1B83A,0 3px 8px rgba(0,0,0,.6)}
 html.tw .cards.strip .card.bad{box-shadow:0 0 0 1px #0E0A05,0 0 0 3px #C9462E,0 0 10px 2px rgba(201,70,46,.5)}
 html.tw .cards.strip .card.sel.warn,html.tw .cards.strip .card.sel.bad{box-shadow:0 0 0 1px #0E0A05,0 0 0 3px #F3DA90,0 0 0 5px #C9462E}
+html.tw .card .gnum{display:none}html.tw .cards.strip .card .gnum:not(:empty){{GOLDB};display:grid;place-items:center;position:absolute;left:-5px;bottom:12px;width:18px;height:18px;border-radius:50%;z-index:2;font-size:11px;padding:0;letter-spacing:0}
+html.tw .cards.strip .card.drag{opacity:.55}html.tw .cards.strip .card.dropon{box-shadow:0 0 0 1px #0E0A05,0 0 0 3px #9FD07E,0 0 12px 3px rgba(159,208,126,.6)}
 html.tw .card.rout .pt{filter:brightness(.6) saturate(.6)}html.tw .card.gone{opacity:1}html.tw .card.gone .pt{filter:grayscale(1) brightness(.4)}html.tw .card.gone .cnum{color:#8A8070}
 html.tw .cards:not(.strip) .card{{LEATHER};border:0;border-radius:2px;{THIN};grid-template-columns:44px minmax(0,1fr);position:relative}
 html.tw .cards:not(.strip) .card .pt{grid-row:span 4;width:44px;height:64px;overflow:hidden;box-shadow:0 0 0 1px #9C7A35}
@@ -194,6 +212,33 @@ html.tw .gaz .bcards .card .cnum{display:block;position:absolute;left:0;right:0;
 html.tw .gaz .uc .pt{grid-area:ic;width:40px;height:58px;overflow:hidden;box-shadow:0 0 0 1px #9C7A35;align-self:start}
 html.tw .gaz .uc.out .pt{filter:grayscale(1) brightness(.5)}
 html.tw .pan.gzp{background:none;box-shadow:none}
+
+/* the general's address in the briefing */
+html.tw .gaz .spch{border-top:1px solid var(--rule);padding-top:12px;margin-top:4px}
+html.tw .gaz .spch blockquote{margin:6px 0 0;padding:10px 16px;{PARCH};box-shadow:@THINS@;font-style:italic;font-size:16px;line-height:1.5}
+html.tw .gaz .spch blockquote p{margin:0}
+/* the loading plate */
+html.tw #loadc{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1C2D47,#060A12);pointer-events:none;transition:opacity .6s}
+html.tw #loadc[hidden]{display:none}html.tw #loadc.out{opacity:0;pointer-events:none}
+html.tw #loadc .lp{width:min(960px,92vw);aspect-ratio:960/420;overflow:hidden;{GILT}}html.tw #loadc .lp svg{display:block;width:100%;height:100%}
+html.tw #loadc .lt{width:min(860px,88vw);margin-top:-60px;position:relative;{LEATHER};{GILT};padding:18px 28px 16px;color:#EFE3C2}
+html.tw #loadc .lk{margin:0;font-style:italic;color:#B4A882;font-size:15px}
+html.tw #loadc h2{margin:0 0 8px;{CZ};font-weight:700;font-size:30px;{GOLDTXT}}
+html.tw #loadc blockquote{margin:0;padding:0 0 0 14px;border-left:2px solid #C9A24B;font-style:italic;font-size:17px;line-height:1.5;color:#F1E3BE}html.tw #loadc blockquote p{margin:0}
+html.tw #loadc blockquote footer{margin-top:4px;font-style:normal;font-size:14px;color:#B4A882}
+html.tw #loadc .lq{margin:12px 0 0;font-size:15px;color:#D9C38A}html.tw #loadc .lq span{color:#8E8466;font-size:13.5px;margin-left:6px}
+html.tw #loadc .ltip{margin:6px 0 0;font-size:14.5px;color:#CDBB8E}html.tw #loadc .ltip b{{CZ};font-size:12px;color:#E8C46A;margin-right:6px}
+@media (max-height:560px){html.tw #loadc .lp{display:none}html.tw #loadc .lt{margin-top:0}html.tw #loadc blockquote{font-size:15px}}
+/* the word that sweeps across at the end of a battle */
+html.tw #vban{position:absolute;left:0;right:0;top:28%;z-index:6;display:flex;justify-content:center;pointer-events:none}
+html.tw #vban[hidden]{display:none}
+html.tw #vban .vb{display:flex;align-items:center;gap:10px;padding:22px 120px;transform:scaleX(0);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s;background:linear-gradient(90deg,transparent,rgba(94,22,16,.94) 12%,rgba(124,28,21,.96) 50%,rgba(94,22,16,.94) 88%,transparent);box-shadow:0 -2px 0 #C9A24B,0 2px 0 #C9A24B}
+html.tw #vban.win .vb{background:linear-gradient(90deg,transparent,rgba(6,10,18,.97) 10%,rgba(14,22,38,1) 50%,rgba(6,10,18,.97) 90%,transparent)}
+html.tw #vban.draw .vb{background:linear-gradient(90deg,transparent,rgba(40,40,40,.92) 12%,rgba(60,56,48,.95) 50%,rgba(40,40,40,.92) 88%,transparent)}
+html.tw #vban.in .vb{transform:none;opacity:1}html.tw #vban.gone .vb{opacity:0;transform:scaleY(.2)}
+html.tw #vban .vw{margin:0;text-align:center;{CZ};font-weight:700;font-size:clamp(40px,6vw,76px);line-height:1;{GOLDTXT}}
+html.tw #vban .vs{margin:4px 0 0;text-align:center;font-style:italic;font-size:17px;color:#F1E3BE}
+@media (prefers-reduced-motion:reduce){html.tw #vban .vb{transition:none}}
 
 /* ---------- the encyclopedia ---------- */
 html.tw #enc{background:rgba(5,9,16,.7)}
@@ -261,6 +306,36 @@ html.tw #gc .acards .card{position:relative;display:block;width:46px;height:66px
 html.tw #gc .acards .card .pt{position:absolute;inset:0}html.tw #gc .acards .card.hurt .pt{filter:brightness(.6) saturate(.7)}
 html.tw #gc .acards .card .cnum{display:block;position:absolute;left:0;right:0;bottom:0;height:15px;background:linear-gradient(transparent,rgba(8,6,3,.92) 40%);font:600 12px/17px "EB Garamond",serif;text-align:center;color:#F3E6C4}
 html.tw #gc .acards .card .tab{width:8px;height:11px;right:2px;top:2px}html.tw #gc .acards svg.twch{left:2px;top:2px}
+/* the console along the bottom, after Medieval II */
+html.tw #gc.con footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-rows:auto 1fr;grid-template-areas:"mm log btn rn end" "mm sel btn nx end";gap:6px 18px;align-items:center;padding:12px 20px 12px 16px;min-height:150px}
+html.tw #gc.con #gcmm{grid-area:mm;position:static;width:236px;height:144px;border:0;border-radius:2px;box-shadow:@GILTS@,0 6px 14px rgba(0,0,0,.5)}
+html.tw #gc.con .rp{max-height:calc(100% - 24px)!important}
+html.tw #gc.con #gclog{grid-area:log;font-size:14px;line-height:1.35;max-height:40px;overflow:hidden;min-width:0;align-self:start}
+html.tw #gc.con #gcsel{grid-area:sel;display:flex;align-items:center;gap:12px;min-width:0;align-self:stretch}
+html.tw #gc.con .hbs{grid-area:btn;display:grid;grid-template-columns:repeat(5,40px);gap:14px 12px;align-content:center}
+html.tw #gc.con .hbs .mobb{display:none}
+html.tw #gc.con button.twr{width:40px;height:40px;min-height:0;padding:0;font-size:0;flex:none;{ROUND}}
+html.tw #gc.con button.twr:hover{background:radial-gradient(circle at 36% 30%,#F6DD94,#B48A35 70%);color:#2A1B08}
+html.tw #gc.con #gcrep{grid-area:rn;width:44px;height:44px}html.tw #gc.con #gcnext{grid-area:nx;width:44px;height:44px;align-self:start}
+html.tw #gc.con #gcend.conend{grid-area:end;width:96px;height:96px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center;position:relative;
+ background:radial-gradient(circle at 36% 30%,#FFE9A8,#C9A24B 55%,#7A5A1E);box-shadow:0 0 0 2px #1A1209,0 0 0 5px #B8913F,0 0 0 6px #F3DA90,0 0 0 8px #6E5019,0 0 0 9px #1A1209,0 8px 18px rgba(0,0,0,.6),inset 0 -6px 10px rgba(0,0,0,.35)}
+html.tw #gc.con #gcend.conend::before{width:46px;height:46px;background:#2A1B08}
+html.tw #gc.con #gcend.conend::after{content:"End season";position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;{CZ};font-size:12px;font-weight:700;color:#E8C46A}
+html.tw #gc.con #gcend.conend:hover{filter:brightness(1.08)}
+html.tw #gc.con #gcend.conend:disabled{filter:grayscale(.5) brightness(.8)}
+html.tw #gc.con footer{padding-bottom:22px}
+html.tw #gc .consel .conp{flex:none;width:62px;height:62px;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:pointer;background:#1A2438;box-shadow:@THINS@;display:grid;place-items:center;color:#E8C46A}
+html.tw #gc .consel .conp svg{display:block}
+html.tw #gc .consel .conn{flex:none;display:flex;flex-direction:column;min-width:120px;max-width:200px}
+html.tw #gc .consel .conn b{{CZ};font-weight:700;font-size:15px;color:#F1E3BE;line-height:1.15}html.tw #gc .consel .conn span{font-size:13.5px;color:#B4A882;line-height:1.3}
+html.tw #gc .consel .concards{display:flex;gap:7px;overflow-x:auto;min-width:0;padding:4px 2px;scrollbar-width:thin;scrollbar-color:#8C6E2E #0B1220}
+html.tw #gc .consel .card{position:relative;display:block;flex:none;width:52px;height:76px;padding:0;border:0;min-height:0;border-radius:0;overflow:hidden;background:#222;box-shadow:0 0 0 1px #0E0A05,0 0 0 2px #9C7A35,0 2px 6px rgba(0,0,0,.5)}
+html.tw #gc .consel .card .pt{position:absolute;inset:0}html.tw #gc .consel .card.hurt .pt{filter:brightness(.6) saturate(.7)}
+html.tw #gc .consel .card .cnum{display:block;position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(transparent,rgba(8,6,3,.92) 40%);font:600 12.5px/18px "EB Garamond",serif;text-align:center;color:#F3E6C4}
+html.tw #gc .consel .card .tab{width:8px;height:11px;right:2px;top:2px}html.tw #gc .consel svg.twch{left:2px;top:2px}
+html.tw #gc .consel .conh{margin:0;font-style:italic;color:#B4A882;font-size:14.5px}
+html.tw #gc.con #gcl .acards{display:none}
+@media (max-width:1180px){html.tw #gc.con .hbs{grid-template-columns:repeat(5,36px);gap:12px 8px}html.tw #gc.con button.twr{width:36px;height:36px}html.tw #gc.con #gcmm{width:190px;height:116px}}
 /* letters, panels and choices: parchment in a gilt frame */
 html.tw #gc .modal{background:rgba(5,9,16,.55)}
 html.tw #gc .mbox{--ink:#2A1D10;--mut:#5A4632;--rule:rgba(110,80,25,.35);--acc:#8C2A1C;{PARCH};border:0;border-radius:2px;{GILT}}
@@ -279,7 +354,69 @@ html.tw #gc .mbox input,html.tw #gc .mbox select,html.tw #gc .mbox textarea{back
 html.tw #gc .mbox .lnk{color:#1D3566;font-family:Cinzel,serif}
 html.tw #gc .fbc{{PARCH};border:0;border-radius:2px;{THIN}}
 html.tw #gc .mbox .mx{color:#5E1610}
+/* the town screen: buildings as painted tiles, the queue as a row of pictures */
+html.tw #gc .stl .stg{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+html.tw #gc .stl .stg>div:first-child{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-content:start}
+html.tw #gc .stl .stg>div:first-child>h3{grid-column:1/-1;margin-bottom:0}
+html.tw #gc .stl .btile{display:flex;flex-direction:column;gap:0;padding:0;border:0;background:rgba(255,248,228,.45);box-shadow:0 0 0 1px #8C6E2E,0 2px 6px rgba(60,40,10,.25);align-items:stretch}
+html.tw #gc .stl .btile.none .bpic svg{filter:grayscale(.85) brightness(1.1) opacity(.65)}
+html.tw #gc .stl .bpic{position:relative;line-height:0;overflow:hidden;box-shadow:0 1px 0 #8C6E2E}html.tw #gc .stl .bpic svg{width:100%;height:auto;display:block}
+html.tw #gc .stl .bqd{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;background:rgba(18,29,48,.85);color:#F3DA90;font:600 11px/1.4 Cinzel,serif;letter-spacing:.02em}
+html.tw #gc .stl .btx{padding:6px 9px 4px}html.tw #gc .stl .btx b{{CZ};font-weight:700;font-size:13.5px;color:#5E1610}html.tw #gc .stl .bcur{font-size:14px}
+html.tw #gc .stl .btile .ab{margin:4px 8px 8px;width:auto!important;text-align:center;font-size:12.5px;line-height:1.3;padding:6px 8px}
+html.tw #gc .stl .pp i{border-color:#8C6E2E}html.tw #gc .stl .pp i.on{background:#8C2A1C;border-color:#5E1A10}html.tw #gc .stl .pp i.q{background:#C9A24B}
+html.tw #gc .stl .bqc{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 8px}
+html.tw #gc .stl .bqi{width:120px;font-size:13px;line-height:1.25;text-align:center}html.tw #gc .stl .bqi .bpic{box-shadow:0 0 0 1px #8C6E2E;margin-bottom:3px}
+html.tw #gc .stl .bqi.now .bpic{box-shadow:0 0 0 2px #C9A24B,0 0 8px rgba(201,162,75,.6)}
+html.tw #gc .stl .bql{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;{GOLDB};border-radius:50%;padding:0;font-size:12px;line-height:1}
+html.tw #gc .stl .bq{display:none}
+/* recruitment as unit cards, the training queue as cards with seasons to go */
+html.tw #gc .ab.rcard{display:flex;align-items:center;gap:8px;text-align:left;padding:5px 7px;min-height:66px}
+html.tw #gc .ab.rcard .rpt{flex:none;width:40px;height:58px;overflow:hidden;box-shadow:0 0 0 1px #0E0A05,0 0 0 2px #9C7A35;line-height:0}
+html.tw #gc .ab.rcard:disabled .rpt{filter:grayscale(1) brightness(.6)}
+html.tw #gc .ab.rcard .rtx{line-height:1.25;font-size:13.5px}
+html.tw #gc .tqc{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+html.tw #gc .tqc .card{position:relative;display:block;width:46px;height:66px;padding:0;border:0;min-height:0;border-radius:0;overflow:hidden;box-shadow:0 0 0 1px #0E0A05,0 0 0 2px #9C7A35}
+html.tw #gc .tqc .card .pt{position:absolute;inset:0;filter:sepia(.4) brightness(.8)}
+html.tw #gc .tqc .tql{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;{GOLDB};border-radius:50%;padding:0;font-size:11px}
+/* the advisor, a portrait in the corner with his advice beside him */
+html.tw #gc .advbox{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+html.tw #gc .advp{flex:none;width:80px;text-align:center}html.tw #gc .advp svg{display:block;margin:0 auto;border-radius:50%;box-shadow:@GILTS@}
+html.tw #gc .advp span{display:block;margin-top:9px;font-size:11.5px;line-height:1.2;font-style:italic;color:#CDBB8E}
+html.tw #gc .advs{flex:1;min-width:0;position:relative;{PARCH};padding:6px 8px;border-radius:2px;box-shadow:@THINS@}
+html.tw #gc .advs::before{content:"";position:absolute;left:-9px;top:22px;border:8px solid transparent;border-right-color:#E6D2A4;border-left:0}
+html.tw #gc .advs .adv{background:none;border:0;border-bottom:1px solid rgba(110,80,25,.3);border-radius:0;box-shadow:none;color:#2A1D10;padding:5px 2px;margin:0;font-size:14px;line-height:1.35}
+html.tw #gc .advs .adv:last-child{border-bottom:0}html.tw #gc .advs .adv:hover{background:rgba(201,162,75,.18)}
+/* a painted plate at the head of a scroll */
+html.tw #gc .evpic{margin:4px 0 12px;line-height:0;box-shadow:@THINS@,0 4px 10px rgba(60,40,10,.3)}html.tw #gc .evpic svg{width:100%;height:170px}html.tw #gc .evpic.slim svg{height:110px}
+/* character scrolls for generals and agents */
+html.tw #gc .chr{display:flex;gap:18px;align-items:flex-start}
+html.tw #gc .chrp{flex:none;width:132px;text-align:center}html.tw #gc .chrp>svg{display:block;margin:0 auto;border-radius:50%;box-shadow:@GILTS@}
+html.tw #gc .chrs{display:block;margin-top:12px;color:#8C2A1C;font-size:17px;letter-spacing:2px}html.tw #gc .chrs i{font-style:normal;color:rgba(110,80,25,.3)}
+html.tw #gc .chrf{display:inline-block;margin-top:6px;padding:1px 10px;color:#FFF5DF;font:600 12px Cinzel,serif;letter-spacing:.03em;box-shadow:@THINS@}
+html.tw #gc .chrx{flex:1;min-width:0}html.tw #gc .chrt{display:grid;gap:6px}
+html.tw #gc .chrti{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:6px 8px;background:rgba(255,248,228,.5);box-shadow:0 0 0 1px rgba(110,80,25,.45)}
+html.tw #gc .chrti b{{CZ};font-size:13px;color:#1D3566}html.tw #gc .chrti.bad b{color:#8C2A1C}html.tw #gc .chrti span{font-size:14px;line-height:1.35}
+html.tw #gc .chrfol span{background:rgba(255,248,228,.6)!important;color:#2A1D10!important}
+html.tw #gc .chrh{display:flex;gap:10px;align-items:center}html.tw #gc .chrh>svg{flex:none;border-radius:50%;box-shadow:@THINS@}
+/* face to face across the table */
+html.tw #gc .f2f{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin:8px 0 12px;padding:12px;background:rgba(255,248,228,.4);box-shadow:0 0 0 1px rgba(110,80,25,.45)}
+html.tw #gc .f2s{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}html.tw #gc .f2s b{{CZ};font-size:14px;color:#5E1610;margin-top:6px}
+html.tw #gc .f2p{line-height:0;border-radius:50%;box-shadow:0 0 0 1px #1A1209,0 0 0 4px var(--c),0 0 0 5px #C9A24B,0 4px 10px rgba(0,0,0,.35)}html.tw #gc .f2p svg{border-radius:50%}
+html.tw #gc .f2m{text-align:center;color:#8C6E2E;max-width:180px}html.tw #gc .f2m p{margin:4px 0 0;font-style:italic;font-size:15px;color:#3A2C20}
+html.tw #gc .f2c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html.tw #gc .f2c h3{margin-top:0}
+html.tw #gc .dipf{line-height:0;border-radius:50%;box-shadow:0 0 0 1px #1A1209,0 0 0 3px var(--c)}html.tw #gc .dipf svg{border-radius:50%}
+/* choosing a nation: a pennant, what it is, and its signature troops */
+html.tw #gc .natpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+html.tw #gc .natpick .natc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;padding:8px 10px;min-height:110px}
+html.tw #gc .natc .natb{line-height:0;margin-top:-4px}html.tw #gc .natc .natt b{{CZ};font-size:15px;color:#5E1610}
+html.tw #gc .natc small{display:block;font-size:13px;line-height:1.35;margin-top:3px;color:#3A2C20}html.tw #gc .natc .natx{color:#6E5019}
+html.tw #gc .natc .natu{display:flex;flex-direction:column;align-items:center;width:62px}
+html.tw #gc .natc .natu .card{position:relative;display:block;width:50px;height:72px;padding:0;border:0;min-height:0;border-radius:0;overflow:hidden;box-shadow:0 0 0 1px #0E0A05,0 0 0 2px #9C7A35}
+html.tw #gc .natc .natu .card .pt{position:absolute;inset:0}html.tw #gc .natc .natun{font-size:11px;line-height:1.15;text-align:center;margin-top:4px;color:#5A4632}
+@media (max-width:760px){html.tw #gc .f2c{grid-template-columns:1fr}html.tw #gc .chr{flex-direction:column}}
 /* the tutorial card */
+html.tw #tutc.cdock{position:fixed;left:10px!important;top:auto!important;bottom:10px!important;width:min(380px,32vw);max-height:calc(100vh - 80px);overflow:auto;z-index:70}
 html.tw #tutc{{LEATHERA};border:0;border-radius:2px;{GILT};color:#EFE3C2}
 html.tw #tutc h4{{CZ};font-weight:700;color:#F3DA90}
 html.tw #tutc button{{PLAQUE}}
