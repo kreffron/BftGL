@@ -278,14 +278,21 @@ const ART={erie:{src:'art/erie.jpg',cap:'The Battle of Lake Erie, by Julian Oliv
  superior:{src:'art/superior.jpg',cap:'The Shores of Lake Superior, by Thomas Moran',pos:'50% 55%'},
  huron_kane:{src:'art/huron_kane.jpg',cap:'An encampment on Lake Huron, by Paul Kane',pos:'50% 55%'},
  michigan_ice:{src:'art/michigan_ice.jpg',cap:"La Salle's party crossing Lake Michigan on the ice, by George Catlin",pos:'50% 60%'},
+ gb_line:{src:'art/gb_line.jpg',cap:'Battalion infantry of the 6th and 23rd Regiments, 1815. Aquatint by J. C. Stadler'},
+ michigan:{src:'art/michigan.jpg',cap:'USS Michigan, the iron side-wheeler built for the Lakes in 1843, on a later postcard',pos:'50% 55%'},
+ michigan_early:{src:'art/michigan_early.jpg',cap:'USS Michigan, an early photograph',pos:'50% 55%'},
+ thames_raisin:{src:'art/thames_raisin.jpg',cap:'"Remember the River Raisin": the charge at the Thames, 1813. National Guard heritage painting',pos:'50% 40%'},
+ brock_tecumseh:{src:'art/brock_tecumseh.jpg',cap:'The meeting of Brock and Tecumseh, 1812, by C. W. Jefferys',pos:'50% 18%'},
+ powell_erie:{src:'art/powell_erie.jpg',cap:'The Battle of Lake Erie, by William Henry Powell',pos:'50% 50%'},
+ champlain:{src:'art/champlain.jpg',cap:"Macdonough's Victory on Lake Champlain, engraved by Benjamin Tanner, 1816",pos:'50% 55%'},
  niagara_view:{src:'art/niagara_view.jpg',cap:"The Niagara River, from W. R. Callington's survey of 1837",pos:'50% 50%'}};
 /* a painting for a kind of scene, or null to keep the drawn one */
 /* which picture suits a kind of scene in a given year: the War of 1812 pictures early, the forts and harbours of their own years, the Civil War engraving late */
 const paintFor=(kind,seed,yr)=>{seed=Math.abs(seed|0);yr=+yr||1812;
- if(kind==='naval')return seed%2?'erie':'perry_birch';
+ if(kind==='naval')return yr>=1843?(seed%2?'michigan':'michigan_early'):['erie','perry_birch','powell_erie','champlain'][seed%4];
  if(kind==='winter')return'michigan_ice';
- if(kind==='native')return'huron_kane';
- if(kind==='battle')return yr<1850?(seed%2?'lundy':'queenston'):(seed%2?'sumter':null);
+ if(kind==='native')return yr<1820&&seed%2?'brock_tecumseh':'huron_kane';
+ if(kind==='battle')return yr<1850?['lundy','queenston','thames_raisin'][seed%3]:(seed%2?'sumter':null);
  if(kind==='siege')return yr<1820?(seed%2?'detroit_siege':'queenston'):yr<1850?(seed%2?'detroit_siege':'niagara_fort'):'sumter';
  if(kind==='town')return yr<1815?(seed%2?'dearborn':'niagara_fort'):yr<1850?(seed%3?'niagara_fort':'dearborn'):'mackinac';
  return null};
