@@ -1,10 +1,10 @@
 
 /* ---------------- UI shell ---------------- */
 function css(){if(document.getElementById('gc-css'))return;const s=document.createElement('style');s.id='gc-css';s.textContent=`
-#gc{position:fixed;inset:0;z-index:60;background:#17201a;color:#efe9da;font:14px/1.4 "Libre Franklin",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto}
+#gc{position:fixed;inset:0;z-index:60;background:#17201a;color:#efe9da;font:14px/1.4 "EB Garamond",Georgia,serif;display:grid;grid-template-rows:auto 1fr auto}
 #gc[hidden]{display:none}#gc button{font:inherit;color:inherit;cursor:pointer}
 #gc header{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#121915;border-bottom:1px solid #2e3a31;flex-wrap:wrap}
-#gc header h1{margin:0;font:400 26px/1 "IM Fell English",Georgia,serif}#gc header .s{font-size:12px;color:#a9b3a8}
+#gc header h1{margin:0;font:400 26px/1 "EB Garamond",Georgia,serif}#gc header .s{font-size:12px;color:#a9b3a8}
 #gc .res{display:flex;gap:14px;margin-inline-start:auto;flex-wrap:wrap}
 .hbs{display:flex;gap:6px;flex-wrap:nowrap}#gc .res div{display:flex;flex-direction:column}#gc .res span{font-size:12px;color:#a9b3a8}#gc .res b{font-size:16px;font-variant-numeric:tabular-nums}
 #gc .hb{min-height:38px;padding:0 11px;border-radius:6px;border:1px solid #3a4a3e;background:transparent}
@@ -15,7 +15,7 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc #gcmm{position:absolute;right:12px;bottom:10px;width:240px;height:147px;border:2px solid rgba(245,240,225,.8);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;z-index:4;background:#93adb4}
 #gc .rp{max-height:calc(100% - 185px)!important}
 @media(max-width:760px){#gc #gcmm{width:150px;height:92px}}#gc .lp{left:12px}#gc .rp{right:12px}
-#gc aside h2{margin:0;font:400 23px/1.1 "IM Fell English",Georgia,serif}#gc aside h3{margin:12px 0 4px;font:400 18px/1.1 "IM Fell English",Georgia,serif}
+#gc aside h2{margin:0;font:400 23px/1.1 "EB Garamond",Georgia,serif}#gc aside h3{margin:12px 0 4px;font:400 18px/1.1 "EB Garamond",Georgia,serif}
 #gc .mut{color:#a9b3a8;font-size:12px}#gc .grow{display:grid;grid-template-columns:minmax(0,1fr) 54px 64px;gap:8px;align-items:center;margin:4px 0;font-size:13px}.bld{margin:4px 0;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.08)}.bld .ab{width:100%;margin-top:4px;font-size:12px;text-align:left}
 #gc .gbar{display:block;height:6px;background:#2e3a31;border-radius:3px;overflow:hidden;padding:0;border:0;min-height:0}#gc .gbar i{display:block;height:100%}
 #gc .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -34,12 +34,12 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc #gclog{flex:1;font-size:13px;color:#c9c2b0;min-width:200px}
 #gc .modal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,9,.55);z-index:7;padding:16px}#gc .modal[hidden]{display:none}
 #gc .mbox{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;width:min(560px,100%);background:#ece5d3;color:var(--ink);border:1px solid #b9ab8c;border-radius:3px;padding:22px 28px 20px;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-#gc .mbox h2{margin:0 0 8px;font:400 30px/1.08 "IM Fell English",Georgia,serif}#gc .mbox p{margin:0 0 8px}#gc .mbox h3{font:400 19px "IM Fell English",Georgia,serif;margin:14px 0 6px}#gc .mbox h4{margin:12px 0 4px}
+#gc .mbox h2{margin:0 0 8px;font:400 30px/1.08 "EB Garamond",Georgia,serif}#gc .mbox p{margin:0 0 8px}#gc .mbox h3{font:400 19px "EB Garamond",Georgia,serif;margin:14px 0 6px}#gc .mbox h4{margin:12px 0 4px}
 #gc .mbox .mut{color:var(--mut)}#gc .mbox .gk{margin:0;font-size:13px;color:var(--mut)}#gc .mbox .won{color:var(--ink)}#gc .mbox .lost{color:var(--acc)}#gc .mbox a{color:var(--ink)}#gc .mbox b,#gc .mbox strong{color:inherit}
 #gc .mbox table{border-collapse:collapse;font-variant-numeric:tabular-nums}#gc .mbox td,#gc .mbox th{border-bottom:1px solid var(--rule)}#gc .mbox th{color:var(--mut);font-weight:600}#gc .mbox .lst{width:100%;font-size:14px}#gc .mbox .lst td{padding:4px 6px}
-#gc .mbox input,#gc .mbox select,#gc .mbox textarea{font:14px "Libre Franklin",sans-serif;background:#f6f1e4!important;border:1px solid #8f8166!important;border-radius:3px;color:var(--ink)!important}#gc .mbox input[type=checkbox],#gc .mbox input[type=radio]{accent-color:var(--ink)}
+#gc .mbox input,#gc .mbox select,#gc .mbox textarea{font:14px "EB Garamond",Georgia,serif;background:#f6f1e4!important;border:1px solid #8f8166!important;border-radius:3px;color:var(--ink)!important}#gc .mbox input[type=checkbox],#gc .mbox input[type=radio]{accent-color:var(--ink)}
 #gc .mbox .slot{border-bottom:1px solid var(--rule);padding:9px 0}
-#gc .mbox .ab,#gc .mbox .pick button{font:600 14px "Libre Franklin",sans-serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;min-height:40px;padding:8px 14px}
+#gc .mbox .ab,#gc .mbox .pick button{font:600 14px "EB Garamond",Georgia,serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;min-height:40px;padding:8px 14px}
 #gc .mbox .ab{text-align:center}#gc .mbox .ab:disabled{opacity:.45}
 #gc .mbox .ab:hover:not(:disabled),#gc .mbox .pick button:hover{background:rgba(36,32,26,.07)}#gc .mbox button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #gc .mbox .pick{display:grid;gap:6px;margin-top:14px}#gc .mbox .pick button{text-align:left;min-height:48px}#gc .mbox .pick small{display:block;color:var(--mut);font-weight:400;margin-top:2px}
@@ -56,16 +56,16 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .dqi.k-world{background:#24201a;color:#ece5d3;border-color:#24201a}#gc .dqi.k-world:hover{background:#3a332a}
 #gc .dqi.pend{border:2px solid #6e2a1f;padding:8px;color:#6e2a1f}
 @media(prefers-reduced-motion:no-preference){#gc .dqi.pend{animation:dqp 1.6s ease-in-out infinite}@keyframes dqp{50%{box-shadow:0 0 0 4px rgba(110,42,31,.35),0 2px 6px rgba(0,0,0,.35)}}}
-#gc .dql{display:none;position:absolute;left:52px;top:50%;transform:translateY(-50%);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;padding:5px 9px;font:13px/1.3 "Libre Franklin",sans-serif;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+#gc .dql{display:none;position:absolute;left:52px;top:50%;transform:translateY(-50%);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;background:#ece5d3;color:#24201a;border:1px solid #8f8166;border-radius:3px;padding:5px 9px;font:13px/1.3 "EB Garamond",Georgia,serif;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
 #gc .dql b{display:block;font-size:11px;font-weight:600;color:#6b5f4d}
 #gc .dqi:hover .dql,#gc .dqi:focus-visible .dql{display:block}
-#gc .dqc{width:44px;font:600 10px/1.15 "Libre Franklin",sans-serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:22px;padding:4px 2px;cursor:pointer}
+#gc .dqc{width:44px;font:600 10px/1.15 "EB Garamond",Georgia,serif;color:#ece5d3;background:rgba(20,26,22,.8);border:1px solid rgba(236,229,211,.35);border-radius:22px;padding:4px 2px;cursor:pointer}
 #gc .mapw.hasq .lp{left:66px}
 #gc .mbox{position:relative}
 #gc .stl{padding:18px 30px 18px 22px}
 #gc .stl h3{margin:14px 0 6px}
 #gc .stl .kv{display:flex;flex-direction:column;align-items:flex-end;min-width:96px;font-size:12px;color:var(--mut)}
-#gc .stl .kv b{font:600 20px 'Libre Franklin',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#gc .stl .kv b{font:600 20px "EB Garamond",Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
 #gc .stl .taxr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0 2px;padding:8px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 #gc .stl .taxr>span:first-child{font-weight:600;margin-right:4px}
 #gc .stl .taxr .ab{padding:5px 10px;min-width:0}
@@ -86,13 +86,13 @@ function css(){if(document.getElementById('gc-css'))return;const s=document.crea
 #gc .stl .bq{margin:0;padding-left:20px;font-size:14px}
 #gc .stl .bq li{margin:3px 0}
 #gc .stl .xq{border:0;background:none;color:var(--acc);font-size:16px;cursor:pointer;padding:0 4px}
-#gc .fbc{position:absolute;z-index:7;max-width:280px;background:#ece5d3;color:#24201a;border:1px solid #b9ab8c;border-radius:3px;padding:8px 11px;font-size:13px;line-height:1.4;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "Libre Franklin",sans-serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
+#gc .fbc{position:absolute;z-index:7;max-width:280px;background:#ece5d3;color:#24201a;border:1px solid #b9ab8c;border-radius:3px;padding:8px 11px;font-size:13px;line-height:1.4;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none}#gc .mbox .mx{position:sticky;top:0;float:right;margin:-12px -16px 0 8px;width:34px;height:34px;font:400 24px/1 "EB Garamond",Georgia,serif;color:#24201a;background:transparent;border:0;border-radius:3px;cursor:pointer;z-index:2}
 #gc .mbox .mx:hover{background:rgba(36,32,26,.08)}#gc .mbox .mx:focus-visible{outline:2px solid #6e2a1f}
 #gc .mbox.msg{width:min(600px,100%)}#gc .mbox .rl{display:flex;justify-content:space-between;gap:12px;padding:6px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.4}
 #gc .mbox .rl.go{cursor:pointer}#gc .mbox .rl.go:hover{background:rgba(36,32,26,.06)}#gc .mbox .rl .mut{font-size:12px;white-space:nowrap;align-self:center}
 #gc .agtr{font-size:12px;padding:1px 7px;border-radius:9px;background:#2f3b2a;border:1px solid #5a5040;cursor:help}#gc .agtr.bad{background:#4a3328}
 #gc .mbox .chose{font-weight:600;border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}
-#gc .mbox .later{margin:10px 0 0;font-size:13px}#gc .mbox .lnk{font:600 13px "Libre Franklin",sans-serif;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;margin-right:6px}
+#gc .mbox .later{margin:10px 0 0;font-size:13px}#gc .mbox .lnk{font:600 13px "EB Garamond",Georgia,serif;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;margin-right:6px}
 #gc .mbox .gold{background:var(--ink);color:#ece5d3;border-color:var(--ink)}#gc .mbox .gbar{background:rgba(36,32,26,.13)}#gc .mbox [style*="background:#2a2618"]{background:rgba(36,32,26,.07)!important}#gc .mbox [style*="background:#2f4a2a"]{background:rgba(63,91,43,.16)!important}#gc .mbox [style*="background:#3a2d24"]{background:transparent!important}#gc .mbox [style*="border:1px solid #5a5040"]{border-color:#8f8166!important}#gc .mbox [style*="background:rgba(255,255,255"]{background:rgba(36,32,26,.05)!important}
 /* text coloured for the old dark boxes, mapped to ink on paper */
 #gc .mbox [style*="color:#e9c98a"],#gc .mbox [style*="color:#f0d9a0"],#gc .mbox [style*="color:#f2e3b8"],#gc .mbox [style*="color:#f2eee2"],#gc .mbox [style*="color:#efe9da"],#gc .mbox [style*="color:#ece5d3"]{color:var(--ink)!important}

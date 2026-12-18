@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#16232b">
+<meta name="theme-color" content="#0E1626">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,8 @@
 <title>Battle for the Great Lakes</title>
 <meta name="claude:search" content="A 3D real-time tactics game in the style of Total War about the War of 1812 on the Great Lakes, drawn like painted miniatures on a tabletop. A grand campaign map from Lake Superior to Cape Breton with provinces, roads, fleets, sieges and playable British, American and Indigenous factions. Ten battles, from Detroit and Queenston Heights to Beaver Dams, Crysler's Farm, Chippawa and Lundy's Lane, plus a sailing battle on Lake Erie with wind and broadsides. Includes fog of war and ambushes, garrisoned houses, earthworks and forts, weather, campaigns, replays, a tutorial and an AI-versus-AI watch mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Franklin:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Libre+Franklin:wght@400;600;700&display=swap">
+<script src="tw.js"></script>
 <style>
 /* VOICE: a field commander's war table, 1812-1814: dry, period, legible
    IDEA: painted miniatures on a tabletop battlefield that come alive under your orders
@@ -23,17 +24,17 @@
 :root{color-scheme:dark;--bg:#131d23;--ink:#ebe5d3;--mute:#a3a99f;--card:#1b2830;--line:#33434c;--brass:#c9a24a;--gb:#b5232b;--us:#2f5a96}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"EB Garamond",Georgia,serif;font-weight:400;text-wrap:balance}
 button,select{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #alr{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%;pointer-events:none}
-#alr button{pointer-events:auto;background:rgba(18,22,16,.88);color:#f2eee2;border:1px solid rgba(255,255,255,.2);border-left:4px solid var(--c);border-radius:5px;padding:4px 10px;font:600 13px "Libre Franklin",sans-serif;cursor:pointer;min-height:30px}
+#alr button{pointer-events:auto;background:rgba(18,22,16,.88);color:#f2eee2;border:1px solid rgba(255,255,255,.2);border-left:4px solid var(--c);border-radius:5px;padding:4px 10px;font:600 13px "EB Garamond",Georgia,serif;cursor:pointer;min-height:30px}
 #alr button:hover{background:rgba(40,46,34,.95)}
-#ros{position:absolute;left:10px;top:10px;width:236px;max-height:calc(100% - 170px);display:flex;flex-direction:column;background:rgba(18,22,16,.84);border-radius:6px;color:#f2eee2;font:12px "Libre Franklin",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-#rosh{background:none;border:0;color:#f2eee2;text-align:left;font:600 13px "Libre Franklin",sans-serif;padding:7px 10px;cursor:pointer;min-height:32px}
+#ros{position:absolute;left:10px;top:10px;width:236px;max-height:calc(100% - 170px);display:flex;flex-direction:column;background:rgba(18,22,16,.84);border-radius:6px;color:#f2eee2;font:12px "EB Garamond",Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#rosh{background:none;border:0;color:#f2eee2;text-align:left;font:600 13px "EB Garamond",Georgia,serif;padding:7px 10px;cursor:pointer;min-height:32px}
 #rosl{overflow-y:auto;padding:0 4px 6px}
 #rosl .r{display:grid;grid-template-columns:12px minmax(0,1fr) 38px 44px;gap:6px;align-items:center;padding:3px 6px;border-radius:4px;cursor:pointer;border:1px solid transparent}
 #rosl .r:hover{background:rgba(255,255,255,.08)}#rosl .r.sel{border-color:#f2eee2;background:rgba(255,255,255,.1)}
@@ -46,21 +47,21 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 </style>
 <style>
 /* ---------- the title page ---------- */
-#title{position:fixed;inset:0;z-index:50;overflow:hidden;background:#16232b;color:#ece4cf;font-family:"Libre Franklin",system-ui,sans-serif}
+#title{position:fixed;inset:0;z-index:50;overflow:hidden;background:#16232b;color:#ece4cf;font-family:"EB Garamond",Georgia,serif}
 #title[hidden]{display:none}
 #title .tmap{position:absolute;inset:0;background:linear-gradient(90deg,#16232b calc(68vw - 73.6vh),rgba(22,35,43,0) calc(68vw - 40vh)) 0 0/100% 100% no-repeat,#16232b url(game_base.jpg) calc(68vw - 73.6vh) 0/auto 150vh no-repeat;filter:saturate(.85) contrast(1.02);transform-origin:68% 45%;animation:tdrift 90s ease-in-out infinite alternate}
 @keyframes tdrift{from{transform:scale(1.02)}to{transform:translate(-2.5%,-1.5%) scale(1.09)}}
 #title .tshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,35,43,.97) 0%,rgba(22,35,43,.93) 34%,rgba(22,35,43,.55) 52%,rgba(22,35,43,0) 72%),linear-gradient(0deg,rgba(22,35,43,.55),rgba(22,35,43,0) 30%)}
 #title .tcol{position:relative;height:100%;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:clamp(24px,5vh,56px) clamp(22px,6vw,88px);max-width:600px;box-sizing:border-box}
 #title .tcol>*{flex-shrink:0}
-#title h1{font:400 clamp(46px,min(7.4vw,10vh),92px)/.94 "IM Fell English",Georgia,serif;margin:0;letter-spacing:-.01em;color:#f3ecd8;animation:tin 1.4s ease-out both}
+#title h1{font:400 clamp(46px,min(7.4vw,10vh),92px)/.94 "EB Garamond",Georgia,serif;margin:0;letter-spacing:-.01em;color:#f3ecd8;animation:tin 1.4s ease-out both}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #title .trule{display:flex;height:5px;width:min(320px,70%);margin:22px 0 14px;border-radius:1px;overflow:hidden}
 #title .trule i:first-child{flex:1;background:#b5232b}#title .trule i:last-child{flex:1;background:#2f5a96}#title .trule b{width:3px;background:#c9a24a}
-#title .tlede{font:italic 400 clamp(17px,1.6vw,20px)/1.45 "IM Fell English",Georgia,serif;color:#d9cfb5;margin:0 0 clamp(18px,3.5vh,34px);max-width:30em}
+#title .tlede{font:italic 400 clamp(17px,1.6vw,20px)/1.45 "EB Garamond",Georgia,serif;color:#d9cfb5;margin:0 0 clamp(18px,3.5vh,34px);max-width:30em}
 #title .tmenu{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
 #title .tmenu button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:inherit;padding:9px 14px 9px 16px;margin-left:-19px;cursor:pointer;border-radius:0 6px 6px 0;font:inherit}
-#title .tmenu button .n{display:block;font:400 clamp(23px,2.3vw,29px)/1.15 "IM Fell English",Georgia,serif;color:#f3ecd8}
+#title .tmenu button .n{display:block;font:400 clamp(23px,2.3vw,29px)/1.15 "EB Garamond",Georgia,serif;color:#f3ecd8}
 #title .tmenu button .d{display:block;font-size:14px;line-height:1.4;color:#b9b19a;margin-top:2px}
 #title .tmenu button:hover,#title .tmenu button:focus-visible{border-left-color:#c9a24a;background:rgba(201,162,74,.09);outline:none}
 #title .tmenu button:hover .n,#title .tmenu button:focus-visible .n{color:#e9c98a}
@@ -70,13 +71,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #title .tfoot button:hover,#title .tfoot button:focus-visible{color:#e9c98a;outline:none;text-decoration-color:#c9a24a}
 #title .tback{background:none;border:0;color:#d9cfb5;font:inherit;font-size:14px;padding:6px 0;margin-top:18px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
 #title .tabout{font-size:15px;line-height:1.6;color:#d9cfb5;max-width:34em}#title .tabout p{margin:0 0 12px}
-#title h2{font:400 32px/1.1 "IM Fell English",Georgia,serif;margin:0 0 12px;color:#f3ecd8}
+#title h2{font:400 32px/1.1 "EB Garamond",Georgia,serif;margin:0 0 12px;color:#f3ecd8}
 #title .tcol.wide{max-width:1120px;justify-content:flex-start;padding-top:clamp(20px,4vh,44px)}
 #title .cset{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 14px;font-size:14px;color:#cfc6ad}
 #title select{font:inherit;font-size:14px;color:#ece4cf;background:#1e2f38;border:1px solid #3b4f5a;border-radius:6px;padding:5px 8px;margin-left:6px}
 #title .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
 #title .cside{background:rgba(22,35,43,.72);border:1px solid #33464f;border-radius:10px;padding:12px 14px}
-#title .chead{display:flex;align-items:center;justify-content:space-between;gap:10px}#title .chead h3{margin:0;font:400 22px/1.1 "IM Fell English",Georgia,serif;color:#f3ecd8}
+#title .chead{display:flex;align-items:center;justify-content:space-between;gap:10px}#title .chead h3{margin:0;font:400 22px/1.1 "EB Garamond",Georgia,serif;color:#f3ecd8}
 #title .cpts{margin:8px 0;font-size:13px;color:#b9b19a}#title .cpts b{color:#e9c98a}
 #title .cadd{display:flex;flex-wrap:wrap;gap:5px}#title .cadd button{font:inherit;font-size:13px;color:#ece4cf;background:#22343e;border:1px solid #3b4f5a;border-radius:6px;padding:5px 8px;cursor:pointer}
 #title .cadd button span{color:#c9a24a;margin-left:4px;font-size:12px}#title .cadd button:hover:not(:disabled){border-color:#c9a24a}#title .cadd button:disabled{opacity:.4;cursor:default}
@@ -85,7 +86,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #title .croster button{background:none;border:0;color:#a39c88;font-size:16px;cursor:pointer;padding:0 4px;line-height:1}#title .croster button:hover{color:#e9967f}
 #title .crow{display:flex;gap:16px;align-items:center}#title .lk{background:none;border:0;color:#d9cfb5;font:inherit;font-size:13px;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(217,207,181,.4)}
 #title .cgo{margin-top:16px}
-#title .cpick{display:block;width:100%;text-align:left;font:inherit;color:#ece4cf;background:#22343e;border:1px solid #3b4f5a;border-radius:8px;padding:8px 10px;margin-top:6px;cursor:pointer}#title .cpick:hover{border-color:#c9a24a}#title .cpick small{display:block;color:#b9b19a;font-size:12.5px;margin-top:2px}#title .cpick .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}#title .cbtn{font:600 15px "Libre Franklin",sans-serif;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:10px 20px;cursor:pointer}#title .cbtn:disabled{opacity:.4;cursor:default}#title .cgo .tback{margin:0}
+#title .cpick{display:block;width:100%;text-align:left;font:inherit;color:#ece4cf;background:#22343e;border:1px solid #3b4f5a;border-radius:8px;padding:8px 10px;margin-top:6px;cursor:pointer}#title .cpick:hover{border-color:#c9a24a}#title .cpick small{display:block;color:#b9b19a;font-size:12.5px;margin-top:2px}#title .cpick .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}#title .cbtn{font:600 15px "EB Garamond",Georgia,serif;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:10px 20px;cursor:pointer}#title .cbtn:disabled{opacity:.4;cursor:default}#title .cgo .tback{margin:0}
 @media (max-width:760px){#title .tshade{background:rgba(22,35,43,.9)}#title .tcol{justify-content:flex-start;padding-top:28px;overflow:auto}}
 @media (prefers-reduced-motion:reduce){#title .tmap,#title h1{animation:none}}
 </style>
@@ -94,25 +95,25 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #keyref{position:fixed;inset:0;z-index:40;background:rgba(20,24,22,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #keyref[hidden]{display:none}
 #keyref .kp{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:880px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 24px 16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#keyref h2{font:400 28px/1.1 "IM Fell English",Georgia,serif;margin:0 0 4px}
+#keyref h2{font:400 28px/1.1 "EB Garamond",Georgia,serif;margin:0 0 4px}
 #keyref .ks{columns:3 250px;column-gap:26px}
 #keyref section{break-inside:avoid;margin:10px 0 2px}
-#keyref h3{font:600 12px/1.4 "Libre Franklin",sans-serif;margin:0 0 4px;color:#e0b866}
+#keyref h3{font:600 12px/1.4 "EB Garamond",Georgia,serif;margin:0 0 4px;color:#e0b866}
 #keyref dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;margin:0;font-size:13px;line-height:1.35}
 #keyref dt{white-space:nowrap}#keyref dd{margin:0;color:var(--mute)}
-#keyref kbd{display:inline-block;min-width:1.4em;text-align:center;padding:0 5px;border:1px solid #5d6f78;border-bottom-width:2px;border-radius:4px;background:#24343d;color:var(--ink);font:600 12px/1.6 "Libre Franklin",system-ui,sans-serif}
+#keyref kbd{display:inline-block;min-width:1.4em;text-align:center;padding:0 5px;border:1px solid #5d6f78;border-bottom-width:2px;border-radius:4px;background:#24343d;color:var(--ink);font:600 12px/1.6 "EB Garamond",Georgia,serif}
 #keyref .kf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
 #keyref .kf button{font:inherit;font-size:14px;padding:6px 14px;border:1px solid var(--line);background:transparent;border-radius:6px}
 </style>
 <style>
 /* ---------- the encyclopedia ---------- */
-#enc{position:fixed;inset:0;z-index:70;background:rgba(10,16,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:"Libre Franklin",system-ui,sans-serif}
+#enc{position:fixed;inset:0;z-index:70;background:rgba(10,16,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:"EB Garamond",Georgia,serif}
 #enc[hidden]{display:none}
 #enc .ep{width:min(1180px,100%);height:min(820px,100%);background:#ece5d3;color:#24201a;border:1px solid #b9ab8c;border-radius:3px;display:grid;grid-template-columns:200px 260px 1fr;grid-template-rows:auto 1fr;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #enc header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #cdbf9f}
-#enc header h2{margin:0;font:400 28px/1 "IM Fell English",Georgia,serif;flex:1}
+#enc header h2{margin:0;font:400 28px/1 "EB Garamond",Georgia,serif;flex:1}
 #enc input{font:inherit;font-size:14px;background:#f6f1e4;border:1px solid #8f8166;color:#24201a;border-radius:3px;padding:7px 10px;width:min(280px,40vw)}
-#enc header button{font:600 14px "Libre Franklin",sans-serif;background:none;border:1px solid #8f8166;color:#24201a;border-radius:3px;padding:6px 12px;cursor:pointer}
+#enc header button{font:600 14px "EB Garamond",Georgia,serif;background:none;border:1px solid #8f8166;color:#24201a;border-radius:3px;padding:6px 12px;cursor:pointer}
 #enc nav,#enc .el{overflow:auto;border-right:1px solid #cdbf9f;padding:8px}
 #enc nav button,#enc .el button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;background:none;border:0;border-left:3px solid transparent;color:#24201a;padding:7px 10px;border-radius:0;cursor:pointer}
 #enc nav button{font-size:15px}#enc nav button span{float:right;color:#6b5f4d;font-size:12px;margin-top:2px}
@@ -120,7 +121,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #enc nav button:hover,#enc .el button:hover{background:rgba(36,32,26,.05)}
 #enc .el button small{display:block;color:#6b5f4d;font-weight:400;font-size:12px}
 #enc article{overflow:auto;padding:18px 24px 24px;line-height:1.55;max-width:none}
-#enc article h3{font:400 32px/1.1 "IM Fell English",Georgia,serif;margin:0 0 4px;color:#24201a}
+#enc article h3{font:400 32px/1.1 "EB Garamond",Georgia,serif;margin:0 0 4px;color:#24201a}
 #enc article .sub{color:#6b5f4d;font-size:14px;margin:0 0 12px}
 #enc article p{max-width:62ch}
 #enc article a{color:#24201a;text-decoration:underline;cursor:pointer}#enc article a:hover{color:#6e2a1f}#enc .eic{float:right;width:120px;height:84px;margin:0 0 8px 16px}
@@ -128,7 +129,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 #enc .bars{display:grid;grid-template-columns:120px 1fr 44px;gap:5px 10px;align-items:center;font-size:13px;max-width:520px;margin:10px 0}
 #enc .bars i{display:block;height:6px;background:rgba(36,32,26,.13);overflow:hidden}#enc .bars i b{display:block;height:100%;background:#24201a}
 #enc .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
-#enc .ebtn{font:600 14px "Libre Franklin",sans-serif;background:#24201a;color:#ece5d3;border:0;border-radius:3px;padding:8px 16px;cursor:pointer;margin-top:8px}
+#enc .ebtn{font:600 14px "EB Garamond",Georgia,serif;background:#24201a;color:#ece5d3;border:0;border-radius:3px;padding:8px 16px;cursor:pointer;margin-top:8px}
 @media (max-width:820px){#enc .ep{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr}#enc nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid #cdbf9f;padding:4px}#enc nav button{width:auto;white-space:nowrap}#enc nav button span{display:none}#enc .el{max-height:28vh;border-right:0;border-bottom:1px solid #cdbf9f}}
 </style>
 </head>
@@ -143,7 +144,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 <style>
 .wrap{max-width:1680px;margin:0 auto;padding:10px max(1.5vw,8px) 32px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.bn{margin:0 4px;font:400 19px/1.1 "IM Fell English",Georgia,serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32ch;flex:0 1 auto}
+.bn{margin:0 4px;font:400 19px/1.1 "EB Garamond",Georgia,serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32ch;flex:0 1 auto}
 .tools .grp{align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px}
 .tools .grp button{border:0;min-height:34px;padding:0 9px}
 .tools .grp button.on{background:rgba(201,162,74,.18);color:#f0d9a0}
@@ -196,17 +197,17 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .ov{position:absolute;inset:0;display:grid;place-items:start center;background:rgba(12,18,13,.5);padding:16px;overflow:auto;z-index:4}
 .ov[hidden]{display:none}.ov>*{margin-block:auto}/* centred when it fits, scrolls from the top when it does not */
 .endp{width:min(900px,100%)!important}
-.rk{margin:0;font:600 12px/1 "Libre Franklin",sans-serif;letter-spacing:.04em;color:#e0b866}.rk.lose{color:#e9967f}
+.rk{margin:0;font:600 12px/1 "EB Garamond",Georgia,serif;letter-spacing:.04em;color:#e0b866}.rk.lose{color:#e9967f}
 .utd{margin:10px 0}.cz{margin:.5em 0 .9em}.czb{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:.35em 0;background:#0003}.czb span{display:block}.czl{font-size:12px;opacity:.85}.czl .lg{margin-right:.9em;white-space:nowrap}.czl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}td.why{font-size:12px;opacity:.8}
 
 /* the end of a battle: plain paper, dark ink, one muted accent */
 .pan.gzp{width:min(980px,100%)!important;padding:0;background:none;border:0;box-shadow:none}
-.gaz{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;color:var(--ink);background:#ece5d3;border:1px solid #b9ab8c;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:26px clamp(18px,4vw,40px) 22px;font:15px/1.5 "Libre Franklin",system-ui,sans-serif}
+.gaz{--ink:#24201a;--mut:#6b5f4d;--rule:#cdbf9f;--acc:#6e2a1f;color:var(--ink);background:#ece5d3;border:1px solid #b9ab8c;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:26px clamp(18px,4vw,40px) 22px;font:15px/1.5 "EB Garamond",Georgia,serif}
 .gaz .gk{margin:0;color:var(--mut);font-size:13px}
-.gaz .res{font:400 32px/1.1 "IM Fell English",Georgia,serif;margin:2px 0 8px}.gaz .res.lost{color:var(--acc)}
+.gaz .res{font:400 32px/1.1 "EB Garamond",Georgia,serif;margin:2px 0 8px}.gaz .res.lost{color:var(--acc)}
 .gaz .sm{margin:0 0 16px;max-width:68ch}
 .gaz .sums{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin-bottom:16px}
-.gaz .sumh{margin:0 0 6px;font:400 18px "IM Fell English",Georgia,serif}.gaz .sumc dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.gaz .sumh{margin:0 0 6px;font:400 18px "EB Garamond",Georgia,serif}.gaz .sumc dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
 .gaz .sumc dt{font-size:12px;color:var(--mut)}.gaz .sumc dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums}
 .gaz .vhd{text-align:center;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:16px}
 .gaz .vhd .res{font-size:40px;margin:4px 0 6px}.gaz .vhd .sm{margin:0 auto 12px;max-width:62ch}
@@ -215,7 +216,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .gaz .bop .bl{color:var(--mut);text-align:right}.gaz .bop .bv{font-weight:600}.gaz .bop .bv:last-child{text-align:left}.gaz .bop .bv:nth-child(2){text-align:right}
 .gaz .bb{position:relative;display:flex;height:12px;border:1px solid rgba(36,32,26,.35)}.gaz .bb i{display:block;height:100%}.gaz .bb b{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink)}
 .gaz .armies{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:18px}
-.gaz .army h3{margin:0;font:400 22px/1.15 "IM Fell English",Georgia,serif}.gaz .ach{margin:0 0 8px;color:var(--mut);font-size:13px}
+.gaz .army h3{margin:0;font:400 22px/1.15 "EB Garamond",Georgia,serif}.gaz .ach{margin:0 0 8px;color:var(--mut);font-size:13px}
 .gaz .ast{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 22px;margin:0 0 10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0}
 .gaz .ast dt{font-size:12px;color:var(--mut)}.gaz .ast dd{margin:0;font-size:20px;font-variant-numeric:tabular-nums}
 .gaz .ucs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:6px}
@@ -225,20 +226,20 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .gaz .uc .ul{grid-area:l;color:var(--mut)}.gaz .uc .uk{grid-area:k;text-align:right}.gaz .uc .uf{grid-area:f;color:var(--acc);font-size:12px}
 .gaz .uc.out{background:transparent}.gaz .uc.out svg{opacity:.45}
 .gaz .bf2{display:grid;grid-template-columns:1fr 1fr;gap:32px;border-top:1px solid var(--rule);padding-top:14px}
-.gaz.bf h3{font:400 19px "IM Fell English",Georgia,serif;margin:0 0 6px}.gaz.bf p{margin:0 0 8px}.gaz .nt{color:var(--mut);font-size:14px}
+.gaz.bf h3{font:400 19px "EB Garamond",Georgia,serif;margin:0 0 6px}.gaz.bf p{margin:0 0 8px}.gaz .nt{color:var(--mut);font-size:14px}
 .gaz .lst{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.gaz .lst td{padding:4px 6px;border-bottom:1px solid var(--rule)}.gaz .lst td:last-child{text-align:right}.gaz .lst td i{color:var(--mut)}
 .gaz .lst tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600}
 .gaz a{color:var(--ink)}.gaz a:hover{color:var(--acc)}.gaz .bl{display:flex;gap:18px;font-size:14px}
 .gaz .bfo{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--rule);margin-top:18px;padding-top:14px;font-size:14px}.gaz .bfo .sp{flex:1}
-.gaz .bfo label{display:flex;align-items:center;gap:8px}.gaz select{font:14px "Libre Franklin",sans-serif;background:#f6f1e4;border:1px solid #8f8166;border-radius:3px;padding:7px 8px;color:var(--ink)}
+.gaz .bfo label{display:flex;align-items:center;gap:8px}.gaz select{font:14px "EB Garamond",Georgia,serif;background:#f6f1e4;border:1px solid #8f8166;border-radius:3px;padding:7px 8px;color:var(--ink)}
 .gaz input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px}
-.gaz .plate{margin:0 0 14px}.gaz .plate svg{width:100%;height:auto;display:block}.gaz .plate .grid line{stroke:rgba(36,32,26,.12);stroke-width:.7}.gaz .plate text{font:11px "Libre Franklin",sans-serif;fill:var(--mut)}.gaz .plate .lab{font-size:12px;font-weight:600}
+.gaz .plate{margin:0 0 14px}.gaz .plate svg{width:100%;height:auto;display:block}.gaz .plate .grid line{stroke:rgba(36,32,26,.12);stroke-width:.7}.gaz .plate text{font:11px "EB Garamond",Georgia,serif;fill:var(--mut)}.gaz .plate .lab{font-size:12px;font-weight:600}
 .gaz .plate figcaption{font-size:12px;color:var(--mut);margin-top:2px}
 .gaz .abs2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 10px}
-.gaz .abh{margin:0 0 4px;font:400 16px "IM Fell English",Georgia,serif}.gaz .abs ul{list-style:none;margin:0;padding:0;font-size:14px}
+.gaz .abh{margin:0 0 4px;font:400 16px "EB Garamond",Georgia,serif}.gaz .abs ul{list-style:none;margin:0;padding:0;font-size:14px}
 .gaz .abs li{display:flex;align-items:baseline;gap:6px;padding:1px 0}.gaz .abs li i{flex:1;border-bottom:1px dotted rgba(36,32,26,.35);transform:translateY(-4px)}.gaz .abs li b{font-weight:600;font-variant-numeric:tabular-nums}.gaz .abs li.tot{border-top:1px solid var(--rule);margin-top:3px;padding-top:3px}
 .gaz .abn{font-size:13px;color:var(--mut);margin:4px 0 0}
-.gaz .gd{border-top:1px solid var(--rule);padding:8px 0}.gaz .gd summary{cursor:pointer;font:400 16px "IM Fell English",Georgia,serif}.gaz .gd[open] summary{margin-bottom:8px}
+.gaz .gd{border-top:1px solid var(--rule);padding:8px 0}.gaz .gd summary{cursor:pointer;font:400 16px "EB Garamond",Georgia,serif}.gaz .gd[open] summary{margin-bottom:8px}
 .gaz .retw{overflow-x:auto;margin:0 0 14px}.gaz .ret{width:100%;min-width:520px;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .gaz .ret caption{text-align:left;margin-bottom:4px;font-size:14px}
 .gaz .ret th{font-weight:600;font-size:12px;color:var(--mut);text-align:right;padding:4px 6px;border-bottom:1px solid var(--ink)}
@@ -247,7 +248,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .gaz .jr{columns:2;column-gap:28px;margin:0;padding:0;list-style:none;font-size:13.5px}.gaz .jr li{break-inside:avoid;margin:0 0 3px}.gaz .jr .tm{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px}
 .gaz .hist{font-size:13.5px;color:var(--mut);border-top:1px solid var(--rule);padding-top:10px;margin:0 0 14px}
 .gaz .gnav{display:flex;flex-wrap:wrap;gap:8px}
-.gaz .gbtn{font:600 14px "Libre Franklin",sans-serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;padding:10px 14px;min-height:42px;cursor:pointer}
+.gaz .gbtn{font:600 14px "EB Garamond",Georgia,serif;color:var(--ink);background:transparent;border:1px solid #8f8166;border-radius:3px;padding:10px 14px;min-height:42px;cursor:pointer}
 .gaz .gbtn:hover{background:rgba(36,32,26,.06)}.gaz .gbtn.pri{background:var(--ink);color:#ece5d3;border-color:var(--ink)}.gaz .gbtn.pri:hover{background:#3a342b}.gaz .gbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pan.gzp .gaz.bf{max-width:960px;margin:0 auto}
 @media(max-width:640px){.gaz .bf2,.gaz .armies,.gaz .sums,.gaz .abs2{grid-template-columns:1fr;gap:14px}.gaz .jr{columns:1}.gaz .res,.gaz .vhd .res{font-size:29px}.gaz .bop{grid-template-columns:78px 36px 1fr 36px;font-size:12px}.gaz .sumc dd{font-size:19px}}
@@ -387,6 +388,7 @@ function mobBat(){const m=matchMedia(MOBQB).matches;document.documentElement.cla
 .cards.strip .card svg{width:30px;height:21px}.cards.strip .cn{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cards.strip .cm,.cards.strip .cs{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .field.hasStrip #log{bottom:calc(var(--sh,70px) + 6px)}.field.hasStrip #mm{bottom:calc(var(--sh,70px) + 6px)}
 </style>
+<link rel="stylesheet" href="tw.css">
 <div id="enc" hidden role="dialog" aria-modal="true" aria-label="Encyclopedia"><div class="ep"><header><h2>Encyclopedia</h2><input id="encq" type="search" placeholder="Search" aria-label="Search the encyclopedia"><button id="encx">Close</button></header><nav id="encn"></nav><div class="el" id="encl"></div><article id="enca"></article></div></div>
 <div id="keyref" hidden role="dialog" aria-modal="true" aria-labelledby="keyrefh"><div class="kp">
 <h2 id="keyrefh">Battle controls</h2>
@@ -605,12 +607,16 @@ function overlay(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,CW,CH);cons
  for(const u of S.units)if(!u.gone&&sel.has(u.id)&&u.tx!=null&&u.state!=='rout'){const pts=[[u.x,u.y],...(u.path||[]),[u.tx,u.ty],...(u.q||[])].map(([x,y])=>G.proj(x,Math.max(0,HT(x,y))+2,y));hx.strokeStyle=u.chg?'rgba(255,120,90,.9)':u.run?'rgba(255,214,120,.95)':'rgba(255,250,225,.9)';hx.beginPath();let on=false;for(const p of pts){if(!p){on=false;continue}on?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]);on=true}hx.stroke()}
  hx.setLineDash([]);
  for(const u of S.units){if(u.gone||!seen(u))continue;const p=G.proj(u.x,baseY(u)+(u.s.ship?62:(u.s.gen?31:25)*k),u.y);if(!p||p[0]<-40||p[0]>CW+40||p[1]<-40||p[1]>CH+40)continue;
-  const m=clamp(u.mo/80,0,1);hx.globalAlpha=u.state==='rout'?.5:1;hx.fillStyle='rgba(20,20,15,.78)';hx.fillRect(p[0]-15,p[1]-7,30,7);hx.fillStyle=u.mo>45?'#7cc05a':u.mo>25?'#e1b83a':'#e2553a';hx.fillRect(p[0]-14,p[1]-6,28*m,3);
+  const m=clamp(u.mo/80,0,1);hx.globalAlpha=u.state==='rout'?.5:1;
+  {/* the unit's pennant on its pole, gold-edged when selected, over a gilt-rimmed strip of morale and fatigue */const sl=sel.has(u.id),top=p[1]-31,x0=p[0]-14;hx.strokeStyle='#2a1c0c';hx.lineWidth=1.6;hx.beginPath();hx.moveTo(x0,p[1]-7);hx.lineTo(x0,top-2);hx.stroke();
+   hx.fillStyle=SIDE[u.side].c;hx.beginPath();hx.moveTo(x0+1,top);hx.lineTo(x0+19,top);hx.lineTo(x0+14,top+6.5);hx.lineTo(x0+19,top+13);hx.lineTo(x0+1,top+13);hx.closePath();hx.fill();hx.strokeStyle=sl?'#f3da90':'rgba(20,14,6,.9)';hx.lineWidth=sl?2:1;hx.stroke();
+   hx.fillStyle='rgba(243,230,196,.9)';if(u.s.gun)hx.fillRect(x0+4,top+5.5,8,2.4);else if(u.s.horse){hx.beginPath();hx.arc(x0+8,top+6.5,3,0,2*PI);hx.fill()}else if(u.s.light||u.s.woods){hx.fillRect(x0+4,top+4,2.2,2.2);hx.fillRect(x0+9,top+7.5,2.2,2.2);hx.fillRect(x0+6,top+9,2.2,2.2)}else if(!u.s.gen&&!u.s.ship)hx.fillRect(x0+4,top+5.5,9,2.2)}
+  hx.fillStyle='rgba(14,18,28,.85)';hx.fillRect(p[0]-15,p[1]-7,30,7);hx.strokeStyle=sel.has(u.id)?'#f3da90':'#9c7a35';hx.lineWidth=1;hx.strokeRect(p[0]-15.5,p[1]-7.5,31,8);hx.fillStyle=u.mo>45?'#7cc05a':u.mo>25?'#e1b83a':'#e2553a';hx.fillRect(p[0]-14,p[1]-6,28*m,3);
   hx.fillStyle='#e8c36a';hx.fillRect(p[0]-14,p[1]-2.5,28*(1-u.fat),1.6);
   {const tr=(u.side===S.PS||!S.PS)?trouble(u):(u.state==='rout'?'rout':null);if(tr&&tr!=='bad'){const cx=p[0]+21,cy=p[1]-4,c=TRB[tr][1];hx.globalAlpha=1;hx.fillStyle='rgba(20,20,15,.85)';hx.beginPath();hx.arc(cx,cy,8,0,2*PI);hx.fill();hx.strokeStyle=c;hx.lineWidth=2;hx.stroke();hx.fillStyle=c;
     if(tr==='rout'){hx.fillRect(cx-3.5,cy-5,1.6,10);hx.fillStyle='#f4f0e4';hx.fillRect(cx-2,cy-5,6,4)}else if(tr==='waver'){hx.font='700 12px "Libre Franklin",sans-serif';hx.fillText('!',cx,cy+4.5)}else if(tr==='noammo'||tr==='lowammo'){hx.fillRect(cx-1.6,cy-4,3.2,7);hx.beginPath();hx.arc(cx,cy-4,1.6,PI,0);hx.fill()}else if(tr==='fire'){for(let q=0;q<6;q++){const a=q*PI/3;hx.fillRect(cx+Math.cos(a)*3.5-1,cy+Math.sin(a)*3.5-1,2,2)}}
     hx.globalAlpha=u.state==='rout'?.5:1}}
-  if((sel.has(u.id)&&sel.size<=2)||hov===u.id||u.s.ship){hx.font='600 12px "Libre Franklin",sans-serif';hx.lineWidth=3;hx.strokeStyle='rgba(15,18,12,.85)';hx.strokeText(u.n,p[0],p[1]-11);hx.fillStyle='#fbf6e8';hx.fillText(u.n,p[0],p[1]-11)}}
+  if((sel.has(u.id)&&sel.size<=2)||hov===u.id||u.s.ship){hx.font='600 13px "EB Garamond",Georgia,serif';hx.lineWidth=3;hx.strokeStyle='rgba(15,18,12,.85)';hx.strokeText(u.n,p[0],p[1]-37);hx.fillStyle='#fbf6e8';hx.fillText(u.n,p[0],p[1]-37)}}
  hx.globalAlpha=1;hx.font='700 14px "Libre Franklin",sans-serif';
  const placed=[];/* labels that would overlap are stacked upward instead of printed over each other */
  for(const f of flo){const p=G.proj(f.x,Math.max(0,HT(f.x,f.y))+12,f.y);if(!p)continue;let y=p[1]-30-(2-f.l)*16;const w2=hx.measureText(f.t).width/2+3;
@@ -626,8 +632,10 @@ function objDraw(o){/* the key point on the ground, and its banner at the top of
  const b=G.proj(o.x,Math.max(0,HT(o.x,o.y)),o.y),t=G.proj(o.x,Math.max(0,HT(o.x,o.y))+70,o.y);if(b&&t){hx.strokeStyle='#2a2116';hx.lineWidth=2;hx.beginPath();hx.moveTo(b[0],b[1]);hx.lineTo(t[0],t[1]);hx.stroke();hx.fillStyle=col;hx.beginPath();hx.moveTo(t[0],t[1]);hx.lineTo(t[0]+22,t[1]+7);hx.lineTo(t[0],t[1]+14);hx.closePath();hx.fill();hx.strokeStyle='rgba(20,16,10,.8)';hx.lineWidth=1;hx.stroke()}
  {const nm=o.n[0].toUpperCase()+o.n.slice(1),att=TH.sc.attacker,by=o.own?SIDE[o.own].n:'no one';let line;
   if(o.cs&&o.p>0)line=`${SIDE[o.cs].n} are taking it · ${Math.round(o.p*100)}%`;else if(o.cont)line=`Contested · held by ${by}`;else if(o.own&&o.own!==o.start&&o.hold>0)line=`Held by ${by} · ${Math.floor(o.hold)} of ${o.need} s to win`;else line=`Held by ${by}${att&&o.own===o.start?` · ${SIDE[att].n} win by holding it ${Math.round(o.need/60)} minutes`:''}`;
-  const y0=MOB()?6:10;hx.font='17px "IM Fell English",Georgia,serif';const tn=hx.measureText(nm).width;hx.font='12px "Libre Franklin",sans-serif';const tw=Math.max(tn,hx.measureText(line).width)+34,W2=Math.min(CW-20,Math.max(220,tw)),X=CW/2-W2/2;
-  hx.fillStyle='rgba(236,229,211,.94)';hx.fillRect(X,y0,W2,40);hx.fillStyle=col;hx.fillRect(X,y0,5,40);hx.textAlign='left';hx.fillStyle='#24201a';hx.font='17px "IM Fell English",Georgia,serif';hx.fillText(nm,X+14,y0+17);hx.font='12px "Libre Franklin",sans-serif';hx.fillStyle='#4a4134';hx.fillText(line,X+14,y0+33);
+  const y0=MOB()?6:10,F1='700 15px Cinzel,Georgia,serif',F2='13px "EB Garamond",Georgia,serif';hx.font=F1;const tn=hx.measureText(nm).width;hx.font=F2;const tw=Math.max(tn,hx.measureText(line).width)+34,W2=Math.min(CW-20,Math.max(220,tw)),X=CW/2-W2/2;
+  {/* a navy plate with a gilt rim, as the other panels */const g=hx.createLinearGradient(0,y0,0,y0+42);g.addColorStop(0,'rgba(28,45,71,.95)');g.addColorStop(1,'rgba(18,29,48,.95)');hx.fillStyle=g;hx.fillRect(X,y0,W2,42);
+   hx.strokeStyle='#1a1209';hx.lineWidth=1;hx.strokeRect(X-.5,y0-.5,W2+1,43);hx.strokeStyle='#c9a24b';hx.lineWidth=1.5;hx.strokeRect(X-2,y0-2,W2+4,46);hx.strokeStyle='rgba(110,80,25,.9)';hx.lineWidth=1;hx.strokeRect(X-3.5,y0-3.5,W2+7,49)}
+  hx.fillStyle=col;hx.fillRect(X,y0,5,42);hx.textAlign='left';hx.fillStyle='#f1e3be';hx.font=F1;hx.fillText(nm,X+14,y0+18);hx.font=F2;hx.fillStyle='#cdbb8e';hx.fillText(line,X+14,y0+34);
   const pr=o.cs&&o.p>0?o.p:o.own&&o.own!==o.start?o.hold/o.need:0;if(pr>0){hx.fillStyle=o.cs?SIDE[o.cs].c:col;hx.fillRect(X+5,y0+38,(W2-5)*Math.min(1,pr),2)}hx.textAlign='center'}
  hx.restore()}
 function drawMM(){const sx=400/W,sy=276/H;mctx.drawImage(G.mmBg,0,0);
@@ -645,7 +653,9 @@ function icon(u){const s=u.s,coat=u.coat||s.coat;
  if(s.woods)return`<path d="M20 2 C29 9 29 19 20 26 C11 19 11 9 20 2Z" fill="${coat}"/><path d="M20 4 V26" stroke="${s.trim}" stroke-width="1.5"/>`;
  if(s.light)return[[8,8],[20,16],[30,7],[14,21],[33,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${coat}"/>`).join('');
  return`<rect x="3" y="7" width="34" height="6" rx="1" fill="${coat}"/><rect x="3" y="16" width="34" height="6" rx="1" fill="${coat}" opacity=".7"/>`}
-function buildCards(){buildRoster();cardsEl.innerHTML=S.PS?S.units.filter(u=>u.side===S.PS).map(u=>`<button class="card" data-id="${u.id}"><svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg><span class="cn"></span><span class="cm"></span><span class="mb"><i><b></b></i><s><b></b></s></span><span class="cs"></span></button>`).join(''):'';placeCards()}
+/* a unit's card: its painted portrait in its own colours, with chevrons for experience and a pennant for its side */
+function cardArt(u){if(!window.TW)return`<svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg>`;const c=SIDE[u.side].c;return`<span class="pt">${TW.unit(u.t,u.coat||u.s.coat,c)}</span>${TW.chevrons(u.vet)}<span class="tab" style="background:${c}"></span>`}
+function buildCards(){buildRoster();cardsEl.innerHTML=S.PS?S.units.filter(u=>u.side===S.PS).map(u=>`<button class="card" data-id="${u.id}">${cardArt(u)}<span class="cn"></span><span class="cm"></span><span class="mb"><i><b></b></i><s><b></b></s></span><span class="cs"></span><span class="cnum" aria-hidden="true"></span></button>`).join(''):'';placeCards()}
 
 /* ---------- the roster and alerts: who is wavering, routing, short of cartridges ---------- */
 const rosEl=$('ros'),roslEl=$('rosl'),alrEl=$('alr');let rosOpen=true,alrKey='',lossLog={};
@@ -687,7 +697,7 @@ function hud(){
  for(const el of cardsEl.children){const u=S.units[+el.dataset.id];el.querySelector('.cn').textContent=u.n;
   el.querySelector('.cm').textContent=u.s.ship?'Hull '+Math.round(u.hull/u.hmax*100)+'% · crew '+Math.ceil(u.men):u.gone?'0 men':Math.ceil(u.men)+' men'+(u.s.ammo?' · '+Math.floor(u.ammo)+' rounds':'');
   const[mi,fi]=el.querySelectorAll('.mb b');mi.style.width=(u.gone?0:clamp(u.mo/80,0,1)*100)+'%';mi.style.background=u.mo>45?'#5f9b4b':u.mo>25?'#d1a52c':'#c9462e';fi.style.width=((1-u.fat)*100)+'%';
-  el.querySelector('.cs').textContent=TH.status(u);el.classList.toggle('sel',sel.has(u.id));el.classList.toggle('rout',u.state==='rout');el.classList.toggle('gone',!!u.gone)}
+  el.querySelector('.cs').textContent=TH.status(u);{const n=el.querySelector('.cnum');if(n){const v=u.s.ship?Math.round(u.hull/u.hmax*100)+'%':u.gone?'0':String(Math.ceil(u.men));if(n.textContent!==v)n.textContent=v}const t=u.n+' · '+el.querySelector('.cm').textContent+' · '+TH.status(u);if(el.title!==t)el.title=t}el.classList.toggle('sel',sel.has(u.id));el.classList.toggle('rout',u.state==='rout');el.classList.toggle('gone',!!u.gone)}
  const ms=selU().filter(TH.live),sl=$('sl'),dep=S.phase==='deploy',nv=naval(),wl=S.PS?TH.workLeft(S.PS):0;
  const line=(a,b)=>{sl.textContent=a;if(ms.length===1&&!RP){const l=document.createElement('a');l.href='#';l.dataset.enc='units:'+ms[0].t;l.textContent=' about';l.style.cssText='font-size:12px;color:#e0b866;margin-left:6px';sl.appendChild(l)}const sm=document.createElement('small');sm.textContent=b;sl.appendChild(sm)};
  if(RP)line('Replay','Watching the battle again. Use the controls at the bottom of the field.');
@@ -828,8 +838,8 @@ const fsApi=()=>!!(document.documentElement.requestFullscreen||document.document
 const standalone=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);
 const isIOS=()=>/iPhone|iPod/.test(navigator.userAgent)||(/iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&!fsApi());
 const fsCan=()=>!standalone()&&(fsApi()||isIOS());
-function fsHelp(){const d=document.createElement('div');d.id='fshelp';d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(10,16,20,.75);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Libre Franklin",sans-serif';
- d.innerHTML=`<div style="background:#17242c;color:#ebe5d3;border:1px solid #33434c;border-radius:12px;padding:20px 22px;max-width:420px;line-height:1.5"><h2 style="margin:0 0 8px;font:400 26px 'IM Fell English',Georgia,serif">Full screen on this device</h2><p style="margin:0 0 10px">Safari on iPhone does not let websites go full screen. Add the game to your home screen instead, and it opens like an app with no browser bars:</p><ol style="margin:0 0 12px;padding-left:1.3em"><li>Tap the Share button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open the game from its new icon.</li></ol><p style="margin:0 0 12px;color:#a3a99f;font-size:14px">Your saved games stay in Safari's storage, so a home-screen copy starts with its own saves. Download a save file from Saves to move a campaign across.</p><button style="font:inherit;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:8px 16px">Got it</button></div>`;
+function fsHelp(){const d=document.createElement('div');d.id='fshelp';d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(10,16,20,.75);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"EB Garamond",Georgia,serif';
+ d.innerHTML=`<div style="background:#17242c;color:#ebe5d3;border:1px solid #33434c;border-radius:12px;padding:20px 22px;max-width:420px;line-height:1.5"><h2 style="margin:0 0 8px;font:400 26px "EB Garamond",Georgia,serif">Full screen on this device</h2><p style="margin:0 0 10px">Safari on iPhone does not let websites go full screen. Add the game to your home screen instead, and it opens like an app with no browser bars:</p><ol style="margin:0 0 12px;padding-left:1.3em"><li>Tap the Share button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open the game from its new icon.</li></ol><p style="margin:0 0 12px;color:#a3a99f;font-size:14px">Your saved games stay in Safari's storage, so a home-screen copy starts with its own saves. Download a save file from Saves to move a campaign across.</p><button style="font:inherit;background:#b5232b;color:#fff;border:0;border-radius:6px;padding:8px 16px">Got it</button></div>`;
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('button'))d.remove()});document.body.appendChild(d)}
 function toggleFS(){if(!fsApi()){fsHelp();return}try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function fsLabels(){const t=fsOn()?'Exit full screen':'Full screen';for(const b of document.querySelectorAll('.fsb'))b.textContent=t}
@@ -844,7 +854,7 @@ function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():n
  else if(view==='about')body=`<h2>About the game</h2><div class="tabout"><p>Battle for the Great Lakes is a strategy game of the Great Lakes country from 1800 to 1900, with battles fought in 3D on ground built from the real terrain.</p><p>The battles and the campaign are loosely based on history: numbers are scaled down and units are simplified. The map is drawn from Natural Earth data, which is in the public domain. The music is original fife-and-drum tunes in the style of the period.</p><p>Saved games stay in this browser.</p></div><button class="tback" data-t="home">Back</button>`;
  else if(view==='custom')body=customHTML();
  else if(view==='short'){const SC=CAMP.SCN();body=`<h2>Short campaigns</h2><p class="tlede" style="margin-bottom:14px">A small corner of the map, a fixed span of seasons, and one goal. Each plays in an evening.</p><div class="cgrid">${Object.entries(SC).map(([k,v])=>`<div class="cside"><div class="chead"><h3>${esc(v.n)}</h3></div><p class="cpts">${esc(v.when)}</p><p style="font-size:14px;line-height:1.5;color:#d9cfb5;margin:6px 0 10px">${esc(v.d)}</p>${Object.entries(v.sides).map(([f,sd])=>`<button class="cpick" data-scn="${k}" data-f="${f}"><span class="sw" style="background:${sd.col}"></span><b>Play as ${esc(sd.name)}</b><small>${esc(sd.g)}</small></button>`).join('')}</div>`).join('')}</div><div class="crow cgo"><button class="tback" data-t="home">Back</button></div>`}
- else body=`<h1>Battle for the Great Lakes</h1><div class="trule" aria-hidden="true"><i></i><b></b><i></i></div>
+ else body=`<div class="thead">${window.TW?TW.laurel(0):''}<h1><span class="t1">Battle for the</span> <span class="t2">Great Lakes</span></h1>${window.TW?TW.laurel(1):''}</div><div class="trule" aria-hidden="true"><i></i><b></b><i></i></div>
   <p class="tlede">A century of war and rivalry from Lake Superior to Cape Breton, 1800 to 1900.</p>
   <ul class="tmenu">${ci?item('cont','Continue',`${esc(ci.name)}, ${esc(ci.when)}, turn ${ci.turn}${ci.two?', two players':''}.`,true):''}
   ${item('gc','Grand campaign','Lead a state, a colony or a nation through the century, starting in 1800, 1812, 1837, 1861 or 1866.',!ci)}
@@ -856,7 +866,8 @@ function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():n
   ${window.CAMP&&CAMP.slotCount&&CAMP.slotCount()?item('slots','Load a campaign',`${CAMP.slotCount()} saved campaign${CAMP.slotCount()>1?'s':''} in this browser, or a save file.`):''}
   ${hasSave()?item('load','Load saved battle','Pick up the battle you saved.'):''}</ul>
   <div class="tfoot">${fsCan()?`<button data-t="fs" class="fsb">${fsOn()?'Exit full screen':'Full screen'}</button>`:''}<button data-t="snd">${snd===2?'Sound and music on':snd===1?'Sound on, music off':'Sound off'}</button><button data-t="enc">Encyclopedia</button><button data-t="about">About</button></div>`;
- return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div><div class="tcol${view==='custom'||view==='short'?' wide':''}">${body}</div>`}
+ const bn=window.TW&&(!view||view==='home')?`<div class="twbn twbl" aria-hidden="true">${TW.banner('us')}</div><div class="twbn twbr" aria-hidden="true">${TW.banner('gb')}</div>`:'';
+ return`<div class="tmap" aria-hidden="true"></div><div class="tshade"></div>${bn}<div class="tcol${view==='custom'||view==='short'?' wide':''}">${body}</div>`}
 /* ---------- custom battle builder ---------- */
 let cb=null;const cInfo={};
 const cI=era=>cInfo[era]||(cInfo[era]=CAMP.customInfo(era));
@@ -937,6 +948,9 @@ function showCampSide(){ov.innerHTML=`<div class="pan"><h2>Choose your side</h2>
  <button class="us" data-cs="us" data-len="short">The United States: short campaign<small>Queenston Heights, Frenchtown, Lake Erie, the Thames and Lundy's Lane.</small></button>
  <button class="us" data-cs="us" data-len="full">The United States: full campaign<small>All ten battles, from Detroit in 1812 to Lundy's Lane in 1814.</small></button></div>
  <div class="btns"><button class="btn" data-a="menu">Back</button></div></div>`}
+/* a row of unit cards for the briefing: your own with their numbers, the enemy's as the scouts report them */
+function bcards(list,men){if(!window.TW)return'';const sc_=list.length&&list[0];return`<div class="bcards">${list.map(u=>{const ex=u[7]||{},T=TH.T[u[1]]||{},c=SIDE[u[0]]?SIDE[u[0]].c:'#8C2A1C',m=men?men(u):0;
+ return`<span class="card" role="img" aria-label="${esc(u[2])}${m?', '+m+(T.ship?' crew':' men'):''}" title="${esc(u[2])}${m?' · '+m+(T.ship?' crew':' men'):' · '+esc(T.lbl||'')}"><span class="pt">${TW.unit(u[1],ex.coat,c,54,78)}</span>${TW.chevrons(ex.vet)}<span class="tab" style="background:${c}"></span>${m?`<span class="cnum">${m}</span>`:''}</span>`}).join('')}</div>`}
 function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===side),theirs=sc.units.filter(u=>u[0]!==side);
  const str=(opts.str&&opts.str[side])||1,menOf=(u,k)=>{const T=TH.T[u[1]],ex=u[7]||{};return Math.max(8,Math.round((ex.men||T.men)*(T.gen||T.ship?1:k)))};
  const camp_=opts.mode==='camp'||opts.mode==='cbat',nv=sc.type==='naval',gen=mine.find(u=>TH.T[u[1]].gen),chief=gen?gen[2].replace(/ and (his )?staff$/i,''):'';
@@ -951,8 +965,8 @@ function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===si
  ov.innerHTML=`<div class="pan gzp"><article class="gaz ppr bf" aria-label="Battle briefing">
   <p class="gk">${esc(sc.place||'')}${sc.date?`, ${esc(sc.date)}`:''}</p><h2 class="res">${esc(sc.name)}</h2><p class="sm">${esc(sc.blurb||'')}</p>
   <div class="bf2"><section><h3>Your force</h3><p>You command ${who}${chief?` under ${esc(chief)}`:''}${task}.</p>
-   <table class="lst"><tbody>${rows.map(u=>`<tr><td>${esc(u[2])}${(u[7]||{}).arr?' <i>(arrives later)</i>':''}</td><td>${menOf(u,str)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${tot}</td></tr></tfoot></table></section>
-   <section><h3>The enemy</h3><p>${esc(eLine)}</p>
+   ${bcards(rows,u=>menOf(u,str))}<table class="lst"><tbody>${rows.map(u=>`<tr><td>${esc(u[2])}${(u[7]||{}).arr?' <i>(arrives later)</i>':''}</td><td>${menOf(u,str)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${tot}</td></tr></tfoot></table></section>
+   <section><h3>The enemy</h3><p>${esc(eLine)}</p>${bcards(theirs.filter(u=>!TH.T[u[1]].gen),null)}
    ${(sc.works&&sc.works[side])?`<p class="nt">You may build ${words(sc.works[side])} fieldwork${sc.works[side]>1?'s':''} before the battle.</p>`:''}
    ${opts.note?`<p class="nt">${esc(opts.note)}</p>`:''}${links}</section></div>
   <div class="bfo"><label>Difficulty <select id="o-diff">${["Easy","Normal","Hard"].map((n,i)=>`<option value="${i}" ${(opts.diff!=null?opts.diff:1)===i?"selected":""}>${n}</option>`).join("")}</select></label>
@@ -1045,7 +1059,7 @@ function bop(lbl,v,view,o){/* a balance of power bar: one side's share against t
 function ucard(u){/* one unit, as on the battle cards: what is left of it and what it did */const s=u.s,left=u.gone&&!u.surr&&!u.fled?0:Math.round(u.men),mx=Math.round(u.max),k=Math.round(u.kills||0);
  const fate=u.surr?'Surrendered':u.fled?'Left the field':u.struck?(s.fort?'Silenced':'Struck colours'):u.gone?'Destroyed':u.state==='rout'?'Routing':'';
  const pc=s.ship&&u.hmax?Math.round(Math.max(0,u.hull)/u.hmax*100):Math.round(left/Math.max(1,mx)*100);
- return`<li class="uc${fate?' out':''}"><svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg><span class="un">${esc(u.n)}</span>
+ return`<li class="uc${fate?' out':''}">${window.TW?`<span class="pt">${TW.unit(u.t,u.coat||u.s.coat,SIDE[u.side].c,40,58)}</span>`:`<svg viewBox="0 0 40 28" aria-hidden="true">${icon(u)}</svg>`}<span class="un">${esc(u.n)}</span>
   <span class="ub"><i style="width:${pc}%"></i></span><span class="ul">${s.ship?pc+'% hull':left+' of '+mx}</span><span class="uk">${k?k+(k===1?' kill':' kills'):'No kills'}</span>${fate?`<span class="uf">${fate}</span>`:''}</li>`}
 function armyCol(sd,mine){const{T}=retRows(sd),ch=chiefOf(sd),us=S.units.filter(u=>u.side===sd).sort((a,b)=>(b.s.gen?1:0)-(a.s.gen?1:0));
  return`<section class="army"><h3 style="color:${inkC(SIDE[sd].c)}">${esc(SIDE[sd].n)}</h3><p class="ach">${mine?'Your army':'Enemy'}${ch?`, under ${esc(ch)}`:''}</p>

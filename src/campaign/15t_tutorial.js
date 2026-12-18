@@ -37,7 +37,7 @@ function tutFocus(){const s=tutStep();if(!s||!s.at)return;if(s.at.sid){const p=P
 function tutClose(){if(tutCard){tutCard.remove();tutCard=null}clearInterval(tutTimer);tutTimer=0;root&&root.querySelectorAll('.tutglow').forEach(e=>e.classList.remove('tutglow'))}
 function tutStart(){if(!root||!tutOn())return;if(!document.getElementById('tutcss')){const c=document.createElement('style');c.id='tutcss';c.textContent=`
 #tutc{position:absolute;left:12px;bottom:12px;width:min(380px,calc(100% - 24px));z-index:8;background:#1d2620;border:1px solid #e9c98a;border-radius:10px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.55);color:#f2eee2;font-size:14px;line-height:1.45}
-#tutc h4{margin:0 0 6px;font:400 22px/1.1 "IM Fell English",Georgia,serif;color:#f2e3b8}#tutc .tn{font-size:12px;color:#b9ad92;margin-bottom:4px}
+#tutc h4{margin:0 0 6px;font:400 22px/1.1 "EB Garamond",Georgia,serif;color:#f2e3b8}#tutc .tn{font-size:12px;color:#b9ad92;margin-bottom:4px}
 #tutc .tb{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}#tutc .tb button.go{min-height:36px;padding:0 16px;border-radius:6px;border:0;background:#e9c98a;color:#1a1a14;font-weight:700;cursor:pointer}
 #tutc .wait{font-size:12px;color:#e9c98a}
 .tutglow{box-shadow:0 0 0 3px #f2c94c,0 0 18px 4px rgba(242,201,76,.75)!important;animation:tutp 1.2s ease-in-out infinite;position:relative;z-index:6}
