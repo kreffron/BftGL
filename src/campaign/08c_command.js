@@ -33,6 +33,7 @@ function traitOpts(a){const g=gen(a),n=a.u.length||1,pool=['steady','aggr','belo
 function onPromote(a){/* the player chooses; the computer's generals take one of the two at random */const g=gen(a);if(g.tr.filter(t=>!BADTR.has(t)).length>=TRMAX)return;const o=traitOpts(a);if(!o.length)return;
  if(isHuman(a.f)&&!window.CAMP_AUTO)postQ.push({k:'trait',id:a.id,o});else{g.tr.push(o[Math.floor(Math.random()*o.length)])}}
 async function afterBattle(){while(postQ.length){const q=postQ.shift();
+ if(q.k==='sack'){await sackAsk(q);continue}
  if(q.k==='succ'){const a=st.armies.find(x=>x.id===q.id);if(a)await chooseSuccessor(a,q.old,'fallen');continue}
  if(q.k==='trait'){const a=st.armies.find(x=>x.id===q.id);if(!a)continue;const g=gen(a);if(g.tr.filter(t=>!BADTR.has(t)).length>=TRMAX)continue;
   const k=await ask(`${a.n} is promoted`,`<div style="float:right;margin:0 0 6px 12px">${portrait(a.n,a.f,64)}</div><p>${esc(a.n)} is now ${esc(rankN(a))}. What kind of commander is he becoming?</p>`,q.o.map(t=>[t,TRAITS[t].n,TRAITS[t].d]));

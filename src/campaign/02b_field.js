@@ -93,8 +93,8 @@ async function meetBattle(a,foes){/* armies meet in the open: fought on the coun
  try{await battle(a,foes,sid,false)}finally{meetMul=1;fieldSite=null}
  if(lastFin&&seen)fbRecord(fx,fy,fn,ar,dr,lastFin.aWin)
  if(st.armies.includes(a)&&a.at===keep.at){a.x=keep.x;a.y=keep.y;a._at=a.at;a.fld=true}}
-function fieldAnim(a,pts){/* show the march on screen */if(pts.length<2)return Promise.resolve();return new Promise(res=>{const p0={x:pts[0][0],y:pts[0][1]},p1={x:pts[pts.length-1][0],y:pts[pts.length-1][1]};
- const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(700,140+pts.length*14):Math.min(360,90+pts.length*7)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
+async function fieldAnim(a,pts){/* show the march on screen */if(pts.length<2)return;const fol=followPan(a,{x:pts[0][0],y:pts[0][1]},{x:pts[pts.length-1][0],y:pts[pts.length-1][1]});if(fol)await fol;return new Promise(res=>{const p0={x:pts[0][0],y:pts[0][1]},p1={x:pts[pts.length-1][0],y:pts[pts.length-1][1]};
+ const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(fol||onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(700,140+pts.length*14):fol?Math.min(950,340+pts.length*9):Math.min(360,90+pts.length*7)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
 async function fieldMarch(a){/* follow a.goal as far as movement allows */apos(a);if(!(a.path&&a.path.length)){a.goal=null;return}/* orders cancelled */
  if(a.path&&a.path.length&&a.path[0].x==null){/* the computer plans on the network of towns: march to the last town of its plan */const last=a.path[a.path.length-1];a.goal={k:'t',id:last.to}}
  if(!a.goal){a.path=[];return}

@@ -23,7 +23,7 @@ function joinArmy(f,sid,unit){let a=armyAt(sid).find(x=>x.f===f&&x.u.length<12);
 function works(T){/* buildings finish, recruits finish training, manpower grows */transportWorks(T);payTick(T);
  buildWorks(T);popTurn(T);poolTurn(T);
  for(const q of st.train.slice()){q.left-=T;if(q.left>0)continue;st.train.splice(st.train.indexOf(q),1);if(st.own[q.sid]!==q.f){st.fac[q.f].mp+=MEN(q.t)*.5;continue}
-  const b=bl(q.sid,'bar');joinArmy(q.f,q.sid,{t:q.t,n:q.n,s:Math.min(1,.8+.07*b),v:q.t==='war'&&b>=3?1:0});if(q.f===st.player)say(`${q.n} have finished training.`,q.f)}
+  const b=bl(q.sid,'bar'),nu={t:q.t,n:q.n,s:Math.min(1,.8+.07*b),v:q.t==='war'&&b>=3?1:0};eqUp(q.f,q.sid,nu);joinArmy(q.f,q.sid,nu);if(q.f===st.player)say(`${q.n} have finished training.`,q.f)}
  for(const f in F){if(!alive(f)||f==='free')continue;const g=st.fac[f];g.mp=Math.min(mpCap(f),(g.mp||0)+mpG(f)*Math.min(T,2))}}
 const LATE_ELITE={ash:1,met:1,nwmp:1,qor:1};/* the computer should use the later specialists it has unlocked */
 function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);const units=st.armies.filter(a=>a.f===f).reduce((t,a)=>t+a.u.length,0)+st.train.filter(q=>q.f===f).length;

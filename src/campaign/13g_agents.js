@@ -93,11 +93,13 @@ const envoyWaiting=(o,kind)=>agOf(o).some(g=>g.t==='env'&&g.mis&&g.mis.k===kind)
 const envoyDone=o=>{for(const g of agOf(o))if(g.mis)delete g.mis};
 /* each season: travel on, traders' gold, and the chance of being caught */
 function agTurn(){if(!st.ag)return;for(const g of st.ag.slice()){if(!alive(g.f)){st.ag=st.ag.filter(x=>x!==g);continue}g.mp=AGT[g.t].mp*(st.season===3?.75:1);agMove(g)}
- for(const g of st.ag.slice()){const sid=g.at,o=st.own[sid];if(g.fld||!o||o===g.f)continue;
+ for(const g of st.ag.slice()){const sid=g.at,o=st.own[sid];
+  if(!g.fld&&o===g.f&&g.t==='trd'&&goodOf(sid)&&!(g.path&&g.path.length)&&!agHere(sid).some(x=>x.t==='trd'&&x.f===g.f&&x.id<g.id)){/* working a trade good in his own country */const v=Math.round(goodV(goodOf(sid))*.7*(agHasT(g,'connected')?1.25:1)*(st.season===3?.7:1));st.fac[g.f].gold+=v;g.earn=(g.earn||0)+v;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);continue}
+  if(g.fld||!o||o===g.f)continue;
   if(g.t==='trd'){if(hostile(o,g.f)){agHome(g);if(g.f===st.player)say(`${agTitle(g)} is turned out of ${SI[sid].n} by the war and comes home.`,g.f);continue}
    if(agHere(sid).some(x=>x.t==='trd'&&x.f===g.f&&x.id<g.id))continue;/* one of your traders to a town */
    if(st.armies.some(a=>hostile(a.f,g.f)&&(a.at===sid||ADJ[sid].some(e=>e.to===a.at)))&&Math.random()<.15){agHome(g);if(g.f===st.player)say(`${agTitle(g)} is robbed on the frontier near ${SI[sid].n} and comes home empty-handed.`,g.f);continue}
-   const gold=Math.round((12+8*bl(sid,'mkt')+(SZ[skind(sid)]||1)*3+(F[o].troops==='ind'?14:0))*(st.season===3?.6:1)*(agHasT(g,'connected')?1.25:1));st.fac[g.f].gold+=gold;g.earn=(g.earn||0)+gold;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);
+   const gold=Math.round((12+8*bl(sid,'mkt')+(SZ[skind(sid)]||1)*3+(F[o].troops==='ind'?14:0)+(goodOf(sid)?goodV(goodOf(sid))*.8:0))*(st.season===3?.6:1)*(agHasT(g,'connected')?1.25:1));st.fac[g.f].gold+=gold;g.earn=(g.earn||0)+gold;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);
    if((st.turn-(g.since||0))%4===3){if(grudge(o,g.f))st.grudge[o][g.f]=Math.max(0,st.grudge[o][g.f]-1);else addGw(o,g.f,1)}}
   /* caught? a garrison notices strangers now and then; a spy of the owner's waiting in the town makes it likely */
   const watch=agHere(sid).some(x=>x.t==='spy'&&x.f===o),p=((g.t==='spy'?.06:.03)+(watch?.22:0)+(hostile(o,g.f)?.04:0))*tCatch(g);giveT(g,'drink',.012);
@@ -114,7 +116,7 @@ function agTurn(){if(!st.ag)return;for(const g of st.ag.slice()){if(!alive(g.f))
 function aiAgents(){if(!st.ag)return;for(const f of Object.keys(F)){if(f==='free'||!alive(f)||isHuman(f))continue;const fac=st.fac[f],mine=agOf(f);
   /* recruit when short and rich */for(const t of['spy','env','trd'])if(mine.filter(g=>g.t===t).length<Math.min(agCap(f),t==='spy'&&atWar(f)?2:1)&&fac.gold>500&&Math.random()<.25){const s=chiefTown(f);if(s)agRecruit(f,s,t)}
   for(const g of agOf(f)){if(g.path&&g.path.length)continue;const o=g.fld?null:st.own[g.at];
-   if(g.t==='trd'){if(o&&o!==f&&!hostile(o,f))continue;const tg=agTarget(g,s=>{const ow=st.own[s.id];return ow&&ow!==f&&ow!=='free'&&!hostile(ow,f)&&!agHere(s.id).some(x=>x.t==='trd'&&x.f===f)});if(tg)agGo(g,tg)}
+   if(g.t==='trd'){if(o&&o!==f&&!hostile(o,f))continue;if(o===f&&goodOf(g.at)&&!agHere(g.at).some(x=>x.t==='trd'&&x.f===f&&x.id<g.id))continue;const tg=agTarget(g,s=>{const ow=st.own[s.id],free=!agHere(s.id).some(x=>x.t==='trd'&&x.f===f);return free&&(ow&&ow!==f&&ow!=='free'&&!hostile(ow,f)||ow===f&&goodOf(s.id))});if(tg)agGo(g,tg)}
    else if(g.t==='spy'){if(o&&hostile(o,f)&&g.act!==st.turn){const acts=agActs(g),pick=acts.find(a=>a.k==='unmask')||acts.find(a=>a.k===(o===st.player?(Math.random()<.5?'stir':'sabotage'):'plans'));if(pick&&fac.gold>pick.c+150){const r=agDo(g,pick.k);if(r&&o===st.player&&pick.k!=='plans')say(r.replace(agTitle(g),`${anA(F[f].short)} ${F[f].short} spy`),st.player)}continue}
     const tg=agTarget(g,s=>{const ow=st.own[s.id];return ow&&hostile(ow,f)});if(tg)agGo(g,tg)}
    else if(g.t==='env'){if(g.mis&&st.turn-(g.mis.t||0)>8)delete g.mis;if(g.mis){if(!(g.path&&g.path.length)&&!envoyNear(f,g.mis.to)){const tg=agTarget(g,s=>st.own[s.id]===g.mis.to);if(tg)agGo(g,tg);else delete g.mis}continue}
@@ -150,7 +152,7 @@ function agPanelHTML(g){const mine=g.f===st.player,s=SI[g.at],o=g.fld?null:st.ow
   <p style="margin-top:8px">${esc(AGT[g.t].d)}</p>${g.mis&&g.f!==st.player&&g.mis.to===st.player?`<p style="color:#e9c98a">Coming to talk${g.mis.k==='peace'?' of peace':g.mis.k==='trade'?' of trade':''}.</p>`:''}${!mine&&o===st.player&&g.t!=='spy'?`<button class="ab" data-ga="away">Turn them out of ${esc(s.n)}</button><p class="mut" style="font-size:12px">They go home, and the ${esc(F[g.f].short)} take offence.${g.mis?' Their offer goes with them.':''}</p>`:''}${!mine&&g.t==='spy'?'<p class="mut">Only a spy of yours in the same town can unmask a spy.</p>':''}${g.t==='trd'&&g.earn?`<p class="mut">Has brought home ${g.earn} gold.</p>`:''}
   ${mine?`<div class="mut" style="margin:6px 0">Travel left: ${Math.max(0,Math.round(g.mp))} of ${Math.round(AGT[g.t].mp)} miles${g.path&&g.path.length?`. On the way to ${g.goal&&g.goal.k==='t'?esc(SI[g.goal.id].n):'a spot in open country'}`:''}</div>
   ${acts.length?`<h3>Here</h3>${acts.map(a=>`<button class="ab" style="display:block;width:100%;text-align:left;margin:4px 0" data-ga="${a.k}" ${fac.gold<a.c?'disabled':''}>${esc(a.n)}<br><span class="mut">${a.c} gold, about ${Math.round(a.p*100)}% chance. ${esc(a.d)}</span></button>`).join('')}`:
-   (o===g.f||g.fld)?`<p class="mut">Click a town, or anywhere on land, to send ${g.t==='trd'?'this trader':g.t==='spy'?'this spy':'this envoy'} there. ${g.t==='trd'?'A trader earns in any foreign town at peace with you.':'Agents act in the town where they stand.'}</p>`:g.act===st.turn?'<p class="mut">Has done what can be done this season.</p>':g.t==='trd'?(hostile(o,g.f)?'':'<p class="mut">Trading here: gold comes home each season.</p>'):''}
+   (o===g.f||g.fld)?`<p class="mut">Click a town, or anywhere on land, to send ${g.t==='trd'?'this trader':g.t==='spy'?'this spy':'this envoy'} there. ${g.t==='trd'?'A trader earns in any foreign town at peace with you, or working a trade good in one of your own towns.':'Agents act in the town where they stand.'}</p>`:g.act===st.turn?'<p class="mut">Has done what can be done this season.</p>':g.t==='trd'?(hostile(o,g.f)?'':'<p class="mut">Trading here: gold comes home each season.</p>'):''}
   <div style="margin-top:10px;display:flex;gap:6px"><button class="ab" data-ga="home">Recall home</button><button class="ab" data-ga="dismiss">Dismiss</button></div>`:''}`}
 function wireAg(L,g){L.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const k=b.dataset.ga;
  if(k==='away'){sendAway(g);selG=null}else if(k==='dismiss'){st.ag=st.ag.filter(x=>x!==g);selG=null}else if(k==='home'){const h=chiefTown(g.f);if(h)agOrder(g,h);return}else{const r=agDo(g,k);if(r)say(r,g.f)}fogUpdate(true);dirtyOver=true;panel();save()})}
@@ -162,7 +164,7 @@ function wireAgTown(L,sid,pl){L.querySelectorAll('[data-grec]').forEach(b=>b.onc
  L.querySelectorAll('[data-gsel]').forEach(b=>b.onclick=()=>{selG=st.ag.find(g=>g.id===+b.dataset.gsel)||null;if(selG){sel=null;selS=null}panel()})}
 
 /* the agents screen: every agent you have, where it is and what it is doing */
-function agStatus(g){const o=g.fld?null:st.own[g.at];if(g.path&&g.path.length)return g.goal&&g.goal.k==='t'?`On the way to ${SI[g.goal.id].n}`:'Travelling';if(g.fld)return'In open country';if(o===g.f)return g.t==='trd'?'Idle at home':'At home';
+function agStatus(g){const o=g.fld?null:st.own[g.at];if(g.path&&g.path.length)return g.goal&&g.goal.k==='t'?`On the way to ${SI[g.goal.id].n}`:'Travelling';if(g.fld)return'In open country';if(o===g.f)return g.t==='trd'?(goodOf(g.at)?`Working the ${GOODS[goodOf(g.at)].n.toLowerCase()}, ${g.earn||0} gold so far`:'Idle at home'):'At home';
  if(g.t==='trd')return hostile(o,g.f)?'Stranded':`Trading, ${g.earn||0} gold so far`;return g.act===st.turn?'Done for this season':agActs(g).length?'Ready to act':'Waiting'}
 function showAgents(){const pl=st.player,mine=agOf(pl),cap=agCap(pl);ov.hidden=false;
  ov.innerHTML=`<div class="mbox" style="width:min(720px,100%)"><h2>Agents</h2><p class="mut">Up to ${cap} of each kind; more as your nation grows. Recruit them in your towns. Press G on the map to go from one agent to the next.</p>
@@ -172,7 +174,7 @@ function showAgents(){const pl=st.player,mine=agOf(pl),cap=agCap(pl);ov.hidden=f
 function focusAg(g){selG=g;sel=null;selS=null;const p=agXY(g);cam.x=p.x;cam.y=p.y;cam.z=Math.max(cam.z,1.2);clampCam();panel()}
 function nextAgent(){const mine=agOf(st.player);if(!mine.length)return;focusAg(mine[(mine.indexOf(selG)+1)%mine.length])}
 function agAdvice(add){/* the advisor's word on agents */const pl=st.player;if(st.turn<2)return;
- const idle=agOf(pl).filter(g=>!g.fld&&st.own[g.at]===pl&&!(g.path&&g.path.length));const tr=idle.find(g=>g.t==='trd');if(tr)add(4,`${agTitle(tr)} is idle at home. A trader earns in any foreign town at peace with you.`,()=>focusAg(tr));
+ const idle=agOf(pl).filter(g=>!g.fld&&st.own[g.at]===pl&&!(g.path&&g.path.length)&&!(g.t==='trd'&&goodOf(g.at)));const tr=idle.find(g=>g.t==='trd');if(tr)add(4,`${agTitle(tr)} is idle at home. A trader earns in any foreign town at peace with you, or on a trade good in your own country.`,()=>focusAg(tr));
  const sp=idle.find(g=>g.t==='spy');if(sp&&atWar(pl))add(3,`${agTitle(sp)} waits at home. Send a spy into an enemy town, or keep one at home to guard it.`,()=>focusAg(sp));
  const en=agOf(pl).find(g=>g.t==='env'&&g.act!==st.turn&&agActs(g).some(a=>a.k==='gifts'));if(en)add(5,`${agTitle(en)} could give presents at the ${F[st.own[en.at]].short} council.`,()=>focusAg(en));
  const foe=st.ag.find(g=>g.f!==pl&&hostile(g.f,pl)&&!g.fld&&st.own[g.at]===pl&&agShown(g));if(foe)add(7,`${anA(F[foe.f].short)} ${F[foe.f].short} ${AGT[foe.t].n.toLowerCase()} is in ${SI[foe.at].n}. A spy of yours there can unmask them.`,()=>focusAg(foe));

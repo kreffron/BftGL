@@ -95,7 +95,7 @@ function say(t,f){need=true;if(!st)return;if(repBuf)repBuf.push({t,f});st.log.un
 const armyAt=id=>st.armies.filter(a=>a.at===id&&(!inField(a)||Math.hypot(a.x-SI[id].x,a.y-SI[id].y)<=TZR));/* armies in the town, or camped right outside it; not those elsewhere in the region */
 /* fitted against fought battles: skirmishers and warriors count for more than their price says, horse for less */
 const KINDW=t=>KGUN[t]?.95:KHORSE[t]?.85:({war:1,rw:1,chf:1,sco:1,ash:1,cno:1})[t]?1.08:KLIGHT[t]?1.15:1;
-const powerU=u=>U[u.t].p*u.s*(1+.12*(u.v||0))*(u.sig||1)*KINDW(u.t);
+const powerU=u=>U[u.t].p*u.s*(1+.12*(u.v||0))*(u.sig||1)*KINDW(u.t)*(u.eq&&u.eq.length?eqPow(u):1);
 const powerA=a=>a.u.reduce((s,u)=>s+powerU(u),0);
 const menA=a=>Math.round(a.u.reduce((s,u)=>s+MEN(u.t)*u.s,0)/10)*10;
 const has=(f,t)=>!!st&&st.fac[f]&&st.fac[f].tech.includes(t);
@@ -108,7 +108,7 @@ const provOwner=i=>st.own[D.P[i].cap];
 const fleetPow=(l,f)=>st.ships?shipsOf(l,f).reduce((t,s)=>t+shipPow(s),0)*fx(f,'fleet',1)*nat(f,'fleet',1):(st.fleet[l][f]||0)*fx(f,'fleet',1);
 function lakeCtl(l){let best=null,bp=0,second=0;for(const f in st.fleet[l]){const p=fleetPow(l,f);if(p>bp){second=bp;bp=p;best=f}else if(p>second)second=p}return bp>second?best:null}
 function income(f){return Math.round(income0(f)*(income0(f)>0?aiMul(f):1))}
-function income0(f){let g=(D.SUB[f]||0)*(st.fn[f]&&st.fn[f].sub||1),nT=0;for(const s of D.S)if(st.own[s.id]===f){nT++;if(!st.siege[s.id])g+=townIncome(s)*unrF(s.id)*blockF(s.id)}g/=1+Math.max(0,nT-20)*.015;g*=fx(f,'inc',1)*nat(f,'inc',1)*tradeF(f)*wwInc(f)*govInc(f);for(const a of st.armies)if(a.f===f){const pm=payMul(a);for(const u of a.u)g-=U[u.t].up*pm}g+=freeUp(f).total;for(const q of st.train||[])if(q.f===f)g-=U[q.t].up*.5;return Math.round(g)}
+function income0(f){let g=(D.SUB[f]||0)*(st.fn[f]&&st.fn[f].sub||1),nT=0;for(const s of D.S)if(st.own[s.id]===f){nT++;if(!st.siege[s.id])g+=townIncome(s)*unrF(s.id)*blockF(s.id)}g+=goodsInc(f);g/=1+Math.max(0,nT-20)*.015;g*=fx(f,'inc',1)*nat(f,'inc',1)*tradeF(f)*wwInc(f)*govInc(f);for(const a of st.armies)if(a.f===f){const pm=payMul(a);for(const u of a.u)g-=U[u.t].up*pm*(u.merc?MERC_MUL:1)}g+=freeUp(f).total;for(const q of st.train||[])if(q.f===f)g-=U[q.t].up*.5;return Math.round(g)}
 function rpOf(f){let r=2+fx(f,'rp',0);for(const s of D.S)if(st.own[s.id]===f)r+=rpTown(s);return Math.round(r*nat(f,'rp',1))}
 function techCost(t){const y=st.year,d=t.y-y;return Math.round(t.c*(d>0?1+d*.06:Math.max(.5,1+d*.02)))}
 function techOpen(f,t){const tr=F[f].troops;return(t.for==='ind')===(tr==='ind')&&!has(f,t.id)&&t.req.every(r=>has(f,r))}
@@ -225,8 +225,8 @@ async function meetBattle(a,foes){/* armies meet in the open: fought on the coun
  try{await battle(a,foes,sid,false)}finally{meetMul=1;fieldSite=null}
  if(lastFin&&seen)fbRecord(fx,fy,fn,ar,dr,lastFin.aWin)
  if(st.armies.includes(a)&&a.at===keep.at){a.x=keep.x;a.y=keep.y;a._at=a.at;a.fld=true}}
-function fieldAnim(a,pts){/* show the march on screen */if(pts.length<2)return Promise.resolve();return new Promise(res=>{const p0={x:pts[0][0],y:pts[0][1]},p1={x:pts[pts.length-1][0],y:pts[pts.length-1][1]};
- const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(700,140+pts.length*14):Math.min(360,90+pts.length*7)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
+async function fieldAnim(a,pts){/* show the march on screen */if(pts.length<2)return;const fol=followPan(a,{x:pts[0][0],y:pts[0][1]},{x:pts[pts.length-1][0],y:pts[pts.length-1][1]});if(fol)await fol;return new Promise(res=>{const p0={x:pts[0][0],y:pts[0][1]},p1={x:pts[pts.length-1][0],y:pts[pts.length-1][1]};
+ const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(fol||onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(700,140+pts.length*14):fol?Math.min(950,340+pts.length*9):Math.min(360,90+pts.length*7)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
 async function fieldMarch(a){/* follow a.goal as far as movement allows */apos(a);if(!(a.path&&a.path.length)){a.goal=null;return}/* orders cancelled */
  if(a.path&&a.path.length&&a.path[0].x==null){/* the computer plans on the network of towns: march to the last town of its plan */const last=a.path[a.path.length-1];a.goal={k:'t',id:last.to}}
  if(!a.goal){a.path=[];return}
@@ -497,9 +497,15 @@ async function marchNet(a){/* the old march from town to town, kept for referenc
   if(!s.lake&&await springAmbush(a,s.to)){if(!st.armies.includes(a))a.path=[];break}
   if(foe.length||enemyTown){a.path=[];a.land=s.lake||null;if(window.AISTAT&&s.lake)AISTAT.land=(AISTAT.land||0)+1;try{await arrive(a,s.to)}finally{delete a.land}break}}
  if(a.path&&!a.path.length)a.path=[]}
-function walk(a,from,s){/* animate the piece along the road */
+const followOn=()=>{try{return localStorage.getItem('gl_follow')!=='0'}catch(e){return true}};
+function followPan(a,p0,p1){/* Medieval II follows the computer's armies across the map: glide the camera onto an enemy march the player can see */
+ if(!root||root.hidden||window.CAMP_AUTO||!st||a.f===st.player||!followOn()||quickOn()||!hostile(a.f,st.player)||!armyShown(a)||!cv)return null;
+ const tx=(p0.x+p1.x)/2,ty=(p0.y+p1.y)/2;if(Math.abs(tx-cam.x)<120/cam.z&&Math.abs(ty-cam.y)<90/cam.z)return Promise.resolve(true);
+ return new Promise(res=>{const x0=cam.x,y0=cam.y,t0=performance.now(),D=420;const step=()=>{const k=Math.min(1,(performance.now()-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam.x=x0+(tx-x0)*e;cam.y=y0+(ty-y0)*e;clampCam();need=true;dirtyOver=true;if(k<1)requestAnimationFrame(step);else res(true)};requestAnimationFrame(step)})}
+async function walk(a,from,s){/* animate the piece along the road */
+ const fol=followPan(a,SI[from],SI[s.to]);if(fol)await fol;
  return new Promise(res=>{const p0=SI[from],p1=SI[s.to];let pts;if(s.r!=null){const rp=D.R[s.r].p;pts=D.R[s.r].a===from?rp:rp.slice().reverse()}else pts=[[p0.x,p0.y],[p1.x,p1.y]];
-  const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(600,120+pts.length*22):Math.min(320,90+pts.length*12)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
+  const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(fol||onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(600,120+pts.length*22):fol?Math.min(900,320+pts.length*16):Math.min(320,90+pts.length*12)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
 function onScreen(s){if(!cv)return false;const r=cv.getBoundingClientRect(),hw=r.width/2/cam.z,hh=r.height/2/cam.z;return Math.abs(s.x-cam.x)<hw&&Math.abs(s.y-cam.y)<hh}
 function visible(a){if(a.f===st.player||allied(a.f,st.player))return true;if(a.amb!=null&&!ambSeen(a))return false;if(has(st.player,'telegraph'))return true;/* the player sees what is near their own pieces */
  const s=apos(a);return D.S.some(t=>allied(st.own[t.id],st.player)&&Math.hypot(t.x-s.x,t.y-s.y)<230)||st.armies.some(b=>allied(b.f,st.player)&&Math.hypot(apos(b).x-s.x,b.y-s.y)<300)}
@@ -555,7 +561,8 @@ function raid(a,sid){/* strike, burn, carry off what can be carried, and go */co
  const b=['farm','mkt','bar'].filter(k=>bl(sid,k)>0);if(b.length&&Math.random()<.6)st.bld[sid][b[Math.floor(Math.random()*b.length)]]--;st.gar[sid]=Math.round((st.gar[sid]||0)*.85);for(const u of a.u)u.s=Math.max(.15,u.s*.96);
  addGrudge(o,a.f,1);const back=a.from&&a.from!==sid&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(x=>hostile(x.f,a.f))?a.from:null;if(back){a.at=back;a.mp=0;a.path=[]}
  say(`${a.n}'s ${F[a.f].troops==='ind'?'warriors raid':'landing party raids'} ${s.n}, burning and carrying off ${loot} gold${a.land?', and sails away':''}.`,a.f);dirtyOver=true}
-async function arrive(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),s=SI[sid],town=hostile(a.f,st.own[sid]);
+async function arrive(a,sid){await arrive0(a,sid);if(postQ.some(q=>q.k==='sack'))await afterBattle()}
+async function arrive0(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),s=SI[sid],town=hostile(a.f,st.own[sid]);
  if(foes.length){await battle(a,foes,sid,town);return}
  if(town&&a.f===st.player&&F[a.f].troops==='ind'&&garUnits(sid).length){const k=await ask(`${s.n}`,`<p>Your warriors reach ${esc(s.n)}, held by about ${st.gar[sid]} ${esc(F[st.own[sid]].short)}.</p>`,[['attack','Attack and take it',''],['raid','Raid and withdraw','Burn what you can, take their gold, and slip away before they can fight back.']]);if(k==='raid'){raid(a,sid);return}}
  else if(town&&a.land&&garUnits(sid).length){/* a landing party may strike and sail away again */
@@ -572,7 +579,8 @@ async function arrive(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),
   await battle(a,[],sid,true)}}
 function capture(sid,f){const s=SI[sid],old=st.own[sid];if((s.k==='city'||s.k==='fort_stone'||holdOf(s.id)>=2)&&(f===st.player||old===st.player||allied(f,st.player)||allied(old,st.player)))tpAdd(`${(st.sn&&st.sn[sid])||s.n} falls to the ${F[f].short}`,true);if(f===st.player)sfx('capture');else if(old===st.player)sfx('loss');addGrudge(old,f,1);st.own[sid]=f;setUnrest(sid,f,'capture');if(st.bld[sid])for(const b of['bar','mkt','wks'])if(Math.random()<.5)st.bld[sid][b]=Math.max(0,st.bld[sid][b]-1);st.bq=st.bq.filter(q=>q.sid!==sid);st.gar[sid]=Math.round((s.g||100)*.2);delete st.siege[sid];dirtyOver=true;
  say(`${s.n} falls to the ${F[f].short}${old?` (taken from the ${F[old].short})`:''}.`,f);
- for(const b of armyAt(sid))if(hostile(b.f,f))retreat(b,null)}
+ for(const b of armyAt(sid))if(hostile(b.f,f))retreat(b,null);
+ sackAfter(sid,f,old)}
 function retreat(b,avoidFrom){const opts=ADJ[b.at].map(e=>e.to).filter(n=>!armyAt(n).some(x=>hostile(x.f,b.f))&&!hostile(b.f,st.own[n]));
  opts.sort((x,y)=>(allied(st.own[y],b.f)?1:0)-(allied(st.own[x],b.f)?1:0));
  if(!opts.length){say(`${b.n}'s army is cut off and surrenders.`,b.f);st.armies=st.armies.filter(x=>x!==b);if(sel===b)sel=null;return}
@@ -816,7 +824,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
   for(let r=40;r<1400;r+=40)for(let k=0;k<16;k++){const q=k/16*2*PI,xx=x+Math.cos(q)*r,yy=y+Math.sin(q)*r;if(ok(xx,yy))return[xx,yy]}return[x,y]};
  const place=(list,side,Fp,u,att)=>{const fac=att?a.f:defF,coats=F[fac].coats||{},v=[-u[1],u[0]];
   const lines=list.filter(x=>KLINE[x.u.t]),light=list.filter(x=>KLIGHT[x.u.t]),guns=list.filter(x=>KGUN[x.u.t]),horse=list.filter(x=>KHORSE[x.u.t]);
-  const put=(off,back,o)=>{const[x,y]=landFix(Fp[0]+v[0]*off-u[0]*back,Fp[1]+v[1]*off-u[1]*back);units.push([side,o.u.t,o.u.n,x,y,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(fac,o.u.t))]);map.push({i:units.length-1,u:o.u,att})};
+  const put=(off,back,o)=>{const[x,y]=landFix(Fp[0]+v[0]*off-u[0]*back,Fp[1]+v[1]*off-u[1]*back);units.push([side,o.u.t,o.u.n,x,y,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,eq:eqFx(o.u),hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(fac,o.u.t))]);map.push({i:units.length-1,u:o.u,att})};
   lines.forEach((o,i)=>put((i-(lines.length-1)/2)*240,0,o));
   light.forEach((o,i)=>put((i%2?1:-1)*(300+lines.length*120+Math.floor(i/2)*200),-40,o));
   guns.forEach((o,i)=>put((i-(guns.length-1)/2)*200,170,o));
@@ -843,12 +851,12 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
    if(sp){x=sp[0];y=sp[1];f=out?Math.atan2(y-cy0,x-cx0):Math.atan2(FA[1]-y,FA[0]-x)}
    else if(x==null){const q=angs[ik%angs.length];ik++;x=cx0+Math.cos(q)*30;y=cy0+Math.sin(q)*30}
    if(f==null)f=Math.atan2(FA[1]-cy0,FA[0]-cx0);
-   units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}
+   units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,eq:eqFx(o.u),hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}
   place(attList,attS,FA,UA,true)}
  else{place(defList,defS,FD,UD,false);place(attList,attS,FA,UA,true)}if(ambushNow)for(const q of units){if(q[0]===defS)q[6]=R()<.5?0:Math.PI}
  /* reinforcements march on from their own edge of the field */
  const reinf=(arr,side,Fp,u0,att,t0)=>{let k=0;const fac=arr[0]&&arr[0].f;for(const b of arr){const coats=F[b.f].coats||{};for(const u of b.u.slice(0,10-k)){const v=[-u0[1],u0[0]],off=((k%5)-2)*220,x=clamp(Fp[0]-u0[0]*300+v[0]*off,150,W-150),y=clamp(Fp[1]-u0[1]*300+v[1]*off,150,H-150);const[lx,ly]=landFix(x,y);
-   units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
+   units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,eq:eqFx(u),hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
  reinf(reA,attS,[FA[0],H-120],UA,true,140);reinf(reD,defS,[FD[0],120],UD,false,170);
  {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all',null,{vet:gen(a).rk||0}])}
  if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all',null,{vet:gen(foes[0]).rk||0}])}
@@ -1188,14 +1196,14 @@ function fbHide(){if(fbCard){fbCard.remove();fbCard=null}}
 async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(myPend().length){openDec(myPend()[0]);return}if(await hotEnd())return;ptTick();busy=true;sel=null;preview=null;msgClearTurn();panel();
  const T=tf();markSig();const repLab=T>1?`The year ${st.year}`:`${SEAS[st.season]} ${st.year}`;repStart();
  for(const a of st.armies.filter(a=>a.f===st.player&&a.path&&a.path.length))await march(a);
- for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);aiAmbush();await afterBattle();
+ {const cam0={x:cam.x,y:cam.y,z:cam.z};for(const f of Object.keys(F))if(!isHuman(f)&&f!=='free'&&alive(f))await aiTurn(f);if(followOn()&&!quickOn()&&(cam.x!==cam0.x||cam.y!==cam0.y)){cam.x=cam0.x;cam.y=cam0.y;cam.z=cam0.z;if(cv)clampCam();need=true}}aiAmbush();await afterBattle();
  await navalBattles();
  upkeep(T);unrestTurn(T);research(T);await nationsTurn(T);await politicsTurn(T);folTurn();agEnsure();agTurn();aiAgents();aiAgitators();
  if(T>1){st.year++;st.season=1}else{st.season=(st.season+1)%4;if(st.season===0)st.year++}st.turn++;
  for(const a of st.armies){a.mp=mpOf(a);a.sup=supplyOf(a).k}
  sieges();await aiDiplomacy();await aiAmbitions();
  say(T>1&&tf()>1?`The year ${st.year}. Peace holds, so a year passes each turn.`:`${SEAS[st.season]} ${st.year} begins.`,st.player);
- await events();await callsTurn();await fameTurn();await missionsTurn();brigTurn();await houseTurn();
+ await events();await callsTurn();await fameTurn();await missionsTurn();brigTurn();infTurn();await houseTurn();await afterBattle();
  checkAims();checkEnd();save();await backupNudge();busy=false;histRec();panel();hotAfterWorld();repEnd(repLab);sfx('season');qAfterTurn()}
 const goldCap=f=>900+70*(countProv()[f]||0);
 const dif=()=>st&&st.diff!=null?st.diff:1,aiMul=f=>isHuman(f)?1:[.8,1,1.25][dif()];
@@ -1339,6 +1347,7 @@ function traitOpts(a){const g=gen(a),n=a.u.length||1,pool=['steady','aggr','belo
 function onPromote(a){/* the player chooses; the computer's generals take one of the two at random */const g=gen(a);if(g.tr.filter(t=>!BADTR.has(t)).length>=TRMAX)return;const o=traitOpts(a);if(!o.length)return;
  if(isHuman(a.f)&&!window.CAMP_AUTO)postQ.push({k:'trait',id:a.id,o});else{g.tr.push(o[Math.floor(Math.random()*o.length)])}}
 async function afterBattle(){while(postQ.length){const q=postQ.shift();
+ if(q.k==='sack'){await sackAsk(q);continue}
  if(q.k==='succ'){const a=st.armies.find(x=>x.id===q.id);if(a)await chooseSuccessor(a,q.old,'fallen');continue}
  if(q.k==='trait'){const a=st.armies.find(x=>x.id===q.id);if(!a)continue;const g=gen(a);if(g.tr.filter(t=>!BADTR.has(t)).length>=TRMAX)continue;
   const k=await ask(`${a.n} is promoted`,`<div style="float:right;margin:0 0 6px 12px">${portrait(a.n,a.f,64)}</div><p>${esc(a.n)} is now ${esc(rankN(a))}. What kind of commander is he becoming?</p>`,q.o.map(t=>[t,TRAITS[t].n,TRAITS[t].d]));
@@ -1662,7 +1671,7 @@ function orderParts(sid,cache){const s=SI[sid],o=st.own[sid],P=[],add=(n,v)=>{if
  if(st.siege[sid])add('Under siege',5);if(occ)add('Realm too large to hold',overreach(o,nOwn));add('War-weariness',Math.max(0,ww(o)-60)*.05);add('Government',govUnrest(o));
  add('National character and policies',-(nat(o,'calm',0)+fx(o,'calm',0))*(kin(sid,o)?1:.5)-(ppl(h)==='ind'?nat(o,'calmInd',0):0));
  add('Troops in the town',-Math.min(8,held.reduce((t,a)=>t+2+.5*a.u.length,0)));const own=held.filter(a=>a.f===o);
- add('Chaplain with the army',own.some(a=>hasF(a,'chaplain'))&&kin(sid,o)?-1:0);add('Interpreter with the army',own.some(a=>hasF(a,'interp'))&&ppl(h)==='ind'&&F[o].troops!=='ind'?-2:0);add('A plunderer in command',own.some(a=>hasT(a,'plunder'))?1.5:0);add('Garrison',-3*Math.min(1,(st.gar[sid]||0)/garBase(s)));
+ add('Chaplain with the army',own.some(a=>hasF(a,'chaplain'))&&kin(sid,o)?-1:0);add('Interpreter with the army',own.some(a=>hasF(a,'interp'))&&ppl(h)==='ind'&&F[o].troops!=='ind'?-2:0);add('A plunderer in command',own.some(a=>hasT(a,'plunder'))?1.5:0);add('A butcher in command',own.some(a=>hasT(a,'butcher'))?3:0);add('Garrison',-3*Math.min(1,(st.gar[sid]||0)/garBase(s)));
  add(`${TAXN[taxOf(sid)]} taxes`,TAXO[taxOf(sid)]);add(BLD.church.n,-1.2*bl(sid,'church')*(kin(sid,o)?1:.5));
  if(F[o].troops!=='ind'){const cap=cache&&cache.cap?cache.cap[o]:seatOf(o);if(cap&&cap!==sid)add('Distance from the capital',Math.min(3,Math.hypot(SI[cap].x-s.x,SI[cap].y-s.y)/350))}
  const ty=STYPE(s),nx=POPT[ty]&&POPT[ty][lvOf(sid)];if(nx&&popOf(sid)>=nx*1.3)add('Crowding',2.5);
@@ -1762,12 +1771,12 @@ function blockBy(sid){const o=st.own[sid];if(!o)return null;for(const l of LAKE_
 const blockF=sid=>blockBy(sid)?Math.min(.9,Math.max(.45,.65-.05*bl(sid,'mkt'))+.06*bl(sid,'port')):1;
 function nextKind(f,l){if(D.L[l].river)return'gun';const mine=shipsOf(l,f),big=mine.filter(s=>s.k==='ship').length;return mine.length>=2&&big<Math.ceil(mine.length/3)?'ship':'brig'}
 function sinkOrTake(s,by){/* a beaten ship goes down, or is taken and sails on under new colours */if(by&&Math.random()<.4){const old=s.f;s.f=by;s.hp=.35;s.v=0;s.prize=old;return'taken'}s.hp=0;return'sunk'}
-function upkeep(T){works(T);tradeTurn(T);for(const f in F){if(!alive(f))continue;const inc=income(f),g0=st.fac[f].gold,g1=g0+inc*(T>1&&inc>0?2:T);st.fac[f].gold=inc>0&&g1>goldCap(f)?Math.max(g0,goldCap(f)):g1;if(st.fac[f].gold<0){/* unpaid troops desert */const own=st.armies.filter(a=>a.f===f);for(const a of own)for(const u of a.u)u.s*=.92;st.fac[f].gold=0;if(f===st.player)say('The treasury is empty and unpaid men are deserting.',f)}}
+function upkeep(T){works(T);tradeTurn(T);mercTurn(T);eqTurn();for(const f in F){if(!alive(f))continue;const inc=income(f),g0=st.fac[f].gold,g1=g0+inc*(T>1&&inc>0?2:T);st.fac[f].gold=inc>0&&g1>goldCap(f)?Math.max(g0,goldCap(f)):g1;if(st.fac[f].gold<0){/* unpaid troops desert */const own=st.armies.filter(a=>a.f===f);for(const a of own)for(const u of a.u)u.s*=.92;st.fac[f].gold=0;if(f===st.player)say('The treasury is empty and unpaid men are deserting.',f)}}
  for(const s of D.S){if(st.siege[s.id])continue;const base=garBase(s);st.gar[s.id]=Math.min(base,Math.round((st.gar[s.id]||0)+base*.12*T))}
  for(const a of st.armies){const here=st.own[a.at],home=allied(here,a.f)&&!st.siege[a.at];
   {const g=gen(a);if(g.w>0){g.w=Math.max(0,g.w-T);if(!g.w&&a.f===st.player)say(`${a.n} has recovered from his wound.`,a.f)}if(st.year-g.y0>22&&Math.random()<.1*T){const old=newCommander(a);say(`${old} retires after long service. ${a.n} takes command.`,a.f)}}
   const sp=supplyOf(a);a.sup=sp.k;const r=home?0:attrition(a,sp,T),m0=menA(a);if(sp.k==='cut'&&Math.random()<.06*T&&gen(a).tr.length<3&&!hasT(a,'forager')){a.g.tr.push('forager');say(`${a.n} learns to live off the land: forager.`,a.f)}
-  for(const u of a.u){if(home){const fa=st.fac[a.f],need=Math.min(.1*T,1-u.s),men=MEN(u.t)*need;if(fa&&(fa.mp||0)>=men){fa.mp-=men;u.s+=need*(1+.15*bl(a.at,'bar'))}if(hasF(a,'surgeon'))u.s+=.04*T;u.s=Math.min(1,u.s)}else if(r)u.s*=Math.pow(1-r*(u.t==='war'?.6:1),T)}
+  for(const u of a.u){if(home&&!u.merc){const fa=st.fac[a.f],need=Math.min(.1*T,1-u.s),men=MEN(u.t)*need;if(fa&&(fa.mp||0)>=men){fa.mp-=men;u.s+=need*(1+.15*bl(a.at,'bar'))}if(hasF(a,'surgeon'))u.s+=.04*T;u.s=Math.min(1,u.s)}else if(r)u.s*=Math.pow(1-r*(u.t==='war'?.6:1),T)}
   if(r&&a.f===st.player){const lost=m0-menA(a);if(lost>20)say(`${a.n}'s army ${sp.k==='cut'?'is out of supply':'is in the field through the winter'} at ${SI[a.at].n} and loses ${lost} men${sp.k==='cut'&&st.season===3?' to cold, hunger and desertion':sp.k==='cut'?' to hunger and desertion':' to sickness and cold'}.`,a.f)}
   a.u=a.u.filter(u=>u.s>.12)}
  st.armies=st.armies.filter(a=>a.u.length);
@@ -1860,6 +1869,42 @@ function shipIcon(x,y,ang,k,col,moored){const right=Math.cos(ang)>=0;cx.save();c
  if(!moored){cx.fillStyle='#efe6cf';cx.beginPath();cx.moveTo(-1.5*k,-12*k);cx.quadraticCurveTo(-7*k,-6*k,-1.5*k,0);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(3.5*k,-9*k);cx.quadraticCurveTo(-1*k,-4*k,3.5*k,0);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(4.5*k,-9*k);cx.lineTo(10*k,0);cx.lineTo(4.5*k,0);cx.closePath();cx.fill()}
  cx.fillStyle=col;cx.fillRect(-1*k,-15.5*k,5*k,3*k);
  if(moored){cx.strokeStyle='#b8321f';cx.lineWidth=1.6*k;cx.beginPath();cx.moveTo(-6*k,-8*k);cx.lineTo(8*k,3*k);cx.moveTo(8*k,-8*k);cx.lineTo(-6*k,3*k);cx.stroke()}cx.restore()}
+/* ---------------- trade goods (Medieval II's resources) ----------------
+Many places have something worth selling: furs from the posts of the upper lakes, timber from New Brunswick and the
+Saginaw, grain from the Genesee and Ohio country, salt from Onondaga, iron from Pittsburgh and the Saint-Maurice forges,
+lead from the Mississippi diggings, copper from Lake Superior, tobacco and cotton from the South. The owner of the place
+earns from it every season, and a trader standing in the place earns more: in your own towns he works the trade himself,
+in a foreign town at peace he takes a share. Values follow the century: furs fade after 1840, iron, timber and grain
+grow with the canals and railways, copper only pays once the Superior mines open in 1843. */
+const GOODS={fur:{n:'Furs',v:10,c:'#7a4a2a',p:'M12 3c3 0 4 2 4 4l3 2-2 2 1 6-3-1-1 4h-4l-1-4-3 1 1-6-2-2 3-2c0-2 1-4 4-4z'},
+ timber:{n:'Timber',v:6,c:'#3f5f34',p:'M12 2l6 9h-3l4 6h-5v5h-4v-5H5l4-6H6z'},
+ grain:{n:'Grain',v:6,c:'#b8902e',p:'M11 22V9h2v13zM12 9C9 8 8 5 8 3c3 1 4 3 4 6zm0 0c3-1 4-4 4-6-3 1-4 3-4 6zm0 6c-3-1-4-4-4-6 3 1 4 3 4 6zm0 0c3-1 4-4 4-6-3 1-4 3-4 6z'},
+ fish:{n:'Fish',v:5,c:'#3f6688',p:'M2 12c3-4 8-5 12-3l6-4v14l-6-4c-4 2-9 1-12-3z'},
+ iron:{n:'Iron',v:9,c:'#4a4a52',p:'M3 17l3-8h12l3 8zM7 9l1-3h8l1 3'},
+ salt:{n:'Salt',v:8,c:'#9a9488',p:'M12 2l7 5v10l-7 5-7-5V7z'},
+ lead:{n:'Lead',v:8,c:'#62627a',p:'M3 17l3-8h12l3 8z'},
+ copper:{n:'Copper',v:10,c:'#a8582a',p:'M3 17l3-8h12l3 8zM9 9l1-3h4l1 3'},
+ maple:{n:'Maple sugar',v:4,c:'#9a4a1e',p:'M12 2l2 4 3-1-1 4 3 1-3 3 1 3-4-1v5h-2v-5l-4 1 1-3-3-3 3-1-1-4 3 1z'},
+ tob:{n:'Tobacco',v:8,c:'#6a5a22',p:'M12 2c5 4 6 10 0 20C6 12 7 6 12 2zM12 5v15'},
+ cotton:{n:'Cotton',v:9,c:'#8a8478',p:'M12 4a4 4 0 0 1 4 4 4 4 0 0 1 0 8 4 4 0 0 1-8 0 4 4 0 0 1 0-8 4 4 0 0 1 4-4zM12 16v6'},
+ horses:{n:'Horses',v:8,c:'#5a3a22',p:'M6 21l2-8-3-3 4-6 4 1 5-3-1 5 2 4-3 2v8h-2v-6h-4l-2 6z'}};
+const GOODAT={/* places known for their trade */onondaga:'salt',abingdon:'salt',pittsburgh:'iron',bedford:'iron',troisrivieres:'iron',plattsburgh:'iron',
+ stegenevieve:'lead',prairie:'lead',lanse:'copper',michipicoten:'copper',ftwilliam:'fur',sault:'fur',mackinac:'fur',greenbay:'fur',nipigon:'fur',montreal:'fur',stlouis:'fur',detroit:'fur',lapointe:'fur',nipissing:'fur',
+ miramichi:'timber',fredericton:'timber',saintjohn:'timber',sherbrooke:'timber',newcastle:'timber',saginaw:'timber',williamsport:'timber',
+ halifax:'fish',sydney:'fish',eastport:'fish',standrews:'fish',portland:'fish',longpoint:'fish',kamouraska:'fish',
+ oxford:'grain',delaware:'grain',batavia:'grain',canandaigua:'grain',utica:'grain',chillicothe:'grain',urbana:'grain',zanesville:'grain',brookville:'grain',cincinnati:'grain',meadville:'grain',
+ richmond:'tob',lynchburg:'tob',petersburg:'tob',danville:'tob',columbia:'cotton',athens:'cotton',huntsville:'cotton',memphis:'cotton',lexington:'horses'};
+const GOODMAP=(()=>{const M={},north=new Set(['ojibwe','odawa','miss','sauk','pota','free']),east=new Set(['six','lenape','wyandot','miami','conf']);
+ for(const s of D.S){if(GOODAT[s.id]){M[s.id]=GOODAT[s.id];continue}if(s.k==='native'){const r=hashN(s.id)%10;if(north.has(s.o1800)&&r<5)M[s.id]='fur';else if(east.has(s.o1800)&&r<4)M[s.id]='maple'}}return M})();
+const goodOf=sid=>GOODMAP[sid]||null;
+function goodV(k){const y=(st&&st.year)||1812,G=GOODS[k];if(!G)return 0;let v=G.v;
+ if(k==='fur'&&y>=1840)v*=.5;if((k==='iron'&&y>=1845)||(k==='timber'&&y>=1840)||(k==='cotton'&&y>=1820))v*=1.4;if(k==='grain'&&y>=1830)v*=1.3;if(k==='copper')v*=y>=1843?1.5:.3;return Math.round(v)}
+function goodsInc(f){let g=0;for(const sid in GOODMAP)if(st.own[sid]===f&&!st.siege[sid])g+=goodV(GOODMAP[sid])*(blockF?blockF(sid):1);return g}
+function goodHTML(sid){const k=goodOf(sid);if(!k)return'';const G=GOODS[k],o=st.own[sid],tr=(st.ag||[]).filter(g=>g.t==='trd'&&g.at===sid&&!g.fld);
+ return`<p style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11.3" fill="${G.c}" stroke="#e9c98a" stroke-width="1.2"/><g transform="translate(4.5 4.5) scale(.625)"><path d="${G.p}" fill="#f3ead2"/></g></svg><span><b>${esc(G.n)}</b> <span class="mut">· ${goodV(k)} gold a season to ${o?esc(F[o].short):'its owner'}${tr.length?` · traders here: ${tr.map(g=>esc(F[g.f].short)).join(', ')}`:' · a trader here earns more'}</span></span></p>`}
+let goodPaint=null;
+function drawGood(px,py,k,sid){const g=goodOf(sid);if(!g||cam.z<.8&&mapView!=='wealth')return;const G=GOODS[g];goodPaint=goodPaint||{};const P=goodPaint[g]||(goodPaint[g]=new Path2D(G.p)),r=11*k,x=px+36*k,y=py-28*k;
+ cx.save();cx.beginPath();cx.arc(x,y+1.5*k,r,0,7);cx.fillStyle='rgba(20,14,8,.35)';cx.fill();cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=G.c;cx.fill();cx.lineWidth=1.6*k;cx.strokeStyle='#e9c98a';cx.stroke();cx.translate(x-r*.66,y-r*.66);cx.scale(r*1.32/24,r*1.32/24);cx.fillStyle='#f3ead2';cx.fill(P);cx.restore()}
 /* ---------------- sieges ----------------
 A siege is a contest of seasons. The garrison eats its stores and dwindles; the besiegers dig their works, one stage a season
 (two with engineers): ladders and fascines, a breaching battery if they brought guns, approach trenches, and at last a mine under
@@ -1978,7 +2023,7 @@ async function aiDiplomacy(){await aiTrade();for(const p of st.war.slice()){if(!
   if(age>4&&Math.random()<Math.min(.45,ch)){makePeace(a,b);for(const f of[a,b])if(st.cool)st.cool[f]=st.turn+10}}}
 function peaceChance(f){/* how willing an AI faction is to make peace with the player */
  const p=pk(f,st.player),w=st.warStart&&st.warStart[p],now=countProv(),lost=w?(w[f]||0)-(now[f]||0):0,age=st.turn-(st.warSince[p]||0);
- return clamp(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100+envBonus(st.player,f),.02,.9)}
+ return clamp(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100+envBonus(st.player,f)-infOf(st.player)*.025,.02,.9)}
 const powerF=f=>st.armies.filter(a=>a.f===f).reduce((t,a)=>t+powerA(a),0);
 
 /* ---------------- AI ---------------- */
@@ -1997,7 +2042,7 @@ function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(cons
  for(const s of D.S){if(v.has(s.id))continue;for(const[e,r]of eyes)if(Math.hypot(e.x-s.x,e.y-s.y)<r){v.add(s.id);break}}for(const l in D.L)if(Object.keys(st.fleet[l]||{}).some(g=>allied(g,f)&&st.fleet[l][g]>0))for(const p of D.L[l].ports)v.add(p);return v}
 async function aiTurnNew(f){AIV=fogOn()?aiSight(f):null;try{return await aiTurnNew0(f)}finally{AIV=null}}
 async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
- aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);brigAI(f);
+ aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);brigAI(f);mercAI(f);
  if(income(f)<0&&g.gold<120){const own=st.armies.filter(x=>x.f===f);const all=own.flatMap(x=>x.u.map(u=>[x,u])).sort((p,q)=>powerU(p[1])-powerU(q[1]));for(let k=0;k<2&&all.length>1&&income(f)<0;k++){const[x,u]=all.shift();x.u=x.u.filter(y=>y!==u);g.mp=(g.mp||0)+MEN(u.t)*u.s*.8}st.armies=st.armies.filter(x=>x.u.length)}
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l],yard=lk.ports.find(p=>canYard(p,f,l));if(!yard)continue;if(lk.river&&!atw&&Math.random()<.85)continue;const building=st.build.filter(b=>b.lake===l&&b.f===f).length;
   const foe=Object.keys(fl).filter(o=>o!==f&&(hostile(o,f)||BLOC(o)&&BLOC(o)!==BLOC(f))).reduce((t,o)=>Math.max(t,fleetPow(l,o)),0);
@@ -2121,7 +2166,7 @@ function joinArmy(f,sid,unit){let a=armyAt(sid).find(x=>x.f===f&&x.u.length<12);
 function works(T){/* buildings finish, recruits finish training, manpower grows */transportWorks(T);payTick(T);
  buildWorks(T);popTurn(T);poolTurn(T);
  for(const q of st.train.slice()){q.left-=T;if(q.left>0)continue;st.train.splice(st.train.indexOf(q),1);if(st.own[q.sid]!==q.f){st.fac[q.f].mp+=MEN(q.t)*.5;continue}
-  const b=bl(q.sid,'bar');joinArmy(q.f,q.sid,{t:q.t,n:q.n,s:Math.min(1,.8+.07*b),v:q.t==='war'&&b>=3?1:0});if(q.f===st.player)say(`${q.n} have finished training.`,q.f)}
+  const b=bl(q.sid,'bar'),nu={t:q.t,n:q.n,s:Math.min(1,.8+.07*b),v:q.t==='war'&&b>=3?1:0};eqUp(q.f,q.sid,nu);joinArmy(q.f,q.sid,nu);if(q.f===st.player)say(`${q.n} have finished training.`,q.f)}
  for(const f in F){if(!alive(f)||f==='free')continue;const g=st.fac[f];g.mp=Math.min(mpCap(f),(g.mp||0)+mpG(f)*Math.min(T,2))}}
 const LATE_ELITE={ash:1,met:1,nwmp:1,qor:1};/* the computer should use the later specialists it has unlocked */
 function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!st.siege[s.id]);const units=st.armies.filter(a=>a.f===f).reduce((t,a)=>t+a.u.length,0)+st.train.filter(q=>q.f===f).length;
@@ -2131,6 +2176,27 @@ function aiTrain(f,atw){const g=st.fac[f],mine=D.S.filter(s=>st.own[s.id]===f&&!
   const have={},ht={};let nU=0;for(const x of st.armies)if(x.f===f)for(const u of x.u){const k=catOf(u.t);have[k]=(have[k]||0)+1;ht[u.t]=(ht[u.t]||0)+1;nU++}for(const q of st.train)if(q.f===f)ht[q.t]=(ht[q.t]||0)+1;
   const want={line:.6,light:.14,horse:.14,gun:.12},gap=t=>(want[catOf(t)]||0)-(have[catOf(t)]||0)/Math.max(1,nU);
   const sc=t=>gap(t)*12+U[t].p*.4-(ht[t]||0)/Math.max(1,nU)*(t==='gat'?40:18)-(t==='gat'&&(ht.gat||0)>=(ht.art||0)?3:0)-(t==='sco'?3:0)-((t==='rkt'||t==='eng')&&(ht[t]||0)>=1?3:0)-(t==='cno'?((ht.cno||0)>=2?6:2):0)+(LATE_ELITE[t]&&!(ht[t]>=2)?2:0)+Math.random()*1.5;const best=opts.map(o=>[o,sc(o.t)]).sort((a,b)=>b[1]-a[1])[0][0];if(g.gold-costOf(f,best.t)<60)break;startTrain(f,s.id,best.t)}}
+/* ---------------- equipment from the towns (Medieval II's armour and weapon upgrades) ----------------
+Research makes a whole nation's troops better. Buildings do it unit by unit: a regiment trained in a town with an
+ironworks, or resting there for a season, draws better muskets; a factory adds better cartridges; an arsenal casts
+heavier shot and a foundry longer guns; stables bring better horses and a remount depot finer sabres; a full garrison
+drills the men until they are steadier. A unit keeps what it has drawn wherever it marches. */
+const EQ={/* key: [label, effect, building, level, which troops] */
+ musk:['Better muskets',{acc:1.08},'wks',2,'foot'],cart:['Better cartridges',{rl:.92},'wks',3,'foot'],
+ shot:['Heavier shot',{dm:1.12},'art',2,'gun'],bore:['Longer guns',{rg:1.1},'art',3,'gun'],
+ horse:['Better horses',{mo:2,ml:1.06},'stab',2,'horse'],sabre:['Finer sabres',{ml:1.1},'stab',3,'horse'],
+ drill:['Garrison drill',{mo:3},'bar',3,'any']};
+const EQI={musk:'aim',cart:'reload',shot:'shot',bore:'range',horse:'drill',sabre:'blade',drill:'drill'};
+const eqKind=t=>KGUN[t]?'gun':KHORSE[t]?'horse':'foot';
+function eqUp(f,sid,u){/* draw whatever this town's buildings can issue; returns the new keys */
+ if(!u||u.gar||st.own[sid]!==f)return[];const kd=eqKind(u.t),got=[];u.eq=u.eq||[];
+ for(const[k,[,,b,lv,who]]of Object.entries(EQ)){if(u.eq.includes(k))continue;if(who!=='any'&&who!==kd)continue;if(bl(sid,b)>=lv){u.eq.push(k);got.push(k)}}return got}
+function eqFx(u){/* the combined effect, for the battle */if(!u||!u.eq||!u.eq.length)return null;const m={};for(const k of u.eq){const e=EQ[k]&&EQ[k][1];if(!e)continue;for(const[q,v]of Object.entries(e))m[q]=q==='mo'?(m[q]||0)+v:(m[q]||1)*v}return m}
+function eqPow(u){const m=eqFx(u);if(!m)return 1;return(m.acc||1)*(m.dm||1)*Math.sqrt(m.ml||1)*(1/Math.sqrt(m.rl||1))*Math.sqrt(m.rg||1)*(1+(m.mo||0)*.01)}
+function eqMarks(u){if(!window.TW||!TW.upIcon||!u.eq||!u.eq.length)return'';return`<span class="ups eqm" title="${esc(u.eq.map(k=>EQ[k][0]).join(', '))}">${u.eq.slice(0,3).map(k=>TW.upIcon(EQI[k])).join('')}</span>`}
+function eqTurn(){/* armies resting in their own towns draw equipment */const pl=st.player;let n=0;
+ for(const a of st.armies){if(st.own[a.at]!==a.f||st.siege[a.at])continue;for(const u of a.u){const g=eqUp(a.f,a.at,u);if(g.length&&a.f===pl)n++}
+  if(n&&a.f===pl){say(`${a.n}'s army draws new equipment at ${SI[a.at].n}.`,pl);n=0}}}
 /* ---------- railways, canals and steamboats ----------
 Railways are laid line by line between your towns once you know how; canals are the great historical cuts, dug when you hold
 the whole route. Both make marching cheap, bring trade, and help towns grow. The Welland Canal lets warships pass between
@@ -2685,11 +2751,13 @@ const envoyWaiting=(o,kind)=>agOf(o).some(g=>g.t==='env'&&g.mis&&g.mis.k===kind)
 const envoyDone=o=>{for(const g of agOf(o))if(g.mis)delete g.mis};
 /* each season: travel on, traders' gold, and the chance of being caught */
 function agTurn(){if(!st.ag)return;for(const g of st.ag.slice()){if(!alive(g.f)){st.ag=st.ag.filter(x=>x!==g);continue}g.mp=AGT[g.t].mp*(st.season===3?.75:1);agMove(g)}
- for(const g of st.ag.slice()){const sid=g.at,o=st.own[sid];if(g.fld||!o||o===g.f)continue;
+ for(const g of st.ag.slice()){const sid=g.at,o=st.own[sid];
+  if(!g.fld&&o===g.f&&g.t==='trd'&&goodOf(sid)&&!(g.path&&g.path.length)&&!agHere(sid).some(x=>x.t==='trd'&&x.f===g.f&&x.id<g.id)){/* working a trade good in his own country */const v=Math.round(goodV(goodOf(sid))*.7*(agHasT(g,'connected')?1.25:1)*(st.season===3?.7:1));st.fac[g.f].gold+=v;g.earn=(g.earn||0)+v;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);continue}
+  if(g.fld||!o||o===g.f)continue;
   if(g.t==='trd'){if(hostile(o,g.f)){agHome(g);if(g.f===st.player)say(`${agTitle(g)} is turned out of ${SI[sid].n} by the war and comes home.`,g.f);continue}
    if(agHere(sid).some(x=>x.t==='trd'&&x.f===g.f&&x.id<g.id))continue;/* one of your traders to a town */
    if(st.armies.some(a=>hostile(a.f,g.f)&&(a.at===sid||ADJ[sid].some(e=>e.to===a.at)))&&Math.random()<.15){agHome(g);if(g.f===st.player)say(`${agTitle(g)} is robbed on the frontier near ${SI[sid].n} and comes home empty-handed.`,g.f);continue}
-   const gold=Math.round((12+8*bl(sid,'mkt')+(SZ[skind(sid)]||1)*3+(F[o].troops==='ind'?14:0))*(st.season===3?.6:1)*(agHasT(g,'connected')?1.25:1));st.fac[g.f].gold+=gold;g.earn=(g.earn||0)+gold;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);
+   const gold=Math.round((12+8*bl(sid,'mkt')+(SZ[skind(sid)]||1)*3+(F[o].troops==='ind'?14:0)+(goodOf(sid)?goodV(goodOf(sid))*.8:0))*(st.season===3?.6:1)*(agHasT(g,'connected')?1.25:1));st.fac[g.f].gold+=gold;g.earn=(g.earn||0)+gold;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);
    if((st.turn-(g.since||0))%4===3){if(grudge(o,g.f))st.grudge[o][g.f]=Math.max(0,st.grudge[o][g.f]-1);else addGw(o,g.f,1)}}
   /* caught? a garrison notices strangers now and then; a spy of the owner's waiting in the town makes it likely */
   const watch=agHere(sid).some(x=>x.t==='spy'&&x.f===o),p=((g.t==='spy'?.06:.03)+(watch?.22:0)+(hostile(o,g.f)?.04:0))*tCatch(g);giveT(g,'drink',.012);
@@ -2706,7 +2774,7 @@ function agTurn(){if(!st.ag)return;for(const g of st.ag.slice()){if(!alive(g.f))
 function aiAgents(){if(!st.ag)return;for(const f of Object.keys(F)){if(f==='free'||!alive(f)||isHuman(f))continue;const fac=st.fac[f],mine=agOf(f);
   /* recruit when short and rich */for(const t of['spy','env','trd'])if(mine.filter(g=>g.t===t).length<Math.min(agCap(f),t==='spy'&&atWar(f)?2:1)&&fac.gold>500&&Math.random()<.25){const s=chiefTown(f);if(s)agRecruit(f,s,t)}
   for(const g of agOf(f)){if(g.path&&g.path.length)continue;const o=g.fld?null:st.own[g.at];
-   if(g.t==='trd'){if(o&&o!==f&&!hostile(o,f))continue;const tg=agTarget(g,s=>{const ow=st.own[s.id];return ow&&ow!==f&&ow!=='free'&&!hostile(ow,f)&&!agHere(s.id).some(x=>x.t==='trd'&&x.f===f)});if(tg)agGo(g,tg)}
+   if(g.t==='trd'){if(o&&o!==f&&!hostile(o,f))continue;if(o===f&&goodOf(g.at)&&!agHere(g.at).some(x=>x.t==='trd'&&x.f===f&&x.id<g.id))continue;const tg=agTarget(g,s=>{const ow=st.own[s.id],free=!agHere(s.id).some(x=>x.t==='trd'&&x.f===f);return free&&(ow&&ow!==f&&ow!=='free'&&!hostile(ow,f)||ow===f&&goodOf(s.id))});if(tg)agGo(g,tg)}
    else if(g.t==='spy'){if(o&&hostile(o,f)&&g.act!==st.turn){const acts=agActs(g),pick=acts.find(a=>a.k==='unmask')||acts.find(a=>a.k===(o===st.player?(Math.random()<.5?'stir':'sabotage'):'plans'));if(pick&&fac.gold>pick.c+150){const r=agDo(g,pick.k);if(r&&o===st.player&&pick.k!=='plans')say(r.replace(agTitle(g),`${anA(F[f].short)} ${F[f].short} spy`),st.player)}continue}
     const tg=agTarget(g,s=>{const ow=st.own[s.id];return ow&&hostile(ow,f)});if(tg)agGo(g,tg)}
    else if(g.t==='env'){if(g.mis&&st.turn-(g.mis.t||0)>8)delete g.mis;if(g.mis){if(!(g.path&&g.path.length)&&!envoyNear(f,g.mis.to)){const tg=agTarget(g,s=>st.own[s.id]===g.mis.to);if(tg)agGo(g,tg);else delete g.mis}continue}
@@ -2742,7 +2810,7 @@ function agPanelHTML(g){const mine=g.f===st.player,s=SI[g.at],o=g.fld?null:st.ow
   <p style="margin-top:8px">${esc(AGT[g.t].d)}</p>${g.mis&&g.f!==st.player&&g.mis.to===st.player?`<p style="color:#e9c98a">Coming to talk${g.mis.k==='peace'?' of peace':g.mis.k==='trade'?' of trade':''}.</p>`:''}${!mine&&o===st.player&&g.t!=='spy'?`<button class="ab" data-ga="away">Turn them out of ${esc(s.n)}</button><p class="mut" style="font-size:12px">They go home, and the ${esc(F[g.f].short)} take offence.${g.mis?' Their offer goes with them.':''}</p>`:''}${!mine&&g.t==='spy'?'<p class="mut">Only a spy of yours in the same town can unmask a spy.</p>':''}${g.t==='trd'&&g.earn?`<p class="mut">Has brought home ${g.earn} gold.</p>`:''}
   ${mine?`<div class="mut" style="margin:6px 0">Travel left: ${Math.max(0,Math.round(g.mp))} of ${Math.round(AGT[g.t].mp)} miles${g.path&&g.path.length?`. On the way to ${g.goal&&g.goal.k==='t'?esc(SI[g.goal.id].n):'a spot in open country'}`:''}</div>
   ${acts.length?`<h3>Here</h3>${acts.map(a=>`<button class="ab" style="display:block;width:100%;text-align:left;margin:4px 0" data-ga="${a.k}" ${fac.gold<a.c?'disabled':''}>${esc(a.n)}<br><span class="mut">${a.c} gold, about ${Math.round(a.p*100)}% chance. ${esc(a.d)}</span></button>`).join('')}`:
-   (o===g.f||g.fld)?`<p class="mut">Click a town, or anywhere on land, to send ${g.t==='trd'?'this trader':g.t==='spy'?'this spy':'this envoy'} there. ${g.t==='trd'?'A trader earns in any foreign town at peace with you.':'Agents act in the town where they stand.'}</p>`:g.act===st.turn?'<p class="mut">Has done what can be done this season.</p>':g.t==='trd'?(hostile(o,g.f)?'':'<p class="mut">Trading here: gold comes home each season.</p>'):''}
+   (o===g.f||g.fld)?`<p class="mut">Click a town, or anywhere on land, to send ${g.t==='trd'?'this trader':g.t==='spy'?'this spy':'this envoy'} there. ${g.t==='trd'?'A trader earns in any foreign town at peace with you, or working a trade good in one of your own towns.':'Agents act in the town where they stand.'}</p>`:g.act===st.turn?'<p class="mut">Has done what can be done this season.</p>':g.t==='trd'?(hostile(o,g.f)?'':'<p class="mut">Trading here: gold comes home each season.</p>'):''}
   <div style="margin-top:10px;display:flex;gap:6px"><button class="ab" data-ga="home">Recall home</button><button class="ab" data-ga="dismiss">Dismiss</button></div>`:''}`}
 function wireAg(L,g){L.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const k=b.dataset.ga;
  if(k==='away'){sendAway(g);selG=null}else if(k==='dismiss'){st.ag=st.ag.filter(x=>x!==g);selG=null}else if(k==='home'){const h=chiefTown(g.f);if(h)agOrder(g,h);return}else{const r=agDo(g,k);if(r)say(r,g.f)}fogUpdate(true);dirtyOver=true;panel();save()})}
@@ -2754,7 +2822,7 @@ function wireAgTown(L,sid,pl){L.querySelectorAll('[data-grec]').forEach(b=>b.onc
  L.querySelectorAll('[data-gsel]').forEach(b=>b.onclick=()=>{selG=st.ag.find(g=>g.id===+b.dataset.gsel)||null;if(selG){sel=null;selS=null}panel()})}
 
 /* the agents screen: every agent you have, where it is and what it is doing */
-function agStatus(g){const o=g.fld?null:st.own[g.at];if(g.path&&g.path.length)return g.goal&&g.goal.k==='t'?`On the way to ${SI[g.goal.id].n}`:'Travelling';if(g.fld)return'In open country';if(o===g.f)return g.t==='trd'?'Idle at home':'At home';
+function agStatus(g){const o=g.fld?null:st.own[g.at];if(g.path&&g.path.length)return g.goal&&g.goal.k==='t'?`On the way to ${SI[g.goal.id].n}`:'Travelling';if(g.fld)return'In open country';if(o===g.f)return g.t==='trd'?(goodOf(g.at)?`Working the ${GOODS[goodOf(g.at)].n.toLowerCase()}, ${g.earn||0} gold so far`:'Idle at home'):'At home';
  if(g.t==='trd')return hostile(o,g.f)?'Stranded':`Trading, ${g.earn||0} gold so far`;return g.act===st.turn?'Done for this season':agActs(g).length?'Ready to act':'Waiting'}
 function showAgents(){const pl=st.player,mine=agOf(pl),cap=agCap(pl);ov.hidden=false;
  ov.innerHTML=`<div class="mbox" style="width:min(720px,100%)"><h2>Agents</h2><p class="mut">Up to ${cap} of each kind; more as your nation grows. Recruit them in your towns. Press G on the map to go from one agent to the next.</p>
@@ -2764,7 +2832,7 @@ function showAgents(){const pl=st.player,mine=agOf(pl),cap=agCap(pl);ov.hidden=f
 function focusAg(g){selG=g;sel=null;selS=null;const p=agXY(g);cam.x=p.x;cam.y=p.y;cam.z=Math.max(cam.z,1.2);clampCam();panel()}
 function nextAgent(){const mine=agOf(st.player);if(!mine.length)return;focusAg(mine[(mine.indexOf(selG)+1)%mine.length])}
 function agAdvice(add){/* the advisor's word on agents */const pl=st.player;if(st.turn<2)return;
- const idle=agOf(pl).filter(g=>!g.fld&&st.own[g.at]===pl&&!(g.path&&g.path.length));const tr=idle.find(g=>g.t==='trd');if(tr)add(4,`${agTitle(tr)} is idle at home. A trader earns in any foreign town at peace with you.`,()=>focusAg(tr));
+ const idle=agOf(pl).filter(g=>!g.fld&&st.own[g.at]===pl&&!(g.path&&g.path.length)&&!(g.t==='trd'&&goodOf(g.at)));const tr=idle.find(g=>g.t==='trd');if(tr)add(4,`${agTitle(tr)} is idle at home. A trader earns in any foreign town at peace with you, or on a trade good in your own country.`,()=>focusAg(tr));
  const sp=idle.find(g=>g.t==='spy');if(sp&&atWar(pl))add(3,`${agTitle(sp)} waits at home. Send a spy into an enemy town, or keep one at home to guard it.`,()=>focusAg(sp));
  const en=agOf(pl).find(g=>g.t==='env'&&g.act!==st.turn&&agActs(g).some(a=>a.k==='gifts'));if(en)add(5,`${agTitle(en)} could give presents at the ${F[st.own[en.at]].short} council.`,()=>focusAg(en));
  const foe=st.ag.find(g=>g.f!==pl&&hostile(g.f,pl)&&!g.fld&&st.own[g.at]===pl&&agShown(g));if(foe)add(7,`${anA(F[foe.f].short)} ${F[foe.f].short} ${AGT[foe.t].n.toLowerCase()} is in ${SI[foe.at].n}. A spy of yours there can unmask them.`,()=>focusAg(foe));
@@ -2944,6 +3012,78 @@ function houseHTML(f){const H=houseOf(f);if(!H)return'';const ind=hCult(f)==='in
 
 /* the player's side sets the colours of every panel */
 function campSkin(){if(!window.TW||!TW.skin||!st)return;const f=st.player;if(!F[f])return;const k=F[f].troops==='ind'?'ind':f==='lc'?'lc':(BLOC(f)==='crown'||F[f].bside==='gb'&&F[f].troops==='gb')?'gb':'us';TW.skin(k,'camp')}
+/* ---------------- after a town falls: occupy it, sack it, or put it to the sword (Medieval II's choice) ----------------
+The general who takes a town of another people decides what becomes of it. Occupying keeps the town whole and calms it a
+little. Sacking fills the war chest at the cost of people, trade and a long grudge. A massacre fills it less, leaves a cowed
+town half empty, and makes the conqueror's name infamous with every nation of the same people. Infamy fades slowly; while it
+lasts, enemies are slower to make peace. The computer makes the same choice, and its generals earn the same names. */
+Object.assign(TRAITS,{butcher:{n:'Butcher',d:'Put a town to the sword. The enemy fears his name (+3% in the attack), but any town he stands in seethes (unrest +3 a season).',att:.03}});
+BADTR.add('butcher');
+const infOf=f=>(st.inf&&st.inf[f])||0;
+function addInf(f,n){if(!f)return;st.inf=st.inf||{};st.inf[f]=clamp((st.inf[f]||0)+n,0,12)}
+function infTurn(){if(st.inf&&st.turn%6===0)for(const f in st.inf)if(st.inf[f]>0)st.inf[f]--}
+const infName=f=>{const v=infOf(f);return v>=7?'Infamous':v>=4?'Feared':v>=1?'Hard-handed':'Honourable'};
+function infHTML(f){const v=infOf(f);return`<h3>Reputation</h3><p><b>${infName(f)}</b>${v?`<span class="mut"> · enemies are ${Math.round(v*2.5)}% less willing to make peace. It fades a step every year and a half.</span>`:'<span class="mut"> · your armies have spared the towns they took.</span>'}</p>`}
+function sackLoot(sid,k){const p=popOf(sid),inc=townIncome(SI[sid]);return Math.round(k==='sack'?40+p/30+inc*3:k==='kill'?25+p/45+inc*2:10+p/150)}
+function sackable(sid,f,old){const s=SI[sid];return!!old&&old!==f&&old!=='free'&&F[old]&&!kin(sid,f)&&popOf(sid)>=150&&!/^fort|naval/.test(s.k)}
+function sackAfter(sid,f,old){/* called by capture() once the town has changed hands */
+ if(!sackable(sid,f,old))return;const a=armyAt(sid).find(b=>b.f===f)||null;
+ if(isHuman(f)&&!window.CAMP_AUTO){postQ.push({k:'sack',sid,f,old,id:a&&a.id});return}
+ const r=Math.random(),pk=(grudge(f,old)>=4?.06:0)+(a&&hasT(a,'butcher')?.12:0),ps=.12+(a&&hasT(a,'plunder')?.25:0)+(a&&hasT(a,'aggr')?.1:0)+(st.fac[f].gold<80?.15:0);
+ sackDo(sid,f,old,r<pk?'kill':r<pk+ps?'sack':'occupy',a)}
+function sackDo(sid,f,old,k,a){const s=SI[sid],nm=(st.sn&&st.sn[sid])||s.n,g=st.fac[f],loot=sackLoot(sid,k);g.gold+=loot;st.pop=st.pop||{};st.unrest=st.unrest||{};
+ st.sackLog=st.sackLog||[];st.sackLog.unshift({sid,f,k,t:st.turn});st.sackLog.length=Math.min(st.sackLog.length,30);
+ if(k==='sack'){st.pop[sid]=Math.max(80,Math.round(popOf(sid)*.88));st.unrest[sid]=Math.min(95,(st.unrest[sid]||0)+20);
+  if(st.bld[sid])for(const b of['mkt','wks'])if(st.bld[sid][b]>0)st.bld[sid][b]--;addGrudge(old,f,1);addInf(f,1);
+  if(a&&Math.random()<.4)addTrait(a,'plunder',`after the sack of ${nm}`);
+  say(`${F[f].short} soldiers sack ${nm}: ${loot} gold carried off, shops and houses stripped.`,f)}
+ else if(k==='kill'){st.pop[sid]=Math.max(80,Math.round(popOf(sid)*.5));st.unrest[sid]=Math.max(10,(st.unrest[sid]||0)-25);
+  if(st.bld[sid])for(const b in st.bld[sid])if(typeof st.bld[sid][b]==='number'&&st.bld[sid][b]>0&&Math.random()<.4)st.bld[sid][b]--;
+  addGrudge(old,f,2);for(const x of Object.keys(F))if(x!==f&&x!==old&&alive(x)&&F[x].troops===F[old].troops)addGrudge(x,f,1);addInf(f,3);
+  if(a)addTrait(a,'butcher',`after the massacre at ${nm}`);
+  say(`${nm} is put to the sword by the ${F[f].short}. Half its people are dead or fled.`,f);tpAdd(`Massacre at ${nm}`,true)}
+ else{st.unrest[sid]=Math.max(0,(st.unrest[sid]||0)-5);if(f===st.player)say(`${nm} is occupied in good order. The town chest yields ${loot} gold.`,f)}
+ dirtyOver=true}
+async function sackAsk(q){const s=SI[q.sid];if(st.own[q.sid]!==q.f||!F[q.old])return;const a=st.armies.find(x=>x.id===q.id),nm=(st.sn&&st.sn[q.sid])||s.n,L=k=>sackLoot(q.sid,k),gn=a?esc(a.n):'your general';
+ const k=await ask(`${esc(nm)} is ours`,`<p>${gn} holds ${esc(nm)}, a ${esc(KN[s.k].toLowerCase())} of about ${Math.round(popOf(q.sid)/10)*10} people, taken from the ${esc(F[q.old].short)}. The men wait to hear what is to become of it.</p>`,
+  [['occupy','Occupy it',`Keep order and spare the people: ${L('occupy')} gold from the town chest, and unrest eases a little.`],
+   ['sack','Sack the town',`Let the men loose for a day: ${L('sack')} gold, but the town loses people, shops and workshops, unrest rises sharply, and the ${esc(F[q.old].short)} will not forget it.${a&&!hasT(a,'plunder')?` ${gn} may come to be known as a plunderer.`:''}`],
+   ['kill','Put it to the sword',`${L('kill')} gold and a cowed town with half its people gone. Every nation of the same people will hate you, your name becomes infamous and slows any peace, and ${gn} will be known as a butcher.`]],'sackq');
+ sackDo(q.sid,q.f,q.old,k||'occupy',a);panel();save()}
+/* ---------------- mercenaries (Medieval II's hired bands) ----------------
+A general can hire the fighting men of the country his army stands in: Swiss regiments in British pay during the war of
+1812, Canadian voyageurs, frontier rangers, Indigenous war parties, mounted volunteers of the prairies, the German exiles
+of 1848, old soldiers looking for pay. They join at once and come seasoned, but cost half again as much to hire and to
+keep, are never replaced (no recruits make good their losses), and desert if the treasury runs dry. Each country has only
+so many: a band hired is gone from that country until new men drift in, about one every year. */
+const MERC=[
+ {k:'swiss',n:"De Meuron's Swiss",t:'line',max:1,y0:1813,y1:1816,d:'Swiss and German veterans of the wars in Europe, in British pay.',who:f=>F[f].troops==='gb',at:(s,h)=>['gb','lc','mar'].includes(h)&&(s.k==='city'||s.t>=2)},
+ {k:'watt',n:"De Watteville's Regiment",t:'line',max:1,y0:1813,y1:1816,d:'A Swiss regiment shipped from Spain to the Canadas in 1813.',who:f=>F[f].troops==='gb',at:(s,h)=>['gb','lc'].includes(h)&&(s.k==='city'||s.t>=2)},
+ {k:'voy',n:'Canadian Voyageurs',t:'lt',max:2,y0:1800,y1:1840,d:'Fur-trade boatmen of the rivers and lakes: tireless, at home in the woods.',who:f=>F[f].troops==='gb',at:(s,h)=>['lc','gb'].includes(h)},
+ {k:'rang',n:'Frontier rangers',t:'rif',max:2,y0:1800,y1:1870,d:'Backwoodsmen with long rifles who will fight for pay and plunder.',who:f=>F[f].troops!=='ind',at:(s,h)=>['oh','ky','mo','pa','us','ny'].includes(h)&&s.k!=='city'},
+ {k:'warp',n:'war party',t:'war',max:2,y0:1800,y1:1870,d:'Warriors of the country who take up the hatchet for gifts and pay.',who:f=>true,at:(s,h,sid)=>ppl(h)==='ind'||s.k==='native'||ADJ[sid].some(e=>isInd(st.own[e.to])),name:(s,h,sid)=>{const o=ppl(h)==='ind'?h:(ADJ[sid].map(e=>st.own[e.to]).find(isInd)||h);return`${F[o]?F[o].short:'Indigenous'} war party`}},
+ {k:'mvol',n:'Mounted volunteers',t:'cav',max:1,y0:1830,y1:1870,d:'Prairie horsemen who sign on for a season.',who:f=>F[f].troops!=='ind',at:(s,h)=>['mo','ky','oh'].includes(h)},
+ {k:'g48',n:'German Forty-Eighters',t:'reg',max:2,y0:1849,y1:1870,d:'Exiles of the failed revolutions of 1848: drilled, earnest, and hungry for a cause.',who:f=>F[f].troops==='us'&&f!=='csa',at:(s,h)=>['ny','pa','oh','mo','us'].includes(h)&&(s.k==='city'||s.t>=3)},
+ {k:'vets',n:'Old soldiers',t:'@',max:1,y0:1816,y1:1900,d:'Discharged veterans of earlier wars, who know their drill and want their pay.',who:f=>F[f].troops!=='ind',at:s=>s.k==='city'}];
+const MERC_MUL=1.6;
+function mercT(m,f){return m.t==='@'?(unitOK(f,'line')?'line':'reg'):m.t}
+function mercKey(m,sid){return m.k+'|'+(homeOf(sid)||sid)}
+function mercLeft(m,sid){st.mpool=st.mpool||{};const k=mercKey(m,sid);if(st.mpool[k]==null)st.mpool[k]=m.max;return st.mpool[k]}
+function mercCost(m,f){const t=mercT(m,f);return Math.round(U[t].c*fx(f,'cost',1)*(t==='war'?1.25:1.5))}
+function mercsAt(a){/* the bands an army can hire where it stands */
+ if(!a||!a.u||st.scn&&!st.scnMerc)return[];const sid=a.at,s=SI[sid];if(!s||hostile(a.f,st.own[sid])||st.siege[sid])return[];const h=homeOf(sid)||st.own[sid],y=st.year;
+ return MERC.filter(m=>y>=m.y0&&y<=m.y1&&m.who(a.f)&&m.at(s,h,sid)&&!(m.k==='warp'&&isInd(a.f)&&ppl(h)===ppl(a.f))).map(m=>({m,t:mercT(m,a.f),n:m.name?m.name(s,h,sid):m.n,c:mercCost(m,a.f),left:mercLeft(m,sid)}))}
+function hireMerc(a,k){const o=mercsAt(a).find(x=>x.m.k===k);if(!o||o.left<1||a.u.length>=12)return false;const g=st.fac[a.f];if(g.gold<o.c)return false;
+ g.gold-=o.c;st.mpool[mercKey(o.m,a.at)]--;a.u.push({t:o.t,n:o.n,s:.85,v:1,merc:1});
+ say(`${a.n} hires ${o.n} at ${SI[a.at].n} for ${o.c} gold.`,a.f);return true}
+function mercTurn(T){/* new men drift into each country, and unpaid hirelings walk away */
+ if(st.mpool&&st.turn%4===0)for(const k in st.mpool){const m=MERC.find(x=>x.k===k.split('|')[0]);if(m&&st.mpool[k]<m.max)st.mpool[k]++}
+ for(const a of st.armies){if(!a.u.some(u=>u.merc))continue;const g=st.fac[a.f];if(g&&g.gold<=0){const n0=a.u.length;a.u=a.u.filter(u=>!u.merc||Math.random()>.35);if(a.u.length<n0&&a.f===st.player)say(`Unpaid, ${n0-a.u.length} hired band${n0-a.u.length>1?'s':''} leave${n0-a.u.length>1?'':'s'} ${a.n}'s army.`,a.f)}}
+ st.armies=st.armies.filter(a=>a.u.length)}
+function mercAI(f){/* a computer general with gold to spare and a war on hires what he can */
+ const g=st.fac[f];if(!g||!atWar(f)||g.gold<280)return;for(const a of st.armies.filter(x=>x.f===f&&x.u.length<11)){if(Math.random()>.18)continue;const o=mercsAt(a).filter(x=>x.left>0&&x.c<g.gold-120);if(!o.length)continue;hireMerc(a,o[Math.floor(Math.random()*o.length)].m.k);return}}
+function mercHTML(a){const L=mercsAt(a);if(!L.length)return'';const g=st.fac[a.f],full=a.u.length>=12;
+ return`<h3>Mercenaries</h3><div class="grid2">${L.map(o=>{const why=o.left<1?'None left in this country for now':full?'The army is full (12 units)':g.gold<o.c?'Not enough gold':'';return`<button class="ab${window.TW?' rcard':''}" data-merc="${o.m.k}" ${why?'disabled':''} title="${esc(o.m.d+(why?' '+why+'.':''))}">${window.TW?`<span class="rpt">${TW.unit(o.t,(F[a.f].coats||{})[o.t],F[a.f].col,40,58)}</span>`:''}<span class="rtx">${esc(o.n)}<br><span class="mut">${o.left<1?'none left':`${o.c} gold · joins now · ${o.left} left`}</span></span></button>`}).join('')}</div><p class="mut" style="font-size:12px;margin-top:4px">Hired bands come seasoned and join at once, but cost ${Math.round((MERC_MUL-1)*100)}% more to keep, are never reinforced, and desert if you cannot pay.</p>`}
 
 /* ---------- great aims: what victory means for each nation ---------- */
 const AIMS={
@@ -3007,7 +3147,7 @@ function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');con
  ov.hidden=false;ov.innerHTML=`<div class="mbox" style="width:min(720px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>${esc(F[f].name)}</h2>
  ${N?`<h3>${esc(N.n)}</h3><p>${esc(N.d)}</p>${(SG=>`<p><b>Signature troops: ${esc(SG.n)}.</b> ${esc(SG.d)} They replace your ${esc(U[SG.t]?U[SG.t].n.toLowerCase():SG.t)} and fight ${Math.round((SG.p-1)*100)}% better.</p>`)(sigOf(f)||N.sig)}`:''}
  ${politicsHTML(f)}
- ${typeof houseHTML==='function'?houseHTML(f):''}
+ ${typeof houseHTML==='function'?houseHTML(f)+infHTML(f):''}
  ${p?`<h3>Great aim: ${esc(p.A.n)}</h3><p>${esc(p.A.d)} ${p.A.k==='take'||p.A.k==='any'?'Hold them at the end of a season and the war is won outright.':st.mode==='war'?'Hold them all when peace is signed to win.':'Hold them all when the century ends to win, whatever your rank.'}</p>
   <div style="display:flex;flex-wrap:wrap;gap:6px">${p.t.length>12?`<span class="mut">${p.have.length} of ${p.t.length} held:</span>`:''}${p.t.slice(0,12).map(id=>`<span style="padding:3px 9px;border-radius:12px;border:1px solid #5a5040;background:${p.have.includes(id)?'#2f4a2a':'#3a2d24'}">${p.have.includes(id)?'✓':'○'} ${esc(SI[id].n)}${p.wait&&p.wait.includes(id)?` <span class="mut">(held ${heldFor(id)} of ${HOLD_FOR[id]} seasons)</span>`:''}${!p.have.includes(id)&&!(p.wait&&p.wait.includes(id))&&st.own[id]?` <span class="mut">(${esc(F[st.own[id]].short)})</span>`:''}</span>`).join('')}</div>
   ${st.aims&&st.aims[f]?`<p style="color:#9cc48a">Achieved in ${st.aims[f]}.</p>`:''}${st.mode==='century'?`<p class="mut" style="margin-top:8px">Milestones: ${MILES.map(([yr,fr,nm])=>`${yr}, ${nm.toLowerCase()} (${p.A.k==='take'?Math.ceil(p.t.length*fr)+' of '+p.t.length+' towns':'all towns held'})${st.ms&&st.ms[yr]?(st.ms[yr][f]?' ✓ met':' ✗ missed'):''}`).join('; ')}. Each one met brings 400 gold and raises your standing.</p>`:''}`:''}
@@ -3167,7 +3307,7 @@ function panel(){need=true;if(!root||!st)return;agEnsure();if(selG&&!st.ag.inclu
   L.hidden=false;L.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><button data-x="career" title="${esc(a.n)}'s career" style="padding:0;border:0;background:none;cursor:pointer;border-bottom:3px solid ${F[a.f].col};border-radius:50%">${portrait(a.n,a.f,46,st.year)}</button><div><h2>${esc(a.n)}'s army</h2><div class="mut">${esc(rankN(a))} ${esc(a.n)} · ${esc(F[a.f].short)} · ${inField(a)?`in ${countryName(gridInit().cellOf(a.x,a.y))} near ${esc(SI[a.at].n)}`:`at ${esc(SI[a.at].n)}`}</div><div class="mut" style="font-size:12px">${careerLine(gen(a))} · <a href="#" data-x="career" style="color:inherit">career</a>${mine?` · <a href="#" data-x="repl" style="color:inherit" title="Retire him and choose another (60 gold)">replace</a>`:''}</div></div></div>
   ${(()=>{const g=gen(a),nx=XPR[g.rk+1];return`<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${g.tr.map(t=>`<span title="${esc(TRAITS[t].d)}" style="font-size:12px;padding:1px 7px;border-radius:9px;background:${BADTR.has(t)?'#4a3328':'#2f3b2a'};border:1px solid #5a5040;cursor:help">${esc(TRAITS[t].n)}</span>`).join('')||'<span class="mut" style="font-size:12px">No reputation yet</span>'}${folChips(a,mine)}
    ${g.w?`<span style="font-size:12px;color:#e08a6a">Wounded · a deputy commands (−10%)</span>`:''}</div>${nx?`<div class="mut" style="font-size:12px;margin-top:3px">Experience ${g.xp} of ${nx} for ${esc((RANKS[F[a.f].troops]||RANKS.us)[g.rk+1])}</div>`:'<div class="mut" style="font-size:12px;margin-top:3px">Highest rank</div>'}`})()}
-  ${window.TW?`<div class="acards">${a.u.map(u=>{const m=Math.round(MEN(u.t)*u.s),c=F[a.f].col;return`<span class="card${u.s<.4?' hurt':''}" role="img" aria-label="${esc(u.n)}, ${m} men" title="${esc(u.n)} · ${m} men${u.v?' · '+'★'.repeat(u.v):''}${u.h&&u.h.length?' · battle honours: '+esc(u.h.join(', ')):''}${u.sig?' · signature troops':''}"><span class="pt">${TW.unit(u.t,(F[a.f].coats||{})[u.t],c,46,66)}</span>${TW.chevrons(u.v)}<span class="tab" style="background:${c}"></span>${campUps(a.f,u)}<span class="cnum">${m}</span></span>`}).join('')}</div>`:''}
+  ${window.TW?`<div class="acards">${a.u.map(u=>{const m=Math.round(MEN(u.t)*u.s),c=F[a.f].col;return`<span class="card${u.s<.4?' hurt':''}" role="img" aria-label="${esc(u.n)}, ${m} men" title="${esc(u.n)} · ${m} men${u.v?' · '+'★'.repeat(u.v):''}${u.h&&u.h.length?' · battle honours: '+esc(u.h.join(', ')):''}${u.sig?' · signature troops':''}${u.merc?' · hired band: never reinforced':''}${u.eq&&u.eq.length?' · '+esc(u.eq.map(k=>EQ[k][0].toLowerCase()).join(', ')):''}"><span class="pt">${TW.unit(u.t,(F[a.f].coats||{})[u.t],c,46,66)}</span>${TW.chevrons(u.v)}<span class="tab" style="background:${c}"></span>${campUps(a.f,u)}${eqMarks(u)}<span class="cnum">${m}</span></span>`}).join('')}</div>`:''}
   ${window.TW?'':`<div style="margin-top:8px">${a.u.map(u=>`<div class="grow"><span title="${u.h&&u.h.length?'Battle honours: '+esc(u.h.join(', ')):'No battle honours yet'}${u.sig?' · signature troops':''}">${esc(u.n)}${u.v?` <span style="color:#e9c98a">${'★'.repeat(u.v)}</span>`:''}${u.h&&u.h.length?` <span class="mut" style="font-size:11px">⚑${u.h.length}</span>`:''}</span><span class="mut" style="text-align:right">${Math.round(MEN(u.t)*u.s)}</span><span class="gbar"><i style="width:${Math.round(u.s*100)}%;background:${u.s>.7?'#6fae5a':u.s>.4?'#d1a52c':'#c0583f'}"></i></span></div>`).join('')}</div>`}
   <div class="mut" style="display:flex;justify-content:space-between;margin-top:4px"><span>${menA(a)} men</span><span>${mine?`March left: ${Math.max(0,Math.round(a.mp))} of ${Math.round(mpOf(a))} miles`:''}</span></div>
   ${(()=>{const sp=supplyOf(a),r=attrition(a,sp,1);return`<p style="margin-top:8px;color:${sp.k==='cut'?'#e08a6a':r?'#d9b56a':'#9cc48a'}">${supTxt(sp)}${r?` · loses about ${Math.round(r*100)}% a season${st.season===3?' in winter':''}`:''}</p>`})()}
@@ -3175,7 +3315,8 @@ function panel(){need=true;if(!root||!st)return;agEnsure();if(selG&&!st.ag.inclu
   ${a.amb!=null?`<p style="margin-top:8px;color:#e9c98a">Lying in ambush near ${esc(SI[a.at].n)}. Hidden from the enemy. The next enemy army to march into this region or a neighbouring one by land may be caught on the march. Marching ends the ambush.</p>`:''}
   ${sg?`<p class="mut" style="margin-top:8px">Besieging ${esc(SI[sg[0]].n)}: stores for ${Math.max(0,Math.ceil(storesOf(sg[0])-(sg[1].e||0)))} more season${Math.ceil(storesOf(sg[0])-(sg[1].e||0))===1?'':'s'}. ${swList(sg[1].w).length?'Works: '+swList(sg[1].w).map(x=>`<span title="${esc(x[2])}" style="cursor:help;border-bottom:1px dotted">${esc(x[1].toLowerCase())}</span>`).join(', ')+'.':'No works dug yet.'}</p>`:''}
   ${mine?`<p class="mut" style="margin-top:8px">${a.path&&a.path.length?`Marching on to ${esc(SI[a.path[a.path.length-1].to].n)}.${(()=>{const s=a.path.find(x=>x.lake&&crossRisk(x.lake,a.f)>0);return s?` <b style="color:#e9c98a">Enemy warships on ${esc(theL(s.lake))}: about ${Math.round(crossRisk(s.lake,a.f)*100)}% chance the transports are caught.</b>`:''})()}`:`Click anywhere on land to march there, a town to go to it, or an enemy army to attack it. Roads are fastest; forest, wetland and hills are slow going. The shaded area is how far it can go this season.${waterInfo(a)?' '+waterInfo(a):''}`}</p>
-  <div class="grid2">${sg?'<button class="ab" data-x="storm">Storm the walls</button><button class="ab" data-x="lift">Lift the siege</button>':''}<button class="ab" data-x="stop" ${a.path&&a.path.length?'':'disabled'}>Cancel march</button><button class="ab" data-x="town" ${inField(a)?'disabled title="Recruits join an army in a town"':''}>Recruit here</button><button class="ab" data-x="fm" ${a.fm===st.turn||(a.ent==null&&a.mp>0)?'':'disabled'} title="Half again as far this season, but the army cannot attack and fights tired if caught">${a.fm===st.turn?'Normal march':'Forced march'}</button><button class="ab" data-x="ent" ${a.ent!=null||!hostile(a.f,st.own[a.at])&&a.fm!==st.turn?'':'disabled'} title="Dig in here: much stronger in defence from next season, until the army moves">${a.ent!=null?'Leave the works':'Entrench'}</button><button class="ab" data-x="amb" ${a.amb!=null||canAmbush(a)?'':'disabled'} title="Hide here and fall on the next enemy army that marches into this region or a neighbouring one">${a.amb!=null?'Leave the ambush':'Lie in ambush'}</button><button class="ab" data-x="scout" ${a.scT===st.turn||st.fac[a.f].gold<SCOUT_C?'disabled':''} title="See twice as far until next turn">${a.scT===st.turn?'Scouts are out':`Send out scouts (${SCOUT_C} gold)`}</button></div>`:''}`;
+  <div class="grid2">${sg?'<button class="ab" data-x="storm">Storm the walls</button><button class="ab" data-x="lift">Lift the siege</button>':''}<button class="ab" data-x="stop" ${a.path&&a.path.length?'':'disabled'}>Cancel march</button><button class="ab" data-x="town" ${inField(a)?'disabled title="Recruits join an army in a town"':''}>Recruit here</button><button class="ab" data-x="fm" ${a.fm===st.turn||(a.ent==null&&a.mp>0)?'':'disabled'} title="Half again as far this season, but the army cannot attack and fights tired if caught">${a.fm===st.turn?'Normal march':'Forced march'}</button><button class="ab" data-x="ent" ${a.ent!=null||!hostile(a.f,st.own[a.at])&&a.fm!==st.turn?'':'disabled'} title="Dig in here: much stronger in defence from next season, until the army moves">${a.ent!=null?'Leave the works':'Entrench'}</button><button class="ab" data-x="amb" ${a.amb!=null||canAmbush(a)?'':'disabled'} title="Hide here and fall on the next enemy army that marches into this region or a neighbouring one">${a.amb!=null?'Leave the ambush':'Lie in ambush'}</button><button class="ab" data-x="scout" ${a.scT===st.turn||st.fac[a.f].gold<SCOUT_C?'disabled':''} title="See twice as far until next turn">${a.scT===st.turn?'Scouts are out':`Send out scouts (${SCOUT_C} gold)`}</button></div>`:''}${mine?mercHTML(a):''}`;
+  L.querySelectorAll('[data-merc]').forEach(b=>b.onclick=e=>{e.preventDefault();if(hireMerc(a,b.dataset.merc)){sfx('recruit');panel();save()}});
   L.querySelectorAll('[data-fdis]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const g=gen(a);g.fo=(g.fo||[]).filter(k=>k!==b.dataset.fdis);say(`${FOLLOW[b.dataset.fdis].n} leaves ${a.n}'s staff.`,a.f);panel();save()});
   L.querySelectorAll('[data-x]').forEach(b=>b.onclick=async e=>{if(e&&e.preventDefault)e.preventDefault();const x=b.dataset.x;if(x==='career'){await showCareer(a)}else if(x==='repl'){busy=true;try{await replaceGeneral(a)}finally{busy=false}}else if(x==='stop')a.path=[];else if(x==='amb')setAmbush(a,a.amb==null);else if(x==='fm')setForced(a,a.fm!==st.turn);else if(x==='ent')setEntrench(a,a.ent==null);else if(x==='scout')sendScouts(a);else if(x==='town'){selS=a.at;sel=null}else if(x==='lift'){delete st.siege[sg[0]];dirtyOver=true;say(`${a.n} lifts the siege of ${SI[sg[0]].n}.`,a.f)}
    else if(x==='storm'){busy=true;stormPrep(sg[0]);await battle(a,armyAt(sg[0]).filter(b=>hostile(a.f,b.f)),sg[0],true);busy=false}panel();save()})}
@@ -3197,7 +3338,7 @@ function panel(){need=true;if(!root||!st)return;agEnsure();if(selG&&!st.ag.inclu
   ${pressHTML(selS)}
   ${(()=>{const b=blockBy(selS);return b?`<p style="color:#e9c98a;font-size:13px;margin:4px 0">Blockaded: the ${esc(F[b.by].short)} squadron commands ${esc(theL(b.l))}. Trade income down ${Math.round((1-blockF(selS))*100)}%.</p>`:''})()}
   ${st.siege[selS]?`<p style="color:#e9c98a">Under siege.</p>${swHtml(selS)}${mine?(()=>{const w=canSally(selS);return`<button class="ab" data-sally="1" ${w?'disabled':''} title="${esc(w||'The garrison marches out of the gates to fight the besiegers in the open. Win and the siege is broken; lose and the survivors fall back inside.')}">Sally out<br><span class="mut">${w?esc(w):`about ${Math.round((st.gar[selS]||0)/10)*10} men against ${esc((st.armies.find(b=>b.id===st.siege[selS].by)||{}).n||'the besiegers')}`}</span></button>`})():''}`:''}
-  <h3>Buildings</h3><p style="font-size:13px;margin:0 0 6px">${CHAINS.filter(b=>bl(selS,b)).map(b=>esc(bName(o,b,bl(selS,b),selS))).join(', ')||'<span class="mut">None</span>'}</p>${bq?`<p class="mut" style="font-size:13px">Building ${esc(bName(o,bq.b,bq.lv,selS).toLowerCase())}: ${bq.left} season${bq.left>1?'s':''} left${qOf(selS).length>1?`, then ${qOf(selS).length-1} more`:''}.</p>`:''}${mine?`<button class="ab" data-set="1" style="width:100%">Buildings and taxes<br><span class="mut">Build, queue, set taxes, see what drives growth and order</span></button>`:''}
+  ${goodHTML(selS)}<h3>Buildings</h3><p style="font-size:13px;margin:0 0 6px">${CHAINS.filter(b=>bl(selS,b)).map(b=>esc(bName(o,b,bl(selS,b),selS))).join(', ')||'<span class="mut">None</span>'}</p>${bq?`<p class="mut" style="font-size:13px">Building ${esc(bName(o,bq.b,bq.lv,selS).toLowerCase())}: ${bq.left} season${bq.left>1?'s':''} left${qOf(selS).length>1?`, then ${qOf(selS).length-1} more`:''}.</p>`:''}${mine?`<button class="ab" data-set="1" style="width:100%">Buildings and taxes<br><span class="mut">Build, queue, set taxes, see what drives growth and order</span></button>`:''}
   ${mine?(()=>{const w=canAppoint(pl,selS);return`<h3>Generals</h3><button class="ab" data-appoint="1" ${w?'disabled':''} title="${esc(w||'Choose from three officers; a new army forms here')}">Appoint a general<br><span class="mut">${w?esc(w):`from ${GEN_COST[0]} gold · ${st.armies.filter(x=>x.f===pl).length} of ${armyCap(pl)} armies`}</span></button>`})():''}
   ${mine?`<h3>Train troops</h3><div class="grid2">${trainable(pl,s).map(({t,why})=>`<button class="ab${window.TW?' rcard':''}" data-r="${t}" ${why?'disabled':''} title="${esc(why)}">${window.TW?`<span class="rpt">${TW.unit(t,(F[pl].coats||{})[t],F[pl].col,40,58)}</span>`:''}<span class="rtx">${esc(sigOf(pl)&&sigOf(pl).t===t?sigOf(pl).n+' ★':t==='cav'&&F[o].troops==='ind'?'Mounted warriors':U[t].n)}<br><span class="mut">${why&&!/gold|men/.test(why)?esc(why):`${costOf(pl,t)} gold · ${MEN(t)} men · ${TT[t]} season${TT[t]>1?'s':''}`}</span></span></button>`).join('')}</div>
    ${tq.length&&window.TW?`<div class="tqc" aria-label="In training">${tq.map(q=>`<span class="card" title="${esc(q.n)}: ${Math.max(1,q.left)} season${q.left>1?'s':''} to go"><span class="pt">${TW.unit(q.t,(F[pl].coats||{})[q.t],F[pl].col,46,66)}</span><span class="tql">${Math.max(1,q.left)}</span></span>`).join('')}</div>`:''}${tq.length?`<p class="mut" style="margin-top:6px">In training: ${tq.map(q=>`${esc(q.n)} (${Math.max(1,q.left)} season${q.left>1?'s':''})`).join(', ')}.</p>`:`<p class="mut" style="margin-top:6px">Recruits join an army here when trained. Better military buildings unlock better troops, more places in training, and stronger recruits${F[o].troops==='ind'?'; a war lodge trains seasoned warriors':''}.</p>`}`:''}
@@ -3433,6 +3574,7 @@ function showOptions(){if(!ov)return;const z=window.TW&&TW.uiz?TW.uiz():1,vox=((
   ${row('Text size','z',[[1,'Normal'],[1.15,'Large'],[1.3,'Larger']],z)}
   ${row('Panels in your side\'s colours','skin',[['1','Yes'],['0','Navy for all']],window.TW&&TW.skinOn()?'1':'0')}
   ${row('Nation colours','cb',[['0','As painted'],['1','Colour-blind friendly']],cbOn()?'1':'0')}
+  ${row('Follow enemy marches','fol',[['1','Camera follows them'],['0','Stay where I am']],followOn()?'1':'0')}
   ${row("The season's newspaper",'gaz',[['1','Every season'],['0','Off']],gazOn()?'1':'0')}
   ${row('Read aloud: the paper, speeches and advisor','read',[['0','Only when I press Hear'],['1','Always']],window.TW&&TW.readOn()?'1':'0')}
   ${row('Spoken replies in battle','vox',[['1','On'],['0','Off']],vox?'1':'0')}
@@ -3441,7 +3583,7 @@ function showOptions(){if(!ov)return;const z=window.TW&&TW.uiz?TW.uiz():1,vox=((
   <div class="pick"><button data-o="close" class="ab">Close</button></div></div>`;
  ov.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o,v=b.dataset.v;
   if(k==='close'){ov.onclick=null;ov.hidden=true;ov.innerHTML='';panel();return}
-  if(k==='z'&&window.TW)TW.setUiz(+v);if(k==='cb'){try{localStorage.setItem('gl_cb',v)}catch(e){}applyCB()}if(k==='vox'){try{localStorage.setItem('gl_vox',v)}catch(e){}}if(k==='gaz'){try{localStorage.setItem('gl_gaz',v)}catch(e){}}if(k==='read'){try{localStorage.setItem('gl_read',v)}catch(e){}}if(k==='skin'){try{localStorage.setItem('gl_skin',v)}catch(e){}campSkin()}
+  if(k==='z'&&window.TW)TW.setUiz(+v);if(k==='cb'){try{localStorage.setItem('gl_cb',v)}catch(e){}applyCB()}if(k==='vox'){try{localStorage.setItem('gl_vox',v)}catch(e){}}if(k==='gaz'){try{localStorage.setItem('gl_gaz',v)}catch(e){}}if(k==='fol'){try{localStorage.setItem('gl_follow',v)}catch(e){}}if(k==='read'){try{localStorage.setItem('gl_read',v)}catch(e){}}if(k==='skin'){try{localStorage.setItem('gl_skin',v)}catch(e){}campSkin()}
   if(k==='snd'&&window.AU){AU.setPref(+v);const sb=root.querySelector('#gcsnd');if(sb)sb.textContent=sndLabel()}showOptions()}}
 function campKeys(e){/* the campaign by keyboard */if(!root||root.hidden||busy||!ov.hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;
  const k=e.key,click=id=>{const b=root.querySelector(id);if(b&&!b.disabled&&!b.hidden){e.preventDefault();b.click()}};
@@ -3921,7 +4063,7 @@ function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)retur
   label(last.x,last.y-40*k,`${turns?`${turns+1} seasons`:'This season'}${g&&g.k==='a'?': attack':g&&g.k==='t'&&hostile(sel.f,st.own[g.id])?': attack':''}`,tk(),'#1d1a16','#f2c94c')}
  /* settlements */
  const t1=tk(),items=[],LBL=labelPlan();for(const s of D.S){const fs=fogSt(s.id);if(fs==='u')continue;const mem=fs==='e'?st.fog.mem[s.id]||{}:null,o=mem?mem.o||st.own[s.id]:st.own[s.id],sk0=mem&&mem.k||s.k,key=`${sk0}_${o}`,im=IMG[key]||IMG[`${sk0}_any`],[px,py]=POS[s.id];items.push({y:py,f:()=>{const sk=k*lvScale(s,mem);if(mem)cx.globalAlpha=.75;if(!mem)drawWalls(s.id,px,py,sk,0);if(im&&im.complete)drawSpr(im,PC[key]||PC[`${sk0}_any`],px,py,sk);if(!mem){drawWalls(s.id,px,py,sk,1);if(o===st.player&&qOf(s.id).length)drawWorks(px,py,sk)}cx.globalAlpha=1;
-  if(st.siege[s.id]&&!mem){const tn=IMG.tent;for(let i=0;i<7;i++){const q=Math.PI*(.1+i*.13);if(tn.complete)drawSpr(tn,PC.tent,px+Math.cos(q+Math.PI)*36*k,py+Math.sin(q)*15*k+8*k,k)}siegeSmoke(px,py,k,s.id)}if(!mem&&st.brig&&st.brig.length)drawBrig(px,py,k,s.id);
+  if(st.siege[s.id]&&!mem){const tn=IMG.tent;for(let i=0;i<7;i++){const q=Math.PI*(.1+i*.13);if(tn.complete)drawSpr(tn,PC.tent,px+Math.cos(q+Math.PI)*36*k,py+Math.sin(q)*15*k+8*k,k)}siegeSmoke(px,py,k,s.id)}if(!mem&&st.brig&&st.brig.length)drawBrig(px,py,k,s.id);drawGood(px,py,k,s.id);
   const cap=s.t>=2;if(LBL.has(s.id))plate(px,py+24*sk,s.n,F[o].col,t1*(cap?1:.88),selS===s.id,!mem&&(cam.z>1.8||selS===s.id)?st.gar[s.id]:null);
   if(o===st.player&&unr(s.id)>=40){const u=unr(s.id),fx_=px+20*sk,fy=py-26*sk;cx.fillStyle=u>=70?'#d8452c':'#e0a030';cx.beginPath();cx.moveTo(fx_,fy-9*k);cx.quadraticCurveTo(fx_+6*k,fy-2*k,fx_+4*k,fy+3*k);cx.quadraticCurveTo(fx_,fy+6*k,fx_-4*k,fy+3*k);cx.quadraticCurveTo(fx_-6*k,fy-2*k,fx_,fy-9*k);cx.fill();cx.strokeStyle='#2a1a10';cx.lineWidth=1/cam.z;cx.stroke()}}})}
  /* armies */
@@ -4038,4 +4180,4 @@ function openSaves(){openFor(()=>{st=null;showSaves(true)})}
 function slotCount(){let n=0;for(let i=1;i<=NSLOT;i++)if(slotInfo(i))n++;return n}
 function startTutorial(){openFor(()=>{st=null;newGame('gb','1812');st.diff=0;tutSetup();save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;focusStart();sel=null;panel()})}
 function savedInfo(){const sv=load();if(!sv||!F[sv.player]||sv.done&&!sv.done.ack)return null;const nm=(sv.fn&&sv.fn[sv.player]&&sv.fn[sv.player].name)||F[sv.player].name0;return{name:nm,when:sv.mode==='war'?`${SEAS[sv.season].toLowerCase()} ${sv.year}`:String(sv.year),turn:sv.turn,two:!!(sv.hot&&sv.hot.length>1)}}
-return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,FOLLOW,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{showGazette,evPic,ask,sallyOut,canSally,hostile,F,CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},fieldNavalX:fieldNaval,freeUp,income0,fortKindOf,holdOf,meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
+return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,FOLLOW,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{camGet:()=>({x:cam.x,y:cam.y,z:cam.z}),mercsAt,hireMerc,sackDo,sackAsk,goodOf,showGazette,evPic,ask,sallyOut,canSally,hostile,F,CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},fieldNavalX:fieldNaval,freeUp,income0,fortKindOf,holdOf,meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();

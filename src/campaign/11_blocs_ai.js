@@ -78,7 +78,7 @@ async function aiDiplomacy(){await aiTrade();for(const p of st.war.slice()){if(!
   if(age>4&&Math.random()<Math.min(.45,ch)){makePeace(a,b);for(const f of[a,b])if(st.cool)st.cool[f]=st.turn+10}}}
 function peaceChance(f){/* how willing an AI faction is to make peace with the player */
  const p=pk(f,st.player),w=st.warStart&&st.warStart[p],now=countProv(),lost=w?(w[f]||0)-(now[f]||0):0,age=st.turn-(st.warSince[p]||0);
- return clamp(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100+envBonus(st.player,f),.02,.9)}
+ return clamp(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100+envBonus(st.player,f)-infOf(st.player)*.025,.02,.9)}
 const powerF=f=>st.armies.filter(a=>a.f===f).reduce((t,a)=>t+powerA(a),0);
 
 /* ---------------- AI ---------------- */
@@ -97,7 +97,7 @@ function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(cons
  for(const s of D.S){if(v.has(s.id))continue;for(const[e,r]of eyes)if(Math.hypot(e.x-s.x,e.y-s.y)<r){v.add(s.id);break}}for(const l in D.L)if(Object.keys(st.fleet[l]||{}).some(g=>allied(g,f)&&st.fleet[l][g]>0))for(const p of D.L[l].ports)v.add(p);return v}
 async function aiTurnNew(f){AIV=fogOn()?aiSight(f):null;try{return await aiTurnNew0(f)}finally{AIV=null}}
 async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
- aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);brigAI(f);
+ aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);brigAI(f);mercAI(f);
  if(income(f)<0&&g.gold<120){const own=st.armies.filter(x=>x.f===f);const all=own.flatMap(x=>x.u.map(u=>[x,u])).sort((p,q)=>powerU(p[1])-powerU(q[1]));for(let k=0;k<2&&all.length>1&&income(f)<0;k++){const[x,u]=all.shift();x.u=x.u.filter(y=>y!==u);g.mp=(g.mp||0)+MEN(u.t)*u.s*.8}st.armies=st.armies.filter(x=>x.u.length)}
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l],yard=lk.ports.find(p=>canYard(p,f,l));if(!yard)continue;if(lk.river&&!atw&&Math.random()<.85)continue;const building=st.build.filter(b=>b.lake===l&&b.f===f).length;
   const foe=Object.keys(fl).filter(o=>o!==f&&(hostile(o,f)||BLOC(o)&&BLOC(o)!==BLOC(f))).reduce((t,o)=>Math.max(t,fleetPow(l,o)),0);

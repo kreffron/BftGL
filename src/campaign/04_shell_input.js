@@ -169,9 +169,15 @@ async function marchNet(a){/* the old march from town to town, kept for referenc
   if(!s.lake&&await springAmbush(a,s.to)){if(!st.armies.includes(a))a.path=[];break}
   if(foe.length||enemyTown){a.path=[];a.land=s.lake||null;if(window.AISTAT&&s.lake)AISTAT.land=(AISTAT.land||0)+1;try{await arrive(a,s.to)}finally{delete a.land}break}}
  if(a.path&&!a.path.length)a.path=[]}
-function walk(a,from,s){/* animate the piece along the road */
+const followOn=()=>{try{return localStorage.getItem('gl_follow')!=='0'}catch(e){return true}};
+function followPan(a,p0,p1){/* Medieval II follows the computer's armies across the map: glide the camera onto an enemy march the player can see */
+ if(!root||root.hidden||window.CAMP_AUTO||!st||a.f===st.player||!followOn()||quickOn()||!hostile(a.f,st.player)||!armyShown(a)||!cv)return null;
+ const tx=(p0.x+p1.x)/2,ty=(p0.y+p1.y)/2;if(Math.abs(tx-cam.x)<120/cam.z&&Math.abs(ty-cam.y)<90/cam.z)return Promise.resolve(true);
+ return new Promise(res=>{const x0=cam.x,y0=cam.y,t0=performance.now(),D=420;const step=()=>{const k=Math.min(1,(performance.now()-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam.x=x0+(tx-x0)*e;cam.y=y0+(ty-y0)*e;clampCam();need=true;dirtyOver=true;if(k<1)requestAnimationFrame(step);else res(true)};requestAnimationFrame(step)})}
+async function walk(a,from,s){/* animate the piece along the road */
+ const fol=followPan(a,SI[from],SI[s.to]);if(fol)await fol;
  return new Promise(res=>{const p0=SI[from],p1=SI[s.to];let pts;if(s.r!=null){const rp=D.R[s.r].p;pts=D.R[s.r].a===from?rp:rp.slice().reverse()}else pts=[[p0.x,p0.y],[p1.x,p1.y]];
-  const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(600,120+pts.length*22):Math.min(320,90+pts.length*12)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
+  const vis=root&&!root.hidden&&(a.f===st.player||!quickOn()&&hostile(a.f,st.player)&&armyShown(a))&&(fol||onScreen(p0)||onScreen(p1)),dur=vis?(a.f===st.player?Math.min(600,120+pts.length*22):fol?Math.min(900,320+pts.length*16):Math.min(320,90+pts.length*12)):0;if(!dur)return res();anim.push({a,pts,t0:performance.now(),dur,res})})}
 function onScreen(s){if(!cv)return false;const r=cv.getBoundingClientRect(),hw=r.width/2/cam.z,hh=r.height/2/cam.z;return Math.abs(s.x-cam.x)<hw&&Math.abs(s.y-cam.y)<hh}
 function visible(a){if(a.f===st.player||allied(a.f,st.player))return true;if(a.amb!=null&&!ambSeen(a))return false;if(has(st.player,'telegraph'))return true;/* the player sees what is near their own pieces */
  const s=apos(a);return D.S.some(t=>allied(st.own[t.id],st.player)&&Math.hypot(t.x-s.x,t.y-s.y)<230)||st.armies.some(b=>allied(b.f,st.player)&&Math.hypot(apos(b).x-s.x,b.y-s.y)<300)}

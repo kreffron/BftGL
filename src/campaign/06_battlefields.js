@@ -155,7 +155,7 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
   for(let r=40;r<1400;r+=40)for(let k=0;k<16;k++){const q=k/16*2*PI,xx=x+Math.cos(q)*r,yy=y+Math.sin(q)*r;if(ok(xx,yy))return[xx,yy]}return[x,y]};
  const place=(list,side,Fp,u,att)=>{const fac=att?a.f:defF,coats=F[fac].coats||{},v=[-u[1],u[0]];
   const lines=list.filter(x=>KLINE[x.u.t]),light=list.filter(x=>KLIGHT[x.u.t]),guns=list.filter(x=>KGUN[x.u.t]),horse=list.filter(x=>KHORSE[x.u.t]);
-  const put=(off,back,o)=>{const[x,y]=landFix(Fp[0]+v[0]*off-u[0]*back,Fp[1]+v[1]*off-u[1]*back);units.push([side,o.u.t,o.u.n,x,y,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(fac,o.u.t))]);map.push({i:units.length-1,u:o.u,att})};
+  const put=(off,back,o)=>{const[x,y]=landFix(Fp[0]+v[0]*off-u[0]*back,Fp[1]+v[1]*off-u[1]*back);units.push([side,o.u.t,o.u.n,x,y,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,eq:eqFx(o.u),hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(fac,o.u.t))]);map.push({i:units.length-1,u:o.u,att})};
   lines.forEach((o,i)=>put((i-(lines.length-1)/2)*240,0,o));
   light.forEach((o,i)=>put((i%2?1:-1)*(300+lines.length*120+Math.floor(i/2)*200),-40,o));
   guns.forEach((o,i)=>put((i-(guns.length-1)/2)*200,170,o));
@@ -182,12 +182,12 @@ function genScenario(a,foes,gar,sid,fort,atTown,reA=[],reD=[]){const s=fieldSite
    if(sp){x=sp[0];y=sp[1];f=out?Math.atan2(y-cy0,x-cx0):Math.atan2(FA[1]-y,FA[0]-x)}
    else if(x==null){const q=angs[ik%angs.length];ik++;x=cx0+Math.cos(q)*30;y=cy0+Math.sin(q)*30}
    if(f==null)f=Math.atan2(FA[1]-cy0,FA[0]-cx0);
-   units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}
+   units.push([defS,o.u.t,o.u.n,x,y,null,f,Object.assign({men:Math.max(10,Math.round(window.TH.T[o.u.t].men*clamp(o.u.s,.1,1))),vet:o.u.v||0,eq:eqFx(o.u),hon:(o.u.h||[]).length,coat:coats[o.u.t]},eraKit(defF,o.u.t))]);map.push({i:units.length-1,u:o.u,att:false})}
   place(attList,attS,FA,UA,true)}
  else{place(defList,defS,FD,UD,false);place(attList,attS,FA,UA,true)}if(ambushNow)for(const q of units){if(q[0]===defS)q[6]=R()<.5?0:Math.PI}
  /* reinforcements march on from their own edge of the field */
  const reinf=(arr,side,Fp,u0,att,t0)=>{let k=0;const fac=arr[0]&&arr[0].f;for(const b of arr){const coats=F[b.f].coats||{};for(const u of b.u.slice(0,10-k)){const v=[-u0[1],u0[0]],off=((k%5)-2)*220,x=clamp(Fp[0]-u0[0]*300+v[0]*off,150,W-150),y=clamp(Fp[1]-u0[1]*300+v[1]*off,150,H-150);const[lx,ly]=landFix(x,y);
-   units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
+   units.push([side,u.t,u.n,lx,ly,null,null,Object.assign({men:Math.max(10,Math.round(window.TH.T[u.t].men*clamp(u.s,.1,1))),vet:u.v||0,eq:eqFx(u),hon:(u.h||[]).length,coat:coats[u.t],arr:t0+k*15+(Math.floor(k/5))*60},eraKit(b.f,u.t))]);map.push({i:units.length-1,u,att});k++}}};
  reinf(reA,attS,[FA[0],H-120],UA,true,140);reinf(reD,defS,[FD[0],120],UD,false,170);
  {const[x,y]=landFix(FA[0]-UA[0]*260,FA[1]-UA[1]*260);units.push([attS,'gen',`${a.n} and staff`,x,y,'all',null,{vet:gen(a).rk||0}])}
  if(foes[0]){const[x,y]=landFix(FD[0]-UD[0]*(atTown?1000:320),FD[1]-UD[1]*(atTown?1000:320));units.push([defS,'gen',`${foes[0].n} and staff`,x,y,'all',null,{vet:gen(foes[0]).rk||0}])}

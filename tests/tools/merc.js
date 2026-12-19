@@ -1,0 +1,11 @@
+const G=require('path').join(__dirname,'..','..','v5');
+global.window=global;global.localStorage={getItem:()=>null,setItem:()=>{}};global.Image=class{set src(v){this.complete=true}};
+global.document={getElementById:()=>null,createElement:()=>({getContext:()=>({}),style:{}}),head:{appendChild(){}},body:{appendChild(){},style:{}}};
+global.addEventListener=()=>{};global.requestAnimationFrame=()=>0;global.performance={now:()=>Date.now()};window.CAMP_AUTO=1;
+require(G+'/campdata.js');global.CPIECES={};require(G+'/campaign.js');
+const T=CAMP._test;T.newGame(process.argv[3]||'gb',process.argv[2]||'1812');const st=CAMP._st();
+(async()=>{const a=st.armies.find(x=>x.f===st.player);st.fac[st.player].gold=3000;console.log('at',a.at,JSON.stringify(T.mercsAt(a).map(o=>[o.n,o.t,o.c,o.left])));
+ for(let t=0;t<(+process.argv[4]||12)&&!st.done;t++)await T.endTurn();
+ let n={};for(const b of st.armies)for(const u of b.u)if(u.merc)n[b.f]=(n[b.f]||0)+1;console.log(st.year,'merc units by faction',JSON.stringify(n));
+ console.log(st.log.map(l=>l.t).filter(t=>/hires/.test(t)).slice(0,5).join('\n'))})();
+setTimeout(()=>{const st=CAMP._st();const c={};for(const f in st.fac)if(st.fac[f].gold>=450)c[f]=st.fac[f].gold;console.log('rich',JSON.stringify(c));let n=0,m=0;for(const a of st.armies){const L=CAMP._test.mercsAt(a);if(L.length)n++;m++}console.log('armies with mercs available',n,'of',m)},100000);

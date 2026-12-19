@@ -10,6 +10,7 @@ function showOptions(){if(!ov)return;const z=window.TW&&TW.uiz?TW.uiz():1,vox=((
   ${row('Text size','z',[[1,'Normal'],[1.15,'Large'],[1.3,'Larger']],z)}
   ${row('Panels in your side\'s colours','skin',[['1','Yes'],['0','Navy for all']],window.TW&&TW.skinOn()?'1':'0')}
   ${row('Nation colours','cb',[['0','As painted'],['1','Colour-blind friendly']],cbOn()?'1':'0')}
+  ${row('Follow enemy marches','fol',[['1','Camera follows them'],['0','Stay where I am']],followOn()?'1':'0')}
   ${row("The season's newspaper",'gaz',[['1','Every season'],['0','Off']],gazOn()?'1':'0')}
   ${row('Read aloud: the paper, speeches and advisor','read',[['0','Only when I press Hear'],['1','Always']],window.TW&&TW.readOn()?'1':'0')}
   ${row('Spoken replies in battle','vox',[['1','On'],['0','Off']],vox?'1':'0')}
@@ -18,7 +19,7 @@ function showOptions(){if(!ov)return;const z=window.TW&&TW.uiz?TW.uiz():1,vox=((
   <div class="pick"><button data-o="close" class="ab">Close</button></div></div>`;
  ov.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o,v=b.dataset.v;
   if(k==='close'){ov.onclick=null;ov.hidden=true;ov.innerHTML='';panel();return}
-  if(k==='z'&&window.TW)TW.setUiz(+v);if(k==='cb'){try{localStorage.setItem('gl_cb',v)}catch(e){}applyCB()}if(k==='vox'){try{localStorage.setItem('gl_vox',v)}catch(e){}}if(k==='gaz'){try{localStorage.setItem('gl_gaz',v)}catch(e){}}if(k==='read'){try{localStorage.setItem('gl_read',v)}catch(e){}}if(k==='skin'){try{localStorage.setItem('gl_skin',v)}catch(e){}campSkin()}
+  if(k==='z'&&window.TW)TW.setUiz(+v);if(k==='cb'){try{localStorage.setItem('gl_cb',v)}catch(e){}applyCB()}if(k==='vox'){try{localStorage.setItem('gl_vox',v)}catch(e){}}if(k==='gaz'){try{localStorage.setItem('gl_gaz',v)}catch(e){}}if(k==='fol'){try{localStorage.setItem('gl_follow',v)}catch(e){}}if(k==='read'){try{localStorage.setItem('gl_read',v)}catch(e){}}if(k==='skin'){try{localStorage.setItem('gl_skin',v)}catch(e){}campSkin()}
   if(k==='snd'&&window.AU){AU.setPref(+v);const sb=root.querySelector('#gcsnd');if(sb)sb.textContent=sndLabel()}showOptions()}}
 function campKeys(e){/* the campaign by keyboard */if(!root||root.hidden||busy||!ov.hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;
  const k=e.key,click=id=>{const b=root.querySelector(id);if(b&&!b.disabled&&!b.hidden){e.preventDefault();b.click()}};

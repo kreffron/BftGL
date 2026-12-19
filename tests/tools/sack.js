@@ -1,0 +1,10 @@
+const G=process.env.GAME||require('path').join(__dirname,'..','..','v5');
+global.window=global;global.localStorage={getItem:()=>null,setItem:()=>{}};global.Image=class{set src(v){this.complete=true}};
+global.document={getElementById:()=>null,createElement:()=>({getContext:()=>({}),style:{}}),head:{appendChild(){}},body:{appendChild(){},style:{}}};
+global.addEventListener=()=>{};global.requestAnimationFrame=()=>0;global.performance={now:()=>Date.now()};window.CAMP_AUTO=1;
+require(G+'/campdata.js');global.CPIECES={};require(G+'/campaign.js');
+const T=CAMP._test;T.newGame('free',process.argv[2]||'1812');const st=CAMP._st();
+(async()=>{for(let t=0;t<(+process.argv[3]||16)&&!st.done;t++)await T.endTurn();
+ const c={};for(const l of st.sackLog||[])c[l.k]=(c[l.k]||0)+1;console.log(st.year,'sacklog',JSON.stringify(c),'inf',JSON.stringify(st.inf||{}));
+ const tr={};for(const a of st.armies)for(const x of T.gen(a).tr)if(x==='butcher'||x==='plunder')tr[x]=(tr[x]||0)+1;console.log('traits',JSON.stringify(tr));
+ console.log(st.log.map(l=>l.t).filter(t=>/sack|sword|occupied/.test(t)).slice(0,6).join('\n'))})();

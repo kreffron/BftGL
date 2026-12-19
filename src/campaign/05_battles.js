@@ -7,7 +7,8 @@ function raid(a,sid){/* strike, burn, carry off what can be carried, and go */co
  const b=['farm','mkt','bar'].filter(k=>bl(sid,k)>0);if(b.length&&Math.random()<.6)st.bld[sid][b[Math.floor(Math.random()*b.length)]]--;st.gar[sid]=Math.round((st.gar[sid]||0)*.85);for(const u of a.u)u.s=Math.max(.15,u.s*.96);
  addGrudge(o,a.f,1);const back=a.from&&a.from!==sid&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(x=>hostile(x.f,a.f))?a.from:null;if(back){a.at=back;a.mp=0;a.path=[]}
  say(`${a.n}'s ${F[a.f].troops==='ind'?'warriors raid':'landing party raids'} ${s.n}, burning and carrying off ${loot} gold${a.land?', and sails away':''}.`,a.f);dirtyOver=true}
-async function arrive(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),s=SI[sid],town=hostile(a.f,st.own[sid]);
+async function arrive(a,sid){await arrive0(a,sid);if(postQ.some(q=>q.k==='sack'))await afterBattle()}
+async function arrive0(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),s=SI[sid],town=hostile(a.f,st.own[sid]);
  if(foes.length){await battle(a,foes,sid,town);return}
  if(town&&a.f===st.player&&F[a.f].troops==='ind'&&garUnits(sid).length){const k=await ask(`${s.n}`,`<p>Your warriors reach ${esc(s.n)}, held by about ${st.gar[sid]} ${esc(F[st.own[sid]].short)}.</p>`,[['attack','Attack and take it',''],['raid','Raid and withdraw','Burn what you can, take their gold, and slip away before they can fight back.']]);if(k==='raid'){raid(a,sid);return}}
  else if(town&&a.land&&garUnits(sid).length){/* a landing party may strike and sail away again */
@@ -24,7 +25,8 @@ async function arrive(a,sid){const foes=armyAt(sid).filter(b=>hostile(a.f,b.f)),
   await battle(a,[],sid,true)}}
 function capture(sid,f){const s=SI[sid],old=st.own[sid];if((s.k==='city'||s.k==='fort_stone'||holdOf(s.id)>=2)&&(f===st.player||old===st.player||allied(f,st.player)||allied(old,st.player)))tpAdd(`${(st.sn&&st.sn[sid])||s.n} falls to the ${F[f].short}`,true);if(f===st.player)sfx('capture');else if(old===st.player)sfx('loss');addGrudge(old,f,1);st.own[sid]=f;setUnrest(sid,f,'capture');if(st.bld[sid])for(const b of['bar','mkt','wks'])if(Math.random()<.5)st.bld[sid][b]=Math.max(0,st.bld[sid][b]-1);st.bq=st.bq.filter(q=>q.sid!==sid);st.gar[sid]=Math.round((s.g||100)*.2);delete st.siege[sid];dirtyOver=true;
  say(`${s.n} falls to the ${F[f].short}${old?` (taken from the ${F[old].short})`:''}.`,f);
- for(const b of armyAt(sid))if(hostile(b.f,f))retreat(b,null)}
+ for(const b of armyAt(sid))if(hostile(b.f,f))retreat(b,null);
+ sackAfter(sid,f,old)}
 function retreat(b,avoidFrom){const opts=ADJ[b.at].map(e=>e.to).filter(n=>!armyAt(n).some(x=>hostile(x.f,b.f))&&!hostile(b.f,st.own[n]));
  opts.sort((x,y)=>(allied(st.own[y],b.f)?1:0)-(allied(st.own[x],b.f)?1:0));
  if(!opts.length){say(`${b.n}'s army is cut off and surrenders.`,b.f);st.armies=st.armies.filter(x=>x!==b);if(sel===b)sel=null;return}
