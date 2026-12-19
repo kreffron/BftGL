@@ -11,7 +11,7 @@ const lum=c=>{const[r,g,b]=hx(c);return(.3*r+.59*g+.11*b)/255};
 /* ---------- small round-button glyphs, 24 x 24, drawn in currentColor ---------- */
 const IC={
  line:'<path d="M2 10h20v4H2z"/>',column:'<path d="M9 2h6v20H9z"/>',square:'<path fill-rule="evenodd" d="M4 4h16v16H4zM8 8v8h8V8z"/>',
- skirmish:'<circle cx="4" cy="8" r="1.9"/><circle cx="10" cy="14" r="1.9"/><circle cx="15" cy="7" r="1.9"/><circle cx="20" cy="15" r="1.9"/><circle cx="7" cy="19.5" r="1.9"/><circle cx="17" cy="20.5" r="1.9"/>',
+ guard:'<path fill-rule="evenodd" d="M12 1.5l9 3.4v6.4c0 5.6-3.9 9.9-9 11.7-5.1-1.8-9-6.1-9-11.7V4.9zm0 3.2L6 7v4.3c0 3.8 2.5 6.9 6 8.4 3.5-1.5 6-4.6 6-8.4V7z"/>',holdf:'<path d="M2 15.5L15.5 2l2.2 2.2L4.2 17.7zM17 6l1.6 1.6-3 3L14 9z"/><path d="M3.4 1.9l18.7 18.7-1.5 1.5L1.9 3.4z"/>',skirmish:'<circle cx="4" cy="8" r="1.9"/><circle cx="10" cy="14" r="1.9"/><circle cx="15" cy="7" r="1.9"/><circle cx="20" cy="15" r="1.9"/><circle cx="7" cy="19.5" r="1.9"/><circle cx="17" cy="20.5" r="1.9"/>',
  charge:'<g stroke="currentColor" stroke-linecap="round" fill="none"><path d="M3.5 3.5L18 18M20.5 3.5L6 18" stroke-width="2.3"/><path d="M15 21l6-6M3 15l6 6" stroke-width="2.6"/></g><circle cx="21" cy="21" r="1.7"/><circle cx="3" cy="21" r="1.7"/>',
  run:'<path d="M3 4l8 8-8 8v-5l3-3-3-3zM12 4l8 8-8 8v-5l3-3-3-3z"/>',
  halt:'<path fill-rule="evenodd" d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM7 11v2h10v-2z"/>',
@@ -231,7 +231,7 @@ function banner(side){const gid='bn'+side;let field,emb;
 
 /* ---------- round order buttons: the icon follows the button's own words ---------- */
 const WORD=[['Charge','charge'],['Board','board'],['Run','run'],['Full sail','sail'],['Battle sail','sail'],['Square','square'],['Skirmish','skirmish'],['Column','column'],['Line','line'],['Torch','torch'],
- ['Ambush','ambush'],['Face','face'],['Halt','halt'],['Heave','halt'],['Deselect','deselect'],['Dig','dig'],['Earthwork','earth'],['Abatis','abatis'],['Pontoon','bridge'],['Remove','undo'],['Rally','rally'],['Steady','steady'],['Volley','volley']];
+ ['Ambush','ambush'],['Face','face'],['Guard','guard'],['Leave guard','guard'],['Hold fire','holdf'],['Fire at will','volley'],['Halt','halt'],['Heave','halt'],['Deselect','deselect'],['Dig','dig'],['Earthwork','earth'],['Abatis','abatis'],['Pontoon','bridge'],['Remove','undo'],['Rally','rally'],['Steady','steady'],['Volley','volley']];
 function marks(b){const t=(b.textContent||'').trim(),w=WORD.find(([k])=>t.startsWith(k));const ic=w?w[1]:'';
  if(b.dataset.ic!==ic)b.dataset.ic=ic;if(b.dataset.l!==t)b.dataset.l=t;if(!b.getAttribute('aria-label')||b._twl!==t){b.setAttribute('aria-label',t);b._twl=t}}
 function roundBtn(b,ic){/* any button made round with a glyph; its words show on hover and stay its name */b.classList.add('twr');b.dataset.ic=ic;const f=()=>{const t=(b.textContent||'').trim();if(b.dataset.l!==t)b.dataset.l=t;if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)};f();new MutationObserver(f).observe(b,{childList:true,characterData:true,subtree:true})}

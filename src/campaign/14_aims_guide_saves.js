@@ -100,6 +100,13 @@ function advice0(){const pl=st.player,g=st.fac[pl],out=[],mine=D.S.filter(s=>st.
  for(const s of mine){if(bmax(s,'hall')&&!canBuild(pl,s.id,'hall')){const ty=STYPE(s);add(4,`${s.n} has people enough to become a ${LVN[ty][lvOf(s.id)].toLowerCase()}: build its ${bName(pl,'hall',qLv(s.id,'hall')+1,s.id).toLowerCase()}.`,()=>openSettle(s.id));break}}
  const ap=aimProg(pl);if(ap&&ap.A.k!=='keep'&&!ap.done&&st.mode==='century'){const miss=ap.t.filter(id=>!ap.have.includes(id));if(miss.length)add(2,`Great aim, ${ap.A.n}: ${ap.have.length} of ${ap.t.length} held. Still needed: ${miss.slice(0,3).map(id=>SI[id].n).join(', ')}${miss.length>3?'…':''}.`,()=>showNation())}
  agAdvice(add);
+ /* the newer systems: sickness, trade goods, equipment, mercenaries, reputation */
+ for(const s of mine)if(sickT(s.id)&&!(st.quarT&&st.quarT[s.id])){add(7,`Cholera at ${s.n}. Close the roads into it to stop it spreading, at the cost of its trade.`,()=>selectS(s.id));break}
+ {const a=st.armies.find(b=>b.f===pl&&b.sick&&!hasF(b,'surgeon'));if(a)add(6,`Sickness is thinning ${a.n}'s army. Keep it out of sick towns; a surgeon on the staff would halve the deaths.`,()=>selectA(a))}
+ {const idle=agOf(pl).find(g=>g.t==='trd'&&!g.fld&&st.own[g.at]===pl&&!goodOf(g.at)&&!(g.path&&g.path.length));if(idle){const gs=mine.filter(s=>goodOf(s.id)&&!agHere(s.id).some(x=>x.t==='trd'&&x.f===pl)).sort((a,b)=>goodV(goodOf(b.id))-goodV(goodOf(a.id)));if(gs[0])add(4,`${agTitle(idle)} is idle. The ${GOODS[goodOf(gs[0].id)].n.toLowerCase()} at ${gs[0].n} would bring in about ${Math.round(goodV(goodOf(gs[0].id))*.7)} gold a season.`,()=>focusAg(idle))}}
+ {const shop=mine.find(s=>bl(s.id,'wks')>=2&&!st.siege[s.id]);if(shop){const a=st.armies.find(b=>b.f===pl&&b.at!==shop.id&&b.u.some(u=>eqKind(u.t)==='foot'&&!(u.eq||[]).includes('musk'))&&!st.armies.some(x=>hostile(x.f,pl)&&ADJ[b.at].some(e=>e.to===x.at)));if(a)add(3,`The ironworks at ${shop.n} can issue better muskets. Rest ${a.n}'s infantry there for a season.`,()=>selectS(shop.id))}}
+ if(atWar(pl)&&g.gold>500){const a=st.armies.find(b=>b.f===pl&&b.u.length<11&&mercsAt(b).some(o=>o.left>0&&o.c<g.gold-200));if(a){const o=mercsAt(a).find(o=>o.left>0);add(3,`${o.n} can be hired at ${SI[a.at].n} for ${o.c} gold, and would join ${a.n}'s army at once.`,()=>selectA(a))}}
+ if(infOf(pl)>=4)add(5,`Your name is ${infName(pl).toLowerCase()} after the towns your armies have sacked. Enemies are slower to make peace until it fades.`,()=>showNation());
  return out.sort((a,b)=>b.p-a.p).slice(0,5)}
 let advActs=[];
 /* the advisor who speaks in the corner, as in Medieval II: a secretary of state, a governor's secretary, or an elder of the council */

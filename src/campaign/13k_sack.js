@@ -15,7 +15,7 @@ function sackable(sid,f,old){const s=SI[sid];return!!old&&old!==f&&old!=='free'&
 function sackAfter(sid,f,old){/* called by capture() once the town has changed hands */
  if(!sackable(sid,f,old))return;const a=armyAt(sid).find(b=>b.f===f)||null;
  if(isHuman(f)&&!window.CAMP_AUTO){postQ.push({k:'sack',sid,f,old,id:a&&a.id});return}
- const r=Math.random(),pk=(grudge(f,old)>=4?.06:0)+(a&&hasT(a,'butcher')?.12:0),ps=.12+(a&&hasT(a,'plunder')?.25:0)+(a&&hasT(a,'aggr')?.1:0)+(st.fac[f].gold<80?.15:0);
+ const r=Math.random(),pk=(grudge(f,old)>=4?.06:0)+(a&&hasT(a,'butcher')?.12:0),ps=.09+(a&&hasT(a,'plunder')?.25:0)+(a&&hasT(a,'aggr')?.1:0)+(st.fac[f].gold<80?.15:0);
  sackDo(sid,f,old,r<pk?'kill':r<pk+ps?'sack':'occupy',a)}
 function sackDo(sid,f,old,k,a){const s=SI[sid],nm=(st.sn&&st.sn[sid])||s.n,g=st.fac[f],loot=sackLoot(sid,k);g.gold+=loot;st.pop=st.pop||{};st.unrest=st.unrest||{};
  st.sackLog=st.sackLog||[];st.sackLog.unshift({sid,f,k,t:st.turn});st.sackLog.length=Math.min(st.sackLog.length,30);

@@ -12,14 +12,14 @@ function repairShips(T){for(const s of st.ships){if(s.hp>=1)continue;s.hp=Math.m
 const theL=l=>(D.L[l].river?'the ':'')+D.L[l].n;
 const RIVK=['town','city','naval','fort_wood','fort_earth','fort_stone'];
 const canYard=(sid,f,l)=>st.own[sid]===f&&!st.siege[sid]&&(D.L[l].river?has(f,'steamboats')&&RIVK.includes(SI[sid].k):SI[sid].k==='naval'||bl(sid,'port')>=3);
-const shipCost=(l,f)=>Math.round((D.L[l].river?180:250)*nat(f||st.player,'shipC',1));
+const shipCost=(l,f)=>Math.round((D.L[l].river?180:250)*nat(f||st.player,'shipC',1)*(st.adm&&admHas(l,f||st.player,'builder')?.85:1));
 function batCount(l,f,weak){/* shore guns that can bear: on a river every fortified landing; on a lake only the harbour a beaten squadron shelters under */const own=D.L[l].ports.filter(p=>allied(st.own[p],f)&&!st.siege[p]&&(holdOf(p)||SI[p].t>=2||SI[p].k==='naval'));return D.L[l].river?Math.min(2,own.length):weak&&own.length?1:0}
 /* ---------- blockades: a hostile squadron in command of the water strangles a port's trade ---------- */
 function blockBy(sid){const o=st.own[sid];if(!o)return null;for(const l of LAKE_OF[sid]||[]){const c=lakeCtl(l);if(c&&hostile(c,o))return{l,by:c}}return null}
 const blockF=sid=>blockBy(sid)?Math.min(.9,Math.max(.45,.65-.05*bl(sid,'mkt'))+.06*bl(sid,'port')):1;
 function nextKind(f,l){if(D.L[l].river)return'gun';const mine=shipsOf(l,f),big=mine.filter(s=>s.k==='ship').length;return mine.length>=2&&big<Math.ceil(mine.length/3)?'ship':'brig'}
 function sinkOrTake(s,by){/* a beaten ship goes down, or is taken and sails on under new colours */if(by&&Math.random()<.4){const old=s.f;s.f=by;s.hp=.35;s.v=0;s.prize=old;return'taken'}s.hp=0;return'sunk'}
-function upkeep(T){works(T);tradeTurn(T);mercTurn(T);eqTurn();for(const f in F){if(!alive(f))continue;const inc=income(f),g0=st.fac[f].gold,g1=g0+inc*(T>1&&inc>0?2:T);st.fac[f].gold=inc>0&&g1>goldCap(f)?Math.max(g0,goldCap(f)):g1;if(st.fac[f].gold<0){/* unpaid troops desert */const own=st.armies.filter(a=>a.f===f);for(const a of own)for(const u of a.u)u.s*=.92;st.fac[f].gold=0;if(f===st.player)say('The treasury is empty and unpaid men are deserting.',f)}}
+function upkeep(T){works(T);tradeTurn(T);mercTurn(T);eqTurn();admEnsure();for(const f in F){if(!alive(f))continue;const inc=income(f),g0=st.fac[f].gold,g1=g0+inc*(T>1&&inc>0?2:T);st.fac[f].gold=inc>0&&g1>goldCap(f)?Math.max(g0,goldCap(f)):g1;if(st.fac[f].gold<0){/* unpaid troops desert */const own=st.armies.filter(a=>a.f===f);for(const a of own)for(const u of a.u)u.s*=.92;st.fac[f].gold=0;if(f===st.player)say('The treasury is empty and unpaid men are deserting.',f)}}
  for(const s of D.S){if(st.siege[s.id])continue;const base=garBase(s);st.gar[s.id]=Math.min(base,Math.round((st.gar[s.id]||0)+base*.12*T))}
  for(const a of st.armies){const here=st.own[a.at],home=allied(here,a.f)&&!st.siege[a.at];
   {const g=gen(a);if(g.w>0){g.w=Math.max(0,g.w-T);if(!g.w&&a.f===st.player)say(`${a.n} has recovered from his wound.`,a.f)}if(st.year-g.y0>22&&Math.random()<.1*T){const old=newCommander(a);say(`${old} retires after long service. ${a.n} takes command.`,a.f)}}
@@ -33,13 +33,13 @@ function research(T){for(const f in F){if(!alive(f)||f==='free')continue;const g
  if(!g.res||!TECHI[g.res]||has(f,g.res)){g.res=null;if(!isHuman(f)){const open=D.TECH.filter(t=>techOpen(f,t)).sort((x,y)=>techCost(x)-techCost(y));if(open.length)g.res=open[Math.floor(Math.random()*Math.min(3,open.length))].id}}
  if(!g.res)continue;g.rp+=rpOf(f)*T;const t=TECHI[g.res],c=techCost(t);
  if(g.rp>=c){g.rp-=c;g.tech.push(t.id);g.res=null;if(f===st.player){say(`Research complete: ${t.n}.`,f);sfx('research')}else if(hostile(f,st.player)&&['minie','breech','ironclads','railways'].includes(t.id))say(`Word comes that the ${F[f].short} have mastered ${t.n.toLowerCase()}.`,f)}}}
-async function navalBattles(){for(const l in st.fleet){const fl=st.fleet[l],fs=Object.keys(fl).filter(f=>fl[f]>0&&alive(f));
+async function navalBattles(){admEnsure();for(const l in st.fleet){const fl=st.fleet[l],fs=Object.keys(fl).filter(f=>fl[f]>0&&alive(f));
  for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++){const A=fs[i],B=fs[j];if(!hostile(A,B)||!(fl[A]>0&&fl[B]>0))continue;if(tutTruce()&&(A===st.player||B===st.player))continue;
   const pa=fleetPow(l,A),pb=fleetPow(l,B),edge=Math.max(pa,pb)/Math.max(.1,Math.min(pa,pb)),pl=st.player,mine=A===pl||B===pl;
   if(edge<1.4&&Math.random()>(mine?.45:.3))continue;
-  {const weak=pa<pb?A:B;if(weak!==pl&&edge>=1.5&&Math.random()<.6){say(`The ${F[weak].short} squadron on ${D.L[l].n} stays in harbour under the guns of the forts.`,weak);continue}}
+  {const weak=pa<pb?A:B;if(weak!==pl&&edge>=1.5&&Math.random()<.6*admStay(l,weak)){say(`The ${F[weak].short} squadron on ${D.L[l].n} stays in harbour under the guns of the forts.`,weak);continue}}
   if(mine){const me=A===pl?A:B,them=me===A?B:A;
-   const k=await ask(`Battle on ${D.L[l].n}`,`<p>Your squadron of ${fl[me]} warship${fl[me]>1?'s':''} meets the ${esc(F[them].short)} squadron of ${fl[them]}.${has(me,'screw')||has(them,'screw')?' Steam warships ignore the wind.':''}</p><p class="mut">Odds by the numbers: ${oddsTxt(fleetPow(l,me),fleetPow(l,them),true)}.</p>`,
+   const k=await ask(`Battle on ${D.L[l].n}`,`<p>Your squadron of ${fl[me]} warship${fl[me]>1?'s':''} meets the ${esc(F[them].short)} squadron of ${fl[them]}.${has(me,'screw')||has(them,'screw')?' Steam warships ignore the wind.':''}</p>${admBrief(l,me,them)}<p class="mut">Odds by the numbers: ${oddsTxt(fleetPow(l,me),fleetPow(l,them),true)}.</p>`,
     [['field','Fight it on the water','Command the squadron yourself in 3D.'],['auto','Auto-resolve','Let your captains fight it out.'],['avoid','Stay in harbour','No battle this season, but the enemy may control the lake.']]);
    ptLog('naval',{l,choice:k});
    if(k==='avoid'){say(`Your squadron on ${D.L[l].n} stays in harbour.`,me);continue}
@@ -50,7 +50,7 @@ function autoNaval(l,A,B){const pa0=fleetPow(l,A),pb0=fleetPow(l,B),pa=pa0+.7*ba
  for(const s of L.slice().sort((a,b)=>a.hp-b.hp)){if(nLost<want){nLost++;const k=sinkOrTake(s,w);out.push(`${s.n} is ${k}`)}else{s.hp=Math.max(.1,s.hp-rnd(.2,.5));if(Math.random()<.15)s.v=Math.min(3,(s.v||0)+1)}}
  for(const s of Wn){s.hp=Math.max(.08,s.hp-rnd(.05,.35)*(.3+r));if(Math.random()<.4)s.v=Math.min(3,(s.v||0)+1)}
  if(Wn.length&&Math.random()<r*.5){const s=Wn[Math.floor(Math.random()*Wn.length)];s.hp=0;out.push(`${s.n} goes down with her colours flying`)}
- syncFleet();say(`Battle on ${D.L[l].n}: the ${F[w].short} squadron wins. ${out.join('; ')}.`,w);if(lo===st.player||w===st.player)say(`Battle on ${D.L[l].n}: ${out.join('; ')}.`,lo)}
+ syncFleet();admAfter(l,w,lo,w===A?pa0<pb0:pb0<pa0);say(`Battle on ${D.L[l].n}: the ${F[w].short} squadron wins. ${out.join('; ')}.`,w);if(lo===st.player||w===st.player)say(`Battle on ${D.L[l].n}: ${out.join('; ')}.`,lo)}
 const SHIPN={gb:['Royal George','Wolfe','Melville','Moira','Beresford','Prince Regent','Princess Charlotte','Confiance','Linnet','Detroit','Queen Charlotte','Lady Prevost','Hunter','Chippawa'],
  us:['Lawrence','Niagara','Madison','General Pike','Sylph','Oneida','Saratoga','Eagle','Ticonderoga','Caledonia','Ariel','Scorpion','Porcupine','Tigress'],
  ne:['Massachusetts','Constitution','Bunker Hill','Providence'],csa:['Virginia','Manassas','Arkansas','Tennessee','Albemarle']};
@@ -83,4 +83,4 @@ function genNaval(l,A,B){const[aS,dS]=sides(A,B),PI=Math.PI,units=[],map=[],riv=
   water,height,swamps:[],woods:riv?[...Array(26)].map((_,i)=>{const x=60+i*120,up=i%2;return[x,cy(x)+(up?-1:1)*(hw(x)+220+R()*200),110]}):isl.map(([x,y,rx])=>[x,y,rx*.6]),fences:[],fields:[],roads:[],houses:[],labels:[[D.L[l].n,1600,riv?cy(1600)+hw(1600)+120:1100]],
   zones:riv?{[aS]:[80,500,1150,1700],[dS]:[2050,500,3120,1700]}:{[aS]:[300,1350,2900,2050-(shoreS===aS?150:0)],[dS]:[300,150+(shoreS===dS?160:0),2900,850]},units,_map:map}}
 function fieldNaval(l,A,B){return new Promise(res=>{const sc=genNaval(l,A,B),[aS,dS]=sides(A,B),side=A===st.player?aS:dS;setSideNames(A,B);
- pendingBattle={naval:1,l,A,B,map:sc._map,res,aSide:aS};root.hidden=true;window.GL.brief(sc,side,{mode:'cbat',diff:dif(),note:'Fought on the campaign map. Ships that strike or sink are lost to their squadron.'})})}
+ pendingBattle={naval:1,l,A,B,map:sc._map,res,aSide:aS,pw0:[fleetPow(l,A),fleetPow(l,B)]};root.hidden=true;window.GL.brief(sc,side,{mode:'cbat',diff:dif(),note:'Fought on the campaign map. Ships that strike or sink are lost to their squadron.'})})}

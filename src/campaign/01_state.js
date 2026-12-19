@@ -42,10 +42,10 @@ const tf=()=>st&&st.mode==='century'&&!atWar(st.player)?4:1;
 function mpOf(a){const fast=a.u.every(u=>u.t==='war'||u.t==='cav'||u.t==='drg'||u.t==='mi');return(fast?260:200)*(a.g&&a.g.tr.includes('marcher')?1.15:1)*(hasF(a,'surveyor')?1.1:1)*(a.g&&a.g.tr.includes('idle')?.9:1)*nat(a.f,'march',1)*fx(a.f,'mp',1)*(st&&st.season===3&&tf()===1?.5:1)*(tf()>1?2:1)}
 function countProv(){const c={};D.P.forEach(p=>{const o=st.own[p.cap];c[o]=(c[o]||0)+1});return c}
 const provOwner=i=>st.own[D.P[i].cap];
-const fleetPow=(l,f)=>st.ships?shipsOf(l,f).reduce((t,s)=>t+shipPow(s),0)*fx(f,'fleet',1)*nat(f,'fleet',1):(st.fleet[l][f]||0)*fx(f,'fleet',1);
+const fleetPow=(l,f)=>st.ships?shipsOf(l,f).reduce((t,s)=>t+shipPow(s),0)*fx(f,'fleet',1)*nat(f,'fleet',1)*(st.adm?admMul(l,f):1):(st.fleet[l][f]||0)*fx(f,'fleet',1);
 function lakeCtl(l){let best=null,bp=0,second=0;for(const f in st.fleet[l]){const p=fleetPow(l,f);if(p>bp){second=bp;bp=p;best=f}else if(p>second)second=p}return bp>second?best:null}
 function income(f){return Math.round(income0(f)*(income0(f)>0?aiMul(f):1))}
-function income0(f){let g=(D.SUB[f]||0)*(st.fn[f]&&st.fn[f].sub||1),nT=0;for(const s of D.S)if(st.own[s.id]===f){nT++;if(!st.siege[s.id])g+=townIncome(s)*unrF(s.id)*blockF(s.id)}g+=goodsInc(f);g/=1+Math.max(0,nT-20)*.015;g*=fx(f,'inc',1)*nat(f,'inc',1)*tradeF(f)*wwInc(f)*govInc(f);for(const a of st.armies)if(a.f===f){const pm=payMul(a);for(const u of a.u)g-=U[u.t].up*pm*(u.merc?MERC_MUL:1)}g+=freeUp(f).total;for(const q of st.train||[])if(q.f===f)g-=U[q.t].up*.5;return Math.round(g)}
+function income0(f){let g=(D.SUB[f]||0)*(st.fn[f]&&st.fn[f].sub||1),nT=0;for(const s of D.S)if(st.own[s.id]===f){nT++;if(!st.siege[s.id])g+=townIncome(s)*unrF(s.id)*blockF(s.id)*sickF(s.id)}g+=goodsInc(f);g/=1+Math.max(0,nT-20)*.015;g*=fx(f,'inc',1)*nat(f,'inc',1)*tradeF(f)*wwInc(f)*govInc(f);for(const a of st.armies)if(a.f===f){const pm=payMul(a);for(const u of a.u)g-=U[u.t].up*pm*(u.merc?MERC_MUL:1)}g+=freeUp(f).total;for(const q of st.train||[])if(q.f===f)g-=U[q.t].up*.5;return Math.round(g)}
 function rpOf(f){let r=2+fx(f,'rp',0);for(const s of D.S)if(st.own[s.id]===f)r+=rpTown(s);return Math.round(r*nat(f,'rp',1))}
 function techCost(t){const y=st.year,d=t.y-y;return Math.round(t.c*(d>0?1+d*.06:Math.max(.5,1+d*.02)))}
 function techOpen(f,t){const tr=F[f].troops;return(t.for==='ind')===(tr==='ind')&&!has(f,t.id)&&t.req.every(r=>has(f,r))}

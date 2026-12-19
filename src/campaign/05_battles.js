@@ -97,7 +97,7 @@ function battleResult(w,R){/* called from the battle's end screen */
   for(const m of p.map){const u=S.units[m.i],sh=st.ships.find(x=>x.id===m.sid);if(!u||!sh)continue;
    if(u.gone&&!u.struck){sh.hp=0;out.push(`${sh.n} sinks`)}else if(u.struck){const taker=win&&win!==sh.f?win:null;if(taker){const old=sh.f;sh.f=taker;sh.hp=Math.max(.2,u.hull/u.hmax);sh.v=0;sh.prize=old;out.push(`${sh.n} is taken`)}else{sh.hp=0;out.push(`${sh.n} is lost`)}}
    else{sh.hp=clamp(u.hull/u.hmax,.05,1);if(Math.random()<(sh.f===win?.45:.15))sh.v=Math.min(3,(sh.v||0)+1)}}
-  syncFleet();say(`Battle on ${D.L[p.l].n}${win?`: the ${F[win].short} win`:''}. ${out.join('; ')||'Both squadrons draw off.'}.`,win||p.A);save();p.res();return}
+  syncFleet();if(win)admAfter(p.l,win,win===p.A?p.B:p.A,!!p.pw0&&(win===p.A?p.pw0[0]<p.pw0[1]:p.pw0[1]<p.pw0[0]));say(`Battle on ${D.L[p.l].n}${win?`: the ${F[win].short} win`:''}. ${out.join('; ')||'Both squadrons draw off.'}.`,win||p.A);save();p.res();return}
  const aWin=w===p.aSide;
  for(const m of p.map){if(!m.u)continue;const won=aWinFor(m.att,aWin);if(Math.random()<(won?.45:.2))m.u.v=Math.min(3,(m.u.v||0)+1)}
  for(const m of p.map){const su=S.units[m.i];if(!su||!m.u)continue;const kept=su.max?su.men/su.max:0;m.u.s=Math.max(0,m.u.s*clamp(.15+.85*kept-(su.state==='rout'&&!aWinFor(m.att,aWin)?.1:0),0,1))}

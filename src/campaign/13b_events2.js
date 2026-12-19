@@ -11,8 +11,8 @@ EVENTS.push(
   for(const f of states()){const ports=portsOf(f);if(!ports.length)continue;let k='open';
    if(f===pl)k=await ask('Cholera',`<p>Cholera has come up the St. Lawrence with the immigrant ships, and it is spreading along the lakes and rivers. ${ports.length} of your towns are ports.</p>`,[['quarantine','Quarantine the ports','Ships wait at the quarantine stations: trade suffers, but far fewer die.'],['open','Keep the ports open','Trade goes on, and the sickness with it.']]);
    else k=Math.random()<.5?'quarantine':'open';
-   if(k==='quarantine')st.fac[f].gold=Math.max(0,st.fac[f].gold-Math.round(income(f)*.7));
-   else{st.fac[f].mp=Math.round((st.fac[f].mp||0)*.75);for(const id of ports)st.gar[id]=Math.round((st.gar[id]||0)*.8)}}
+   if(k==='quarantine'){st.fac[f].gold=Math.max(0,st.fac[f].gold-Math.round(income(f)*.7));st.quar=st.quar||{};st.quar[f]=st.turn+8}
+   else for(const id of ports.slice(0,2))if(Math.random()<.5)sickSeed(id,2)}
   say('Cholera spreads along the lakes and rivers.',pl)}},
  {id:'panic1837',when:()=>after(1837,1),run:async()=>{const pl=st.player;
   for(const f of states()){const g=st.fac[f];let k='cut';

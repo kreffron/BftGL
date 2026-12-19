@@ -170,7 +170,7 @@ function astar(q,x0,y0,x1,y1){
  const out=[];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!clear(pts[i],pts[j]))j--;out.push(pts[j]);i=j}return out}
 function straightOk(u,x,y){const C=PG[CLS(u)],d=Math.hypot(x-u.x,y-u.y),n=Math.ceil(d/20);let base=C[clamp(u.y/PC|0,0,PH-1)*PW+clamp(u.x/PC|0,0,PW-1)]||1;
  for(let i=1;i<=n;i++){const px=u.x+(x-u.x)*i/n,py=u.y+(y-u.y)*i/n,c=C[clamp(py/PC|0,0,PH-1)*PW+clamp(px/PC|0,0,PW-1)];if(!c||c>Math.max(base,1)*1.6+.3)return false}return true}
-function go(u,x,y,o={}){x=clamp(x,12,W-12);y=clamp(y,12,H-12);if(u.garIn)leaveHouse(u);if(u.s.horse&&u.state==='melee'&&u.cont&&u.cont.length){/* horsemen can break off a fight and ride clear */u.dis=3.5;u.state='move';o.run=1;u.chg=null;u.chgT=0;hk.float(u.x,u.y,'Breaking off','#fff6d8')}u.tx=x;u.ty=y;u.run=!!o.run;
+function go(u,x,y,o={}){x=clamp(x,12,W-12);y=clamp(y,12,H-12);if(u.garIn)leaveHouse(u);if(u.s.horse&&u.state==='melee'&&u.cont&&u.cont.length){/* horsemen can break off a fight and ride clear */u.dis=3.5;u.state='move';o.run=1;u.chg=null;u.chgT=0;hk.float(u.x,u.y,'Breaking off','#fff6d8')}u.tx=x;u.ty=y;u.run=!!o.run;if(u.guard&&!o.keep)u.gp=[x,y,o.face!=null?o.face:null];
  if(o.keep&&u.path&&u.pg&&Math.hypot(u.pg[0]-x,u.pg[1]-y)<70)return;
  u.pg=[x,y];u.path=straightOk(u,x,y)?null:astar(CLS(u),u.x,u.y,x,y);
  if(u.path===null&&!straightOk(u,x,y)&&water(x,y))u.tx=null}
@@ -358,7 +358,7 @@ function gunShot(u,t,mul,shock){/* roundshot ploughs a lane, a shell bursts, can
 
 /* ---------------- land combat ---------------- */
 function hit(t,n,src,shock,gun){/* casualties as a number: men fall, nearest the source first */
- if(t.gone)return;if(t.sol){t.dacc=(t.dacc||0)+Math.max(0,n);let k=Math.floor(t.dacc);t.dacc-=k;k=Math.min(k,t.sol.length);const vic=[];
+ if(t.gone)return;if(t.guard&&!gun&&t.state==='melee'&&t.tx==null)n*=.9;if(t.sol){t.dacc=(t.dacc||0)+Math.max(0,n);let k=Math.floor(t.dacc);t.dacc-=k;k=Math.min(k,t.sol.length);const vic=[];
   for(let j=0;j<k;j++){const q=src&&src.sol?pickVictim(t,src.x,src.y):t.sol[srnd()*t.sol.length|0];if(q&&!q.dead){q.dead=1;vic.push(q)}}for(const q of vic)q.dead=0;killSol(t,vic,src,shock,gun);return}
  hitN(t,n,src,shock,gun,1)}
 function hitN(t,n,src,shock,gun,old){
@@ -499,11 +499,13 @@ function upd(u,dt){if(u.amb&&(u.tx!=null||u.chg||u.state==='melee'||u.garIn))u.a
   const sp=s.sp*tm(u)*(u.mo<30?.85:1)*(1-.45*u.fat)*(u.chg?(s.horse?1.4:1.25):u.run?(s.horse?1.35:1.5):1)*(u.sk?1.05:1);
   if(follow(u,sp,dt)&&!u.chg){u.tx=null;u.path=null;u.run=false;if(u.q.length){const[qx,qy,qr]=u.q.shift();go(u,qx,qy,{run:qr})}}
   u.state=u.tx!=null?'move':'idle'}
- if(u.tx==null){u.state='idle';if(u.ta!=null&&!u.sq&&!u.garIn&&turn(u,u.ta,formed(u)?.9:u.s.gun?.5:4,dt))u.ta=null}
+ if(u.tx==null){u.state='idle';if(u.ta!=null&&!u.sq&&!u.garIn&&turn(u,u.ta,formed(u)?.9:u.s.gun?.5:4,dt))u.ta=null;
+  if(u.guard&&!u.garIn&&!u.chg&&u.busy<=0){/* guard: keep to the post */if(!u.gp)u.gp=[u.x,u.y,u.a];else if(u.gp[2]==null&&u.ta==null)u.gp[2]=u.a;
+   if((u.gT=(u.gT||0)-dt)<=0){u.gT=1.5;if(Math.hypot(u.x-u.gp[0],u.y-u.gp[1])>45&&!(u.cont&&u.cont.length)){go(u,u.gp[0],u.gp[1],{keep:1});if(u.gp[2]!=null)u.ta=u.gp[2]}}}}
  if(s.rg>0&&u.tx==null&&!u.chg&&u.sqT<=0&&u.busy<=0&&u.ammo>=1){
   if(u.tgt&&!live(u.tgt))u.tgt=null;const t=u.tgt&&vis(u.tgt,u.side)?u.tgt:null,rg=rngOf(u);let shoot=null;
   if(t){const dd=dTo(u.x,u.y,t);if((formed(u)||s.gun)&&u.ta==null&&dd<=rg+90)turn(u,Math.atan2(t.y-u.y,t.x-u.x),s.gun?.5:.9,dt);if(dd<=rg&&inArc(u,t))shoot=t}
-  if(!shoot)shoot=nearestArc(u);if(shoot&&u.amb&&!ambGo(u,shoot))shoot=null;if(shoot&&(u.propT||u.wallT!=null)&&!t&&dTo(u.x,u.y,shoot)>200)shoot=null;/* a bombard order holds unless the enemy come close */
+  if(!shoot&&!u.hold)shoot=nearestArc(u);if(shoot&&u.amb&&!ambGo(u,shoot))shoot=null;if(shoot&&(u.propT||u.wallT!=null)&&!t&&dTo(u.x,u.y,shoot)>200)shoot=null;/* a bombard order holds unless the enemy come close */
   if(shoot){const ang=Math.atan2(shoot.y-u.y,shoot.x-u.x);
    if(loose(u)&&!u.garIn)u.a=ang;else if(s.gun&&!t)turn(u,ang,.4,dt);
    if(u.rl<=0&&los(u,shoot)<=(s.woods||s.light||u.garIn?.85:.6)&&(!s.gun||Math.abs(adiff(ang,u.a))<.2)){volley(u,shoot);u.rl=s.rl*(u.mo<30?1.4:1)*(1+.3*u.fat)*rr(.9,1.12)}}
@@ -913,7 +915,7 @@ function ordLine(us,x0,y0,x1,y1){us=us.filter(live);if(!us.length||naval())retur
 function ordPlace(items){for(const{u,x,y,a,ranks}of items){if(!live(u))continue;if(ranks&&u.s.inf){u.ranks=ranks;if(ranks<=3)u.col=0;shape(u)}if(S.phase==='deploy'){[u.x,u.y]=inZone(u,x,y);u.a=a;continue}setSq(u,false);u.chg=null;u.tgt=null;u.q=[];go(u,x,y,{});u.ta=a}}
 function ordAttack(us,e,o={}){if(S.phase!=='battle')return;for(const u of us.filter(live)){u.ta=null;u.q=[];u.propT=null;u.wallT=null;
  if(naval()){u.tgt=e;u.board=0;u.tx=null;continue}
- if(!u.s.close&&!u.s.gun&&!u.s.light)charge(u,e);else{u.chg=null;u.tgt=e;if(u.garIn)continue;if(!u.sq&&!u.s.gun&&dTo(u.x,u.y,e)>rngOf(u)*.95){go(u,...approachPt(u,e,rngOf(u)*.8),{run:o.run})}else{u.tx=null;u.path=null}}}}
+ if(!u.s.close&&!u.s.gun&&!u.s.light)charge(u,e);else{u.chg=null;u.tgt=e;if(u.garIn)continue;if(!u.sq&&!u.s.gun&&!u.guard&&dTo(u.x,u.y,e)>rngOf(u)*.95){go(u,...approachPt(u,e,rngOf(u)*.8),{run:o.run})}else{u.tx=null;u.path=null}}}}
 function ordCharge(us){if(S.phase!=='battle')return;for(const u of us.filter(live)){if(naval()){const e=u.tgt&&live(u.tgt)?u.tgt:null;if(e){u.board=1}continue}if(u.s.gun)continue;const e=u.tgt&&live(u.tgt)&&vis(u.tgt,u.side)?u.tgt:nearest(u,900);if(e)charge(u,e)}}
 /* ---------------- digging in: from the 1850s a halted line throws up rifle pits ---------------- */
 const canDig=u=>(!!SC.dig||!!u.s.eng)&&u.s.inf&&!u.s.gen&&!u.s.ship&&live(u)&&u.state!=='melee'&&!u.garIn&&!u.sq&&S.phase==='battle'&&(u.dug||0)<2;
@@ -946,6 +948,8 @@ function retreatTick(u){if(!u.wd||u.gone)return;const[x,y]=exitPt(u);const d=Mat
 function aiRetreat(me){/* a beaten computer general saves what he can */if((S.X&&S.X.noret)||!S.AI[me]||S.wd&&S.wd[me]||S.clock<150)return;const them=opp(me);
  const pw=sd=>S.units.filter(u=>u.side===sd&&live(u)&&!u.s.gen&&!u.s.fort).reduce((t,u)=>t+u.men*(u.mo/80),0);const a=pw(me),b=pw(them);
  if(S.clock>240&&S.loss[me]/S.tot[me]>.55&&a<b*.3&&!(SC.wallSide===me))ordRetreat(me)}
+function ordGuard(us){us=us.filter(u=>live(u)&&!u.s.gen&&!u.s.ship);if(!us.length)return;const on=!us.every(u=>u.guard);for(const u of us){u.guard=on?1:0;u.gp=on?[u.tx!=null?u.tx:u.x,u.tx!=null?u.ty:u.y,u.tx!=null?null:u.a]:null}hk.float(us[0].x,us[0].y,on?'Guard: holding this ground':'Guard released','#fff6d8')}
+function ordHold(us){us=us.filter(u=>live(u)&&u.s.rg>0&&!u.s.ship);if(!us.length)return;const on=!us.every(u=>u.hold);for(const u of us)u.hold=on?1:0;hk.float(us[0].x,us[0].y,on?'Hold fire':'Fire at will','#fff6d8')}
 function ordHalt(us){for(const u of us.filter(live)){if(naval()){u.sail=u.sail<.2?.55:.08;continue}u.tx=u.chg=u.ta=null;u.path=null;u.run=false;u.q=[]}}
 function ordSquare(us){if(S.phase!=='battle')return;for(const u of us.filter(live))if(u.s.inf)setSq(u,!(u.sq||u.sqT>0))}
 /* ---------------- ambush: lie still and hold fire until the enemy walks into range ---------------- */
@@ -1044,5 +1048,5 @@ function update(dt){if(S.phase!=='battle'&&S.phase!=='over')return;const n=Math.
 
 return{hNear,HSZ,ignite,objFind,OBJ_R,smokeAt,get W(){return W},get H(){return H},PI,S,T,SIDE,clamp,adiff,rr,loc,toW,dTo,live,loose,formed,vis,hk,terr,code,hgt,water,sailF,
  load,start,begin,update,unitAt,houseAt,status,why,rngOf,workLeft,addWork,removeWork,save,restore,get sc(){return SC},
- abil:{info:ABIL,left:abLeft,use:useAb,gen:genOf,radius:abR},orders:{burn:ordBurn,move:ordMove,line:ordLine,place:ordPlace,attack:ordAttack,charge:ordCharge,halt:ordHalt,bombard:ordBombard,square:ordSquare,skirm:ordSkirm,column:ordCol,ambush:ordAmb,run:ordRun,face:ordFace,garrison:ordGarrison,dig:ordDig,retreat:ordRetreat},canDig};
+ abil:{info:ABIL,left:abLeft,use:useAb,gen:genOf,radius:abR},orders:{guard:ordGuard,hold:ordHold,burn:ordBurn,move:ordMove,line:ordLine,place:ordPlace,attack:ordAttack,charge:ordCharge,halt:ordHalt,bombard:ordBombard,square:ordSquare,skirm:ordSkirm,column:ordCol,ambush:ordAmb,run:ordRun,face:ordFace,garrison:ordGarrison,dig:ordDig,retreat:ordRetreat},canDig};
 })();
