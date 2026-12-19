@@ -13,6 +13,8 @@ function repEnd(label){const items=(repBuf||[]).filter(it=>!/ begins\.$|Peace ho
  const mine=[],near=[],far=[];for(const it of items){const sid=placeIn(it.t),o=sid?st.own[sid]:null,x={...it,sid};
   if(it.f===pl||o===pl||sid&&(st.home&&st.home[sid]===pl))mine.push(x);else if(it.f&&(allied(it.f,pl)||hostile(it.f,pl))||o&&(allied(o,pl)||hostile(o,pl)))near.push(x);else far.push(x)}
  st.rep={label,turn:st.turn,mine,near,far:far.slice(0,14),nFar:far.length};repToQ(st.rep);
+ const quietOK=!window.CAMP_AUTO&&ov&&ov.hidden&&!st.done&&!(tutOn&&tutOn());
+ if(quietOK&&gazOn()&&alive(pl)){showGazette();return}
  if(repOn()&&(mine.length||near.length)&&!window.CAMP_AUTO&&ov&&ov.hidden&&!st.done&&!(tutOn&&tutOn()&&st.tut.i<12))showReport()}
 function showReport(){const R=st&&st.rep;if(!R||!ov)return;const acts=[];
  const group=list=>{const by={};for(const x of list){const[ic,k]=repKind(x.t);(by[k]=by[k]||[]).push([ic,x])}return Object.entries(by).map(([k,xs])=>`<h3 style="margin:10px 0 4px;font-size:15px">${esc(k)}</h3>${xs.map(([ic,x])=>{const i=acts.push(x.sid)-1;return`<div class="rl${x.sid?' go':''}" ${x.sid?`data-go="${i}"`:''}><span>${ic}</span><span>${esc(x.t)}</span>${x.sid?'<span class="mut">›</span>':''}</div>`}).join('')}`).join('')};

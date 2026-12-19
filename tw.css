@@ -13,6 +13,36 @@ html.tw #gc header,html.tw #gc aside,html.tw #gc .mbox,html.tw #gc #gcsel,html.t
 html.tw #gc .optr{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;margin:8px 0}html.tw #gc .optr .pick{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 html.tw #gc .optr .ab.on{background:linear-gradient(#F6DD94,#C9A24B 55%,#A77F2E);color:#2A1B08;border:1px solid #6E5019;border-radius:3px;box-shadow:inset 0 1px 0 #FFF3C8,0 2px 6px rgba(0,0,0,.4);font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.03em}html.tw #gc .optk{font-size:14.5px;line-height:1.6;color:#4A3826;margin:4px 0 14px}
 
+
+/* ---------- the season's newspaper ---------- */
+html.tw #gc .mbox.gzw{width:min(1000px,100%);max-height:calc(100% - 12px);overflow:visible;padding:0;background:none;border:0;box-shadow:none;display:flex;flex-direction:column}html.tw #gc .gzw>.gz{flex:1 1 auto;min-height:0;overflow:auto}html.tw #gc .gzw{align-self:start;margin-top:0;max-height:calc(100vh - 110px)}html.tw #gc.con .gzw{max-height:calc(100vh - 280px)}html.tw #gc.mob .gzw{max-height:calc(100vh - 136px)}html.tw #gc.mob .gz .gzm{font-size:32px}html.tw #gc.mob .gz h2{font-size:21px}html.tw #gc.mob .gz .gzk{font-size:14px}html.tw #gc.mob .gz p{font-size:13px}html.tw #gc .gzw>.gzb{flex:none}
+html.tw #gc .gzw::before,html.tw #gc .gzw::after{display:none}
+html.tw #gc .gz{position:relative;padding:18px 28px 16px;color:#1E150B;font-family:"IM Fell English","EB Garamond",Georgia,serif;background-color:#E9DDBF;background-image:radial-gradient(ellipse at 50% 40%,#F2E8CF 35%,#D7C496 100%);box-shadow:0 0 0 1px #2a1d0e,0 18px 40px rgba(0,0,0,.65);transform:rotate(-.3deg)}
+html.tw #gc .gz::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(60,40,10,.025) 0 1px,transparent 1px 3px)}
+html.tw #gc .gzs{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-style:italic;padding:2px 0}
+html.tw #gc .gzs.gzd{font-style:normal;font-size:14px}
+html.tw #gc .gzr2{border-top:3px double #1E150B;margin:4px 0}html.tw #gc .gzr1{border-top:1px solid #1E150B;margin:4px 0}
+html.tw #gc .gz .gzm{font-family:"UnifrakturMaguntia","IM Fell English",serif;font-weight:400;font-size:clamp(34px,6vw,68px);line-height:1.05;text-align:center;margin:2px 0;color:#1E150B;letter-spacing:.01em;text-shadow:none}
+html.tw #gc .gz.ind .gzm{font-family:"IM Fell English SC","IM Fell English",serif;letter-spacing:.08em}
+html.tw #gc .gz h2{font-family:"IM Fell English SC","IM Fell English",serif;font-weight:400;font-size:clamp(24px,3.6vw,40px);line-height:1.05;text-align:center;margin:8px 0 4px;color:#1E150B;text-shadow:none}
+html.tw #gc .gz .gzk{font-size:17px;font-style:italic;text-align:center;margin:0 0 4px;line-height:1.3}
+html.tw #gc .gzc{display:grid;grid-template-columns:1.5fr 1fr 1fr}
+html.tw #gc .gzl{padding:0 13px;border-left:1px solid #1E150B;min-width:0}html.tw #gc .gzl:first-child{padding-left:0;border-left:0}html.tw #gc .gzl:last-child{padding-right:0}
+html.tw #gc .gz h3{font-family:"IM Fell English SC","IM Fell English",serif;font-weight:400;font-size:18px;text-align:center;margin:8px 0 4px;color:#1E150B;letter-spacing:.04em;border:0;background:none;padding:0}
+html.tw #gc .gz p{font-size:14.5px;line-height:1.38;margin:0 0 7px;text-align:justify;hyphens:auto;color:#1E150B}
+html.tw #gc .gz .gzlead::first-letter{float:left;font-size:48px;line-height:.8;padding:4px 6px 0 0}
+html.tw #gc .gz figure{margin:6px 0 8px}html.tw #gc .gz figure img{display:block;width:100%;height:170px;object-fit:cover;filter:grayscale(1) sepia(.55) contrast(1.25) brightness(.95)}
+html.tw #gc .gz figcaption{font-size:12.5px;font-style:italic;text-align:center;margin-top:3px}
+html.tw #gc .gz a.gzg{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(30,21,11,.5)}html.tw #gc .gz a.gzg:hover,html.tw #gc .gz a.gzg:focus-visible{background:rgba(94,22,16,.1);outline:none}
+html.tw #gc .gzt{width:100%;border-collapse:collapse;font-size:14px}html.tw #gc .gzt td{padding:2px 0;border-bottom:1px dotted rgba(30,21,11,.45);color:#1E150B}
+html.tw #gc .gzt td.n{text-align:right;font-variant-numeric:tabular-nums;width:34px}html.tw #gc .gzt td.b{width:78px;padding-left:8px}html.tw #gc .gzt td.b span{display:block;height:7px;background:#1E150B}
+html.tw #gc .gz .gzn{font-size:12.5px;font-style:italic;text-align:left}
+html.tw #gc .gzo{border:2px solid #5E1610;padding:6px 9px;margin:8px 0;background:rgba(94,22,16,.06)}html.tw #gc .gzo b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:16px;color:#5E1610}html.tw #gc .gzo p{margin:3px 0 0}
+html.tw #gc .gzad{border:1px solid #1E150B;padding:6px 9px;margin:8px 0;text-align:center;font-size:14px;line-height:1.35}html.tw #gc .gzad b{display:block;font-family:"IM Fell English SC",serif;font-weight:400;font-size:19px;letter-spacing:.06em}
+html.tw #gc .gzb{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 14px;margin-top:10px;background:rgba(8,12,20,.88);box-shadow:0 0 0 1px #6E5019}html.tw #gc.mob .gzs:first-child{display:none}html.tw #gc .gzb label{font-size:13px;color:#CDBB8E}
+@media (max-width:760px){html.tw #gc .gzc{grid-template-columns:1fr}html.tw #gc .gzl{padding:0;border-left:0;border-top:1px solid #1E150B}html.tw #gc .gzl:first-child{border-top:0}html.tw #gc .gz{padding:12px 14px;transform:none}html.tw #gc .gzs span:nth-child(2){display:none}}
+html.tw #gc.mob .gzc{grid-template-columns:1.4fr 1fr}html.tw #gc.mob .gzl:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #1E150B;padding:0}html.tw #gc.mob .gz figure img{height:120px}
+
 /* ---------- the title page ---------- */
 html.tw #title{background:#0B1220;color:#EFE3C2}
 /* the title page opens on a painting of the war, as the old campaign games did */

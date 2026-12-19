@@ -4,10 +4,21 @@ Each general keeps a record of his battles. The player appoints new generals in 
 and chooses a successor when one falls or is replaced. */
 function hashN(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 /* real likenesses for the famous few, from period prints: used whenever the game draws them, in their own years */
-const REALP=[[/\bbrock\b/i,'art/p_brock.jpg','Isaac Brock, after George Theodore Berthon',1820],[/\btecumseh|tecumtha\b/i,'art/p_tecumseh.jpg','Tecumseh, after Benson Lossing',1820],[/\bperry\b/i,'art/p_perry.jpg','Oliver Hazard Perry, from a print of 1888',1825]];
-function realPortrait(name,size,yr){const n=String(name||'');if(/envoy\|/.test(n))return null;const y=yr||(st&&st.year)||1812;const r=REALP.find(([re,,,until])=>re.test(n)&&y<=until);if(!r)return null;const id='rp'+(hashN(n)%99999);
+const REALP=[/* name, picture, caption, first and last year, side */
+ [/\bbrock\b/i,'art/p_brock.jpg','Isaac Brock, after George Theodore Berthon',0,1820,'crown'],
+ [/\btecumseh|tecumtha\b/i,'art/p_tecumseh.jpg','Tecumseh, after Benson Lossing',0,1820,null],
+ [/\bperry\b/i,'art/p_perry.jpg','Oliver Hazard Perry, from a print of 1888',0,1825,'union'],
+ [/\bmacdonough\b/i,'art/p_macdonough.jpg','Thomas Macdonough, engraved after John Wesley Jarvis',0,1825,'union'],
+ [/\bharrison\b/i,'art/p_harrison.jpg','William Henry Harrison, by Rembrandt Peale',0,1841,'union'],
+ [/\bhull\b/i,'art/p_hull.jpg','William Hull, by James Sharples',0,1825,'union'],
+ [/\bscott\b/i,'art/p_scott.jpg','Winfield Scott, as he appeared in the War of 1812',0,1846,'union'],
+ [/\bdrummond\b/i,'art/p_drummond.jpg','Gordon Drummond, by George Theodore Berthon',0,1830,'crown'],
+ [/\bgrant\b/i,'art/p_grant.jpg','Ulysses S. Grant, photographed by Mathew Brady, 1864',1846,1885,'union'],
+ [/\bsherman\b/i,'art/p_sherman.jpg','William Tecumseh Sherman, photographed by Mathew Brady',1846,1891,'union']];
+function realPortrait(name,size,yr,f){const n=String(name||'');if(/envoy\|/.test(n))return null;const y=yr||(st&&st.year)||1812,b=f&&F[f]?BLOC(f):null;
+ const r=REALP.find(([re,,,from,until,side])=>re.test(n)&&y>=from&&y<=until&&(!side||!b||b===side));if(!r)return null;const id='rp'+(hashN(n)%99999);
  return`<svg viewBox="0 0 100 120" width="${size}" height="${size*1.2}" role="img" aria-label="Portrait of ${esc(n)}" style="display:block"><title>${esc(r[2])}</title><defs><clipPath id="${id}"><ellipse cx="50" cy="60" rx="46" ry="56"/></clipPath></defs><ellipse cx="50" cy="60" rx="46" ry="56" fill="#ece3cc"/><image href="${r[1]}" x="0" y="0" width="100" height="120" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><ellipse cx="50" cy="60" rx="46" ry="56" fill="none" stroke="#3a2a1c" stroke-width="2"/></svg>`}
-function portrait(name,f,size,yr){{const rp=realPortrait(name,size,yr);if(rp)return rp}const R=(()=>{let x=hashN(name+'|'+f)||1;return()=>((x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909))>>>0)/4294967296})();
+function portrait(name,f,size,yr){{const rp=realPortrait(name,size,yr,f);if(rp)return rp}const R=(()=>{let x=hashN(name+'|'+f)||1;return()=>((x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909))>>>0)/4294967296})();
  const tr=F[f]?F[f].troops:'us',ink='#3a2a1c',y=yr||(st&&st.year)||1812,ind=tr==='ind',csa=f==='csa';
  const fw=30+R()*8,fh=40+R()*6,cx=50,cy=54,age=R(),jaw=R(),bald=R()<.25+age*.2,hairC=age>.7?'#8a8070':'#4a3a2a';
  const coat=ind?['#6a4a32','#3c4a5a','#6a2e2a'][Math.floor(R()*3)]:csa?'#7a7a72':f==='pat'?'#4a5a6a':f==='fen'?'#2f5a3a':tr==='gb'?'#9a2a2a':'#2a3a5c',trim=ind?'#c8b48a':csa?'#c8b070':'#d8c070';
