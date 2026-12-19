@@ -61,6 +61,7 @@ function showNation(){st.guide=st.guide||{};st.guide.nation=1;tutMark('nat');con
  ov.hidden=false;ov.innerHTML=`<div class="mbox" style="width:min(720px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>${esc(F[f].name)}</h2>
  ${N?`<h3>${esc(N.n)}</h3><p>${esc(N.d)}</p>${(SG=>`<p><b>Signature troops: ${esc(SG.n)}.</b> ${esc(SG.d)} They replace your ${esc(U[SG.t]?U[SG.t].n.toLowerCase():SG.t)} and fight ${Math.round((SG.p-1)*100)}% better.</p>`)(sigOf(f)||N.sig)}`:''}
  ${politicsHTML(f)}
+ ${typeof houseHTML==='function'?houseHTML(f):''}
  ${p?`<h3>Great aim: ${esc(p.A.n)}</h3><p>${esc(p.A.d)} ${p.A.k==='take'||p.A.k==='any'?'Hold them at the end of a season and the war is won outright.':st.mode==='war'?'Hold them all when peace is signed to win.':'Hold them all when the century ends to win, whatever your rank.'}</p>
   <div style="display:flex;flex-wrap:wrap;gap:6px">${p.t.length>12?`<span class="mut">${p.have.length} of ${p.t.length} held:</span>`:''}${p.t.slice(0,12).map(id=>`<span style="padding:3px 9px;border-radius:12px;border:1px solid #5a5040;background:${p.have.includes(id)?'#2f4a2a':'#3a2d24'}">${p.have.includes(id)?'✓':'○'} ${esc(SI[id].n)}${p.wait&&p.wait.includes(id)?` <span class="mut">(held ${heldFor(id)} of ${HOLD_FOR[id]} seasons)</span>`:''}${!p.have.includes(id)&&!(p.wait&&p.wait.includes(id))&&st.own[id]?` <span class="mut">(${esc(F[st.own[id]].short)})</span>`:''}</span>`).join('')}</div>
   ${st.aims&&st.aims[f]?`<p style="color:#9cc48a">Achieved in ${st.aims[f]}.</p>`:''}${st.mode==='century'?`<p class="mut" style="margin-top:8px">Milestones: ${MILES.map(([yr,fr,nm])=>`${yr}, ${nm.toLowerCase()} (${p.A.k==='take'?Math.ceil(p.t.length*fr)+' of '+p.t.length+' towns':'all towns held'})${st.ms&&st.ms[yr]?(st.ms[yr][f]?' ✓ met':' ✗ missed'):''}`).join('; ')}. Each one met brings 400 gold and raises your standing.</p>`:''}`:''}
@@ -104,14 +105,15 @@ let advActs=[];
 /* the advisor who speaks in the corner, as in Medieval II: a secretary of state, a governor's secretary, or an elder of the council */
 const advisorTitle=f=>F[f].troops==='ind'?'An elder of the council':BLOC(f)==='crown'||['gb','lc','mar'].includes(f)?"The governor's secretary":'Your secretary of state';
 const advisorName=f=>'advisor|'+f;
+let advTexts=[];
 function advisorHTML(){if(!st)return'';const pl=st.player;advActs=[];let h='';
  if(!tutOn()&&!guideOff()&&!(st.guide&&st.guide.off)){const steps=GUIDE.map(([k,t,d])=>({k,t,d,ok:guideDone(k)}));if(steps.some(s=>!s.ok)){const nx=steps.find(s=>!s.ok);
   h+=`<div class="guide"><div style="display:flex;justify-content:space-between;align-items:center"><b>Getting started</b><button class="lk" data-gd="off">Hide</button></div>${steps.map(s=>`<div class="gstep${s.ok?' ok':''}${s===nx?' nx':''}">${s.ok?'✓':'○'} ${esc(s.t)}</div>`).join('')}<p class="mut" style="font-size:12px;margin:4px 0 0">${esc(nx.d)}</p></div>`}}
  if(typeof misHTML==='function')h+=misHTML()+ctaHTML();
- const adv=advice();if(adv.length){const items=adv.map((a,i)=>{advActs[i]=a.act;return`<button class="adv" data-adv="${i}">${esc(a.t)}</button>`}).join('');
-  h+=window.TW?`<div class="advbox"><div class="advp">${portrait(advisorName(pl),pl,74,st.year)}<span>${esc(advisorTitle(pl))}</span></div><div class="advs">${items}</div></div>`:`<h3 style="margin-top:6px">Advisor</h3>${items}`}
+ const adv=advice();advTexts=adv.map(a=>a.t);if(adv.length){const items=adv.map((a,i)=>{advActs[i]=a.act;return`<button class="adv" data-adv="${i}">${esc(a.t)}</button>`}).join('');
+  h+=window.TW?`<div class="advbox"><div class="advp">${portrait(advisorName(pl),pl,74,st.year)}<span>${esc(advisorTitle(pl))}</span><button class="advhear" data-advhear title="Hear your advisor read this aloud">Hear</button></div><div class="advs">${items}</div></div>`:`<h3 style="margin-top:6px">Advisor</h3>${items}`}
  return h}
-function wireAdvisor(RP){RP.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{const f=advActs[+b.dataset.adv];if(f)f();panel()});const off=RP.querySelector('[data-gd="off"]');if(off)off.onclick=()=>{st.guide=st.guide||{};st.guide.off=1;save();panel()}}
+function wireAdvisor(RP){{const hb=RP.querySelector('[data-advhear]');if(hb)hb.onclick=e=>{e.stopPropagation();if(window.TW)TW.say((F[st.player].troops==='ind'?'Hear me. ':'If I may advise you. ')+advTexts.slice(0,4).join(' '),'buttery')}}RP.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{const f=advActs[+b.dataset.adv];if(f)f();panel()});const off=RP.querySelector('[data-gd="off"]');if(off)off.onclick=()=>{st.guide=st.guide||{};st.guide.off=1;save();panel()}}
 const selectS=id=>{selS=id;sel=null;cam.x=POS[id][0];cam.y=POS[id][1];need=true;panel()},selectA=a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];need=true;panel()};
 /* ---------- playtest notes: what a tester did, so balance can be judged from real play ---------- */
 function ptLog(k,o){if(!st)return;const p=st.pt=st.pt||{ev:[],t0:Date.now(),play:0,last:Date.now()};p.ev.push({turn:st.turn,y:st.year,k,...o});if(p.ev.length>500)p.ev.splice(0,p.ev.length-500)}

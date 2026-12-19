@@ -177,6 +177,7 @@ function go(u,x,y,o={}){x=clamp(x,12,W-12);y=clamp(y,12,H-12);if(u.garIn)leaveHo
 
 /* ---------------- state ---------------- */
 const S={units:[],clock:0,loss:{gb:0,us:0},tot:{gb:0,us:0},phase:'menu',PS:'gb',AI:{gb:false,us:true},winner:null,aiT:0,visT:0,sc:null,opts:{},works:[],hs:[],wx:'clear',fog:true,diff:1,wind:0,tl:[],ev:[],rf:[],recT:0};
+const scYear=()=>+((String((typeof SC!=='undefined'&&SC&&SC.date)||'').match(/1[789]\d\d/)||[1812])[0]);
 const hk={msg(){},fire(){},float(){},decal(){},end(){},event(){}};
 const say=(t,side)=>{S.ev.push({t:S.clock,txt:t,side});hk.msg(t,side)};
 function techOf(side,t){const tc=SC.tech&&SC.tech[side];if(!tc)return null;const s=T[t],k=s.gun?'art':s.horse?'cav':s.woods?'war':s.light?'light':s.inf?'inf':null;return k?tc[k]||null:null}
@@ -366,7 +367,7 @@ function hitN(t,n,src,shock,gun,old){
  if(fm>=1.5&&t.flT<=0&&n>.4){t.flT=5;hk.float(t.x,t.y,fm>=2?'Rear attack!':'Flanked!','#ffb3a0')}
  if(old){t.ba+=n;while(t.ba>=2){t.ba-=2;const[x,y]=toW(t,rr(-t.hd,t.hd),rr(-t.hw,t.hw));hk.decal(x,y,t)}}
  shape(t);
- if(t.men<1){t.gone=1;if(t.garIn)leaveHouse(t);say(verb(t.n,' are',' is')+' destroyed',t.side);routShock(t);return}
+ if(t.men<1){t.gone=1;if(t.garIn)leaveHouse(t);if(t.s.gen&&S.phase==='battle'){say(`${t.n.replace(/ and staff$/,'')} has fallen!`,t.side);hk.event('gendown',t);let k=0;for(const f of S.units)if(f.side===t.side&&live(f)&&!f.s.gen&&Math.hypot(f.x-t.x,f.y-t.y)<520){f.mo-=8;if(k++<3)hk.float(f.x,f.y,'The general is down!','#ffb3a0')}}else say(verb(t.n,' are',' is')+' destroyed',t.side);routShock(t);return}
  if(t.mo<=0&&t.state!=='rout')rout(t)}
 function rout(u){if(u.garIn)leaveHouse(u);u.state='rout';u.mo=0;u.tx=u.chg=u.tgt=u.ta=null;u.q=[];u.sq=0;u.sqT=0;u.sk=0;u.path=null;u.routT=0;shape(u);const sh=u.men<u.max*.25;if(sh)u.ral=2;
  say(u.aura==='war'?verb(u.n,' are',' is')+' breaking. The warriors waver!':u.aura==='all'?u.n+' flee the field! The whole army is shaken.':verb(u.n,' are',' is')+(sh?' shattered':' routing!'),u.side);
@@ -387,6 +388,7 @@ function volley0(u,t){
  const hi=1+clamp(dh/40,-.15,.2),nt=(SC.night?.85:1)*.7*(S.wx==='rain'?.65:1)*smf,fat=1-.15*u.fat,vet=(1+.05*u.vet)*u.dm;
  addSmoke(u.x+Math.cos(u.a)*25,u.y+Math.sin(u.a)*25,s.gun?(s.gat?.3:1.1):clamp(u.men/110,.15,1.1)*.85*(S.wx==='rain'?.6:1));
  const vx=u.vx>S.clock;u.vx=0;const amb=(S.fog&&S.clock-u.seen[t.side]>2.5)||!!u.amb,ambX=(u.amb?1.35:1)*(vx?1.4:1)*(u.stT>S.clock?1.1:1);if(u.amb){u.amb=0;for(const f of S.units)if(f.amb&&f.side===u.side&&live(f)&&Math.hypot(f.x-u.x,f.y-u.y)<420)f.ambSig=S.clock}u.ammo=Math.max(0,u.ammo-1);u.lastFire=S.clock;u.seen[t.side]=S.clock;
+ if(S.wx==='rain'&&s.ammo&&!s.gun&&!s.ship&&srnd()<(scYear()>=1840?.07:.26)*(s.perc?.3:1)){hk.float(u.x,u.y,'Misfire: wet powder','#c9d6e8');return}/* flintlocks flash in the pan when the priming is wet; percussion caps far less often */
  if(s.gat){const E=(t.s.gun?.6:t.s.close&&!t.sk?3.4:t.sk?1:1.6)*rf*cov*(t.sq?1.5:1)*(1-.6*lf)*hi*nt*vet*rr(.7,1.3);if(t.sol&&t.sol.length&&!t.garIn){const vic=[];for(let r=0;r<24;r++)if(srnd()<E/24*1.35){const q=pickVictim(t,u.x,u.y);if(q&&!q.dead){q.dead=1;vic.push(q)}}for(const q of vic)q.dead=0;killSol(t,vic,u,3,0)}else hit(t,E,u,3,0);hk.fire(u,t,0);return}
  if(s.gun&&t.garIn&&t.gar!=null){damageHouse(t.gar,9*rf*u.dm*(s.wall||1),u.side);if(!s.gat&&townish()&&srnd()<(u.t==='how'?.22:.05))ignite(t.gar,u.side)}else if(s.gun&&!s.gat)shotProps(t.x+rr(-30,30),t.y+rr(-30,30),7*rf*u.dm*(s.wall||1),u.side);
  if(s.gun){if(s.rkt&&rr(0,1)<.35){hk.fire(u,t,1);return}/* rockets fly wild */const E=(t.s.gun?2:t.s.close&&!t.sk?7:t.sk?2:3)*(s.dmg||1)*rf*cov*(t.sq?1.8:1)*(t.col?1.4:1)*(1-.6*lf)*hi*nt*vet*rr(.6,1.4),shk=(s.shk||4.5)*(s.rkt&&t.s.horse?1.6:1)*(t.col?1.2:1);if(t.s.gun||!t.sol||t.garIn)hit(t,E,u,shk,1);else gunShot(u,t,cov*(1-.6*lf)*hi*nt*(t.col?1.4:1),shk);hk.fire(u,t,1);return}
@@ -675,7 +677,7 @@ function aiSideOld(me){
   if(SC.ambush===me&&!att&&S.clock<SC.ambushT&&d>rngOf(u)*.7&&(s.woods||s.light)){u.tx=null;continue}
   if(s.woods||s.light){if(s.woods&&weak&&d<300&&u.mo>45&&u.fat<.6){charge(u,best);continue}
    if(lat||d<rngOf(u)+300){if(d>rngOf(u)*.95)approach(u,best,rngOf(u)*.8);else u.tx=null}continue}
-  if(best.mo<22&&d<140&&u.mo>50&&u.fat<.6){charge(u,best);continue}
+  if(best.mo<(S.wx==='rain'&&u.s.ammo?42:22)&&d<(S.wx==='rain'&&u.s.ammo?230:140)&&u.mo>50&&u.fat<.6){charge(u,best);continue}
   const ang=Math.atan2(best.y-u.y,best.x-u.x);
   if(d<=rngOf(u)*.95){u.tx=null;u.path=null;if(Math.abs(adiff(ang,u.a))>.45&&!u.sk)u.ta=ang;continue}
   if(att){if(prog(u)<avgP-140&&d>rngOf(u)*1.3){u.tx=null;continue}approach(u,best,rngOf(u)*.8)}
@@ -1005,7 +1007,7 @@ function why(u){const o=[];if(u.gone)return o;
  if(u.hitT<3)o.push(S.clock-u.gunHit<3?'Under artillery fire':'Under fire');if(u.flT>0)o.push('Hit in the flank');
  if(aura(u))o.push(u.s.woods?'Steadied by their leader':'Steadied by the general');const c=code(u.x,u.y);if(u.garIn)o.push('In a strong building');else if([1,2,4,6,7,8,9].includes(c))o.push('In cover ('+['','woods','swamp','','fence','','buildings','earthwork','abatis','fort'][c]+')');
  if(u.fat>.7)o.push('Exhausted');else if(u.fat>.4)o.push('Tired');if(u.s.ammo){if(u.ammo<1)o.push('Out of ammunition');else if(u.ammo<u.s.ammo*.25)o.push('Low on ammunition')}
- if(u.amb)o.push('In ambush: holding fire until the enemy is close');else if(S.fog&&S.PS&&u.side===S.PS&&S.clock-u.seen[opp(u.side)]>2.5)o.push('Hidden from the enemy');if(S.wx==='rain'&&u.s.ammo)o.push('Rain is fouling the muskets');if(!u.s.ship&&smokeAt(u.x,u.y)>1.1)o.push('Half-blind in the smoke');
+ if(u.amb)o.push('In ambush: holding fire until the enemy is close');else if(S.fog&&S.PS&&u.side===S.PS&&S.clock-u.seen[opp(u.side)]>2.5)o.push('Hidden from the enemy');if(S.wx==='rain'&&u.s.ammo)o.push('Rain is fouling the muskets: some volleys misfire, so the bayonet counts for more');if(!u.s.ship&&smokeAt(u.x,u.y)>1.1)o.push('Half-blind in the smoke');
  if(u.vet)o.push('Veterans');return o}
 function unitAt(x,y,tol,side){let b=null,bd=tol;for(const u of S.units){if(u.gone||(side&&!vis(u,side)))continue;const d=dTo(x,y,u);if(d<bd){bd=d;b=u}}return b}
 

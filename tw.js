@@ -298,4 +298,17 @@ const paintFor=(kind,seed,yr)=>{seed=Math.abs(seed|0);yr=+yr||1812;
  return null};
 const painting=(key,cls)=>{const a=ART[key];if(!a)return'';return`<figure class="twp${cls?' '+cls:''}"><img src="${a.src}" alt="${a.cap}" decoding="async" style="object-position:${a.pos||'50% 50%'}"><figcaption>${a.cap}</figcaption></figure>`};
 const plate=key=>{const a=ART[key];return a?`<img class="twplate" src="${a.src}" alt="${a.cap}" title="${a.cap}" decoding="async">`:''};
-return{ART,paintFor,painting,plate,upIcon,uiz,setUiz,pennant,building,roundBtn,scene,portrait,unit,kindOf,chevrons,icon,IC,banner,laurel,union,shade,lum,colours,mask}})();
+/* reading aloud: in Claude, a Claude voice; elsewhere the browser's own, if it has one. Only when the player has asked
+   for it, by a speaker button or the Settings choice; the words are always on screen too. */
+const readOn=()=>{try{return localStorage.getItem('gl_read')==='1'}catch(e){return false}};
+let TTS=null,ttsAsked=false,ttsOff=false;
+async function say(text,voice){if(ttsOff||!text)return false;text=String(text).slice(0,1900);
+ if(!ttsAsked){ttsAsked=true;try{TTS=window.claude&&claude.use?await claude.use('tts'):null}catch(e){TTS=null}}
+ if(TTS){try{await TTS.speak(text,voice?{voice,language:'en'}:{language:'en'});return true}catch(e){if(e&&e.code==='not_granted'){ttsOff=true}return false}}
+ try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;speechSynthesis.speak(u);return true}catch(e){return false}}
+function hush(){try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+/* side colours: crimson for the Crown, green for Lower Canada, brown for the Native nations, navy for the States */
+const skinOn=()=>{try{return localStorage.getItem('gl_skin')!=='0'}catch(e){return true}};
+let skinFrom=null;function skin(k,from){const c=D.documentElement.classList;for(const x of['fx-gb','fx-lc','fx-ind'])c.remove(x);skinFrom=k?from||null:null;if(k&&k!=='us'&&skinOn())c.add('fx-'+k)}
+const skinBy=()=>skinFrom;
+return{skin,skinBy,skinOn,readOn,say,hush,ART,paintFor,painting,plate,upIcon,uiz,setUiz,pennant,building,roundBtn,scene,portrait,unit,kindOf,chevrons,icon,IC,banner,laurel,union,shade,lum,colours,mask}})();

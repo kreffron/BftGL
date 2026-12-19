@@ -14,7 +14,7 @@ function brk(rows,tot,unit){return`<table class="brk">${rows.map(([n,v])=>`<tr><
 function settleHTML(sid){const s=SI[sid],o=st.own[sid],pl=st.player,mine=o===pl,ty=STYPE(s),g=growthParts(sid),op=orderParts(sid),u=unr(sid),pop=popOf(sid),nx=POPT[ty]&&POPT[ty][lvOf(sid)];
  const inc0=INC[s.k]*(s.t>=2?1.2:1)+3.5*landF(sid)+transInc(sid),incT=townIncome(s)*unrF(sid)*blockF(sid);
  const q=qOf(sid),tax=taxOf(sid);
- return`<div class="mbox stl" style="width:min(1060px,100%)">
+ return `<div class="mbox stl" style="width:min(1060px,100%)">${brigHTML(sid)}
  <div style="display:flex;gap:12px;align-items:center"><span style="width:10px;height:44px;background:${F[o]?F[o].col:'#888'};border-radius:3px"></span><div style="flex:1"><h2 style="margin:0">${esc(s.n)}</h2><div class="mut">${esc(lvName(sid))} · ${esc(F[o]?F[o].name:'Free')}${st.siege[sid]?' · <b style="color:#9a3a22">under siege</b>':''}</div></div>
   <div class="kv"><span>People</span><b>${pop.toLocaleString('en-US')}</b><span class="mut">${nx?`${nx.toLocaleString('en-US')} for a ${LVN[ty][lvOf(sid)].toLowerCase()}`:''}</span></div>
   <div class="kv"><span>Growth</span><b>${pct(g.r,2)}</b><span class="mut">a season</span></div>

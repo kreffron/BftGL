@@ -11,12 +11,12 @@ const REALP=[/* name, picture, caption, first and last year, side */
  [/\bmacdonough\b/i,'art/p_macdonough.jpg','Thomas Macdonough, engraved after John Wesley Jarvis',0,1825,'union'],
  [/\bharrison\b/i,'art/p_harrison.jpg','William Henry Harrison, by Rembrandt Peale',0,1841,'union'],
  [/\bhull\b/i,'art/p_hull.jpg','William Hull, by James Sharples',0,1825,'union'],
- [/\bscott\b/i,'art/p_scott.jpg','Winfield Scott, as he appeared in the War of 1812',0,1846,'union'],
+ [/\bscott\b/i,'art/p_scott.jpg','Winfield Scott, as he appeared in the War of 1812',0,1846,'union',['us','ny','pa']],
  [/\bdrummond\b/i,'art/p_drummond.jpg','Gordon Drummond, by George Theodore Berthon',0,1830,'crown'],
  [/\bgrant\b/i,'art/p_grant.jpg','Ulysses S. Grant, photographed by Mathew Brady, 1864',1846,1885,'union'],
  [/\bsherman\b/i,'art/p_sherman.jpg','William Tecumseh Sherman, photographed by Mathew Brady',1846,1891,'union']];
 function realPortrait(name,size,yr,f){const n=String(name||'');if(/envoy\|/.test(n))return null;const y=yr||(st&&st.year)||1812,b=f&&F[f]?BLOC(f):null;
- const r=REALP.find(([re,,,from,until,side])=>re.test(n)&&y>=from&&y<=until&&(!side||!b||b===side));if(!r)return null;const id='rp'+(hashN(n)%99999);
+ const r=REALP.find(([re,,,from,until,side,fs])=>re.test(n)&&y>=from&&y<=until&&(!side||!b||b===side)&&(!fs||!f||fs.includes(f)));if(!r)return null;const id='rp'+(hashN(n)%99999);
  return`<svg viewBox="0 0 100 120" width="${size}" height="${size*1.2}" role="img" aria-label="Portrait of ${esc(n)}" style="display:block"><title>${esc(r[2])}</title><defs><clipPath id="${id}"><ellipse cx="50" cy="60" rx="46" ry="56"/></clipPath></defs><ellipse cx="50" cy="60" rx="46" ry="56" fill="#ece3cc"/><image href="${r[1]}" x="0" y="0" width="100" height="120" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><ellipse cx="50" cy="60" rx="46" ry="56" fill="none" stroke="#3a2a1c" stroke-width="2"/></svg>`}
 function portrait(name,f,size,yr){{const rp=realPortrait(name,size,yr,f);if(rp)return rp}const R=(()=>{let x=hashN(name+'|'+f)||1;return()=>((x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909))>>>0)/4294967296})();
  const tr=F[f]?F[f].troops:'us',ink='#3a2a1c',y=yr||(st&&st.year)||1812,ind=tr==='ind',csa=f==='csa';

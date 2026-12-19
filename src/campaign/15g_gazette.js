@@ -52,9 +52,10 @@ function showGazette(){if(!st||!st.rep||!ov)return;const pl=st.player,P=gazPaper
     <div class="gzad"><b>${P.kind==='ind'?'Heard at the fire':fr?'Avis':'Notice'}</b>${esc(ad)}</div>
     ${sec(fr?'Nouvelles étrangères':'Foreign Intelligence')}${foreign.length?foreign.map(x=>`<p>${link(x,esc(x.t))}</p>`).join(''):`<p>${wars.length?`We remain at war with ${esc(wars.slice(0,3).join(', '))}${wars.length>3?' and others':''}.`:'We are at peace with all our neighbours.'}</p>`}</div>
   </div></div>
-  <div class="gzb"><button class="hb" data-gzk="rep">Read the full report</button><button class="hb gold" data-x="close">Back to the map</button><label class="mut"><input type="checkbox" data-gzk="auto" ${gazOn()?'checked':''}> Print the paper every season</label></div></div>`;
- const shut=()=>{ov.hidden=true;ov.innerHTML='';panel();setTimeout(()=>{if(ov.hidden)qAfterTurn()},50)};
+  <div class="gzb"><button class="hb" data-gzk="hear" title="Read the headline and the season's news aloud">Hear it</button><button class="hb" data-gzk="rep">Read the full report</button><button class="hb gold" data-x="close">Back to the map</button><label class="mut"><input type="checkbox" data-gzk="auto" ${gazOn()?'checked':''}> Print the paper every season</label></div></div>`;
+ const shut=()=>{if(window.TW)TW.hush();ov.hidden=true;ov.innerHTML='';panel();setTimeout(()=>{if(ov.hidden)qAfterTurn()},50)};
  ov.querySelectorAll('[data-gz]').forEach(a=>a.onclick=e=>{e.preventDefault();const sid=acts[+a.dataset.gz];ov.hidden=true;ov.innerHTML='';selS=sid;sel=null;cam.x=POS[sid][0];cam.y=POS[sid][1];cam.z=Math.max(cam.z,1.4);clampCam();panel()});
+ const spoken=`${P.name}. ${head}. ${deck} ${war.slice(0,2).map(x=>x.t).join(' ')}`;ov.querySelector('[data-gzk="hear"]').onclick=()=>{if(window.TW)TW.say(spoken,'buttery')};if(window.TW&&TW.readOn())TW.say(spoken,'buttery');
  ov.querySelector('[data-x="close"]').onclick=shut;ov.querySelector('[data-gzk="rep"]').onclick=()=>showReport();
  ov.querySelector('[data-gzk="auto"]').onchange=e=>{try{localStorage.setItem('gl_gaz',e.target.checked?'1':'0')}catch(x){}};
 }

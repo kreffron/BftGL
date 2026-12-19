@@ -8,7 +8,7 @@ function siegeSmoke(px,py,k,id){const T=performance.now()/1000,h=[...String(id)]
   cx.fillStyle=`rgba(${70+f*90|0},${66+f*86|0},${62+f*80|0},${a.toFixed(3)})`;cx.beginPath();cx.arc(px+ox+Math.sin(T*.7+i+c)*3*k+f*22*k,py+oy-f*58*k,r,0,7);cx.fill()}}
  /* a glow at the foot of the columns where something is burning */
  const g=cx.createRadialGradient(px,py-4*k,0,px,py-4*k,16*k);g.addColorStop(0,`rgba(255,${150+Math.sin(T*5+h)*30|0},60,.35)`);g.addColorStop(1,'rgba(255,120,40,0)');cx.fillStyle=g;cx.beginPath();cx.arc(px,py-4*k,16*k,0,7);cx.fill();cx.restore()}
-function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)return;if(!need&&st&&st.siege&&t-smkT>110&&Object.keys(st.siege).length&&smkOn()){smkT=t;need=true}const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)return;if(!need&&st&&st.siege&&t-smkT>110&&(Object.keys(st.siege).length||st.brig&&st.brig.length||!st.scn&&tradeRoutes().length)&&smkOn()){smkT=t;need=true}const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
  if(!need&&!anim.length&&cv.width===Math.round(r.width*dpr)&&cv.height===Math.round(r.height*dpr))return;need=false;
  if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);clampCam()}
  if(!st){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#93adb4';cx.fillRect(0,0,cv.width,cv.height);const z0=cam.z*dpr;cx.setTransform(z0,0,0,z0,(r.width/2-cam.x*cam.z)*dpr,(r.height/2-cam.y*cam.z)*dpr);if(baseImg.complete)cx.drawImage(baseImg,0,0,D.W,D.H);return}
@@ -28,7 +28,7 @@ function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)retur
   label(last.x,last.y-40*k,`${turns?`${turns+1} seasons`:'This season'}${g&&g.k==='a'?': attack':g&&g.k==='t'&&hostile(sel.f,st.own[g.id])?': attack':''}`,tk(),'#1d1a16','#f2c94c')}
  /* settlements */
  const t1=tk(),items=[],LBL=labelPlan();for(const s of D.S){const fs=fogSt(s.id);if(fs==='u')continue;const mem=fs==='e'?st.fog.mem[s.id]||{}:null,o=mem?mem.o||st.own[s.id]:st.own[s.id],sk0=mem&&mem.k||s.k,key=`${sk0}_${o}`,im=IMG[key]||IMG[`${sk0}_any`],[px,py]=POS[s.id];items.push({y:py,f:()=>{const sk=k*lvScale(s,mem);if(mem)cx.globalAlpha=.75;if(!mem)drawWalls(s.id,px,py,sk,0);if(im&&im.complete)drawSpr(im,PC[key]||PC[`${sk0}_any`],px,py,sk);if(!mem){drawWalls(s.id,px,py,sk,1);if(o===st.player&&qOf(s.id).length)drawWorks(px,py,sk)}cx.globalAlpha=1;
-  if(st.siege[s.id]&&!mem){const tn=IMG.tent;for(let i=0;i<7;i++){const q=Math.PI*(.1+i*.13);if(tn.complete)drawSpr(tn,PC.tent,px+Math.cos(q+Math.PI)*36*k,py+Math.sin(q)*15*k+8*k,k)}siegeSmoke(px,py,k,s.id)}
+  if(st.siege[s.id]&&!mem){const tn=IMG.tent;for(let i=0;i<7;i++){const q=Math.PI*(.1+i*.13);if(tn.complete)drawSpr(tn,PC.tent,px+Math.cos(q+Math.PI)*36*k,py+Math.sin(q)*15*k+8*k,k)}siegeSmoke(px,py,k,s.id)}if(!mem&&st.brig&&st.brig.length)drawBrig(px,py,k,s.id);
   const cap=s.t>=2;if(LBL.has(s.id))plate(px,py+24*sk,s.n,F[o].col,t1*(cap?1:.88),selS===s.id,!mem&&(cam.z>1.8||selS===s.id)?st.gar[s.id]:null);
   if(o===st.player&&unr(s.id)>=40){const u=unr(s.id),fx_=px+20*sk,fy=py-26*sk;cx.fillStyle=u>=70?'#d8452c':'#e0a030';cx.beginPath();cx.moveTo(fx_,fy-9*k);cx.quadraticCurveTo(fx_+6*k,fy-2*k,fx_+4*k,fy+3*k);cx.quadraticCurveTo(fx_,fy+6*k,fx_-4*k,fy+3*k);cx.quadraticCurveTo(fx_-6*k,fy-2*k,fx_,fy-9*k);cx.fill();cx.strokeStyle='#2a1a10';cx.lineWidth=1/cam.z;cx.stroke()}}})}
  /* armies */
@@ -38,6 +38,7 @@ function draw(t){raf=requestAnimationFrame(draw);sndTick(t);if(root.hidden)retur
  for(const[l,lk]of Object.entries(D.L)){const fl=st.fleet[l];let i=0;for(const f of Object.keys(fl)){if(!fl[f])continue;if(fogOn()&&f!==st.player&&!D.L[l].ports.some(p=>fogSt(p)==='v'))continue;const sk=PC[`ship_${f}_r`]?f:(BLOC(f)==='crown'||F[f].troops==='gb'?'gb':'us'),im=IMG[`ship_${sk}_${i%2?'r':'l'}`];const x=lk.xy[0]+(i?40:-40)*k,y=lk.xy[1];
   items.push({y,f:()=>{if(im.complete)drawSpr(im,PC[`ship_${sk}_r`],x,y,k*1.05);label(x,y-46*k,`${fl[f]} ship${fl[f]>1?'s':''}`,t1,F[f].col,'#fff')}});i++}}
  agDraw(items);
+ drawTrade(k);
  items.sort((a,b)=>a.y-b.y);for(const it of items)it.f();drawNationNames();tutDraw();drawMini();
  /* finish animations */
  for(const an of anim.slice())if(t-an.t0>=an.dur){anim.splice(anim.indexOf(an),1);an.res()}

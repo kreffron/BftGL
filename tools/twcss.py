@@ -45,6 +45,18 @@ html.tw #gc .optr{display:grid;grid-template-columns:180px 1fr;gap:12px;align-it
 html.tw #gc .optr .ab.on{{GOLDB}}html.tw #gc .optk{font-size:14.5px;line-height:1.6;color:#4A3826;margin:4px 0 14px}
 
 
+html.tw #gc .advp .advhear{margin-top:4px;font:600 11.5px "EB Garamond",serif;padding:2px 9px;cursor:pointer;color:#2A1D08;background:linear-gradient(#F3DA90,#C9A24B);border:0;box-shadow:0 0 0 1px #6E5019}
+html.tw #gc .brigw{margin:6px 0 8px;padding:7px 10px;font-size:13.5px;line-height:1.4;color:#F1E2B5;background:rgba(60,18,12,.55);box-shadow:inset 0 0 0 1px rgba(201,162,75,.45)}html.tw #gc .brigw b{color:#F3C98A}
+/* the ruling house */
+html.tw #gc .house{display:grid;grid-template-columns:1fr 190px;gap:14px;align-items:start;margin:6px 0 12px}
+html.tw #gc .htree{display:flex;flex-direction:column;align-items:center}html.tw #gc .hrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+html.tw #gc .hline{width:2px;height:14px;background:#C9A24B;margin:2px 0}
+html.tw #gc .hm{display:flex;flex-direction:column;align-items:center;text-align:center;width:118px;font-size:12.5px;line-height:1.25}html.tw #gc .hm b{font-family:Cinzel,serif;font-size:12.5px;margin-top:3px;color:#E8C46A}html.tw #gc .hm span{color:#B9AD8C;font-size:11.5px}
+html.tw #gc .hm.dead{opacity:.5;filter:grayscale(1)}html.tw #gc .hm.head b{font-size:13.5px}
+html.tw #gc .hriv{display:flex;flex-direction:column;align-items:center;padding:8px;box-shadow:inset 0 0 0 1px rgba(192,88,63,.6);background:rgba(60,18,12,.35)}
+html.tw #gc .hloy{width:100%;font-size:11.5px;text-align:center;margin-top:4px}html.tw #gc .hloy i{display:block;height:6px;background:rgba(255,255,255,.12);margin:3px 0}html.tw #gc .hloy em{display:block;height:100%}
+html.tw #gc .mbox .hm b{color:#5E1610}html.tw #gc .mbox .hm span{color:#5A4A36}html.tw #gc .mbox .hriv{background:rgba(150,40,30,.08)}html.tw #gc .mbox .hloy span{color:#4A3826}html.tw #gc .mbox .hloy i{background:rgba(60,40,20,.18)}
+@media (max-width:640px){html.tw #gc .house{grid-template-columns:1fr}}
 /* ---------- the season's newspaper ---------- */
 html.tw #gc .mbox.gzw{width:min(1000px,100%);max-height:calc(100% - 12px);overflow:visible;padding:0;background:none;border:0;box-shadow:none;display:flex;flex-direction:column}html.tw #gc .gzw>.gz{flex:1 1 auto;min-height:0;overflow:auto}html.tw #gc .gzw{align-self:start;margin-top:0;max-height:calc(100vh - 110px)}html.tw #gc.con .gzw{max-height:calc(100vh - 280px)}html.tw #gc.mob .gzw{max-height:calc(100vh - 136px)}html.tw #gc.mob .gz .gzm{font-size:32px}html.tw #gc.mob .gz h2{font-size:21px}html.tw #gc.mob .gz .gzk{font-size:14px}html.tw #gc.mob .gz p{font-size:13px}html.tw #gc .gzw>.gzb{flex:none}
 html.tw #gc .gzw::before,html.tw #gc .gzw::after{display:none}
@@ -276,6 +288,15 @@ html.tw #loadc .ltip{margin:6px 0 0;font-size:14.5px;color:#CDBB8E}html.tw #load
 /* the word that sweeps across at the end of a battle */
 html.tw #vban{position:absolute;left:0;right:0;top:28%;z-index:6;display:flex;justify-content:center;pointer-events:none}
 html.tw #vban[hidden]{display:none}
+html.tw #spcard{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:6;width:min(620px,calc(100% - 40px));pointer-events:none;transition:opacity .6s}html.tw #spcard[hidden]{display:none}html.tw #spcard.out{opacity:0}
+html.tw #spcard .spc{position:relative;padding:16px 26px 14px;color:#2A1D0E;{PARCH};box-shadow:0 0 0 1px #6E5019,0 10px 30px rgba(0,0,0,.55);font-family:"EB Garamond",Georgia,serif}
+html.tw #spcard .spw{font-family:Cinzel,serif;font-weight:700;font-size:14px;letter-spacing:.06em;color:#5E1610;margin-bottom:6px}
+html.tw #spcard p{margin:0;font-size:17px;line-height:1.42;font-style:italic}html.tw #spcard p span{opacity:0;animation:spIn .9s ease forwards}
+@keyframes spIn{to{opacity:1}}@media (prefers-reduced-motion:reduce){html.tw #spcard p span{animation:none;opacity:1}}
+html.tw #spcard .spk{pointer-events:auto;position:absolute;right:10px;top:10px;font:600 12px "EB Garamond",serif;padding:3px 10px;cursor:pointer;color:#2A1D08;background:linear-gradient(#F3DA90,#C9A24B);border:0;box-shadow:0 0 0 1px #6E5019}
+html.tw #gfall{position:absolute;left:0;right:0;top:20%;z-index:6;display:flex;justify-content:center;pointer-events:none}html.tw #gfall[hidden]{display:none}
+html.tw #gfall .gf{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 110px;background:linear-gradient(90deg,transparent,rgba(8,8,10,.9) 14%,rgba(14,12,12,.94) 50%,rgba(8,8,10,.9) 86%,transparent);box-shadow:0 1px 0 rgba(201,162,75,.6),0 -1px 0 rgba(201,162,75,.6);transform:scaleX(0);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+html.tw #gfall.on .gf{transform:none;opacity:1}html.tw #gfall .gfs{font:italic 15px "EB Garamond",Georgia,serif;color:#CDBB8E}html.tw #gfall b{font-family:Cinzel,serif;font-weight:700;font-size:28px;color:#EFE3C2;letter-spacing:.04em}
 html.tw #vban .vb{display:flex;align-items:center;gap:10px;padding:22px 120px;transform:scaleX(0);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s;background:linear-gradient(90deg,transparent,rgba(94,22,16,.94) 12%,rgba(124,28,21,.96) 50%,rgba(94,22,16,.94) 88%,transparent);box-shadow:0 -2px 0 #C9A24B,0 2px 0 #C9A24B}
 html.tw #vban.win .vb{background:linear-gradient(90deg,transparent,rgba(6,10,18,.97) 10%,rgba(14,22,38,1) 50%,rgba(6,10,18,.97) 90%,transparent)}
 html.tw #vban.draw .vb{background:linear-gradient(90deg,transparent,rgba(40,40,40,.92) 12%,rgba(60,56,48,.95) 50%,rgba(40,40,40,.92) 88%,transparent)}
@@ -497,6 +518,36 @@ html.tw.mob .cards.strip .card .mb{bottom:15px}
 @media (max-width:760px){html.tw #title .tmenu{padding:12px 16px}}
 """
 
+# Each side's own colours: the navy leather and plaques of the American states become crimson for the Crown,
+# bottle green for Lower Canada and deep brown for the Native nations. Every rule that paints the navy is copied
+# under html.tw.fx-<side> with the colours swapped; the gilt stays the same for all.
+NAVY = ["#17253B", "rgba(80,110,160,.28)", "#1C2D47", "#121D30", "rgba(20,32,52,.94)", "rgba(28,45,71,.94)", "rgba(18,29,48,.94)", "#2A3E5E", "#152239", "#34507A", "#1A2B48"]
+SKINS = {
+ "gb": ["#3B1414", "rgba(170,70,60,.25)", "#4A1A18", "#2C0D0C", "rgba(52,18,16,.94)", "rgba(74,26,24,.94)", "rgba(44,13,12,.94)", "#5E2420", "#3A1210", "#7A3028", "#4A1714"],
+ "lc": ["#142B22", "rgba(80,150,110,.22)", "#1A3A2C", "#0F2219", "rgba(18,40,30,.94)", "rgba(26,58,44,.94)", "rgba(15,34,25,.94)", "#24503E", "#13301F", "#2E6A50", "#183A2A"],
+ "ind": ["#2B1C10", "rgba(170,120,70,.22)", "#3A2616", "#20140A", "rgba(40,26,14,.94)", "rgba(58,38,22,.94)", "rgba(32,20,10,.94)", "#4E3420", "#2C1C0E", "#664428", "#3A2614"],
+}
+def faction_skins(css):
+    rules = re.findall(r"([^{}@]+)\{([^{}]*)\}", css)
+    out = []
+    for k, cols in SKINS.items():
+        for sel, body in rules:
+            decls = [d for d in body.split(";") if any(c in d for c in NAVY) and ("background" in d or "border" in d)]
+            if not decls:
+                continue
+            nd = ";".join(decls)
+            for a, b in zip(NAVY, cols):
+                nd = nd.replace(a, b)
+            sels = []
+            for x in sel.split(","):
+                x = x.strip()
+                if not x:
+                    continue
+                sels.append(x.replace("html.tw", "html.tw.fx-" + k, 1) if x.startswith("html.tw") else "html.tw.fx-" + k + " " + x)
+            if sels:
+                out.append(",".join(sels) + "{" + nd + "}")
+    return "\n/* side colours */\n" + "\n".join(out) + "\n"
+
 def build():
     out = CSS
     for k, v in M.items():
@@ -504,6 +555,7 @@ def build():
     out = out.replace("@NOISE@", NOISE)
     left = re.findall(r"\{[A-Z]+\}|@[A-Z]+@", out)
     assert not left, left
+    out += faction_skins(out)
     root = pathlib.Path(__file__).resolve().parent.parent
     p = (root / "v5" if (root / "v5").is_dir() else root) / "tw.css"
     p.write_text(out.strip() + "\n")

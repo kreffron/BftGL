@@ -607,7 +607,13 @@ TH.hk.float=(x,y,t,c)=>{/* one label per thing said: the same words close by are
 TH.hk.decal=(x,y,u)=>G.decal(x,y,u);
 TH.hk.fire=(u,t,big)=>{if(!RP&&(seen(u)||seen(t)))G.fire(u,t,big);AU.shot(u,big)};
 TH.hk.end=w=>setTimeout(()=>showEnd(w),1600);
-TH.hk.event=(k,u)=>{if(k==='sailor'){if(!RP&&G.sailorFall)G.sailorFall(u);return}if(k==='mine'){if(!RP){if(G.breach)G.breach(u.x,u.y);AU.shot(u,2)}return}if(k==='straggler'||k==='wounded'){if(!RP&&G.walker&&seen(u.u))G.walker(k,u);return}if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
+TH.hk.event=(k,u)=>{if(k==='gendown'){genFall(u);return}if(k==='sailor'){if(!RP&&G.sailorFall)G.sailorFall(u);return}if(k==='mine'){if(!RP){if(G.breach)G.breach(u.x,u.y);AU.shot(u,2)}return}if(k==='straggler'||k==='wounded'){if(!RP&&G.walker&&seen(u.u))G.walker(k,u);return}if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
+/* a general falls: the battle slows for a moment, the camera goes to him, a black band names him, a slow call sounds */
+let slowmo=0;function genFall(u){if(RP)return;slowmo=3.2;cam.tx=u.x;cam.tz=u.y;cam.dist=Math.min(cam.dist,560);cam.pitch=Math.min(cam.pitch,.62);clampCam();if(typeof follow!=='undefined'&&follow)follow=null;
+ try{AU.brass&&AU.brass([['G4',.7],['E4',.7],['C4',1.6]],.5)}catch(e){}
+ let el=document.getElementById('gfall');if(!el){el=document.createElement('div');el.id='gfall';field.appendChild(el)}const nm=String(u.n).replace(/ and staff$/,'');
+ el.innerHTML=`<div class="gf"><span class="gfs">${u.side===S.PS?'Our general is down':'The enemy general is down'}</span><b>${esc(nm)} has fallen</b></div>`;el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
+ clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');setTimeout(()=>el.hidden=true,600)},3800)}
 const verb=(n,a,b)=>n+(/(s|men|staff|militia|volunteers|troops)$/i.test(n)?a:b);
 
 /* ---------- sizing and camera ---------- */
@@ -986,7 +992,7 @@ function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titl
    if(k==='cont')CAMP.continueSaved();else if(k==='gc')CAMP.open();else if(k==='tutc')CAMP.startTutorial();else if(k==='slots')CAMP.openSaves();
    else if(k==='tutb')launch(SCL.find(s=>s.id==='thames'),'gb',{tut:1});else if(k==='load')loadGame();
    else{ov.hidden=false;if(k==='single')showSingle();else if(k==='camp'){if(camp)showCamp();else showCampSide()}}})}
- titleEl.innerHTML=titleHTML(view||'home');titleEl.hidden=false;if(window.INST)INST.show();document.body.style.overflow='hidden';if(!view&&AU.on&&AU.tune&&!titleEl._tune){titleEl._tune=1;setTimeout(()=>AU.tune(Math.floor(Math.random()*AU.TUNES.length)),400)}
+ if(window.TW&&TW.skin)TW.skin(null);titleEl.innerHTML=titleHTML(view||'home');titleEl.hidden=false;if(window.INST)INST.show();document.body.style.overflow='hidden';if(!view&&AU.on&&AU.tune&&!titleEl._tune){titleEl._tune=1;setTimeout(()=>AU.tune(Math.floor(Math.random()*AU.TUNES.length)),400)}
  const f=titleEl.querySelector('.tmenu button');if(f&&view)f.focus({preventScroll:true})}
 function hideTitle(){if(titleEl)titleEl.hidden=true;document.body.style.overflow=''}
 function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;ov.innerHTML='';cardsEl.innerHTML='';placeCards();sel.clear();if(window.CAMP&&CAMP.close)CAMP.close();showTitle();return;
@@ -1083,7 +1089,7 @@ function brief(sc,side,opts){hideTitle();const mine=sc.units.filter(u=>u[0]===si
   <div class="bfo"><label>Difficulty <select id="o-diff">${["Easy","Normal","Hard"].map((n,i)=>`<option value="${i}" ${(opts.diff!=null?opts.diff:1)===i?"selected":""}>${n}</option>`).join("")}</select></label>
    ${camp_||nv?'':`<label>Weather <select id="o-wx"><option value="hist">As it was (${esc(sc.weather||'clear')})</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label><label>Time of day <select id="o-tod"><option value="hist">As it was</option><option value="dawn">Dawn</option><option value="afternoon">Afternoon</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label><label class="ck"><input type="checkbox" id="o-fog" checked> Fog of war</label>`}
    <span class="sp"></span>${opts.mode==='cbat'?btn('data-c="gcauto"','Auto-resolve instead'):opts.mode==='custom'?btn('data-custom="edit"','Back'):btn('data-a="menu"','Back')}${btn('data-go="1"',nv?'Place your ships':'Deploy your troops',1)}</div></article></div>`;ov.scrollTop=0;
- ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;const td=$('o-tod')&&$('o-tod').value,sc2=td&&td!=='hist'&&td!==sc.light?{...sc,light:td}:sc;loading(sc2,side,tot,eMen);launch(sc2,side,o);loadDone()}}
+ ov.querySelector('[data-go]').onclick=()=>{const o={...opts,diff:+$('o-diff').value};if($('o-wx'))o.wx=$('o-wx').value;if($('o-fog'))o.fog=$('o-fog').checked;const td=$('o-tod')&&$('o-tod').value,sc2=td&&td!=='hist'&&td!==sc.light?{...sc,light:td}:sc;if(window.TW&&TW.skin&&TW.skinBy()!=='camp')TW.skin(side==='gb'?'gb':'us','bat');loading(sc2,side,tot,eMen);launch(sc2,side,o);loadDone()}}
 function launch(sc,side,opts={}){hideTitle();curSc=sc;const ownSides=opts.mode==='cbat'||opts.mode==='custom';if(!ownSides&&window.CAMP)CAMP.resetSides();if(sc.sides&&!ownSides)for(const k in sc.sides)Object.assign(SIDE[k],sc.sides[k]);{const sp=document.querySelectorAll('.str span');if(sp.length>1){sp[0].textContent=SIDE.gb.n;sp[1].textContent=SIDE.us.n}$('bgb').style.background=SIDE.gb.c;$('bus').style.background=SIDE.us.c}endReplay(true);TH.start(sc,side==='ai'?null:side,opts);S._ban=0;W=TH.W;H=TH.H;G.scene(sc);sel.clear();flo=[];groups={};placing=null;logEl.innerHTML='';ov.hidden=true;setPause(false);mode=opts.mode||'single';buildCards();
  if(side==='ai'){TH.begin();focusArmy(sc.attacker);cam.dist=1500;cam.pitch=.8}else{focusArmy(side);TH.hk.msg(sc.type==='naval'?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',side);{const lc=document.getElementById('loadc');setTimeout(()=>{if(S.phase==='deploy'&&curSc===sc)startSweep()},lc&&!lc.hidden?2900:250)}}
  tut=opts.tut?{i:0,moved:false,paused:false,faced:false}:null;$('sub').textContent=sc.name;$('sub').title=sc.name+', '+sc.date;hud()}
@@ -1340,13 +1346,23 @@ function genView(){if(follow&&follow.look){stopFollow();return}const g=S.units.f
 /* the opening sweep: before deployment the camera rides slowly across the field from the enemy's lines to your own; any key or click ends it */
 let cin=null;
 function startSweep(){if(navigator.webdriver||RP||!S.PS)return;const en=S.units.filter(u=>u.side!==S.PS&&!u.gone),me=S.units.filter(u=>u.side===S.PS&&!u.gone);if(!en.length||!me.length)return;
+ const dur=spCard(me,en);
  const c=l=>[l.reduce((a,u)=>a+u.x,0)/l.length,l.reduce((a,u)=>a+u.y,0)/l.length],E=c(en),M=c(me),home={tx:cam.tx,tz:cam.tz,yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist},look=Math.atan2(M[1]-E[1],M[0]-E[0]);
- cin={t:0,dur:7,home,from:{tx:E[0],tz:E[1],yaw:-(look+PI/2)+.7,pitch:.38,dist:Math.max(520,home.dist*1.1)},mid:{tx:(E[0]+M[0])/2,tz:(E[1]+M[1])/2,yaw:-(look+PI/2)+.25,pitch:.5,dist:Math.max(700,home.dist*1.4)}};
+ cin={t:0,dur,home,from:{tx:E[0],tz:E[1],yaw:-(look+PI/2)+.7,pitch:.38,dist:Math.max(520,home.dist*1.1)},mid:{tx:(E[0]+M[0])/2,tz:(E[1]+M[1])/2,yaw:-(look+PI/2)+.25,pitch:.5,dist:Math.max(700,home.dist*1.4)}};
  Object.assign(cam,cin.from);clampCam();TH.hk.msg('Surveying the field. Click or press any key to take command.',S.PS)}
 function cinTick(rdt){if(!cin)return;cin.t+=rdt;const u=Math.min(1,cin.t/cin.dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,A=e<.5?cin.from:cin.mid,B=e<.5?cin.mid:cin.home,k=e<.5?e*2:(e-.5)*2;
  for(const q of['tx','tz','pitch','dist'])cam[q]=A[q]+(B[q]-A[q])*k;cam.yaw=A.yaw+TH.adiff(B.yaw,A.yaw)*k;clampCam();if(u>=1){cin=null;sweepDone()}}
-function endSweep(){if(!cin)return;Object.assign(cam,cin.home);clampCam();cin=null;sweepDone()}
-function sweepDone(){if(S.phase==='deploy')TH.hk.msg(naval()?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',S.PS)}
+/* the general's address on a parchment card while the camera sweeps the field, a sentence at a time */
+function spCard(me,en){let el=document.getElementById('spcard');const gen=me.find(u=>u.s.gen),chief=gen?String(gen.n).replace(/ and (his )?staff$/i,''):'',sum=l=>l.reduce((a,u)=>a+u.men,0);
+ let sp;try{sp=speech(curSc,S.PS,chief,sum(me),sum(en),naval())}catch(e){return 7}if(!sp||!sp.text)return 7;
+ const parts=String(sp.text).match(/[^.!?]+[.!?]+["”’]?\s*/g)||[sp.text],dur=Math.min(15,Math.max(7,parts.length*2.3)),step=(dur-1.2)/parts.length;
+ if(!el){el=document.createElement('div');el.id='spcard';field.appendChild(el)}
+ el.innerHTML=`<div class="spc" role="status"><div class="spw">${esc(sp.who)} addresses the troops</div><p>${parts.map((t,i)=>`<span style="animation-delay:${(.6+i*step).toFixed(2)}s">${esc(t)}</span>`).join('')}</p><button type="button" class="spk" title="Read the address aloud">Hear it</button></div>`;
+ el.hidden=false;el.classList.remove('out');const b=el.querySelector('.spk');b.onclick=e=>{e.stopPropagation();window.TW&&TW.say(sp.text,S.PS==='gb'?'glassy':'rounded')};
+ if(window.TW&&TW.readOn())TW.say(sp.text,S.PS==='gb'?'glassy':'rounded');return dur}
+function spHide(){const el=document.getElementById('spcard');if(!el||el.hidden)return;el.classList.add('out');setTimeout(()=>{el.hidden=true},700)}
+function endSweep(e){if(!cin)return;if(e&&e.target&&e.target.closest&&e.target.closest('#spcard'))return;Object.assign(cam,cin.home);clampCam();cin=null;sweepDone()}
+function sweepDone(){setTimeout(spHide,1500);if(S.phase==='deploy')TH.hk.msg(naval()?'Place your ships, then press Begin battle.':'Deploy your army inside the dashed zone, then press Begin battle.',S.PS)}
 addEventListener('pointerdown',endSweep,true);addEventListener('keydown',endSweep,true);addEventListener('wheel',endSweep,{capture:true,passive:true});
 function stopFollow(){if(!follow)return;cam.dist=Math.max(cam.dist,follow.dist0*.7);cam.pitch=Math.max(cam.pitch,.55);follow=null}
 function followTick(rdt){if(!follow)return;const u=S.units[follow.id];if(!u||u.gone||S.phase==='menu'||RP){stopFollow();return}
@@ -1376,7 +1392,7 @@ function loop(t){const rdt0=(t-last)/1000,rdt=Math.min(.05,rdt0);last=t;
  if(keys.size){if(follow)stopFollow();let f=0,r=0;for(const k of keys){const v=PK[k];if(v){r+=v[0];f+=v[1]}}const sp=cam.dist*1.1*rdt;cam.tx+=(-Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*r)*sp;cam.tz+=(-Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*r)*sp;
   if(keys.has('z'))cam.yaw+=1.4*rdt;if(keys.has('x'))cam.yaw-=1.4*rdt;clampCam()}
  if(S.phase==='menu')cam.yaw+=rdt*.04;
- const run=!paused&&!RP&&(S.phase==='battle'||S.phase==='over');const dt=run?rdt*spd:0;
+ const run=!paused&&!RP&&(S.phase==='battle'||S.phase==='over');const dt=run?rdt*spd*(slowmo>0?.3:1):0;if(slowmo>0)slowmo-=rdt;
  if(run)TH.update(dt);if(RP&&!paused)replayTick(rdt);G.fx(dt||(S.phase==='menu'||S.phase==='deploy'||RP?rdt:0));for(const f of flo)f.l-=dt;flo=flo.filter(f=>f.l>0);AU.tick(rdt);
  try{G.render({dt:rdt,sel,hov,tree:treeMode,shadows});overlay()}catch(err){console.error(err)}
  if(++fr%4===0)drawMM();hudT-=rdt;if(hudT<=0&&S.phase!=='menu'){hudT=.2;abHud();hud()}requestAnimationFrame(loop)}
