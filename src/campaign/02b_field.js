@@ -135,5 +135,5 @@ async function fieldMarch(a){/* follow a.goal as far as movement allows */apos(a
  await flush();
  if(arrived)return;const rest=R.steps.slice(R.steps.findIndex(s=>s.x===a.x&&s.y===a.y)+1);
  if(rest.length&&(a.goal===goal)){a.path=rest}else{a.path=[];a.goal=null}}
-async function orderField(a,goal){if(busy)return;if(a.f===st.player)sfx('march');a.goal=goal;a.path=[{x:0}];busy=true;try{await march(a)}finally{busy=false}preview=null;panel();save()}
+async function orderField(a,goal){if(busy)return;if(a.f===st.player)sfx('march');const U0=undoBegin(a);a.goal=goal;a.path=[{x:0}];busy=true;try{await march(a)}finally{busy=false}try{undoEnd(a,U0)}catch(e){st.undo=null}preview=null;panel();save()}
 function fieldPreview(a,goal){/* the route the army would take, for the map */try{const r=fieldRoute(a,goal,true);return r&&r.steps.length?r:null}catch(e){return null}}

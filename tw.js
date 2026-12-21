@@ -29,7 +29,7 @@ const IC={
  sail:'<path d="M12 2v16" stroke="currentColor" stroke-width="2"/><path d="M13 3c6 3 7 9 6 13h-6zM11 5c-4 3-5 7-5 11h5z"/><path d="M3 19h18l-3 3H6z"/>',
  board:'<path d="M3 20l8-8M13 10l8-8" stroke="currentColor" stroke-width="2.4"/><path d="M8 4c4 0 6 2 6 6M16 20c-4 0-6-2-6-6" stroke="currentColor" stroke-width="2" fill="none"/>',
  pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',play:'<path d="M7 4l13 8-13 8z"/>',
- nation:'<path fill-rule="evenodd" d="M12 2l9 3v7c0 5-4 9-9 10-5-1-9-5-9-10V5zm0 4l-1.6 3.4-3.7.3 2.8 2.4-.9 3.6 3.4-1.9 3.4 1.9-.9-3.6 2.8-2.4-3.7-.3z"/>',
+ realm:'<path d="M3 20h18v2H3zM5 10h2v8H5zm4 0h2v8H9zm4 0h2v8h-2zm4 0h2v8h-2zM12 2l10 6H2z"/>',nation:'<path fill-rule="evenodd" d="M12 2l9 3v7c0 5-4 9-9 10-5-1-9-5-9-10V5zm0 4l-1.6 3.4-3.7.3 2.8 2.4-.9 3.6 3.4-1.9 3.4 1.9-.9-3.6 2.8-2.4-3.7-.3z"/>',
  research:'<path fill-rule="evenodd" d="M5 3h11l3 3v15H5zm3 6v1.5h8V9zm0 3v1.5h8V12zm0 3v1.5h6V15z"/>',
  diplo:'<path fill-rule="evenodd" d="M3 5h18v13H3zm1.5 1.5L12 12l7.5-5.5v1.8L12 13.8 4.5 8.3z"/>',
  agents:'<path fill-rule="evenodd" d="M2 11c3-2 6-3 10-3s7 1 10 3c-1 3-3 5-6 5-2 0-3-2-4-2s-2 2-4 2c-3 0-5-2-6-5zm6-.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm8 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/>',

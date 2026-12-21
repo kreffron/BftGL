@@ -21,9 +21,10 @@ function showOptions(){if(!ov)return;const z=window.TW&&TW.uiz?TW.uiz():1,vox=((
   if(k==='close'){ov.onclick=null;ov.hidden=true;ov.innerHTML='';panel();return}
   if(k==='z'&&window.TW)TW.setUiz(+v);if(k==='cb'){try{localStorage.setItem('gl_cb',v)}catch(e){}applyCB()}if(k==='vox'){try{localStorage.setItem('gl_vox',v)}catch(e){}}if(k==='gaz'){try{localStorage.setItem('gl_gaz',v)}catch(e){}}if(k==='fol'){try{localStorage.setItem('gl_follow',v)}catch(e){}}if(k==='read'){try{localStorage.setItem('gl_read',v)}catch(e){}}if(k==='skin'){try{localStorage.setItem('gl_skin',v)}catch(e){}campSkin()}
   if(k==='snd'&&window.AU){AU.setPref(+v);const sb=root.querySelector('#gcsnd');if(sb)sb.textContent=sndLabel()}showOptions()}}
-function campKeys(e){/* the campaign by keyboard */if(!root||root.hidden||busy||!ov.hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+function campKeys(e){/* the campaign by keyboard */if(!root||root.hidden||busy||!ov.hidden||e.altKey)return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+ if(e.ctrlKey||e.metaKey){if((e.key==='z'||e.key==='Z')&&st){e.preventDefault();undoMove()}return}
  const k=e.key,click=id=>{const b=root.querySelector(id);if(b&&!b.disabled&&!b.hidden){e.preventDefault();b.click()}};
- if(k==='n'||k==='N')click('#gcnat');else if(k==='r'||k==='R')click('#gcres');else if(k==='d'||k==='D')click('#gcdip');else if(k==='a'||k==='A')click('#gcagt');else if(k==='o'||k==='O'){e.preventDefault();showOptions()}
+ if(k==='n'||k==='N')click('#gcnat');else if(k==='r'||k==='R')click('#gcres');else if(k==='d'||k==='D')click('#gcdip');else if(k==='a'||k==='A')click('#gcagt');else if(k==='o'||k==='O'){e.preventDefault();showOptions()}else if(k==='t'||k==='T'){e.preventDefault();showRealm('towns')}else if(k==='f'||k==='F'){e.preventDefault();showRealm('fin')}else if((k==='u'||k==='U')&&st){e.preventDefault();undoMove()}else if(k==='?'){e.preventDefault();showKeys()}
  else if((k==='h'||k==='H')&&typeof showHistory==='function'&&st&&st.hist&&st.hist.length){e.preventDefault();showHistory()}
  else if(k.startsWith('Arrow')){e.preventDefault();const s=90/cam.z;if(k==='ArrowLeft')cam.x-=s;if(k==='ArrowRight')cam.x+=s;if(k==='ArrowUp')cam.y-=s;if(k==='ArrowDown')cam.y+=s;clampCam();need=true}
  else if(k==='+'||k==='='){cam.z*=1.15;clampCam();need=true}else if(k==='-'||k==='_'){cam.z/=1.15;clampCam();need=true}}

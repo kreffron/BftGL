@@ -12,9 +12,9 @@ function tradeRoutes(){if(TRC&&TRC.turn===st.turn&&TRC.n===(st.trade||[]).length
 const routeShut=rt=>{const c=lakeCtl(rt.l);return!!c&&(hostile(c,rt.fa)||hostile(c,rt.fb))};
 /* a season's shipping: earnings, and prizes taken by enemy warships that do not command the lake */
 function tradeTurn(T){if(!st||st.scn)return;const pl=st.player;for(const rt of tradeRoutes()){if(routeShut(rt))continue;
- const earn=Math.round((8+(popOf(rt.a)+popOf(rt.b))/900)*T);for(const f of new Set([rt.fa,rt.fb]))if(st.fac[f])st.fac[f].gold+=Math.round(earn/(rt.fa===rt.fb?1:2));
+ const earn=Math.round((8+(popOf(rt.a)+popOf(rt.b))/900)*T);for(const f of new Set([rt.fa,rt.fb]))if(st.fac[f]){const v=Math.round(earn/(rt.fa===rt.fb?1:2));st.fac[f].gold+=v;finAdd(f,'route',v)}
  for(const g in st.fleet[rt.l]||{}){if(g===rt.fa||g===rt.fb||!(hostile(g,rt.fa)||hostile(g,rt.fb))||fleetPow(rt.l,g)<=0)continue;if(Math.random()<.22*Math.min(1,T)){const prize=Math.round(30+Math.random()*50);const vic=hostile(g,rt.fa)?rt.fa:rt.fb;
-  if(st.fac[vic])st.fac[vic].gold=Math.max(0,st.fac[vic].gold-prize);if(st.fac[g])st.fac[g].gold+=prize;
+  if(st.fac[vic]){const v0=st.fac[vic].gold;st.fac[vic].gold=Math.max(0,v0-prize);finAdd(vic,'prize',st.fac[vic].gold-v0)}if(st.fac[g]){st.fac[g].gold+=prize;finAdd(g,'prize',prize)}
   if(g===pl)say(`Your warships on ${D.L[rt.l].n} take a ${F[vic].short} merchant schooner bound for ${SI[rt.b].n}: ${prize} gold in prize money.`,pl);
   else if(vic===pl)say(`${F[g].short} warships take one of your merchant schooners on ${D.L[rt.l].n}: ${prize} gold lost.`,pl)}}}}
 /* on the map: schooners sailing between the ports by way of open water; a closed route shows a ship moored and a red mark */

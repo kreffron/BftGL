@@ -10,7 +10,7 @@ async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(myPend().lengt
  for(const a of st.armies){a.mp=mpOf(a);a.sup=supplyOf(a).k}
  sieges();await aiDiplomacy();await aiAmbitions();
  say(T>1&&tf()>1?`The year ${st.year}. Peace holds, so a year passes each turn.`:`${SEAS[st.season]} ${st.year} begins.`,st.player);
- await events();await callsTurn();await fameTurn();await missionsTurn();brigTurn();diseaseTurn();infTurn();await houseTurn();await afterBattle();
+ await events();await callsTurn();await fameTurn();await missionsTurn();brigTurn();diseaseTurn();infTurn();await houseTurn();await afterBattle();finRoll();
  checkAims();checkEnd();save();await backupNudge();busy=false;histRec();panel();hotAfterWorld();repEnd(repLab);sfx('season');qAfterTurn()}
 const goldCap=f=>900+70*(countProv()[f]||0);
 const dif=()=>st&&st.diff!=null?st.diff:1,aiMul=f=>isHuman(f)?1:[.8,1,1.25][dif()];

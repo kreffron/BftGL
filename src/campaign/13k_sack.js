@@ -17,7 +17,7 @@ function sackAfter(sid,f,old){/* called by capture() once the town has changed h
  if(isHuman(f)&&!window.CAMP_AUTO){postQ.push({k:'sack',sid,f,old,id:a&&a.id});return}
  const r=Math.random(),pk=(grudge(f,old)>=4?.06:0)+(a&&hasT(a,'butcher')?.12:0),ps=.09+(a&&hasT(a,'plunder')?.25:0)+(a&&hasT(a,'aggr')?.1:0)+(st.fac[f].gold<80?.15:0);
  sackDo(sid,f,old,r<pk?'kill':r<pk+ps?'sack':'occupy',a)}
-function sackDo(sid,f,old,k,a){const s=SI[sid],nm=(st.sn&&st.sn[sid])||s.n,g=st.fac[f],loot=sackLoot(sid,k);g.gold+=loot;st.pop=st.pop||{};st.unrest=st.unrest||{};
+function sackDo(sid,f,old,k,a){const s=SI[sid],nm=(st.sn&&st.sn[sid])||s.n,g=st.fac[f],loot=sackLoot(sid,k);g.gold+=loot;finAdd(f,'loot',loot);st.pop=st.pop||{};st.unrest=st.unrest||{};
  st.sackLog=st.sackLog||[];st.sackLog.unshift({sid,f,k,t:st.turn});st.sackLog.length=Math.min(st.sackLog.length,30);
  if(k==='sack'){st.pop[sid]=Math.max(80,Math.round(popOf(sid)*.88));st.unrest[sid]=Math.min(95,(st.unrest[sid]||0)+20);
   if(st.bld[sid])for(const b of['mkt','wks'])if(st.bld[sid][b]>0)st.bld[sid][b]--;addGrudge(old,f,1);addInf(f,1);

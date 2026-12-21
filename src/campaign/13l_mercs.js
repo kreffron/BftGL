@@ -22,7 +22,7 @@ function mercsAt(a){/* the bands an army can hire where it stands */
  if(!a||!a.u||st.scn&&!st.scnMerc)return[];const sid=a.at,s=SI[sid];if(!s||hostile(a.f,st.own[sid])||st.siege[sid])return[];const h=homeOf(sid)||st.own[sid],y=st.year;
  return MERC.filter(m=>y>=m.y0&&y<=m.y1&&m.who(a.f)&&m.at(s,h,sid)&&!(m.k==='warp'&&isInd(a.f)&&ppl(h)===ppl(a.f))).map(m=>({m,t:mercT(m,a.f),n:m.name?m.name(s,h,sid):m.n,c:mercCost(m,a.f),left:mercLeft(m,sid)}))}
 function hireMerc(a,k){const o=mercsAt(a).find(x=>x.m.k===k);if(!o||o.left<1||a.u.length>=12)return false;const g=st.fac[a.f];if(g.gold<o.c)return false;
- g.gold-=o.c;st.mpool[mercKey(o.m,a.at)]--;a.u.push({t:o.t,n:o.n,s:.85,v:1,merc:1});
+ g.gold-=o.c;finAdd(a.f,'merc',-o.c);st.mpool[mercKey(o.m,a.at)]--;a.u.push({t:o.t,n:o.n,s:.85,v:1,merc:1});
  say(`${a.n} hires ${o.n} at ${SI[a.at].n} for ${o.c} gold.`,a.f);return true}
 function mercTurn(T){/* new men drift into each country, and unpaid hirelings walk away */
  if(st.mpool&&st.turn%4===0)for(const k in st.mpool){const m=MERC.find(x=>x.k===k.split('|')[0]);if(m&&st.mpool[k]<m.max)st.mpool[k]++}

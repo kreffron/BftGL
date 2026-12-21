@@ -3,7 +3,7 @@ Each of these asks the player to choose when it touches them, and settles itself
 const portsOf=f=>D.S.filter(s=>st.own[s.id]===f&&LAKE_OF[s.id]).map(s=>s.id);
 const states=()=>Object.keys(F).filter(f=>alive(f)&&f!=='free'&&F[f].troops!=='ind');
 /* standing payments: loans repaid, annuities for land sold, presents from the Crown */
-function payTick(T){st.pay=(st.pay||[]).filter(p=>p.until>st.year&&(!p.from||alive(p.from))&&(!p.to||alive(p.to)));for(const p of st.pay){const g=Math.round(p.g*T);if(p.from)st.fac[p.from].gold-=g;if(p.to)st.fac[p.to].gold+=g}}
+function payTick(T){st.pay=(st.pay||[]).filter(p=>p.until>st.year&&(!p.from||alive(p.from))&&(!p.to||alive(p.to)));for(const p of st.pay){const g=Math.round(p.g*T);if(p.from){st.fac[p.from].gold-=g;finAdd(p.from,'pay',-g)}if(p.to){st.fac[p.to].gold+=g;finAdd(p.to,'pay',g)}}}
 function addPay(from,to,g,yrs,why){st.pay=st.pay||[];st.pay.push({from,to,g,until:st.year+yrs,why})}
 function paysOf(f){return(st.pay||[]).filter(p=>p.from===f||p.to===f)}
 EVENTS.push(

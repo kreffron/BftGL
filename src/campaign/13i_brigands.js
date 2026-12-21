@@ -9,10 +9,10 @@ function brigName(o){const tr=F[o]&&F[o].troops||'us',l=BRN[tr]||BRN.us;return l
 function brigTurn(){if(!brigOn())return;st.brig=st.brig||[];const B=st.brig,pl=st.player;
  /* armies scatter the bands in their towns */
  for(const b of B.slice()){const o=st.own[b.sid],here=armyAt(b.sid).filter(a=>a.u.length&&a.f!=='free'&&(a.f===o||allied(a.f,o)));
-  if(here.length){const a=here[0],loss=Math.round(b.men*.05);B.splice(B.indexOf(b),1);st.unrest[b.sid]=Math.max(0,(st.unrest[b.sid]||0)-8);if(a.f===pl||o===pl){st.fac[a.f].gold+=30;say(`${a.n} scatters the ${b.n.toLowerCase()} at ${SI[b.sid].n}. The farmers send 30 gold in thanks.`,a.f)}continue}
+  if(here.length){const a=here[0],loss=Math.round(b.men*.05);B.splice(B.indexOf(b),1);st.unrest[b.sid]=Math.max(0,(st.unrest[b.sid]||0)-8);if(a.f===pl||o===pl){st.fac[a.f].gold+=30;finAdd(a.f,'brig',30);say(`${a.n} scatters the ${b.n.toLowerCase()} at ${SI[b.sid].n}. The farmers send 30 gold in thanks.`,a.f)}continue}
   /* or they raid, move on, or drift apart */
   if(!o||o==='free'){B.splice(B.indexOf(b),1);continue}
-  const take=Math.min(Math.round(st.fac[o].gold),Math.round(25+popOf(b.sid)/250));st.fac[o].gold-=take;st.unrest[b.sid]=Math.min(100,(st.unrest[b.sid]||0)+6);b.raids=(b.raids||0)+1;
+  const take=Math.min(Math.round(st.fac[o].gold),Math.round(25+popOf(b.sid)/250));st.fac[o].gold-=take;finAdd(o,'brig',-take);st.unrest[b.sid]=Math.min(100,(st.unrest[b.sid]||0)+6);b.raids=(b.raids||0)+1;
   if(o===pl)say(`${b.n} raid the farms around ${SI[b.sid].n}: ${take} gold lost and the people are angry. Send an army there to scatter them.`,pl);
   if(st.turn-b.born>=10||Math.random()<.06){B.splice(B.indexOf(b),1);if(o===pl)say(`The ${b.n.toLowerCase()} near ${SI[b.sid].n} break up and go home.`,pl);continue}
   if(b.raids%2===0){const nb=ADJ[b.sid].map(e=>e.to).filter(t=>st.own[t]===o&&!armyAt(t).some(a=>allied(a.f,o))&&!B.some(x=>x.sid===t));if(nb.length)b.sid=nb[Math.floor(Math.random()*nb.length)]}}

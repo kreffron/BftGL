@@ -94,12 +94,12 @@ const envoyDone=o=>{for(const g of agOf(o))if(g.mis)delete g.mis};
 /* each season: travel on, traders' gold, and the chance of being caught */
 function agTurn(){if(!st.ag)return;for(const g of st.ag.slice()){if(!alive(g.f)){st.ag=st.ag.filter(x=>x!==g);continue}g.mp=AGT[g.t].mp*(st.season===3?.75:1);agMove(g)}
  for(const g of st.ag.slice()){const sid=g.at,o=st.own[sid];
-  if(!g.fld&&o===g.f&&g.t==='trd'&&goodOf(sid)&&!(g.path&&g.path.length)&&!agHere(sid).some(x=>x.t==='trd'&&x.f===g.f&&x.id<g.id)){/* working a trade good in his own country */const v=Math.round(goodV(goodOf(sid))*.7*(agHasT(g,'connected')?1.25:1)*(st.season===3?.7:1));st.fac[g.f].gold+=v;g.earn=(g.earn||0)+v;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);continue}
+  if(!g.fld&&o===g.f&&g.t==='trd'&&goodOf(sid)&&!(g.path&&g.path.length)&&!agHere(sid).some(x=>x.t==='trd'&&x.f===g.f&&x.id<g.id)){/* working a trade good in his own country */const v=Math.round(goodV(goodOf(sid))*.7*(agHasT(g,'connected')?1.25:1)*(st.season===3?.7:1));st.fac[g.f].gold+=v;finAdd(g.f,'trd',v);g.earn=(g.earn||0)+v;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);continue}
   if(g.fld||!o||o===g.f)continue;
   if(g.t==='trd'){if(hostile(o,g.f)){agHome(g);if(g.f===st.player)say(`${agTitle(g)} is turned out of ${SI[sid].n} by the war and comes home.`,g.f);continue}
    if(agHere(sid).some(x=>x.t==='trd'&&x.f===g.f&&x.id<g.id))continue;/* one of your traders to a town */
    if(st.armies.some(a=>hostile(a.f,g.f)&&(a.at===sid||ADJ[sid].some(e=>e.to===a.at)))&&Math.random()<.15){agHome(g);if(g.f===st.player)say(`${agTitle(g)} is robbed on the frontier near ${SI[sid].n} and comes home empty-handed.`,g.f);continue}
-   const gold=Math.round((12+8*bl(sid,'mkt')+(SZ[skind(sid)]||1)*3+(F[o].troops==='ind'?14:0)+(goodOf(sid)?goodV(goodOf(sid))*.8:0))*(st.season===3?.6:1)*(agHasT(g,'connected')?1.25:1));st.fac[g.f].gold+=gold;g.earn=(g.earn||0)+gold;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);
+   const gold=Math.round((12+8*bl(sid,'mkt')+(SZ[skind(sid)]||1)*3+(F[o].troops==='ind'?14:0)+(goodOf(sid)?goodV(goodOf(sid))*.8:0))*(st.season===3?.6:1)*(agHasT(g,'connected')?1.25:1));st.fac[g.f].gold+=gold;finAdd(g.f,'trd',gold);g.earn=(g.earn||0)+gold;g.ts=(g.ts||0)+1;giveT(g,'connected',g.ts>=6?.3:0);
    if((st.turn-(g.since||0))%4===3){if(grudge(o,g.f))st.grudge[o][g.f]=Math.max(0,st.grudge[o][g.f]-1);else addGw(o,g.f,1)}}
   /* caught? a garrison notices strangers now and then; a spy of the owner's waiting in the town makes it likely */
   const watch=agHere(sid).some(x=>x.t==='spy'&&x.f===o),p=((g.t==='spy'?.06:.03)+(watch?.22:0)+(hostile(o,g.f)?.04:0))*tCatch(g);giveT(g,'drink',.012);
