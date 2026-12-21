@@ -11,7 +11,7 @@ function undoSnap(a){const o={};for(const k of UNDO_F)o[k]=a[k]===undefined?unde
 function undoBegin(a){if(!a||a.f!==st.player||!isHuman(a.f))return null;if(typeof fogUpdate==='function')fogUpdate(true);return{pre:undoSnap(a),w0:undoWorld(a)}}
 function undoEnd(a,U){if(!U)return;if(typeof fogUpdate==='function')fogUpdate(true);const pre=U.pre,still=st.armies.includes(a),moved=still&&(a.at!==pre.at||Math.round(a.x)!==Math.round(pre.x)||Math.round(a.y)!==Math.round(pre.y));
  st.undo=still&&moved&&undoWorld(a)===U.w0?{id:a.id,turn:st.turn,pre,post:JSON.stringify(undoSnap(a))}:null}
-function undoOK(){const u=st&&st.undo;if(!u||u.turn!==st.turn)return null;const a=st.armies.find(x=>x.id===u.id);if(!a||JSON.stringify(undoSnap(a))!==u.post)return null;return a}
+function undoOK(){const u=st&&st.undo;if(!u||u.turn!==st.turn)return null;const a=st.armies.find(x=>x.id===u.id);if(!a||a.f!==st.player||JSON.stringify(undoSnap(a))!==u.post)return null;return a}
 function undoMove(){if(!st||busy)return false;const a=undoOK();if(!a){say('There is no march to take back: the last one met someone, took or saw something new, or the army has done something since.',st.player);st.undo=null;panel();return false}
  const p=st.undo.pre;for(const k of UNDO_F){if(p[k]===undefined)delete a[k];else a[k]=JSON.parse(JSON.stringify(p[k]))}st.undo=null;
  if(typeof fogUpdate==='function')fogUpdate(true);dirtyFog=true;dirtyOver=true;need=true;sel=a;selS=null;panel();save();sfx('click');say(`${a.n}'s march is taken back.`,a.f);return true}

@@ -20,10 +20,18 @@ function statsNow(){const c=countProv(),x={};for(const f in F){if(f==='free'||!a
 const HEADN={us:['Clinton','Tompkins','Morris','Livingston','Van Buren','Marcy','Seward','Fish','Hunt','Clark','Dix','Fenton','Hoffman','Tilden','Robinson','Cornell','Hill','Flower'],
  ind:['Blackbird','Walks-Far','Red Cloud of the Lakes','Stands-Tall','Little Turtle the Younger','Grey Eagle','Two Rivers','White Pine','Thunder-Over-Water','Long Hair','Swift Canoe']};
 const headTitle=f=>F[f].troops==='ind'?'Head of the council':BLOC(f)==='crown'||['gb','lc','mar'].includes(f)?'Governor':'Governor';
+/* the governors the Crown actually sent, by the year they took office */
+const HEADY={gb:[[1799,'Hunter'],[1806,'Gore'],[1818,'Maitland'],[1828,'Colborne'],[1836,'Head'],[1838,'Arthur'],[1841,'Sydenham'],[1842,'Bagot'],[1843,'Metcalfe'],[1847,'Elgin'],[1854,'Head'],[1861,'Monck'],[1868,'Lisgar'],[1872,'Dufferin'],[1878,'Lorne'],[1883,'Lansdowne'],[1888,'Stanley'],[1893,'Aberdeen']],
+ lc:[[1799,'Milnes'],[1807,'Craig'],[1811,'Prevost'],[1816,'Sherbrooke'],[1818,'Richmond'],[1820,'Dalhousie'],[1830,'Aylmer'],[1835,'Gosford'],[1838,'Durham'],[1839,'Thomson'],[1841,'Bagot'],[1843,'Metcalfe'],[1846,'Cathcart'],[1847,'Elgin'],[1854,'Head'],[1861,'Monck'],[1868,'Young']],
+ mar:[[1792,'Wentworth'],[1808,'Prevost'],[1811,'Sherbrooke'],[1816,'Dalhousie'],[1820,'Kempt'],[1828,'Maitland'],[1834,'Campbell'],[1840,'Falkland'],[1846,'Harvey'],[1852,'Le Marchant'],[1858,'Mulgrave'],[1864,'Doyle'],[1873,'Archibald'],[1883,'Richey']],
+ spain:[[1796,'Trudeau'],[1799,'Delassus']],pat:[[1837,'Mackenzie'],[1838,'Nelson'],[1839,'Papineau']]};
+const headPool=f=>F[f].troops==='ind'?'ind':HEADY[f]||F[f].troops==='gb'?'crown':'us';
+function headHist(f,used){const L=HEADY[f]||HEADY.gb;let pick=null;for(const[y,n]of L)if(y<=st.year&&!(used&&used.has(n)))pick=n;if(!pick)pick=(L.find(([y,n])=>y>st.year&&!(used&&used.has(n)))||L[L.length-1])[1];return pick}
 function headOf(f){st.head=st.head||{};if(govOf&&govOf(f))return{n:'Sir '+govOf(f).n,since:govOf(f).until-6,title:'Governor'};
- if(!st.head[f]){const L=HEADN[F[f].troops==='ind'?'ind':'us'],i=(Object.keys(F).indexOf(f)*7+Math.floor((st.year-1800)/4))%L.length;st.head[f]={n:L[i],since:st.year}}
+ if(st.head[f]&&headPool(f)==='crown'&&HEADN.us.includes(st.head[f].n))delete st.head[f];/* older saves gave the colonies American names */
+ if(!st.head[f]){if(headPool(f)==='crown')st.head[f]={n:headHist(f),since:st.year};else{const L=HEADN[headPool(f)],i=(Object.keys(F).indexOf(f)*7+Math.floor((st.year-1800)/4))%L.length;st.head[f]={n:L[i],since:st.year}}}
  return{...st.head[f],title:headTitle(f)}}
-function newHead(f,why){st.head=st.head||{};const L=HEADN[F[f].troops==='ind'?'ind':'us'],used=new Set(Object.values(st.head).map(h=>h.n));let n=L[Math.floor(Math.random()*L.length)];for(let i=0;i<L.length&&used.has(n);i++)n=L[(L.indexOf(n)+1)%L.length];
+function newHead(f,why){st.head=st.head||{};const used=new Set(Object.values(st.head).map(h=>h.n));let n;if(headPool(f)==='crown'){if(st.head[f])used.add(st.head[f].n);n=headHist(f,used)}else{const L=HEADN[headPool(f)];n=L[Math.floor(Math.random()*L.length)];for(let i=0;i<L.length&&used.has(n);i++)n=L[(L.indexOf(n)+1)%L.length]}
  st.head[f]={n,since:st.year};if(f===st.player&&why)say(`${n} takes office as ${headTitle(f).toLowerCase()} of ${F[f].name}${why?', '+why:''}.`,f)}
 function headHTML(f){const h=headOf(f);return`<div class="hos">${portrait('head|'+h.n+'|'+f,f,64,st.year)}<div><b>${esc(h.title)} ${esc(h.n)}</b><span class="mut">In office since ${h.since}. Approval about ${approval(f)}%.</span></div></div>`}
 

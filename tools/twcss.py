@@ -85,6 +85,8 @@ html.tw #gc .gzad{border:1px solid #1E150B;padding:6px 9px;margin:8px 0;text-ali
 html.tw #gc .gzb{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 14px;margin-top:10px;background:rgba(8,12,20,.88);box-shadow:0 0 0 1px #6E5019}html.tw #gc.mob .gzs:first-child{display:none}html.tw #gc .gzb label{font-size:13px;color:#CDBB8E}
 @media (max-width:760px){html.tw #gc .gzc{grid-template-columns:1fr}html.tw #gc .gzl{padding:0;border-left:0;border-top:1px solid #1E150B}html.tw #gc .gzl:first-child{border-top:0}html.tw #gc .gz{padding:12px 14px;transform:none}html.tw #gc .gzs span:nth-child(2){display:none}}
 html.tw #gc.mob .gzc{grid-template-columns:1.4fr 1fr}html.tw #gc.mob .gzl:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #1E150B;padding:0}html.tw #gc.mob .gz figure img{height:120px}
+@media (max-width:600px){html.tw #gc.mob .gzc{grid-template-columns:1fr}html.tw #gc.mob .gzl,html.tw #gc.mob .gzl:last-child{border-left:0;padding:0;border-top:1px solid #1E150B}html.tw #gc.mob .gzl:first-child{border-top:0}html.tw #gc.mob .gz p{text-align:left;hyphens:auto}}
+@media (max-width:480px){html.tw #gc.mob footer #gclog{display:none}html.tw #gc.mob footer{justify-content:flex-end}html.tw #gc.mob header h1{font-size:15px;flex:none}html.tw #gc.mob .res{gap:8px;min-width:0}html.tw #gc.mob .res>div:nth-child(n+4){display:none}html.tw #gc.mob .res span{font-size:9.5px;white-space:nowrap}html.tw #gc.mob .res b{font-size:13px}}
 
 /* ---------- the title page ---------- */
 html.tw #title{background:#0B1220;color:#EFE3C2}
@@ -447,6 +449,7 @@ html.tw #gc .ab.rcard{display:flex;align-items:center;gap:8px;text-align:left;pa
 html.tw #gc .ab.rcard .rpt{flex:none;width:40px;height:58px;overflow:hidden;box-shadow:0 0 0 1px #0E0A05,0 0 0 2px #9C7A35;line-height:0}
 html.tw #gc .ab.rcard:disabled .rpt{filter:grayscale(1) brightness(.6)}
 html.tw #gc .ab.rcard .rtx{line-height:1.25;font-size:13.5px}
+html.tw #gc .ab.rcard{min-width:0}html.tw #gc .ab.rcard .rtx{min-width:0;overflow-wrap:anywhere;white-space:normal}html.tw #gc.mob .ab.rcard .rtx{font-size:12.5px}
 html.tw #gc .tqc{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 html.tw #gc .tqc .card{position:relative;display:block;width:46px;height:66px;padding:0;border:0;min-height:0;border-radius:0;overflow:hidden;box-shadow:0 0 0 1px #0E0A05,0 0 0 2px #9C7A35}
 html.tw #gc .tqc .card .pt{position:absolute;inset:0;filter:sepia(.4) brightness(.8)}

@@ -3,7 +3,7 @@
 const own=(id,f)=>st.own[id]===f;
 async function offerSwitch(f,txt){if(!alive(f)||st.player===f||!ov||window.CAMP_AUTO||st.hot&&st.hot.length>1)return;const k=await ask(`Take command of ${F[f].name}?`,`<p>${esc(txt)}</p><p class="mut">You can switch sides now and play on as the ${esc(F[f].short)}, or carry on as you are.</p>`,
  [['switch',`Play as ${F[f].name}`,''],['stay',`Stay with ${F[st.player].name}`,'']]);if(k!=='switch')return;
- st.player=f;st.fac[f].res=null;sel=null;selS=null;const a=st.armies.find(x=>x.f===f),s=a?SI[a.at]:D.S.find(x=>st.own[x.id]===f);if(s&&cv){cam.x=POS[s.id][0];cam.y=POS[s.id][1]}say(`You now lead ${F[f].name}.`,f);dirtyOver=true}
+ st.player=f;st.finNow={};st.finLast=null;st.finG0=st.fac[f].gold;st.undo=null;st.fac[f].res=null;sel=null;selS=null;const a=st.armies.find(x=>x.f===f),s=a?SI[a.at]:D.S.find(x=>st.own[x.id]===f);if(s&&cv){cam.x=POS[s.id][0];cam.y=POS[s.id][1]}say(`You now lead ${F[f].name}.`,f);dirtyOver=true}
 function giveTo(ids,f,quiet){for(const id of ids){if(!SI[id])continue;const was=st.own[id];st.own[id]=f;if(was!==f)setUnrest(id,f,'treaty');delete st.siege[id];if(st.sn[id]&&(F[f].troops!=='ind')){delete st.sn[id];delete st.sk[id]}
  for(const b of armyAt(id))if(hostile(b.f,f))retreat(b)}refresh();dirtyOver=true}
 function spawn(f,n,title,at,units){const a={id:st.nid++,f,n,title,at,from:at,u:units.map(([t,nm,s])=>({t,n:nm,s:s||1,v:0})),mp:0,path:[]};a.mp=mpOf(a);st.armies.push(a);return a}
@@ -115,7 +115,7 @@ async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(
 function score(f){const c=countProv();return(c[f]||0)*10+st.fac[f].tech.length*6+Math.round(Math.min(st.fac[f].gold,5000)/100)+Math.round(powerF(f)/20)+(st.mode==='century'?aimBonus(f)+Math.max(0,((c[f]||0)-(st.start[f]||0))*4):0)}
 function checkEnd(){if(st.done)return;if(st.scn){scenarioCheck();return}const pl=st.player,ownA=id=>allied(st.own[id],pl);let msg=null,win=null;
  if(!st.armies.some(a=>a.f===pl)&&!D.S.some(s=>st.own[s.id]===pl)){const others=Object.keys(F).filter(f=>f!==pl&&f!=='free'&&alive(f)&&(D.S.some(s=>st.own[s.id]===f)));
-  if(st.mode==='century'&&others.length){setTimeout(async()=>{const k=await ask('Your cause is lost',`<p>${esc(F[pl].name)} has no towns and no armies left. You can carry on the century as another power.</p>`,others.slice(0,8).map(f=>[f,F[f].name,''])) ;if(!F[k]){st.done={win:false,msg:'Your cause is lost.'};save();return}st.player=k;st.fac[k].res=null;sel=null;refresh();panel();save()},400);if(ov&&!window.CAMP_AUTO)return}msg='Your cause is lost.';win=false}
+  if(st.mode==='century'&&others.length){setTimeout(async()=>{const k=await ask('Your cause is lost',`<p>${esc(F[pl].name)} has no towns and no armies left. You can carry on the century as another power.</p>`,others.slice(0,8).map(f=>[f,F[f].name,''])) ;if(!F[k]){st.done={win:false,msg:'Your cause is lost.'};save();return}st.player=k;st.finNow={};st.finLast=null;st.finG0=st.fac[k].gold;st.undo=null;st.fac[k].res=null;sel=null;selS=null;refresh();panel();save()},400);if(ov&&!window.CAMP_AUTO)return}msg='Your cause is lost.';win=false}
  const end=D.START[st.skey].end,over=st.year>end[0]||st.year===end[0]&&st.season>=end[1];
  if(st.mode==='war'){
   if(BLOC(pl)==='union'&&(ownA('montreal')||ownA('york')&&ownA('kingston')&&ownA('amherstburg'))){msg=ownA('montreal')?'Montreal has fallen. The Canadas are yours to take.':'York, Kingston and Amherstburg are in American hands. Upper Canada is conquered.';win=true}

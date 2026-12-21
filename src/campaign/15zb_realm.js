@@ -2,9 +2,13 @@
 Towns (T) lists every town you hold, sortable by any column; click a row to go there. Finances (F) breaks the season's
 income into its parts, as it will stand at the end of this season, and shows what actually came in and went out last
 season. Keys (?) lists the campaign's keyboard shortcuts. */
-function finAdd(f,k,v){if(!st||!f||!v||f!==st.player)return;st.finNow=st.finNow||{};st.finNow[k]=(st.finNow[k]||0)+Math.round(v)}
-function finRoll(){/* end of the season: keep what happened, start a new account */const pl=st.player;if(!st.fac[pl])return;const L=Object.assign({},st.finNow||{});
- L.g0=st.finG0==null?null:st.finG0;L.g1=st.fac[pl].gold;L.when=seasonName();st.finLast=L;st.finNow={};st.finG0=st.fac[pl].gold}
+/* each human keeps his own account; in a hot-seat game the others' are kept in st.finB until their turn comes round */
+const FINK=['finNow','finLast','finG0'];
+function finBox(f){if(f===st.player)return st;st.finB=st.finB||{};return st.finB[f]=st.finB[f]||{finNow:{},finLast:null,finG0:st.fac[f]?st.fac[f].gold:null}}
+function finAdd(f,k,v){if(!st||!f||!v||!(f===st.player||(typeof isHuman==='function'&&isHuman(f))))return;const b=finBox(f);b.finNow=b.finNow||{};b.finNow[k]=(b.finNow[k]||0)+Math.round(v)}
+function finSwap(from,to){/* called when the keyboard passes from one human to another */if(!st||from===to)return;st.finB=st.finB||{};const o={};for(const k of FINK)o[k]=st[k];st.finB[from]=o;const n=st.finB[to]||{finNow:{},finLast:null,finG0:st.fac[to]?st.fac[to].gold:null};for(const k of FINK)st[k]=n[k];delete st.finB[to]}
+function finRoll(){/* end of the season: keep what happened, start a new account, for every human at the table */const fs=[st.player].concat((st.hot||[]).filter(f=>f!==st.player&&alive(f)));
+ for(const f of fs){if(!st.fac[f])continue;const b=finBox(f),L=Object.assign({},b.finNow||{});L.g0=b.finG0==null?null:b.finG0;L.g1=st.fac[f].gold;L.when=seasonName();b.finLast=L;b.finNow={};b.finG0=st.fac[f].gold}}
 const seasonName=()=>{try{return root.querySelector('#gct').textContent}catch(e){return String(st.year)}};
 function finParts(f){/* the pieces of income0(f), in the same order it adds them up */
  const sub=(D.SUB[f]||0)*(st.fn[f]&&st.fn[f].sub||1);let towns=0,nT=0;const tl=[];

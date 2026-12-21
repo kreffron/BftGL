@@ -15,7 +15,7 @@ function showOptions(){if(!ov)return;const z=window.TW&&TW.uiz?TW.uiz():1,vox=((
   ${row('Read aloud: the paper, speeches and advisor','read',[['0','Only when I press Hear'],['1','Always']],window.TW&&TW.readOn()?'1':'0')}
   ${row('Spoken replies in battle','vox',[['1','On'],['0','Off']],vox?'1':'0')}
   ${row('Sound','snd',[['0','Off'],['1','Sound'],['2','Sound and music']],window.AU&&AU.pref?AU.pref():0)}
-  <h3>Keys on the campaign map</h3><p class="optk">N nation · R research · D diplomacy · A agents · H history · O settings · Tab next army · G next agent · arrow keys move the map · + and − zoom · Shift+Enter end the season · Esc clear the selection</p>
+  <h3>Keys on the campaign map</h3><p class="optk">T towns · F finances · N nation · R research · D diplomacy · A agents · H history · O settings · Tab next army · G next agent · U or Ctrl+Z undo the last march · arrow keys move the map · + and − zoom · Shift+Enter end the season · Esc clear the selection · ? the full list</p>
   <div class="pick"><button data-o="close" class="ab">Close</button></div></div>`;
  ov.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o,v=b.dataset.v;
   if(k==='close'){ov.onclick=null;ov.hidden=true;ov.innerHTML='';panel();return}

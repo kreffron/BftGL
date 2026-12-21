@@ -170,7 +170,7 @@ function astar(q,x0,y0,x1,y1){
  const out=[];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!clear(pts[i],pts[j]))j--;out.push(pts[j]);i=j}return out}
 function straightOk(u,x,y){const C=PG[CLS(u)],d=Math.hypot(x-u.x,y-u.y),n=Math.ceil(d/20);let base=C[clamp(u.y/PC|0,0,PH-1)*PW+clamp(u.x/PC|0,0,PW-1)]||1;
  for(let i=1;i<=n;i++){const px=u.x+(x-u.x)*i/n,py=u.y+(y-u.y)*i/n,c=C[clamp(py/PC|0,0,PH-1)*PW+clamp(px/PC|0,0,PW-1)];if(!c||c>Math.max(base,1)*1.6+.3)return false}return true}
-function go(u,x,y,o={}){x=clamp(x,12,W-12);y=clamp(y,12,H-12);if(u.garIn)leaveHouse(u);if(u.s.horse&&u.state==='melee'&&u.cont&&u.cont.length){/* horsemen can break off a fight and ride clear */u.dis=3.5;u.state='move';o.run=1;u.chg=null;u.chgT=0;hk.float(u.x,u.y,'Breaking off','#fff6d8')}u.tx=x;u.ty=y;u.run=!!o.run;if(u.guard&&!o.keep)u.gp=[x,y,o.face!=null?o.face:null];
+function go(u,x,y,o={}){x=clamp(x,12,W-12);y=clamp(y,12,H-12);if(u.guard&&!o.keep)u.gp=[x,y,null];/* a guarded unit sent somewhere new guards that place instead */if(u.garIn)leaveHouse(u);if(u.s.horse&&u.state==='melee'&&u.cont&&u.cont.length){/* horsemen can break off a fight and ride clear */u.dis=3.5;u.state='move';o.run=1;u.chg=null;u.chgT=0;hk.float(u.x,u.y,'Breaking off','#fff6d8')}u.tx=x;u.ty=y;u.run=!!o.run;if(u.guard&&!o.keep)u.gp=[x,y,o.face!=null?o.face:null];
  if(o.keep&&u.path&&u.pg&&Math.hypot(u.pg[0]-x,u.pg[1]-y)<70)return;
  u.pg=[x,y];u.path=straightOk(u,x,y)?null:astar(CLS(u),u.x,u.y,x,y);
  if(u.path===null&&!straightOk(u,x,y)&&water(x,y))u.tx=null}
@@ -900,7 +900,7 @@ function ordMove(us,x,y,o={}){us=us.filter(live);if(!us.length)return;
  if(naval()){for(const u of us){u.tgt=null;u.board=0;u.tx=x;u.ty=y}return}
  const cx=us.reduce((a,u)=>a+u.x,0)/us.length,cy=us.reduce((a,u)=>a+u.y,0)/us.length,m=us.length>1,g=Math.hypot(x-cx,y-cy)>20?Math.atan2(y-cy,x-cx):null;
  for(const u of us){const px=x+(m?u.x-cx:0),py=y+(m?u.y-cy:0);
-  if(S.phase==='deploy'){if(u.garIn)leaveHouse(u);[u.x,u.y]=inZone(u,px,py);if(o.face!=null)u.a=o.face;continue}
+  if(S.phase==='deploy'){if(u.garIn)leaveHouse(u);[u.x,u.y]=inZone(u,px,py);if(o.face!=null)u.a=o.face;if(u.guard)u.gp=[u.x,u.y,u.a];continue}
   if(o.queue&&(u.tx!=null||u.q.length)){u.q.push([px,py,!!o.run]);continue}
   setSq(u,false);u.chg=null;u.tgt=null;u.wallT=null;u.propT=null;u.ret=0;u.q=[];go(u,px,py,{run:o.run});u.ta=o.face!=null?o.face:(m&&formed(u)?g:null)}}
 function ordLine(us,x0,y0,x1,y1){us=us.filter(live);if(!us.length||naval())return;
@@ -1038,7 +1038,7 @@ function springMine(){/* a mine dug under the walls in the siege goes up as the 
  const w=S.wl[bi],mx=(w.x0+w.x1)/2,my=(w.y0+w.y1)/2;S.wlV++;regrid(mx-80,my-80,mx+80,my+80);for(const t of S.tw||[])if(!t.dead&&Math.hypot(t.x-mx,t.y-my)<70){t.dead=1;S.twV=(S.twV||0)+1}
  S.why='mine';for(const u of S.units)if(u.side===SC.wallSide&&live(u)&&dTo(mx,my,u)<70){hit(u,u.men*.18,null,12,1);u.mo-=15}S.why=null;
  say('The mine goes up under the walls!',SC.attacker);hk.float(mx,my,'The mine goes up!','#ffd27a');hk.event('breach',{x:mx,y:my});hk.fire({x:mx,y:my,a:0,hw:7,hd:7,sq:1,men:30,side:SC.attacker,s:{},lastSide:1,C:0,L:0},{x:mx,y:my},1)}
-function begin(){if(S.phase!=='deploy')return;S.phase='battle';if(SC.sw&&SC.sw.mine)springMine();S.obj=S.obj||S.objP||objFind();for(const u of S.units)if(u.sol){shape(u);snapSol(u)}if(S.fog&&!naval())for(const u of S.units){if(!S.AI[u.side]||u.side===SC.attacker||u.amb||!(u.s.light||u.s.woods)||!canAmb(u))continue;const c=code(u.x,u.y);if((c===1||c===2)&&rr(0,1)<.6)u.amb=1}for(const u of S.units)if(u.arr>0){u.gone=1;u.pend=1}
+function begin(){if(S.phase!=='deploy')return;S.phase='battle';for(const u of S.units)if(u.guard)u.gp=[u.x,u.y,u.a];if(SC.sw&&SC.sw.mine)springMine();S.obj=S.obj||S.objP||objFind();for(const u of S.units)if(u.sol){shape(u);snapSol(u)}if(S.fog&&!naval())for(const u of S.units){if(!S.AI[u.side]||u.side===SC.attacker||u.amb||!(u.s.light||u.s.woods)||!canAmb(u))continue;const c=code(u.x,u.y);if((c===1||c===2)&&rr(0,1)<.6)u.amb=1}for(const u of S.units)if(u.arr>0){u.gone=1;u.pend=1}
  if(!naval())for(const sd of['gb','us']){if(!S.AI[sd])continue;const inf=S.units.filter(u=>u.side===sd&&u.s.inf&&!u.garIn);if(inf.length<3)continue;const b=EDGE[SC.edge[sd]];
   inf.sort((a,c)=>(c.x*b[0]+c.y*b[1])-(a.x*b[0]+a.y*b[1]));inf[0].res=1}
  if(SC.landing)for(const u of S.units)if(u.side===SC.landing&&!u.s.gen){u.busy=rr(6,16);u.mo-=8;hk.float(u.x,u.y,'Coming ashore','#fff6d8')}

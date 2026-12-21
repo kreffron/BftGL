@@ -4,7 +4,7 @@ ends the turn, the world moves: every computer nation acts, battles are fought, 
 Each player keeps their own fog of war. Agreements between the two players are made in person and always accepted. */
 const isHuman=f=>!!st&&(f===st.player||(st.hot||[]).includes(f));
 let hotCover=null;
-function hotSwitch(f){st.fogs=st.fogs||{};st.fogs[st.player]=st.fog;st.player=f;st.fog=st.fogs[f]||{exp:{},mem:{}};fogKey='';sel=null;selS=null;preview=null;dirtyOver=true;
+function hotSwitch(f){st.fogs=st.fogs||{};st.fogs[st.player]=st.fog;if(typeof finSwap==='function')finSwap(st.player,f);st.undo=null;st.player=f;st.fog=st.fogs[f]||{exp:{},mem:{}};fogKey='';sel=null;selS=null;preview=null;dirtyOver=true;
  const a=st.armies.find(x=>x.f===f),s=a?SI[a.at]:D.S.find(x=>st.own[x.id]===f);if(s){cam.x=POS[s.id][0];cam.y=POS[s.id][1]}fogUpdate(true)}
 function hotHand(){/* hide the map until the next player is at the keyboard */if(!root||window.CAMP_AUTO)return;const f=st.player,i=st.hot.indexOf(f)+1;
  if(!hotCover){hotCover=document.createElement('div');hotCover.style.cssText='position:absolute;inset:0;z-index:30;background:#101712;display:grid;place-items:center;text-align:center;padding:20px';root.appendChild(hotCover)}

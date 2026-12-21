@@ -20,7 +20,7 @@ function mercLeft(m,sid){st.mpool=st.mpool||{};const k=mercKey(m,sid);if(st.mpoo
 function mercCost(m,f){const t=mercT(m,f);return Math.round(U[t].c*fx(f,'cost',1)*(t==='war'?1.25:1.5))}
 function mercsAt(a){/* the bands an army can hire where it stands */
  if(!a||!a.u||st.scn&&!st.scnMerc)return[];const sid=a.at,s=SI[sid];if(!s||hostile(a.f,st.own[sid])||st.siege[sid])return[];const h=homeOf(sid)||st.own[sid],y=st.year;
- return MERC.filter(m=>y>=m.y0&&y<=m.y1&&m.who(a.f)&&m.at(s,h,sid)&&!(m.k==='warp'&&isInd(a.f)&&ppl(h)===ppl(a.f))).map(m=>({m,t:mercT(m,a.f),n:m.name?m.name(s,h,sid):m.n,c:mercCost(m,a.f),left:mercLeft(m,sid)}))}
+ return MERC.filter(m=>y>=m.y0&&y<=m.y1&&m.who(a.f)&&m.at(s,h,sid)&&!(m.k==='warp'&&isInd(a.f)&&ppl(h)===ppl(a.f))&&!(m.k==='warp'&&(o=>o&&alive(o)&&hostile(a.f,o))(ppl(h)==='ind'?h:(ADJ[sid].map(e=>st.own[e.to]).find(isInd)||null)))).map(m=>({m,t:mercT(m,a.f),n:m.name?m.name(s,h,sid):m.n,c:mercCost(m,a.f),left:mercLeft(m,sid)}))}
 function hireMerc(a,k){const o=mercsAt(a).find(x=>x.m.k===k);if(!o||o.left<1||a.u.length>=12)return false;const g=st.fac[a.f];if(g.gold<o.c)return false;
  g.gold-=o.c;finAdd(a.f,'merc',-o.c);st.mpool[mercKey(o.m,a.at)]--;a.u.push({t:o.t,n:o.n,s:.85,v:1,merc:1});
  say(`${a.n} hires ${o.n} at ${SI[a.at].n} for ${o.c} gold.`,a.f);return true}

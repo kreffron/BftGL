@@ -57,7 +57,7 @@ function startScenario(id,f){if(!SCN[id])return;openFor(()=>scnSetup(id,f))}
 async function scnSetup(id,f){const S_=SCN[id];{st=null;const keepA=window.CAMP_AUTO;
  try{window.CAMP_AUTO=1;newGame(f==='pat'||f==='fen'?(S_.pre==='rebellion'?'lc':'gb'):f,S_.sk);st.diff=1;if(S_.season!=null)st.season=S_.season;
   if(S_.year){st.year=S_.year}if(S_.pre){const e=EVENTS.find(x=>x.id===S_.pre);if(e){st.ev.push(e.id);await e.run()}}if(S_.setup&&SCNSET[S_.setup])SCNSET[S_.setup]()}finally{window.CAMP_AUTO=keepA}
- {if(st.dead.includes(f))revive(f);st.player=f;st.scn={id,f,end:S_.end};st.start=countProv();st.home=st.home||{...st.own};st.hist=[];histRec();
+ {if(st.dead.includes(f))revive(f);st.player=f;st.finNow={};st.finLast=null;st.finG0=st.fac[f]?st.fac[f].gold:null;st.undo=null;st.scn={id,f,end:S_.end};st.start=countProv();st.home=st.home||{...st.own};st.hist=[];histRec();
   const s=SI[S_.focus];if(s){cam.x=POS[s.id][0];cam.y=POS[s.id][1];cam.z=Math.max(cam.z,1.6)}fogKey='';sel=null;save();
   if(!ov)return;ov.hidden=false;ov.innerHTML='';ask(S_.n,`<p>${esc(S_.d)}</p><p><b>Your goal:</b> ${esc(S_.sides[f].g)}</p><p class="mut">${esc(S_.when)}. The campaign ends then, and you win if the goal is met.</p>`,[['ok','Begin','']]).then(()=>{ov.hidden=true;dirtyOver=true;panel()})}}}
 const scnGoal=(f,n)=>{/* in a short campaign each side goes after the towns in its goal */const sc=st&&st.scn;if(!sc)return false;const G=SCN[sc.id].sides[f];return!!(G&&G.t.includes(n))};
