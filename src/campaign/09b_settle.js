@@ -129,7 +129,7 @@ function aiBuild(f){const g=st.fac[f],atw=atWar(f),mine=D.S.filter(s=>st.own[s.i
  if(atw)for(const s of mine)if(ADJ[s.id].some(e=>hostile(f,st.own[e.to])))front.add(s.id);const near2=new Set();for(const id of front)for(const e of ADJ[id])if(st.own[e.to]===f&&!front.has(e.to))near2.add(e.to);
  const yardWant=new Set();if(!ind)for(const l in D.L){const lk=D.L[l];if(lk.river)continue;const ports=lk.ports.filter(p=>st.own[p]===f);if(!ports.length||ports.some(p=>canYard(p,f,l)))continue;
   const fl=st.fleet[l]||{},foe=Object.keys(fl).some(o=>o!==f&&fl[o]>0&&hostile(o,f));if(!foe)continue;const best=ports.filter(p=>bmax(SI[p],'port')>=3).sort((a,b)=>lvOf(b)-lvOf(a)+bl(b,'port')-bl(a,'port'))[0];if(best)yardWant.add(best)}
- for(const s of mine){const id=s.id,w=1+lvOf(id)*.5*(STYPE(s)==='fort'?.6:1),q=qOf(id).length;if(q>=2)continue;const W=(b,v)=>{if(!canBuild(f,id,b))want.push([id,b,v*w-q*2])};
+ for(const s of mine){const id=s.id,w=1+lvOf(id)*.5*(STYPE(s)==='fort'?.6:1),q=qOf(id).length;if(q>=2)continue;const W=(b,v)=>{if(!canBuild(f,id,b))want.push([id,b,v*w*tmBias(f,b)-q*2])};
   W('hall',14);W('farm',atw?2:4.5);W('mkt',atw?2.5:5.5);W('road',1.6);W('port',2.4);W('church',unr(id)>=15?7:1.5);W('inn',1.4);W('wks',2);
   W('bar',!mine.some(x=>bl(x.id,'bar')>=2)?10:bl(id,'bar')<1?(atw?6:3):atw?3:1);
   if(!ind){W('art',hasAny('art')?(atw?1.6:.8):8);W('stab',hasAny('stab')?(atw?1.2:.6):6)}

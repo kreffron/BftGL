@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1280,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
 const W=ms=>p.waitForTimeout(ms),URL='http://localhost:'+(process.env.PORT||8765)+'/index.html';
-await p.goto(URL);await W(1500);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('gl_snd','0')});await p.reload();await W(1500);
+await p.goto(URL);await W(1500);await p.evaluate(()=>{(localStorage.clear(),localStorage.setItem('gl_intro','0'));localStorage.setItem('gl_snd','0')});await p.reload();await W(1500);
 await p.click('#title [data-t="custom"]');await W(500);await p.selectOption('[data-cb="era"]','1813');await W(300);await p.click('[data-t="cgo"]');await W(1500);await p.click('[data-go]');await W(2500);
 console.log('setting',await p.evaluate(()=>{document.getElementById('mdb').click();return document.getElementById('mdb').textContent}));
 await p.evaluate(()=>{document.getElementById('mdb').click();document.getElementById('mdb').click()});

@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
 const W=ms=>p.waitForTimeout(ms);
-await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(1500);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('gl_fast','1')});
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(1500);await p.evaluate(()=>{(localStorage.clear(),localStorage.setItem('gl_intro','0'));localStorage.setItem('gl_fast','1')});
 await p.click('#title [data-t="gc"]');await W(600);await p.click('[data-sk="1800"]');await W(300);await p.click('[data-p="'+(process.env.PL||'miami')+'"]');await W(2500);
 await p.click('#gcsnd');await p.click('#gcsnd');await W(300);console.log('sound button:',await p.textContent('#gcsnd'),'AU on',await p.evaluate(()=>!!(window.AU&&AU.on)),'music',await p.evaluate(()=>!!(window.AU&&AU.mus)));
 const town=await p.evaluate(()=>{const st=CAMP._st();st.guide={off:1};const s=CDATA.S.find(s=>st.own[s.id]==='miami'&&CDATA.R.some(r=>(r.a===s.id||r.b===s.id)&&['oh','ky','pa'].includes(st.own[r.a===s.id?r.b:r.a])));st.press=st.press||{};st.press[s.id]=11;CAMP._test.selectS(s.id);return s.id});

@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errs=[];const W=(p,ms)=>p.waitForTimeout(ms);
 for(const vp of [{width:1440,height:900},{width:390,height:844}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
- await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(p,1500);await p.evaluate(()=>localStorage.clear());await p.reload();await W(p,2500);
+ await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(p,1500);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('gl_intro','0')));await p.reload();await W(p,2500);
  const tag=vp.width<600?'m':'d';await p.screenshot({path:`/tmp/shots/title_${tag}.png`});
  if(tag==='m'){await p.close();continue}
  await p.click('#title [data-t="learn"]');await W(p,400);await p.screenshot({path:'/tmp/shots/title_learn.png'});await p.click('#title [data-t="home"]');

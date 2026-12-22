@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[],logs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
-await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(1500);
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('gl_intro','0')));await p.reload();await p.waitForTimeout(1500);
 await p.evaluate(()=>{const T=CAMP._test;T.newGame('ny','1800');const st=CAMP._st();st.year=1863;const site='harrisburg';const mk=l=>l.map(([t,s],i)=>({t,n:t+' '+i,s,v:0}));
  const a={id:'x',f:'ny',n:'B',at:site,from:null,u:mk([['reg',1],['reg',1],['art',1]])};const sc=T.genScenario(a,[{f:'gb',n:'X',u:mk([['line',1],['line',1]])}],[],site,null,false,[],[]);(document.getElementById('gc')||{}).hidden=true;GL.brief(sc,'us',{mode:'cbat',diff:1})});
 await p.waitForTimeout(800);await (await p.$('[data-go]')).click();await p.waitForTimeout(1500);

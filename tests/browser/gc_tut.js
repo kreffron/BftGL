@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
 const W=ms=>p.waitForTimeout(ms),step=()=>p.evaluate(()=>{const s=CAMP._st();return s.tut?s.tut.i+(s.tut.done?' done':''):'none'});
 const shot=async n=>{await W(700);await p.screenshot({path:`/tmp/shots/tut${n}.png`});console.log('step',await step(),'->',n)};
-await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(1500);await p.evaluate(()=>localStorage.clear());
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(1500);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('gl_intro','0')));
 await p.click('#title [data-t="gc"]');await W(600);await p.screenshot({path:'/tmp/shots/tut_start.png'});
 await p.click('[data-p="tut"]');await W(2500);await shot('00');
 await p.click('#tutc [data-t="next"]');await shot('01');

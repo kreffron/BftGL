@@ -169,6 +169,15 @@ html.tw #uinf[hidden]{display:none}html.tw #uinf .up.pl{background:#E9DCB8}html.
 html.tw .twp{position:relative;margin:0;width:100%;height:100%;overflow:hidden;background:#1A140C}html.tw .twp img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.12) contrast(1.04)}
 html.tw .twp figcaption{position:absolute;right:0;bottom:0;padding:3px 10px;font-size:12px;font-style:italic;line-height:1.3;color:#E8DAB4;background:linear-gradient(90deg,rgba(10,8,4,0),rgba(10,8,4,.72) 22%)}
 html.tw #gc .evpic.art{height:170px}html.tw #gc .evpic.art.endpic{height:210px}html.tw #gc .evpic.art.slim{height:110px}html.tw #gc .evpic.art .twp{line-height:1.3}
+html.tw #gc .evpic.art.intropic{height:min(190px,22vh)}html.tw #gc .mbox.intro{max-height:calc(100% - 16px);overflow:auto}html.tw #gc .intro .mut,html.tw #gc .intro .gk .mut{color:#6B5532}
+html.tw #gc .intro .lede{font-size:16.5px;line-height:1.5;margin:10px 0 4px}
+html.tw #gc .introg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 26px;margin-top:6px}
+html.tw #gc .introg h3{margin:14px 0 6px}
+html.tw #gc .introt{width:100%;border-collapse:collapse;font-size:14px}html.tw #gc .introt td{padding:3px 0;border-bottom:1px solid rgba(110,80,25,.25);vertical-align:top}html.tw #gc .introt td:first-child{width:118px;color:#6B5532;font-weight:600}
+html.tw #gc .intro .inl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0}
+html.tw #gc .intro .inf{display:inline-flex;align-items:center;gap:6px;font-size:14px}html.tw #gc .intro .inf i{width:10px;height:10px;border-radius:2px;flex:none}
+html.tw #gc .intro .temper{color:#5A4220;background:rgba(156,122,53,.16);box-shadow:inset 0 0 0 1px rgba(110,80,25,.5)}
+html.tw #gc .introgen{display:flex;gap:10px;align-items:center;margin:6px 0}html.tw #gc .introgen b{display:block}html.tw #gc .introgen .mut{font-size:12.5px}
 html.tw #uinf .up{flex:none;width:84px;height:122px;overflow:hidden;box-shadow:0 0 0 1px #1A1209,0 0 0 2px #9C7A35}html.tw #uinf .up svg{display:block}
 html.tw #uinf .ux{flex:1;min-width:0}
 html.tw #uinf .un{margin:0;{CZ};font-weight:700;font-size:15px;color:#5E1610;line-height:1.15}
@@ -335,7 +344,7 @@ html.tw #gc #gcend::before{content:"";width:22px;height:22px;background:currentC
 html.tw #gc aside{{LEATHERA};border:0;border-radius:2px;{THIN}}
 html.tw #gc aside h2{{CZ};font-weight:700;font-size:20px;color:#F1E3BE}
 html.tw #gc aside h3{{CZ};font-weight:700;font-size:15px;color:#E8C46A}
-html.tw #gc .mut{color:#B4A882}
+html.tw #gc .mut{color:#B4A882}html.tw #gc .mbox .mut{color:var(--mut,#5A4632)}html.tw #gc .mbox .gzb .mut{color:#B4A882}
 html.tw #gc .ab{{PLAQUE};min-height:36px;font-size:14px}
 html.tw #gc .ab:hover:not(:disabled){{PLAQUEH}}
 html.tw #gc .gbar{background:#0B1220;border-radius:0;box-shadow:0 0 0 1px #6E5019}
@@ -481,6 +490,7 @@ html.tw #gc .f2p{line-height:0;border-radius:50%;box-shadow:0 0 0 1px #1A1209,0 
 html.tw #gc .f2m{text-align:center;color:#8C6E2E;max-width:180px}html.tw #gc .f2m p{margin:4px 0 0;font-style:italic;font-size:15px;color:#3A2C20}
 html.tw #gc .f2c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html.tw #gc .f2c h3{margin-top:0}
 html.tw #gc .dipf{line-height:0;border-radius:50%;box-shadow:0 0 0 1px #1A1209,0 0 0 3px var(--c)}html.tw #gc .dipf svg{border-radius:50%}
+html.tw #gc .temper{display:inline-block;margin-left:6px;padding:0 6px;font-size:11px;font-weight:600;line-height:17px;vertical-align:1px;color:#E9D7A8;background:rgba(110,80,25,.35);box-shadow:inset 0 0 0 1px #6E5019;border-radius:2px;cursor:help}html.tw #gc .mbox .temper{color:#5A4220;background:rgba(156,122,53,.16);box-shadow:inset 0 0 0 1px rgba(110,80,25,.5)}
 /* choosing a nation: a pennant, what it is, and its signature troops */
 html.tw #gc .natpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 html.tw #gc .natpick .natc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;padding:8px 10px;min-height:110px}

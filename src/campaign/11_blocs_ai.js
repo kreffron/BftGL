@@ -14,7 +14,10 @@ function declare(a,b,quiet,noProp){if(a===b||hostile(a,b))return;if(!noProp&&st&
  if(!noProp){/* a bloc defends any member that is attacked; it goes to war with a member only when its leader declares */
   const A=BLOC(a),B=BLOC(b),s1=A&&isLead(a)?members(A):[a],s2=B?members(B):[b];
   for(const x of s1)for(const y of s2)if(x!==y&&!hostile(x,y)&&!(BLOC(x)&&BLOC(x)===BLOC(y)))declare(x,y,true,true);
-  /* allies outside the blocs answer the call more often than not */for(const p of st.ally.slice()){const[x,y]=p.split('|');const fr=x===a?y:y===a?x:null;if(!fr||BLOC(fr)||hostile(fr,b)||fr===b||!alive(fr))continue;if(fr!==st.player&&Math.random()<.65){declare(fr,b,true,true);if(a===st.player)say(`Your ally the ${F[fr].short} join the war.`,a)}else if(fr!==st.player){st.ally=st.ally.filter(q=>q!==p);if(a===st.player)say(`The ${F[fr].short} will not fight with you, and the alliance is over.`,a)}}
+  /* allies outside the blocs answer the call more often than not */for(const p of st.ally.slice()){const[x,y]=p.split('|');const fr=x===a?y:y===a?x:null;if(!fr||BLOC(fr)||hostile(fr,b)||fr===b||!alive(fr))continue;if(fr!==st.player&&Math.random()<Math.min(.95,.65*tm(fr,'call',tm(fr,'ally')))){declare(fr,b,true,true);if(a===st.player)say(`Your ally the ${F[fr].short} join the war.`,a)}else if(fr!==st.player){st.ally=st.ally.filter(q=>q!==p);if(a===st.player)say(`The ${F[fr].short} will not fight with you, and the alliance is over.`,a)}}
+  /* and allies of the side attacked come to its defence */for(const p of st.ally.slice()){const[x,y]=p.split('|');const fr=x===b?y:y===b?x:null;if(!fr||BLOC(fr)||fr===a||hostile(fr,a)||!alive(fr))continue;
+   if(fr===st.player){st.allyCall=(st.allyCall||[]).filter(q=>q.b!==b||q.a!==a);st.allyCall.push({b,a,t:st.turn});continue}if(isHuman(fr))continue;
+   if(Math.random()<Math.min(.95,.6*tm(fr,'call',tm(fr,'ally')))){declare(fr,a,true,true);if(b===st.player)say(`Your ally the ${F[fr].short} come to your defence.`,b);else if(a===st.player)say(`The ${F[fr].short} stand by their allies the ${F[b].short} and are at war with you.`,a)}}
   if(!quiet){const n1=s1.length>1?`The ${BN[A]}`:F[a].name,n2=s2.length>1?`the ${BN[B]}`:F[b].name;say(`${n1} and ${n2} are at war.`,a)}
   if(st.player!==a&&st.player!==b&&(s1.includes(st.player)||s2.includes(st.player)))say(`Your ${BN[BLOC(st.player)]==='Crown'?'colony':'state'} is called to war with the rest of the ${BN[BLOC(st.player)]}.`,st.player)}
  else if(!quiet)say(`${F[a].name} and ${F[b].name} are at war.`,a)}
@@ -34,7 +37,7 @@ function effStrength(t){/* what an attacker would really face: the target, its b
 function border(f,t){let n=0;for(const r of D.R){if(r.k==='lake')continue;const a=st.own[r.a],b=st.own[r.b];if(a===f&&b===t||a===t&&b===f)n++}return n}
 function grudge(f,t){return(st.grudge&&st.grudge[f]&&st.grudge[f][t])||0}
 function addGrudge(f,t,n){if(!f||!t||f===t)return;st.grudge=st.grudge||{};st.grudge[f]=st.grudge[f]||{};st.grudge[f][t]=Math.min(5,(st.grudge[f][t]||0)+n)}
-const WHY={land:'They want your land.',grudge:'They mean to take back what was taken from them.',chance:'They think you are weak.',bloc:'Old rivals see their chance.',balance:'No one power may be allowed to rule the lakes.'};
+const WHY={land:'They want your land.',grudge:'They mean to take back what was taken from them.',chance:'They think you are weak.',bloc:'Old rivals see their chance.',balance:'No one power may be allowed to rule the lakes.',weak:'They strike while your strength is spent elsewhere.'};
 const leaderF=()=>{if(!st._ldT||st._ldT!==st.turn){const r=Object.keys(F).filter(f=>alive(f)&&f!=='free').map(f=>[f,score(f)]).sort((a,b)=>b[1]-a[1]);st._ld=r.length>1&&r[0][1]>r[1][1]*1.4?r[0][0]:null;st._ldT=st.turn}return st._ld};
 async function aiAmbitions(){if(st.mode!=='century')return;st.cool=st.cool||{};let declared=0;
  const fs=Object.keys(F).filter(f=>!isHuman(f)&&f!=='free'&&alive(f)&&D.S.some(s=>st.own[s.id]===f)).sort(()=>Math.random()-.5);
@@ -43,14 +46,14 @@ async function aiAmbitions(){if(st.mode!=='century')return;st.cool=st.cool||{};l
   for(const t of Object.keys(F)){if(t===f||t==='free'||!alive(t)||allied(f,t)||hostile(f,t))continue;
    const tb=BLOC(t);if(B&&!lead&&tb)continue;/* only a bloc's leader can start a war with another bloc */
    const bord=border(f,t);if(!bord)continue;
-   let ag=(AGGR[f]!=null?AGGR[f]:.3)*[.6,1,1.4][dif()],why='chance';
+   let ag=(AGGR[f]!=null?AGGR[f]:.3)*[.6,1,1.4][dif()]*tm(f,'war'),why='chance';if(tm(f,'opp',0)&&(atWar(t)||powerF(t)<strength(t)*.35)){ag*=1.7;why='weak'}if(grudge(f,t)&&!ind)ag*=1+.15*grudge(f,t)*tm(f,'grudge');
    if(BLOC(f)==='union'&&F[t].troops==='ind'){ag*=st.year>=1825&&st.year<=1865?1.5:1;why='land'}
    if(ind&&BLOC(t)==='union'){ag=grudge(f,t)?.25+.2*grudge(f,t):.05;why='grudge'}
    if(lead&&tb){ag*=.35;why='bloc'}
    if(t===st.player)ag*=1-.25*gw(f,t);/* your presents and good talk keep the peace with you */
    if(st.year>1803&&t===leaderF()&&t!==f){ag*=2.2;why='balance'}
    const ratio=(strength(f)+(B&&lead?members(B).filter(m=>m!==f).reduce((s,m)=>s+strength(m)*.7,0):0))/Math.max(1,effStrength(t));
-   const need=why==='grudge'?1.15:why==='balance'?1.05:1.4;if(ratio<need)continue;
+   const need=(why==='grudge'?1.15:why==='balance'?1.05:why==='weak'?1.2:1.4)*tm(f,'odds');if(ratio<need)continue;
    const d=ag*Math.min(1.5,ratio-1)*Math.min(3,bord)/3*(g.gold>500?1:.6);if(d>bs){bs=d;best=[t,why]}}
   if(!best||Math.random()>bs*.12)continue;
   const[t,why]=best;declared++;declare(f,t,true);st.cool[f]=st.turn+12;
@@ -65,8 +68,8 @@ async function aiAmbitions(){if(st.mode!=='century')return;st.cool=st.cool||{};l
 const landPrice=(s,f)=>{f=f||(st&&st.player);return Math.round((150+garBase(s)*.6+INC[s.k]*8)*(st?nat(f,'treaty',1)*fx(f,'treaty',1):1))};
 async function aiTrade(){const wt=Object.keys(F).find(o=>o!=='free'&&alive(o)&&envoyWaiting(o,'trade'));if(Math.random()>.35&&!wt)return;const fs=Object.keys(F).filter(f=>f!=='free'&&alive(f)&&!(st.hot&&st.hot.includes(f))&&D.S.some(s=>st.own[s.id]===f));const a=wt||fs[Math.floor(Math.random()*fs.length)],b=wt?st.player:fs[Math.floor(Math.random()*fs.length)];if(wt&&(hostile(a,b)||traded(a,b))){envoyDone(wt);return}if(!a||!b||a===b||hostile(a,b)||traded(a,b)||trades(a)>=4||trades(b)>=4||grudge(a,b)>1||grudge(b,a)>1)return;
  if(b===st.player||a===st.player){const o=a===st.player?b:a;if(atWar(st.player)&&Math.random()<.5&&!envoyWaiting(o,'trade'))return;if(!envoyReady(o,'trade'))return;envoyDone(o);const k=await ask('A trade proposal',`<p>${esc(F[o].name)} propose a trade agreement: 8% more income for both of you until either goes to war with the other.</p>`,[['yes','Agree',''],['no','Decline','']]);if(k==='yes'){addTrade(a,b);say(`A trade agreement with the ${F[o].short}.`,st.player)}return}
- addTrade(a,b)}
-async function aiDiplomacy(){await aiTrade();for(const p of st.war.slice()){if(!st.war.includes(p))continue;const[a,b]=p.split('|');const age=st.turn-(st.warSince[p]||0),pl=st.player;
+ {const tw=tm(a,'trade')*tm(b,'trade');if(tw<1&&Math.random()>tw)return}addTrade(a,b)}
+async function aiDiplomacy(){await aiTrade();await aiPacts();for(const p of st.war.slice()){if(!st.war.includes(p))continue;const[a,b]=p.split('|');const age=st.turn-(st.warSince[p]||0),pl=st.player;
   const sep=[a,b].some(f=>BLOC(f)&&!isLead(f)&&hostile(leaderOf(BLOC(f)),f===a?b:a));if(sep)continue;
   if(a===pl||b===pl){/* an AI enemy that is losing, or tired, may offer the player peace */const o=a===pl?b:a;if(age<6||(st.peaceAsk&&st.peaceAsk[o]||0)>st.turn)continue;
    const pc=peaceChance(o),waiting=envoyWaiting(o,'peace');if(!waiting&&Math.random()>pc*.5)continue;if(!envoyReady(o,'peace')){st.peaceAsk=st.peaceAsk||{};st.peaceAsk[o]=st.turn+1;continue}st.peaceAsk=st.peaceAsk||{};st.peaceAsk[o]=st.turn+6;envoyDone(o);
@@ -74,11 +77,11 @@ async function aiDiplomacy(){await aiTrade();for(const p of st.war.slice()){if(!
    const k=await ask('An offer of peace',`<p>${esc(F[o].name)} ${BLOC(o)&&isLead(o)?'and the rest of the '+BN[BLOC(o)]+' ':''}offer${BLOC(o)&&isLead(o)?'':'s'} peace. ${term.txt}</p>`,[['yes','Accept',''],['no','Fight on','']]);if(k==='yes')applyTerms(o,term);continue}
   const w=st.warStart&&st.warStart[p],now=countProv(),gainA=w?(now[a]||0)-(w[a]||0):0,gainB=w?(now[b]||0)-(w[b]||0):0,collapse=[a,b].some(f=>w&&(w[f]||0)>=3&&(now[f]||0)<=(w[f]||0)*.4);
   let ch=st.mode==='century'?.04+.03*Math.max(0,age-4):.02;if(Math.abs(gainA)+Math.abs(gainB)>0&&age>4)ch+=.1;ch+=Math.max(0,Math.max(ww(a),ww(b))-50)/100;if(collapse)ch*=.3;
-  if(a==='csa'||b==='csa')ch=.01+Math.max(0,Math.max(ww(a),ww(b))-60)/120;/* the Civil War: neither side gives up lightly */
+  ch*=Math.sqrt(tm(a,'peace')*tm(b,'peace'));if(a==='csa'||b==='csa')ch=.01+Math.max(0,Math.max(ww(a),ww(b))-60)/120;/* the Civil War: neither side gives up lightly */
   if(age>4&&Math.random()<Math.min(.45,ch)){makePeace(a,b);for(const f of[a,b])if(st.cool)st.cool[f]=st.turn+10}}}
 function peaceChance(f){/* how willing an AI faction is to make peace with the player */
  const p=pk(f,st.player),w=st.warStart&&st.warStart[p],now=countProv(),lost=w?(w[f]||0)-(now[f]||0):0,age=st.turn-(st.warSince[p]||0);
- return clamp(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100+envBonus(st.player,f)-infOf(st.player)*.025,.02,.9)}
+ return clamp(tm(f,'peace')*(.08+lost*.12+age*.015-(powerF(f)>powerF(st.player)*1.5?.2:0)+Math.max(0,ww(f)-50)/100+envBonus(st.player,f)-infOf(st.player)*.025),.02,.9)}
 const powerF=f=>st.armies.filter(a=>a.f===f).reduce((t,a)=>t+powerA(a),0);
 
 /* ---------------- AI ---------------- */

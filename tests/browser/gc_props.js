@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1280,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
 const W=ms=>p.waitForTimeout(ms),URL='http://localhost:'+(process.env.PORT||8765)+'/index.html';
-await p.goto(URL);await W(1500);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('gl_snd','0')});await p.reload();await W(1500);
+await p.goto(URL);await W(1500);await p.evaluate(()=>{(localStorage.clear(),localStorage.setItem('gl_intro','0'));localStorage.setItem('gl_snd','0')});await p.reload();await W(1500);
 await p.evaluate(()=>{launch(SCEN.list.find(s=>s.id==='stdenis'),'gb',{diff:1})});await W(2500);
 const r=await p.evaluate(()=>{const S=TH.S;if(S.phase==='deploy')TH.begin();S.AI={gb:false,us:false};const h=TH.sc.houses[3],f=S.fs.find(x=>!x.br),cam=GFX.cam;cam.tx=h[0];cam.tz=h[1];cam.dist=260;cam.pitch=.55;window._h=h;window._f=f;return{h,f:!!f,n:S.fs.length}});console.log(JSON.stringify(r));
 await W(800);await p.screenshot({path:'/tmp/shots/props_before.png'});

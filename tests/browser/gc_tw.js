@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
 const W=ms=>p.waitForTimeout(ms),URL='http://localhost:'+(process.env.PORT||8765)+'/index.html';
-await p.goto(URL);await W(1500);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('gl_snd','2')});await p.reload();await W(1500);
+await p.goto(URL);await W(1500);await p.evaluate(()=>{(localStorage.clear(),localStorage.setItem('gl_intro','0'));localStorage.setItem('gl_snd','2')});await p.reload();await W(1500);
 // 1. custom battle builder
 await p.click('#title [data-t="custom"]');await W(500);await p.screenshot({path:'/tmp/shots/tw_custom.png'});
 await p.selectOption('[data-cb="era"]','1862');await W(400);await p.selectOption('[data-cb="role"]','def');await W(200);await p.selectOption('[data-cb="a"]','csa');await W(300);

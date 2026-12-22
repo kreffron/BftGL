@@ -42,8 +42,8 @@ function townsHTML(f){const R=townRows(f),k=townSort.k,d=townSort.d;R.sort((a,b)
 function showRealm(tab){if(!st||busy)return;const f=st.player;tab=tab||'towns';
  ov.hidden=false;ov.innerHTML=`<div class="mbox realm" style="width:min(860px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>${esc(F[f].short)}: the realm</h2>
  <div class="rtabs" role="tablist"><button role="tab" data-rt="towns" aria-selected="${tab==='towns'}">Towns (T)</button><button role="tab" data-rt="fin" aria-selected="${tab==='fin'}">Finances (F)</button></div>
- <div class="rbody">${tab==='fin'?finHTML(f):townsHTML(f)}</div><div class="pick" style="margin-top:12px"><button data-k="close">Close</button></div></div>`;
- const close=()=>{ov.hidden=true;ov.innerHTML='';panel()};ov.querySelector('[data-k="close"]').onclick=close;
+ <div class="rbody">${tab==='fin'?finHTML(f):townsHTML(f)}</div><div class="pick" style="margin-top:12px">${st.mode!=='scenario'&&!st.scn?'<button data-k="intro">Your faction<small>The introduction from the start of the campaign</small></button>':''}<button data-k="close">Close</button></div></div>`;
+ const close=()=>{ov.hidden=true;ov.innerHTML='';panel()};ov.querySelector('[data-k="close"]').onclick=close;{const ib=ov.querySelector('[data-k="intro"]');if(ib)ib.onclick=()=>factionIntro(f)}
  ov.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>showRealm(b.dataset.rt));
  ov.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const c=b.dataset.ts;townSort=townSort.k===c?{k:c,d:-townSort.d}:{k:c,d:c==='n'||c==='work'||c==='note'?1:-1};showRealm('towns')});
  ov.querySelectorAll('[data-tgo]').forEach(r=>{const go=()=>{close();selectS(r.dataset.tgo)};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}})}

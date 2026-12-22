@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
-await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>localStorage.clear());
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('gl_intro','0')));
 await p.click('#title [data-t="gc"]');await p.waitForTimeout(800);await p.screenshot({path:'/tmp/start.png'});
 await p.click('[data-p="ky"]');await p.waitForTimeout(1500);
 await p.evaluate(()=>{window.CAMP_AUTO=1});await p.evaluate(()=>CAMP._test.endTurn());await p.waitForTimeout(600);await p.evaluate(()=>{window.CAMP_AUTO=0});

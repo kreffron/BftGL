@@ -32,7 +32,7 @@ function headOf(f){st.head=st.head||{};if(govOf&&govOf(f))return{n:'Sir '+govOf(
  if(!st.head[f]){if(headPool(f)==='crown')st.head[f]={n:headHist(f),since:st.year};else{const L=HEADN[headPool(f)],i=(Object.keys(F).indexOf(f)*7+Math.floor((st.year-1800)/4))%L.length;st.head[f]={n:L[i],since:st.year}}}
  return{...st.head[f],title:headTitle(f)}}
 function newHead(f,why){st.head=st.head||{};const used=new Set(Object.values(st.head).map(h=>h.n));let n;if(headPool(f)==='crown'){if(st.head[f])used.add(st.head[f].n);n=headHist(f,used)}else{const L=HEADN[headPool(f)];n=L[Math.floor(Math.random()*L.length)];for(let i=0;i<L.length&&used.has(n);i++)n=L[(L.indexOf(n)+1)%L.length]}
- st.head[f]={n,since:st.year};if(f===st.player&&why)say(`${n} takes office as ${headTitle(f).toLowerCase()} of ${F[f].name}${why?', '+why:''}.`,f)}
+ st.head[f]={n,since:st.year};tempNewLeader(f);if(f===st.player&&why)say(`${n} takes office as ${headTitle(f).toLowerCase()} of ${F[f].name}${why?', '+why:''}.`,f)}
 function headHTML(f){const h=headOf(f);return`<div class="hos">${portrait('head|'+h.n+'|'+f,f,64,st.year)}<div><b>${esc(h.title)} ${esc(h.n)}</b><span class="mut">In office since ${h.since}. Approval about ${approval(f)}%.</span></div></div>`}
 
 /* ---------- orders from home ---------- */

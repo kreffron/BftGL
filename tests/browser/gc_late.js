@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));const W=ms=>p.waitForTimeout(ms),shot=n=>p.screenshot({path:`/tmp/shots/late_${n}.png`});
-await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(1500);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('gl_fast','1')});
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await W(1500);await p.evaluate(()=>{(localStorage.clear(),localStorage.setItem('gl_intro','0'));localStorage.setItem('gl_fast','1')});
 // the battle menu
 await p.click('#title [data-t="single"]');await W(800);await p.evaluate(()=>{const e=[...document.querySelectorAll('h3')].find(h=>/Saint-Denis/.test(h.textContent));if(e)e.scrollIntoView()});await W(300);await shot('menu');
 await p.click('[data-b="stdenis"][data-side="us"]');await W(4000);await shot('stdenis');

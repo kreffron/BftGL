@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @'+(e.stack||'').split('\n')[1]));
 const W=ms=>p.waitForTimeout(ms),URL='http://localhost:'+(process.env.PORT||8765)+'/index.html';
-await p.goto(URL);await W(1500);await p.evaluate(()=>localStorage.clear());await p.reload();await W(1500);
+await p.goto(URL);await W(1500);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('gl_intro','0')));await p.reload();await W(1500);
 // 1. encyclopedia
 await p.click('#title [data-t="enc"]');await W(500);await p.screenshot({path:'/tmp/shots/lore_units.png'});
 for(const c of['nations','tech','battles','events','traits']){await p.click(`#enc [data-cat="${c}"]`);await W(150)}

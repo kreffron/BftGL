@@ -88,7 +88,7 @@ function sendAway(g){/* a foreign envoy or trader in your town is turned out */c
 function envoyReady(o,kind){/* the computer's offers come by envoy: true once its envoy is in or next to one of your towns */const pl=st.player;if(envoyNear(o,pl))return true;
  let g=agOf(o).find(x=>x.t==='env'&&x.mis&&x.mis.k===kind)||agOf(o).find(x=>x.t==='env'&&!x.mis);if(!g){const c=chiefTown(o);g=c&&agRecruit(o,c,'env');if(!g)return true}
  if(g.mis&&g.path&&g.path.length)return false;const tg=agTarget(g,s=>st.own[s.id]===pl);if(!tg)return true;if(!agGo(g,tg))return true;
- g.mis={k:kind,to:pl,t:st.turn};say(`An envoy of the ${F[o].short} sets out for ${SI[tg].n}${kind==='peace'?', with talk of peace':kind==='trade'?', to talk of trade':''}.`,pl);return false}
+ g.mis={k:kind,to:pl,t:st.turn};say(`An envoy of the ${F[o].short} sets out for ${SI[tg].n}${kind==='peace'?', with talk of peace':kind==='trade'?', to talk of trade':kind==='ally'?', with the offer of an alliance':''}.`,pl);return false}
 const envoyWaiting=(o,kind)=>agOf(o).some(g=>g.t==='env'&&g.mis&&g.mis.k===kind)&&envoyNear(o,st.player);
 const envoyDone=o=>{for(const g of agOf(o))if(g.mis)delete g.mis};
 /* each season: travel on, traders' gold, and the chance of being caught */

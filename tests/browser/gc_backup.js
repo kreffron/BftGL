@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('console',m=>{if(/other dialog/.test(m.text()))console.log(m.text())});p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(1500);
+await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('gl_intro','0')));await p.reload();await p.waitForTimeout(1500);
 await p.click('#title [data-t="gc"]');await p.waitForTimeout(800);await p.click('[data-sk="1800"]');await p.waitForTimeout(300);await p.click('[data-p="gb"]');await p.waitForTimeout(2000);
 await p.click('#gcsave');await p.waitForTimeout(400);for(const i of[1,4,9]){await p.click(`[data-sv="${i}"]`);await p.waitForTimeout(200)}
 await p.screenshot({path:'/tmp/shots/backup_panel.png'});

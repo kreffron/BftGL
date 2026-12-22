@@ -102,8 +102,8 @@ const EVENTS=[
 
 async function treaty(from,to,ids,gold,txt){if(!alive(from)||!alive(to)||hostile(from,to))return;const pl=st.player;let yes;
  if(pl===from){const k=await ask('A treaty is offered',`<p>${esc(txt)}</p>`,[['sign','Sign',`Receive ${gold} gold.`],['refuse','Refuse','The Americans will not forget it.']]);yes=k==='sign'}
- else if(pl===to){const k=await ask('Buy land by treaty?',`<p>${esc(txt)}</p>`,[['offer','Offer the treaty',`Costs ${gold} gold. They may refuse.`],['no','Leave it','']]);if(k!=='offer')return;yes=Math.random()<.7}
- else yes=Math.random()<.8;
+ else if(pl===to){const k=await ask('Buy land by treaty?',`<p>${esc(txt)}</p>`,[['offer','Offer the treaty',`Costs ${gold} gold. They may refuse.`],['no','Leave it','']]);if(k!=='offer')return;yes=Math.random()<Math.min(.9,.7*(.5+.5*tm(from,'sell'))*(from!=='conf'&&allied(from,'conf')?.6:1))}
+ else{/* a nation will not easily sell its last lands, nor break faith with Tecumseh's confederacy */const left=D.S.filter(s=>st.own[s.id]===from).length-ids.length;yes=Math.random()<.8*tm(from,'sell')*(left<=2?.3:left<=4?.7:1)*(from!=='conf'&&allied(from,'conf')?.4:1)}
  if(yes){for(const id of ids){delete st.sn[id];delete st.sk[id]}cede(ids,from,to,gold);addGrudge(from,to,1);say(`The ${F[from].short} sign a treaty ceding ${ids.map(i=>SI[i].n).join(' and ')}.`,to)}
  else{say(`The ${F[from].short} refuse to sell their land.`,from);st.fac[to].grudge=(st.fac[to].grudge||0)+1}}
 async function events(){if(st.mode!=='century')return;for(const e of EVENTS){if(st.ev.includes(e.id))continue;let ok=false;try{ok=e.when()}catch(x){}if(!ok)continue;st.ev.push(e.id);if(EVLORE[e.id])tpAdd(EVLORE[e.id].n,true);

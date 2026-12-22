@@ -87,9 +87,16 @@ let pendingBattle=null;
 function sides(af,df){let aS=F[af].bside,dS=F[df].bside;if(aS===dS)aS=aS==='gb'?'us':'gb';return[aS,aS==='gb'?'us':'gb']}
 let SIDE0=null;function setSideNames(af,df){const SIDE=window.TH.SIDE,[aS,dS]=sides(af,df);if(!SIDE0)SIDE0=JSON.parse(JSON.stringify(SIDE));SIDE[aS].n=F[af].name;SIDE[aS].c=F[af].col;SIDE[dS].n=F[df].name;SIDE[dS].c=F[df].col;SIDE[aS].bl=BLOC(af)||'';SIDE[dS].bl=BLOC(df)||''}
 function resetSideNames(){if(!SIDE0)return;const SIDE=window.TH.SIDE;for(const k in SIDE0){Object.assign(SIDE[k],SIDE0[k]);delete SIDE[k].bl}}
+function battleCtx(a,foes,sid,atTown,aS,dS,df){/* what the generals know of the day, for their address to the troops */
+ const s=SI[sid]||{n:''},fld=!s||s.k==='field'||(fieldSite&&fieldSite.sid===sid&&!atTown),towns=f=>D.S.filter(x=>st.own[x.id]===f).length,
+  gi=(arm,f)=>{if(!arm)return null;const g=gen(arm),c=g.car||[];return{n:String(arm.n).replace(/ and (his )?staff$/i,''),rank:((RANKS[F[f].troops]||RANKS.us)[g.rk||0]),tr:(g.tr||[]).filter(t=>TRAITS[t]).map(t=>t),w:c.filter(x=>x.w).length,l:c.filter(x=>!x.w).length,old:(g.rk||0)>=2||(g.xp||0)>=9}},
+  fac=f=>({k:f,n:F[f].name,sh:F[f].short,ind:F[f].troops==='ind',bl:BLOC(f)||'',towns:towns(f),cap:chiefTown(f)===sid,grudge:grudge(f,f===a.f?df:a.f)});
+ const own=st.own[sid],sg=st.siege[sid];
+ return{year:st.year,season:st.season,place:fieldSite&&fieldSite.sid===sid?fieldSite.n:s.n,town:atTown&&!fld?s.n:null,ownS:own===a.f?aS:own===df?dS:null,homeS:st.home&&st.home[sid]?(st.home[sid]===a.f?aS:st.home[sid]===df?dS:null):null,
+  siegeT:atTown&&sg?Math.max(1,sg.t||1):0,att:aS,f:{[aS]:fac(a.f),[dS]:fac(df)},g:{[aS]:gi(a,a.f),[dS]:gi(foes[0],df)}}}
 function fieldBattle(a,foes,gar,sid,fort,atTown,iAtt,reA=[],reD=[]){return new Promise(res=>{
  const df=(foes[0]||{f:st.own[sid]}).f,[aS,dS]=sides(a.f,df),sc=genScenario(a,foes,gar,sid,fort,atTown,reA,reD),side=iAtt?aS:dS;
- setSideNames(a.f,df);pendingBattle={a,foes,gar,sid,atTown,map:sc._map,res,aSide:aS,reA,reD};
+ try{sc.ctx=battleCtx(a,foes,sid,atTown,aS,dS,df)}catch(e){}setSideNames(a.f,df);pendingBattle={a,foes,gar,sid,atTown,map:sc._map,res,aSide:aS,reA,reD};
  root.hidden=true;window.GL.brief(sc,side,{mode:'cbat',diff:dif(),note:`Fought on the campaign map. The result carries back to your armies.`})})}
 function battleResult(w,R){/* called from the battle's end screen */
  const p=pendingBattle;if(!p)return;battleRating=R&&R.k?R:null;pendingBattle=null;const S=window.TH.S;
