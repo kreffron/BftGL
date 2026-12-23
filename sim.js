@@ -688,9 +688,9 @@ function aiSideOld(me){
   else if(d<rngOf(u)+260&&Math.abs(adiff(ang,u.a))>.45&&!u.sk)u.ta=ang}}
 /* ---------------- land AI v2: a commander who picks ground, concentrates, flanks and keeps a reserve ---------------- */
 const strU=u=>u.men*Math.max(.2,u.mo/100)*(u.s.gun?2.2:u.s.horse?1.2:1)*(u.dm||1);
-function cmdUpdate(me,mine,known){S.cmd=S.cmd||{};let c=S.cmd[me];if(!c)c=S.cmd[me]={t:-99,lineT:-99};if(S.clock-c.t<2.5&&c.cm)return c;c.t=S.clock;
+function cmdUpdate(me,mine,known,allE){S.cmd=S.cmd||{};let c=S.cmd[me];if(!c)c=S.cmd[me]={t:-99,lineT:-99};if(S.clock-c.t<2.5&&c.cm)return c;c.t=S.clock;
  const them=opp(me),ml=S.loss[me]/S.tot[me],tl=S.loss[them]/S.tot[them];
- const ms=mine.reduce((a,u)=>a+strU(u),0),fs=known.reduce((a,u)=>a+strU(u),0);c.ratio=ms/Math.max(1,fs);
+ const ms=mine.reduce((a,u)=>a+strU(u),0),fs=known.reduce((a,u)=>a+strU(u),0);/* the general knows roughly what army he faces from before the battle: a lone company in sight does not make the enemy weak */const fa=allE?allE.filter(u=>!u.s.gen).reduce((a,u)=>a+strU(u),0):fs;c.ratio=ms/Math.max(1,Math.max(fs,fa*.85));
  const cen=a=>a.length?[a.reduce((s,u)=>s+u.x,0)/a.length,a.reduce((s,u)=>s+u.y,0)/a.length]:null;
  c.cm=cen(mine.filter(u=>u.s.inf&&!u.s.gen))||cen(mine);c.cf=cen(known);if(!c.cm||!c.cf)return c;
  const vx=c.cf[0]-c.cm[0],vy=c.cf[1]-c.cm[1],vl=Math.hypot(vx,vy)||1;c.v=[vx/vl,vy/vl];c.p=[-c.v[1],c.v[0]];c.dist=vl;
@@ -779,7 +779,7 @@ function fortAI(me,mine,foes){/* storming a fort, or holding one */
 function aiSideNew(me){
  const all=S.units.filter(e=>live(e)&&e.side!==me);const foes=all.filter(e=>vis(e,me));
  const mine=S.units.filter(u=>live(u)&&u.side===me),them=opp(me),back=EDGE[SC.edge[me]];
- const c=cmdUpdate(me,mine.filter(u=>!u.s.gen),foes.length?foes:all);
+ const c=cmdUpdate(me,mine.filter(u=>!u.s.gen),foes.length?foes:all,all);
  const att=c.att,inf=mine.filter(u=>u.s.inf),gen=mine.find(u=>u.s.gen);
  const line=mine.filter(u=>u.s.inf&&u.s.close&&!u.s.light&&!u.garIn&&!u.res),guns=mine.filter(u=>u.s.gun);
  if(!att&&c.v&&line.length&&!(SC.wallSide===me)){/* re-form the line toward the threat as the enemy comes on */
@@ -861,6 +861,8 @@ function aiSideNew(me){
     for(const k of[1,.6,-.6]){const c=Math.cos(k-1),sn=Math.sin(k-1),dx=(vx*c-vy*sn)/m,dy=(vx*sn+vy*c)/m;go(u,u.x+dx*260,u.y+dy*260,{});if(u.tx!=null){u.ret=4;return}}};
    if(u.fat>.6||u.mo<45){if(fire&&u.tx==null)clear();else if(!fire)u.tx=null;continue}
    const g_=att?(S.clock>50&&(weak||S.clock>150)):engagedAny?(d<900&&(weak||best.s.horse||best.state==='melee'||flank(best,u)>=1.5)):(d<500&&(weak||best.s.horse));
+   /* defending horse rides down what comes close to its own ground, but is not drawn off after it toward the enemy's line */
+   if(g_&&!att&&u.home&&Math.hypot(best.x-u.home[0],best.y-u.home[1])>(engagedAny?650:420)){if(fire&&u.tx==null)clear();else if(Math.hypot(u.x-u.home[0],u.y-u.home[1])>200&&u.tx==null)go(u,u.home[0],u.home[1],{keep:1});continue}
    if(!g_||best.sq||best.sqT>0||best.garIn){/* not charging: then out of musket shot */if(fire&&u.tx==null)clear();continue}
    if(formed(best)&&best.state!=='melee'){const l=loc(best,u.x,u.y)[1],sd=l>=0?1:-1,[fx,fy]=toW(best,-best.hd-40,sd*(best.hw+110));
     if(Math.hypot(u.x-fx,u.y-fy)<80||Math.abs(adiff(Math.atan2(u.y-best.y,u.x-best.x),best.a))>1.3)charge(u,best);else go(u,fx,fy,{keep:1})}
@@ -883,7 +885,7 @@ function aiSideNew(me){
    if(wing&&formed(best)&&d<rngOf(u)*2.2){const sd=Math.sign(adiff(Math.atan2(u.y-best.y,u.x-best.x),best.a))||1,q=best.a+sd*1.25,r=rngOf(u)*.7+best.hw;
     const fx=best.x+Math.cos(q)*r,fy=best.y+Math.sin(q)*r;if(!water(fx,fy)&&!foes.some(e=>e!==best&&Math.hypot(e.x-fx,e.y-fy)<140)){go(u,fx,fy,{keep:1});continue}}
    approach(u,best,rngOf(u)*.72)}
-  else if(lo&&d<rngOf(u)+200&&!BEHIND(code(u.x,u.y))&&(u.hitT<4||!formed(u)||S.clock-c.lineT>60&&best.state!=='move'))approach(u,best,rngOf(u)*.8)
+  else if(lo&&d<rngOf(u)+200&&!BEHIND(code(u.x,u.y))&&(u.hitT<4||!formed(u)||S.clock-c.lineT>60&&best.state!=='move')&&!(u.home&&(best.sk||best.s.light||loose(best))&&Math.hypot(best.x-u.home[0],best.y-u.home[1])>rngOf(u)+120))approach(u,best,rngOf(u)*.8)/* a defender does not leave its ground to chase skirmishers sent to draw it out */
   else if(d<rngOf(u)+260&&Math.abs(adiff(ang,u.a))>.45&&!u.sk)u.ta=ang}}
 function aiPrep(me){/* defending AI digs in and garrisons before the battle */
  const n=(SC.works&&SC.works[me])||0,inf=S.units.filter(u=>u.side===me&&(u.s.inf||u.s.gun));let k=0;

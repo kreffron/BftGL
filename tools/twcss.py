@@ -342,6 +342,14 @@ html.tw #gc .gold:hover{{GOLDH}}
 html.tw #gc #gcend{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 12px;font-size:15px;border-radius:22px}
 html.tw #gc #gcend::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--twhg) no-repeat center/contain;mask:var(--twhg) no-repeat center/contain}
 html.tw #gc aside{{LEATHERA};border:0;border-radius:2px;{THIN}}
+html.tw #gc aside.lp,html.tw #gc aside.rp{transition:transform .28s ease,opacity .28s ease}
+html.tw #gc.lpc aside.lp{transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none}
+html.tw #gc.rpc aside.rp{transform:translateX(calc(100% + 30px));opacity:0;pointer-events:none}
+html.tw #gc .ptab{position:absolute;top:98px;z-index:6;width:20px;height:66px;min-height:0;padding:0;border:0;{LEATHERA};box-shadow:inset 0 0 0 1px #8C6E2E,0 3px 8px rgba(0,0,0,.45);color:#E8C46A;font:700 20px/1 Georgia,serif;cursor:pointer;transition:left .28s ease,right .28s ease,background .15s}
+html.tw #gc .ptab.l{border-radius:0 4px 4px 0}html.tw #gc .ptab.r{border-radius:4px 0 0 4px}
+html.tw #gc .ptab:hover{color:#F6DD94;box-shadow:inset 0 0 0 1px #D9B25A,0 3px 8px rgba(0,0,0,.45)}
+html.tw #gc .ptab:focus-visible{outline:2px solid #F2C94C;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html.tw #gc aside.lp,html.tw #gc aside.rp,html.tw #gc .ptab{transition:none}}
 html.tw #gc aside h2{{CZ};font-weight:700;font-size:20px;color:#F1E3BE}
 html.tw #gc aside h3{{CZ};font-weight:700;font-size:15px;color:#E8C46A}
 html.tw #gc .mut{color:#B4A882}html.tw #gc .mbox .mut{color:var(--mut,#5A4632)}html.tw #gc .mbox .gzb .mut{color:#B4A882}

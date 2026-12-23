@@ -93,6 +93,9 @@ function threatTo(f,sid){/* enemy power that could reach this town next turn */l
 const garPow=sid=>garUnits(sid).reduce((t,u)=>t+powerU(u),0)*(holdOf(sid)?1.6:1.15);
 async function moveTo(a,dest,P,stage){const r=route(a,dest,P);if(!r)return false;a.path=stage&&r.steps.length>1?r.steps.slice(0,-1):r.steps;const was=a.at;await march(a);need=true;
  if(root&&!root.hidden&&a.at!==was&&hostile(a.f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40);return true}
+/* behaviours that can be switched per faction for testing; AIDEF is what the game plays */
+const AIDEF={retreat:0,defend:0,relief:0,pin:0};
+const aiOpt=(k,f)=>{const X=window.AIX;if(X&&X.grp){if(X.grp.includes(f)&&X.on&&k in X.on)return X.on[k];return AIDEF[k]}if(X&&k in X)return X[k];return AIDEF[k]};
 const D2on=f=>{const X=window.AIX||{};return!(X.nodef2&&(!X.nd||X.nd.includes(f)))};
 /* the computer's generals know only what their own towns, armies and ships can see (shared with allies) */
 let AIV=null;const seenA=b=>!AIV||AIV.has(b.at);
@@ -113,7 +116,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  const hostTowns=new Set(D.S.filter(s=>hostile(f,st.own[s.id])).map(s=>s.id));
  const nearFront=sid=>{let m=1e9;for(const h of hostTowns){const a=SI[sid],b=SI[h];m=Math.min(m,Math.hypot(a.x-b.x,a.y-b.y))}return m};
  /* 1. armies in danger fall back on a fort or a friend */
- for(const a of free){if(!(window.AIX||{}).retreat)break;const here=SI[a.at],mine_=st.own[a.at]===f,danger=threatTo(f,a.at)-(mine_?garPow(a.at):0);if(danger<=powerA(a)*1.4)continue;
+ for(const a of free){if(!aiOpt('retreat',f))break;const here=SI[a.at],mine_=st.own[a.at]===f,danger=threatTo(f,a.at)-(mine_?garPow(a.at):0);if(danger<=powerA(a)*1.4)continue;
   const opts=Object.entries(PA.get(a).dist).filter(([n,c])=>allied(st.own[n],f)&&c<=mpOf(a)&&threatTo(f,n)<powerA(a)+garPow(n)+st.armies.filter(b=>b.f===f&&b.at===n&&b!==a).reduce((t,b)=>t+powerA(b),0)).map(([n])=>n);
   if(!opts.length)continue;opts.sort((x,y)=>(holdOf(y)||0)+(armyAt(y).some(b=>b.f===f)?2:0)-(holdOf(x)||0)-(armyAt(x).some(b=>b.f===f)?2:0));
   if(opts[0]!==a.at){used.add(a);(window.AISTAT||{}).retreat=((window.AISTAT||{}).retreat||0)+1;await moveTo(a,opts[0],PA.get(a))}}
@@ -128,13 +131,13 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
    const border=mine.filter(s=>ADJ[s.id].some(e=>rivals.some(r=>r.id===e.to))&&reach(a,s.id)!=null&&reach(a,s.id)<=2);if(!border.length)continue;
    const b=border.sort((x,y)=>(bl(y.id,'bar')+SI[y.id].t)-(bl(x.id,'bar')+SI[x.id].t))[0];if(b.id!==a.at)await moveTo(a,b.id,PA.get(a))}return}
  /* 3. defend: a threatened town gets the nearest army that can stop the threat */
- for(const s of mine){if(!(window.AIX||{}).defend)break;const th=threatTo(f,s.id);if(!th)continue;const have=garPow(s.id)+st.armies.filter(b=>b.f===f&&b.at===s.id).reduce((t,b)=>t+powerA(b),0);if(have>=th*1.1)continue;
+ for(const s of mine){if(!aiOpt('defend',f))break;const th=threatTo(f,s.id);if(!th)continue;const have=garPow(s.id)+st.armies.filter(b=>b.f===f&&b.at===s.id).reduce((t,b)=>t+powerA(b),0);if(have>=th*1.1)continue;
   const val=[1,2,4,7][s.t]+(D.P[PROV_OF[s.id]].cap===s.id?3:0)+(holdOf(s.id)?2:0);if(val<3&&th>have*2.5)continue;
   const c=free.filter(a=>!used.has(a)&&reach(a,s.id)!=null&&reach(a,s.id)<=1.05&&powerA(a)+have>=th*.9).sort((x,y)=>reach(x,s.id)-reach(y,s.id))[0];
   if(c){used.add(c);if(window.AISTAT)AISTAT.defend=(AISTAT.defend||0)+1;if(c.at!==s.id)await moveTo(c,s.id,PA.get(c))}}
  if(ind&&Math.random()<.15&&!st.scn)return;/* the nations rest some seasons */
  /* armies holding a threatened town stay unless the town can hold without them */
- if((window.AIX||{}).pin)for(const a of free){if(used.has(a)||st.own[a.at]!==f)continue;const th=threatTo(f,a.at);if(!th)continue;const rest=garPow(a.at)+st.armies.filter(b=>b!==a&&b.f===f&&b.at===a.at&&!used.has(b)).reduce((t,b)=>t+powerA(b),0);if(rest<th*1.1)used.add(a)}
+ if(aiOpt('pin',f))for(const a of free){if(used.has(a)||st.own[a.at]!==f)continue;const th=threatTo(f,a.at);if(!th)continue;const rest=garPow(a.at)+st.armies.filter(b=>b!==a&&b.f===f&&b.at===a.at&&!used.has(b)).reduce((t,b)=>t+powerA(b),0);if(rest<th*1.1)used.add(a)}
  /* 4. strike: choose objectives and send enough strength to take them, together */
  const objs=[];
  for(const n of new Set([...hostTowns,...st.armies.filter(b=>hostile(f,b.f)&&seenA(b)).map(b=>b.at)])){const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);
@@ -150,7 +153,7 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
    /* friends already heading there, or close enough to join in */
    const help=st.armies.filter(b=>b!==a&&b.f===f&&b.path&&b.path.length&&b.path[b.path.length-1].to===n).reduce((t,b)=>t+powerA(b),0);
    if(pw+help*.8<def*[1.4,1.25,1.12][dif()])continue;
-   const D2=D2on(f),relief=D2&&(window.AIX||{}).relief&&!ht&&foe.length&&allied(st.own[n],f)?(st.siege[n]?6:3)+[0,1,2,4][s.t]:0,lost=D2&&(window.AIX||{}).relief&&ht&&(st.skey==='1800'?s.o1800:s.o)===f?2:0;const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0)+relief+lost;const sc=val/(1+reachT)*Math.min(2,(pw+help*.8)/(def+1));if(sc>bs){bs=sc;best=n}}
+   const D2=D2on(f),relief=D2&&aiOpt('relief',f)&&!ht&&foe.length&&allied(st.own[n],f)?(st.siege[n]?6:3)+[0,1,2,4][s.t]:0,lost=D2&&aiOpt('relief',f)&&ht&&(st.skey==='1800'?s.o1800:s.o)===f?2:0;const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0)+relief+lost;const sc=val/(1+reachT)*Math.min(2,(pw+help*.8)/(def+1));if(sc>bs){bs=sc;best=n}}
   if(!best&&ind&&Math.random()<.5){const tgt=ADJ[a.at].map(e=>e.to).filter(n=>hostile(f,st.own[n])&&!armyAt(n).some(b=>hostile(f,b.f))&&st.fac[st.own[n]]);if(tgt.length){used.add(a);a.from=a.at;const n=tgt[Math.floor(Math.random()*tgt.length)],was=a.at;a.at=n;raid(a,n);if(a.at===n)a.at=was;continue}}
   if(!best&&!D2on(f)){const threat=D.S.filter(s=>st.own[s.id]===f&&st.armies.some(b=>hostile(f,b.f)&&ADJ[s.id].some(e=>e.to===b.at)));if(threat.length&&P.dist[threat[0].id]!=null&&threat[0].id!==a.at)best=threat[0].id}
   if(!best)continue;used.add(a);if(window.AISTAT)AISTAT.strike=(AISTAT.strike||0)+1;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}

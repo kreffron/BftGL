@@ -112,7 +112,8 @@ function shell(){css();root=document.createElement('div');root.id='gc';root.hidd
  ov.addEventListener('click',e=>{if(e.target===ov){const b=ovDismissBtn();if(b)b.click()}});new MutationObserver(ovDecorate).observe(ov,{childList:true});
  addEventListener('keydown',e=>{if(e.key!=='Escape'||!root||root.hidden||!ov||ov.hidden)return;const b=ovDismissBtn();if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
  overCv=document.createElement('canvas');
- baseImg=new Image();baseImg.onload=()=>{need=true};baseImg.src=(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})()?'game_base.jpg':'game_base_hi.jpg';baseImg.onerror=()=>{if(!/game_base\.jpg$/.test(baseImg.src))baseImg.src='game_base.jpg'};
+ /* the painted map: the lighter picture first so the map shows at once, then the sharp one swapped in once it has arrived */
+ baseImg=new Image();baseImg.onload=()=>{need=true;dirtyOver=true;if(!(()=>{try{return localStorage.getItem('gl_q')==='low'}catch(e){return false}})()&&!/_hi\.jpg$/.test(baseImg.src)){const hi=new Image();hi.onload=()=>{baseImg=hi;need=true;dirtyOver=true};hi.src='game_base_hi.jpg'}};baseImg.src='game_base.jpg';
  provImg=new Image();provImg.onload=()=>{overCv.width=provImg.width;overCv.height=provImg.height;const t=document.createElement('canvas');t.width=provImg.width;t.height=provImg.height;const c=t.getContext('2d');c.drawImage(provImg,0,0);provData=c.getImageData(0,0,t.width,t.height);dirtyOver=true;need=true};provImg.src='provmap.png';
  root.querySelector('#gcend').onclick=()=>{if(!busy)endTurn()};
  root.querySelector('#gcnext').onclick=nextArmy;root.querySelector('#gcrep').onclick=()=>{if(st&&!busy&&st.rep){if(gazOn())showGazette();else showReport()}};root.querySelector('#gcsnd').onclick=sndCycle;root.querySelector('#gcsnd').textContent=sndLabel();
@@ -123,7 +124,7 @@ function shell(){css();root=document.createElement('div');root.id='gc';root.hidd
 /* ---------------- camera and input ---------------- */
 let drag=null,pinch=null;
 function toMap(px,py){const r=cv.getBoundingClientRect();return[(px-r.left)/cam.z+cam.x-r.width/2/cam.z,(py-r.top)/cam.z+cam.y-r.height/2/cam.z]}
-const zMin=()=>{const r=cv.getBoundingClientRect();return clamp(r.width/(D.W*.6),.3,1.1)},ZMAX=2.4;
+const zMin=()=>{const r=cv.getBoundingClientRect();return clamp(r.width/(D.W*.6),.3,1.1)},ZMAX=3.2;
 function clampCam(){cam.z=clamp(cam.z,zMin(),ZMAX);const r=cv.getBoundingClientRect(),hw=r.width/2/cam.z,hh=r.height/2/cam.z;cam.x=clamp(cam.x,Math.min(hw,D.W/2),Math.max(D.W-hw,D.W/2));cam.y=clamp(cam.y,Math.min(hh,D.H/2),Math.max(D.H-hh,D.H/2))}
 function input(){
  for(const ev of['pointerdown','pointermove','pointerup','wheel','touchmove'])cv.addEventListener(ev,()=>{need=true},{passive:true});
@@ -140,11 +141,15 @@ function input(){
  addEventListener('keydown',e=>{if(typeof campKeys==='function')campKeys(e)});
  addEventListener('keydown',e=>{if(root.hidden||busy||!ov.hidden)return;if(e.key==='Enter'&&e.shiftKey)endTurn();else if(e.key==='Tab'){e.preventDefault();nextArmy()}else if((e.key==='g'||e.key==='G')&&!e.ctrlKey&&!e.metaKey){nextAgent()}else if(e.key==='Escape'){sel=null;selS=null;preview=null;panel()}})}
 function nodeAt(x,y){let b=null,bd=Math.max(16,30/cam.z);for(const s of D.S){const d=Math.hypot(POS[s.id][0]-x,POS[s.id][1]-y-8*ks());if(d<bd){bd=d;b=s.id}}return b}
-function armyPos(a){const k=ks();if(inField(a)){/* in the open: where it stands, nudged apart from others on the same spot */const near=st.armies.filter(b=>b.fld&&Math.abs(b.x-a.x)<10&&Math.abs(b.y-a.y)<10),i=near.indexOf(a);return[a.x+(i>0?i*22*k:0),a.y]}const here=armyAt(a.at),i=here.indexOf(a),p=POS[a.at];return[p[0]+(24+i*24)*k,p[1]+8*k]}
-function armyHit(x,y){const k=ks();for(const a of st.armies){const[ax,ay]=armyPos(a);if(Math.abs(x-ax)<14*k&&y<ay+6*k&&y>ay-46*k)return a}return null}
+/* several of one side's armies in one town are drawn as one piece with a count; clicking the piece again takes the next */
+function stackOf(a){if(!a||inField(a)||!a.at)return[a];return armyAt(a.at).filter(b=>b.f===a.f&&!inField(b))}
+function stackLead(a){const S=stackOf(a);if(S.length<2)return a;if(S.includes(sel))return sel;return S.reduce((p,q)=>powerA(q)>powerA(p)?q:p)}
+const stackHidden=a=>stackLead(a)!==a;
+function armyPos(a){const k=ks();if(inField(a)){/* in the open: where it stands, nudged apart from others on the same spot */const near=st.armies.filter(b=>b.fld&&Math.abs(b.x-a.x)<10&&Math.abs(b.y-a.y)<10),i=near.indexOf(a);return[a.x+(i>0?i*22*k:0),a.y]}const here=armyAt(a.at).filter(b=>!stackHidden(b)&&armyShown(b)),i=Math.max(0,here.indexOf(stackLead(a))),p=POS[a.at];return[p[0]+(24+i*26)*k,p[1]+8*k]}
+function armyHit(x,y){const k=ks();for(const a of st.armies){if(stackHidden(a)||!armyShown(a))continue;const[ax,ay]=armyPos(a);if(Math.abs(x-ax)<14*k&&y<ay+6*k&&y>ay-46*k)return a}return null}
 function click(x,y,right){fbHide();if(!right&&!sel&&!selG&&!nodeAt(x,y)&&!armyHit(x,y)&&!agHit(x,y)){const m=fbHit(x,y);if(m){const r=cv.getBoundingClientRect();fbShow(m,(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2);return}}const g=right?null:agHit(x,y);if(g){selG=g;sel=null;selS=null;preview=null;panel();return}const a=armyHit(x,y);
  if(a&&sel&&sel.f===st.player&&a!==sel&&hostile(sel.f,a.f)&&!busy){/* attack an enemy army */if(!a.fld&&a.at){order(sel,a.at);return}order(sel,{k:'a',id:a.id});return}
- if(!right&&a){sel=a;selS=null;selG=null;preview=null;panel();return}
+ if(!right&&a){const S=stackOf(a);sel=a===sel&&S.length>1?S[(S.indexOf(a)+1)%S.length]:a;selS=null;selG=null;preview=null;panel();return}
  const n=nodeAt(x,y);
  if(n&&selG&&selG.f===st.player&&!sel){if(n===selG.at&&!selG.fld){selS=n;selG=null;panel();return}agOrder(selG,n);return}
  if(!n&&selG&&selG.f===st.player&&!sel&&!busy&&gridInit().P[gridInit().cellOf(x,y)]!==255){agOrder(selG,{k:'p',x,y});return}
