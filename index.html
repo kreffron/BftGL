@@ -894,6 +894,7 @@ const PLAY=[
  ['conquest','Taking towns','Occupy, sack or put to the sword',['When your army takes a town of another people, you decide what becomes of it. <b>Occupy</b> keeps the town whole: a little gold from the town chest, and unrest eases. <b>Sack</b> lets the men loose for a day: much more gold, but the town loses people, its market and works drop a level, unrest jumps, and the old owner holds a grudge. Your general may come to be known as a Plunderer.',
   '<b>Put it to the sword</b> leaves a cowed town with half its people gone. Every nation of the same people turns against you, and your general becomes a Butcher: feared in battle, hated in any town he stands in.',
   'Sacks and massacres give your nation a reputation (Honourable, Hard-handed, Feared, Infamous) that makes enemies slower to make peace. It fades a step every year and a half. The Nation panel shows where you stand. Towns of your own people are simply taken back. Computer generals make the same choice.']],
+ ['honours','Honours','Feats kept across campaigns',['Honours are earned once and kept in this browser, across every campaign and battle: winning with an American, a British and an Indigenous power, holding a town against three times your numbers, taking a stone fort by storm, mastering every lake, winning a historical battle on the side that lost it, and more. The Realm screen has an Honours tab that shows them all, with a record of every grand campaign you have finished.']],
  ['temper','Temperaments','How the other powers behave',['Every power the computer plays has a temperament, shown beside its name on the diplomacy screen: <b>Expansionist</b>, <b>Cautious</b>, <b>Mercantile</b>, <b>Loyal</b>, <b>Proud</b> or <b>Opportunist</b>. Hold the pointer over it to read what it means.',
   'It shapes everything the power does: how readily it goes to war and how good the odds must be before it gives battle, how soon it makes peace, whether it takes up a trade agreement or an alliance, whether it answers its allies\' call to war, whether a nation will sell its land, and what it builds first. Most powers keep their usual character, but a new leader may bring his own.',
   'A power threatened by a stronger, warlike neighbour looks for allies among that neighbour\'s other enemies and victims, and may send you an envoy with the offer. Allies are expected to defend one another: when your ally is attacked you are asked to stand by it, and refusing ends the alliance.']],
@@ -977,7 +978,7 @@ function titleHTML(view){const ci=window.CAMP&&CAMP.savedInfo?CAMP.savedInfo():n
   ${item('gc','Grand campaign','Lead a state, a colony or a nation through the century, starting in 1800, 1812, 1837, 1861 or 1866.',!ci)}
   ${item('short','Short campaigns','Four turning points, each over in five to ten seasons, from the Niagara in 1812 to the Fenian raids.')}
   ${item('camp','The War of 1812 in battles',camp?`Continue as the ${camp.side==='gb'?'British':'Americans'}, battle ${Math.min(camp.res.length+1,cs.length)} of ${cs.length}.`:'Fight the war in order as one side, in five battles or all twelve.')}
-  ${item('single','Single battle','Any of fourteen battles, from Detroit in 1812 to Ridgeway in 1866.')}
+  ${item('single','Single battle','Any of twenty-one battles, from Tippecanoe in 1811 to Ridgeway in 1866.')}
   ${item('custom','Custom battle','Choose the era, both armies and the ground, and fight the computer.')}
   ${item('learn','Learn to play','A guided first campaign, or a battle drill.')}
   ${window.CAMP&&CAMP.slotCount&&CAMP.slotCount()?item('slots','Load a campaign',`${CAMP.slotCount()} saved campaign${CAMP.slotCount()>1?'s':''} in this browser, or a save file.`):''}
@@ -1032,10 +1033,10 @@ function showTitle(view){if(!titleEl){titleEl=document.createElement('div');titl
 function hideTitle(){if(titleEl)titleEl.hidden=true;document.body.style.overflow=''}
 function showMenu(){mode='menu';endReplay(true);S.phase='menu';tut=null;placing=null;tipsEl.hidden=true;ov.hidden=false;ov.innerHTML='';cardsEl.innerHTML='';placeCards();sel.clear();if(window.CAMP&&CAMP.close)CAMP.close();showTitle();return;
  const cs=camp&&SCL.filter(s=>camp.list.includes(s.id));
- ov.innerHTML=`<div class="pan"><h2>Battle for the Great Lakes</h2><p>A century of war and rivalry from Lake Superior to Cape Breton: a grand campaign from 1800 to 1900, and fourteen real-time battles from 1812 to 1866 with formations, fog of war, fieldworks, weather and morale.</p>
+ ov.innerHTML=`<div class="pan"><h2>Battle for the Great Lakes</h2><p>A century of war and rivalry from Lake Superior to Cape Breton: a grand campaign from 1800 to 1900, and twenty-one real-time battles from 1811 to 1866 with formations, fog of war, fieldworks, weather and morale.</p>
  <div class="pick"><button class="opt" data-a="camp"><span>The War of 1812 in battles</span><small>${camp?'Continue as the '+(camp.side==='gb'?'British':'Americans')+', battle '+Math.min(camp.res.length+1,cs.length)+' of '+cs.length:'Fight the war in order as one side, in a short campaign of 5 battles or the full one with all 10.'}</small></button>
  <button class="opt" data-a="gc" style="border-color:#c9a24a"><span>Grand campaign</span><small>Command a whole side on the map of the Great Lakes, a season at a time: march armies, take towns, build fleets and fight the battles yourself.</small></button>
- <button class="opt" data-a="single"><span>Single battle</span><small>Pick any of the fourteen battles, from Detroit in 1812 to Ridgeway in 1866, and either side, or watch the AI fight it out.</small></button>
+ <button class="opt" data-a="single"><span>Single battle</span><small>Pick any of the twenty-one battles, from Tippecanoe in 1811 to Ridgeway in 1866, and either side, or watch the AI fight it out.</small></button>
  <button class="opt" data-a="tut"><span>Tutorial</span><small>Learn the drill at the Thames, commanding the British with step-by-step tips.</small></button>
  ${hasSave()?'<button class="opt" data-a="load"><span>Load saved battle</span><small>Pick up where you left off.</small></button>':''}</div>
  <p class="note" style="margin-top:12px">The battles are loosely based on history. Numbers are scaled down and the units are simplified.</p></div>`;AU.play(Math.random()<.5?'gb':'us')}
@@ -1050,7 +1051,7 @@ const LAKES=`<svg viewBox="0 0 640 340" role="img" aria-label="Stylized map of t
  <path d="M432 158 C436 148 440 140 445 131" stroke="#8fb3c4" stroke-width="4" fill="none"/><path d="M136 190 C160 180 190 172 240 150" stroke="#9fbccb" stroke-width="2" fill="none"/>
  <g font-family="IM Fell English,Georgia,serif" font-style="italic" fill="#4a5a52" font-size="15"><text x="250" y="232">Lake Erie</text><text x="505" y="112">Lake Ontario</text><text x="60" y="60">Lake Huron</text></g>
  <g font-family="IM Fell English,Georgia,serif" fill="#6b5a40" font-size="17"><text x="300" y="70">Upper Canada</text><text x="230" y="310">United States</text></g>`;
-const MARK={detroit:[104,214],queenston:[452,124],frenchtown:[94,272],stoney:[424,106],beaver:[460,142],lakeerie:[150,250],thames:[190,166],crysler:[620,68],chippawa:[430,164],lundy:[452,160],ridgeway:[428,178],stdenis:[632,46],chateauguay:[628,62],champlain:[652,92]};
+const MARK={detroit:[104,214],queenston:[452,124],frenchtown:[94,272],stoney:[424,106],beaver:[460,142],lakeerie:[150,250],thames:[190,166],crysler:[620,68],chippawa:[430,164],lundy:[452,160],ridgeway:[428,178],stdenis:[632,46],chateauguay:[628,62],champlain:[652,92],tippecanoe:[26,300],york:[440,94],fortmeigs:[84,284],sackets:[566,90],forterie:[440,174],mackinac:[40,40],windmill:[606,76]};
 function campList(){return SCL.filter(s=>camp.list.includes(s.id))}
 function showCamp(){const c=camp,L=campList();let mk='';L.forEach((s,i)=>{const[x,y]=MARK[s.id],r=c.res[i],col=!r?(i===c.res.length?'#c9a24a':'#7d7a6e'):r.w===c.side?SIDE[c.side].c:r.w?SIDE[r.w].c:'#7d7a6e';
   mk+=`<circle cx="${x}" cy="${y}" r="${i===c.res.length?9:7.5}" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-size="10" font-weight="700" fill="#fff">${i+1}</text>`});
@@ -1173,10 +1174,10 @@ function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t
  <text x="34" y="12" font-size="11" fill="currentColor">Fighting strength</text><text x="${w-10}" y="${h-6}" font-size="11" text-anchor="end" fill="currentColor">${fmt(T)}</text><text x="30" y="${h-6}" font-size="11" fill="currentColor">0:00</text></svg>`}
 /* the odds before the battle. A unit is worth its recruiting points (the campaign's balance sheet), scaled by
    strength, veterancy and difficulty; the chance of victory is a logistic in the log of the two armies' worth,
-   with the defender's edge. For the fourteen historical battles the base chance is measured instead: the computer
+   with the defender's edge. For the historical battles the base chance is measured instead: the computer
    fought each one against itself ten times, and the result is shrunk toward even. */
 let PTS=null;const ptsOf=t=>{if(!PTS){try{PTS=CAMP.encData().U}catch(e){PTS={}}}return PTS[t]&&PTS[t].p};
-const ODDS_K=4.5,ODDS_D=1.1,ODDS0={detroit:.83,queenston:.75,frenchtown:.92,stoney:.61,beaver:.67,thames:.08,crysler:.83,chippawa:.17,lundy:.45,stdenis:.33,ridgeway:.35,lakeerie:.13,chateauguay:.7,champlain:.2}/* chance the British side wins, AI against AI */;
+const ODDS_K=4.5,ODDS_D=1.1,ODDS0={detroit:.83,queenston:.75,frenchtown:.92,stoney:.61,beaver:.67,thames:.08,crysler:.83,chippawa:.17,lundy:.45,stdenis:.33,ridgeway:.35,lakeerie:.13,chateauguay:.7,champlain:.2,tippecanoe:.62,york:.36,fortmeigs:.5,sackets:.36,forterie:.36,mackinac:.75,windmill:.88}/* chance the British side wins, AI against AI */;
 function fval(u,now,raw){const s=u.s;if(s.gen)return 0;const full=TH.T&&TH.T[u.t]?TH.T[u.t].men:u.max,pt=ptsOf(u.t)||(s.ship?full*.06*(s.fort?1.4:1):full*.08);
  const frac=now?(u.gone||u.surr||u.fled||u.struck?0:(s.ship&&u.hmax?Math.max(.05,u.hull/u.hmax):u.men/full)*(u.state==='rout'?.15:1)):raw?1:u.max/full;
  return pt*frac*(raw?1:(u.dm||1)*(1+.05*(u.vet||0)))}
@@ -1281,6 +1282,7 @@ function unitRows(sd){return S.units.filter(u=>u.side===sd&&!u.s.ship||u.side===
 function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,me=w===side;const R=rateBattle(w);
  const gl_=Math.round(S.loss.gb/S.tot.gb*100),ul=Math.round(S.loss.us/S.tot.us*100);
  if(mode==='cbat'&&!S.cbatDone){S.cbatDone=1;CAMP.battleResult(w,R)}
+ /* a historical battle won counts toward the honours (Rewrite history, Every field) */if(mode!=='cbat'&&mode!=='custom'&&side&&w&&!S.honDone&&SCL.includes(sc)&&window.CAMP&&CAMP.honHist){S.honDone=1;try{CAMP.honHist(sc.id,side,w===side,sc.win)}catch(e){}}
  if(mode==='camp'&&camp&&side&&!camp.counted){camp.res.push({id:sc.id,w,ml:side==='gb'?gl_:ul,el:side==='gb'?ul:gl_});if(me)camp.vet=Math.min(2,(camp.vet||0)+1);camp.str=me?1:.9;camp.counted=1;saveCamp()}
  const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison/i.test(e.txt)).slice(0,14).map(e=>`<li>${fmt(e.t)}: ${esc(e.txt)}</li>`).join('');
  ov.hidden=false;ov.innerHTML=`<div class="pan endp gzp">${gazette(w,R,side,me)}</div>`;ov.scrollTop=0;if(side&&!S._ban){S._ban=1;const rt=ov.querySelector('.res');vbanner({title:rt?rt.textContent:'',place:sc.name},me,!w)}

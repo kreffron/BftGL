@@ -13,7 +13,7 @@ function newGame(player,sk){const S0=D.START[sk||'1812'];
  for(const a of st.armies)a.mp=mpOf(a);markSig();
  for(const p of st.war)st.warSince[p]=0;
  st.start=countProv();st.home={...st.own};st.fog={exp:{},mem:{}};st.fogOff=!!window.GL_NOFOG;fogKey='';st.tech0=st.fac[player]?st.fac[player].tech.length:0;st.unrest={};st.hy={};
- lateStart(S0);st.hist=[];histRec();try{st.aim0={};for(const f in F){const p=alive(f)&&aimProg(f);if(p&&p.done)st.aim0[f]=1}}catch(e){}
+ lateStart(S0);st.hist=[];histRec();st.ally0=st.ally.slice();try{st.aim0={};for(const f in F){const p=alive(f)&&aimProg(f);if(p&&p.done)st.aim0[f]=1}}catch(e){}
  say(S0.intro||(sk==='1800'?`Spring 1800. A new century opens with the frontier at peace.`:`Autumn 1812. The war is three months old. Detroit and Mackinac have fallen to the British.`),player);save()}
 function lateStart(S0){/* what a later start inherits from the years before it */
  if(S0.evDone)st.ev=[...S0.evDone];if(S0.removalT)st.removalT=S0.removalT;if(S0.recip)st.recip=S0.recip;

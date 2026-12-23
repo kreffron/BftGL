@@ -16,6 +16,7 @@ const LIGHTS={
 const SEASON={
  autumn:{g1:'#7a8a42',g2:'#a8a05a',floor:'#6b5a30',sw1:'#56633a',sw2:'#6d7442',road:'#a8925f',sand:'#bcae80',field:['#9c7a4a','#b5925a'],trees:['#c0612b','#d88b2e','#a8452a','#e0b040','#6f7d3a','#8c3b25','#c77a2a','#556b2f'],grass:['#8f9a4c','#a59a52','#7b8a40','#b09a5a']},
  winter:{g1:'#dfe6ee',g2:'#f2f5f8',floor:'#cdd4dc',sw1:'#c8d0d8',sw2:'#d8dee6',road:'#b9ab8f',sand:'#d4d8dc',field:['#e8ecf0','#d6dce2'],trees:['#5b4a3a','#5b4a3a','#4e3f31','#5b4a3a','#3f5a3a','#4e3f31','#5b4a3a','#3a5232'],grass:[]},
+ spring:{g1:'#6a8a3e',g2:'#86a04e',floor:'#58603a',sw1:'#4f6236',sw2:'#62723e',road:'#9a8a62',sand:'#ac9e76',field:['#7a6a46','#8c7a50'],trees:['#7aa046','#8ab456','#6a9440','#9cbc62','#5a8a3e','#a8c070','#6e9a46','#c8d098'],grass:['#7a9a44','#8eaa50','#6a8a3c']},
  summer:{g1:'#5f7a38',g2:'#7f9446',floor:'#4e5a2a',sw1:'#4a5a32',sw2:'#5e6a3a',road:'#9a8a60',sand:'#a89a70',field:['#c2a85a','#b09048'],trees:['#3f6a2e','#4f7a34','#355a28','#5a8238','#2f5a30','#46702f','#3a6630','#2e5228'],grass:['#6b8a3c','#7f9446','#5e7a34']}};
 
 /* ---------- GL helpers ---------- */

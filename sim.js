@@ -692,7 +692,7 @@ function cmdUpdate(me,mine,known,allE){S.cmd=S.cmd||{};let c=S.cmd[me];if(!c)c=S
  const them=opp(me),ml=S.loss[me]/S.tot[me],tl=S.loss[them]/S.tot[them];
  const ms=mine.reduce((a,u)=>a+strU(u),0),fs=known.reduce((a,u)=>a+strU(u),0);/* the general knows roughly what army he faces from before the battle: a lone company in sight does not make the enemy weak */const fa=allE?allE.filter(u=>!u.s.gen).reduce((a,u)=>a+strU(u),0):fs;c.ratio=ms/Math.max(1,Math.max(fs,fa*.85));
  const cen=a=>a.length?[a.reduce((s,u)=>s+u.x,0)/a.length,a.reduce((s,u)=>s+u.y,0)/a.length]:null;
- c.cm=cen(mine.filter(u=>u.s.inf&&!u.s.gen))||cen(mine);c.cf=cen(known);if(!c.cm||!c.cf)return c;
+ c.cm=cen(mine.filter(u=>u.s.inf&&!u.s.gen&&!u.res))||cen(mine.filter(u=>u.s.inf&&!u.s.gen))||cen(mine);/* the reserve stays back by design, so the line does not wait for it */c.cf=cen(known);if(!c.cm||!c.cf)return c;
  const vx=c.cf[0]-c.cm[0],vy=c.cf[1]-c.cm[1],vl=Math.hypot(vx,vy)||1;c.v=[vx/vl,vy/vl];c.p=[-c.v[1],c.v[0]];c.dist=vl;
  c.att=SC.attacker===me||S.clock>SC.defendUntil||(tl>.35&&tl>ml+.12)||(c.ratio>1.8&&S.clock>150);
  c.hold=SC.attacker===me&&c.ratio<.5&&ml>.3;if(c.hold)c.att=false;

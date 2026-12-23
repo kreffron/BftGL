@@ -76,7 +76,7 @@ function newGame(player,sk){const S0=D.START[sk||'1812'];
  for(const a of st.armies)a.mp=mpOf(a);markSig();
  for(const p of st.war)st.warSince[p]=0;
  st.start=countProv();st.home={...st.own};st.fog={exp:{},mem:{}};st.fogOff=!!window.GL_NOFOG;fogKey='';st.tech0=st.fac[player]?st.fac[player].tech.length:0;st.unrest={};st.hy={};
- lateStart(S0);st.hist=[];histRec();try{st.aim0={};for(const f in F){const p=alive(f)&&aimProg(f);if(p&&p.done)st.aim0[f]=1}}catch(e){}
+ lateStart(S0);st.hist=[];histRec();st.ally0=st.ally.slice();try{st.aim0={};for(const f in F){const p=alive(f)&&aimProg(f);if(p&&p.done)st.aim0[f]=1}}catch(e){}
  say(S0.intro||(sk==='1800'?`Spring 1800. A new century opens with the frontier at peace.`:`Autumn 1812. The war is three months old. Detroit and Mackinac have fallen to the British.`),player);save()}
 function lateStart(S0){/* what a later start inherits from the years before it */
  if(S0.evDone)st.ev=[...S0.evDone];if(S0.removalT)st.removalT=S0.removalT;if(S0.recip)st.recip=S0.recip;
@@ -562,6 +562,12 @@ function mobSetup(){
 function garUnits(sid){const f=st.own[sid],men=st.gar[sid]||0;if(men<20)return[];const s=SI[sid],tr=F[f].troops,out=[];let left=men;
  const pick=i=>tr==='ind'?'war':tr==='gb'?(s.t>=2&&i%2===0?'line':'can'):(s.t>=2&&i%2===0?'reg':'mil');
  for(let i=0;left>40&&i<6;i++){const t=s.k.startsWith('fort')&&i===1&&tr!=='ind'?'art':pick(i),m=Math.min(left,MEN(t));out.push({t,n:i===0?`${s.n} garrison`:`${s.n} garrison (${i+1})`,s:clamp(m/MEN(t),.15,1),v:0,gar:1});left-=m}return out}
+/* the militia turn out: when an enemy comes against one of a nation's own settlements (one it held when the campaign
+   began), the men of the district come in to defend it, once a season, drawing in part on the nation's manpower. Settled
+   country is the harder to take the more people live there, as it was in 1812. */
+function levy(sid,a){const o=st.own[sid],s=SI[sid],g=o&&st.fac[o];if(!g||!st.home||st.home[sid]!==o||!hostile(o,a.f))return 0;st.levy=st.levy||{};if(st.levy[sid]===st.turn)return 0;
+ const n=[60,130,260,420][s.t]||60;st.levy[sid]=st.turn;g.mp=Math.max(0,(g.mp||0)-Math.round(n*.5));/* the men of the district: half of them would have been called up anyway */st.gar[sid]=(st.gar[sid]||0)+n;
+ if(o===st.player)say(`The militia turn out to defend ${s.n}: ${n} men.`,o);else if(a.f===st.player)say(`The militia of ${s.n} turn out against you: ${n} men.`,a.f);return n}
 function raid(a,sid){/* strike, burn, carry off what can be carried, and go */const s=SI[sid],o=st.own[sid],g=st.fac[o];const loot=Math.min(Math.max(0,g?g.gold:0),Math.round((40+townIncome(s)*4)*(hasT(a,'raider')?1.5:1)*(hasT(a,'plunder')?1.25:1)*nat(a.f,'raid',1)));if(Math.random()<.15)addTrait(a,'plunder');if(g)g.gold-=loot;st.fac[a.f].gold+=loot;
  const b=['farm','mkt','bar'].filter(k=>bl(sid,k)>0);if(b.length&&Math.random()<.6)st.bld[sid][b[Math.floor(Math.random()*b.length)]]--;st.gar[sid]=Math.round((st.gar[sid]||0)*.85);for(const u of a.u)u.s=Math.max(.15,u.s*.96);
  addGrudge(o,a.f,1);const back=a.from&&a.from!==sid&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(x=>hostile(x.f,a.f))?a.from:null;if(back){a.at=back;a.mp=0;a.path=[]}
@@ -594,6 +600,7 @@ function autoResolve(A,B,defMul,aAI,bAI,gA=1,gB=1){const k=[.9,1,1.1][dif()],pa=
  const aWin=pa>=pb,r=Math.min(pa,pb)/Math.max(pa,pb,.01);return{aWin,lw:clamp(.12+.3*r,.1,.45),ll:clamp(.5+.25*r,.42,.8)}}
 function applyLoss(units,frac){for(const u of units)u.s=Math.max(0,u.s*(1-frac*rnd(.6,1.3)));return units.filter(u=>u.s>.12)}
 async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defenders = enemy armies here + garrison if the settlement is theirs */
+ if(atTown)levy(sid,a);
  const s=SI[sid],gar=atTown?garUnits(sid):[],D_=foes[0]||null,defF=D_?D_.f:st.own[sid],fort=atTown&&holdOf(sid)?fortKindOf(sid):null;
  const pl=st.player,involved=a.f===pl||defF===pl||foes.some(b=>b.f===pl);
  const defUnits=[...foes.flatMap(b=>b.u.map(u=>({u,b}))),...gar.map(u=>({u,b:null}))];
@@ -626,7 +633,7 @@ async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defende
  const w7=b=>b.u.map(u=>({t:u.t,s:u.s*.7,v:u.v}));battleOdds=[powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul];res=autoResolve([...a.u,...reA.flatMap(w7)],[...defUnits.map(x=>x.u),...reD.flatMap(w7)],defMul,involved&&a.f!==pl,involved&&defF!==pl,genMul(a,'att'),foes[0]?genMul(foes[0],'def',null,atTown):1);finishBattle(a,foes,gar,sid,res.aWin,res.aWin?res.lw:res.ll,res.aWin?res.ll:res.lw,atTown,reA,reD);await afterBattle()}
 function oddsTxt(pa,pd,iAtt){const r=iAtt?pa/pd:pd/pa;return r>1.8?'strongly in your favour':r>1.2?'in your favour':r>.85?'about even':r>.55?'against you':'heavily against you'}
 let fieldFin=false,lastHow=null;
-function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){const s=SI[sid];lastFin={aWin};
+function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){const s=SI[sid];lastFin={aWin};try{honBattle(a,foes,gar,sid,aWin,atTown)}catch(e){}
  a.u=applyLoss(a.u,lossA);for(const b of foes)b.u=applyLoss(b.u,lossD);for(const b of reA)b.u=applyLoss(b.u,lossA*.6);for(const b of reD)b.u=applyLoss(b.u,lossD*.6);
  for(const x of[...reA,...reD])if(!x.u.length)st.armies=st.armies.filter(y=>y!==x);if(st.breach)delete st.breach[sid];if(st.swk)delete st.swk[sid];
  {const R=battleRating||rateAuto(aWin,lossA,lossD,...(battleOdds||[1,1]));battleRating=null;battleOdds=null;applyRating(R,aWin?[a,...reA]:foes,aWin?foes:[a],sid)}
@@ -1216,7 +1223,7 @@ async function endTurn(){if(busy||st.done&&!st.done.ack)return;if(myPend().lengt
  sieges();await aiDiplomacy();await aiAmbitions();
  say(T>1&&tf()>1?`The year ${st.year}. Peace holds, so a year passes each turn.`:`${SEAS[st.season]} ${st.year} begins.`,st.player);
  await events();await callsTurn();await fameTurn();await missionsTurn();brigTurn();diseaseTurn();infTurn();await houseTurn();await afterBattle();finRoll();
- checkAims();checkEnd();save();await backupNudge();busy=false;histRec();panel();hotAfterWorld();repEnd(repLab);sfx('season');qAfterTurn()}
+ checkAims();checkEnd();try{honSeason()}catch(e){}save();await backupNudge();busy=false;histRec();panel();hotAfterWorld();repEnd(repLab);sfx('season');qAfterTurn()}
 const goldCap=f=>900+70*(countProv()[f]||0);
 const dif=()=>st&&st.diff!=null?st.diff:1,aiMul=f=>isHuman(f)?1:[.8,1,1.25][dif()];
 /* ---------- supply: an army lives off friendly towns within a couple of days' march, off a lake its side controls, or off the land ---------- */
@@ -2058,6 +2065,14 @@ const D2on=f=>{const X=window.AIX||{};return!(X.nodef2&&(!X.nd||X.nd.includes(f)
 let AIV=null;const seenA=b=>!AIV||AIV.has(b.at);
 function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(const a of st.armies)if(allied(a.f,f))eyes.push([apos(a),R]);for(const s of D.S)if(allied(st.own[s.id],f)){v.add(s.id);eyes.push([s,R*.55])}
  for(const s of D.S){if(v.has(s.id))continue;for(const[e,r]of eyes)if(Math.hypot(e.x-s.x,e.y-s.y)<r){v.add(s.id);break}}for(const l in D.L)if(Object.keys(st.fleet[l]||{}).some(g=>allied(g,f)&&st.fleet[l][g]>0))for(const p of D.L[l].ports)v.add(p);return v}
+/* how far a power carries the war in the War of 1812, as it did. Britain fought a defensive war in the Canadas: it took the
+   frontier posts across the border (Detroit, Michilimackinac, Fort Niagara, Ogdensburg, the Maine coast) but did not march
+   into the heart of the United States. New England would not invade Canada at all: its governors kept their militia at
+   home. Each still fights anyone who comes into its own country, and the limit is lifted once the war of 1812 is over. */
+const POSTURE={gb:{front:1,also:['detroit','mackinac','prairie','ftniagara','buffalo','oswego','sackets','ogdensburg']},lc:{front:1,also:['plattsburgh','ogdensburg','sackets']},mar:{front:0,also:['castine','eastport']},ne:{front:0,also:[]}};
+function postureOK(f,n){const P=POSTURE[f];if(st.skey!=='1812'||st.year>1815||isHuman(f)||!P)return true;if(P.also.includes(n))return true;const h=st.home||{};
+ if(h[n]===f||BLOC(h[n])&&BLOC(h[n])===BLOC(f))return true;/* its own country, or a friend's, taken by the enemy */
+ return !!P.front&&ADJ[n].some(e=>{const o=h[e.to];return o===f||!!BLOC(o)&&BLOC(o)===BLOC(f)})}
 async function aiTurnNew(f){AIV=fogOn()?aiSight(f):null;try{return await aiTurnNew0(f)}finally{AIV=null}}
 async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);brigAI(f);mercAI(f);sickAI(f);
@@ -2104,13 +2119,16 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const a of free){if(used.has(a)||!st.armies.includes(a))continue;if(Object.values(st.siege).some(sg=>sg.by===a.id))continue;
   const P=paths(a),pw=powerA(a);let best=null,bs=0;
   for(const[n,cst]of Object.entries(P.dist)){if(n===a.at)continue;const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);if(!foe.length&&!ht)continue;
-   const reachT=cst/Math.max(1,mpOf(a));if(reachT>(ind?1.4:2))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
+   const reachT=cst/Math.max(1,mpOf(a));if(reachT>(ind?1.4:2))continue;if(ht&&!postureOK(f,n))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
    const fort=ht&&holdOf(s.id)&&s.k!=='city',dmul=1.15*(fort?[1,1.35,1.6,1.9][holdOf(s.id)]:ht?1.15:1)*(st.season===3?1.05:1),gr=ht?garUnits(n).reduce((t,u)=>t+powerU(u),0):0;
    const exact=!(window.AIX||{}).oldodds,siege=exact&&fort&&!foe.length,def=exact?(siege?gr*.5:(foe.reduce((t,b)=>t+powerA(b),0)+gr)*dmul/1.25*1.15):foe.reduce((t,b)=>t+powerA(b),0)+(ht?garPow(n):0);
    /* friends already heading there, or close enough to join in */
    const help=st.armies.filter(b=>b!==a&&b.f===f&&b.path&&b.path.length&&b.path[b.path.length-1].to===n).reduce((t,b)=>t+powerA(b),0);
    if(pw+help*.8<def*[1.4,1.25,1.12][dif()])continue;
-   const D2=D2on(f),relief=D2&&aiOpt('relief',f)&&!ht&&foe.length&&allied(st.own[n],f)?(st.siege[n]?6:3)+[0,1,2,4][s.t]:0,lost=D2&&aiOpt('relief',f)&&ht&&(st.skey==='1800'?s.o1800:s.o)===f?2:0;const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0)+relief+lost;const sc=val/(1+reachT)*Math.min(2,(pw+help*.8)/(def+1));if(sc>bs){bs=sc;best=n}}
+   const D2=D2on(f),relief=D2&&aiOpt('relief',f)&&!ht&&foe.length&&allied(st.own[n],f)?(st.siege[n]?6:3)+[0,1,2,4][s.t]:0,lost=D2&&aiOpt('relief',f)&&ht&&(st.skey==='1800'?s.o1800:s.o)===f?2:0;const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0)+relief+lost;/* the nations make war as they did: they fight for their own country, and strike settlers' towns to burn and plunder rather than to hold them */
+   const o0=st.skey==='1800'?s.o1800:s.o,settler=ind&&ht&&st.home&&st.home[n]&&F[st.home[n]]&&F[st.home[n]].troops!=='ind'&&o0!==f&&(F[o0]||{}).troops!=='ind';
+   if(settler&&!scnGoal(f,n)&&!ADJ[n].some(e=>st.own[e.to]===f&&(st.skey==='1800'?SI[e.to].o1800:SI[e.to].o)===f)){if(Math.random()<.85)continue}
+   const sc=val/(1+reachT)*Math.min(2,(pw+help*.8)/(def+1))*(settler?.35:1);if(sc>bs){bs=sc;best=n}}
   if(!best&&ind&&Math.random()<.5){const tgt=ADJ[a.at].map(e=>e.to).filter(n=>hostile(f,st.own[n])&&!armyAt(n).some(b=>hostile(f,b.f))&&st.fac[st.own[n]]);if(tgt.length){used.add(a);a.from=a.at;const n=tgt[Math.floor(Math.random()*tgt.length)],was=a.at;a.at=n;raid(a,n);if(a.at===n)a.at=was;continue}}
   if(!best&&!D2on(f)){const threat=D.S.filter(s=>st.own[s.id]===f&&st.armies.some(b=>hostile(f,b.f)&&ADJ[s.id].some(e=>e.to===b.at)));if(threat.length&&P.dist[threat[0].id]!=null&&threat[0].id!==a.at)best=threat[0].id}
   if(!best)continue;used.add(a);if(window.AISTAT)AISTAT.strike=(AISTAT.strike||0)+1;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}
@@ -4288,8 +4306,8 @@ function townsHTML(f){const R=townRows(f),k=townSort.k,d=townSort.d;R.sort((a,b)
  <p class="mut" style="font-size:12px">${R.length} towns. Click a column to sort, a row to go there.</p>`}
 function showRealm(tab){if(!st||busy)return;const f=st.player;tab=tab||'towns';
  ov.hidden=false;ov.innerHTML=`<div class="mbox realm" style="width:min(860px,100%);max-height:calc(100% - 20px);overflow:auto"><h2>${esc(F[f].short)}: the realm</h2>
- <div class="rtabs" role="tablist"><button role="tab" data-rt="towns" aria-selected="${tab==='towns'}">Towns (T)</button><button role="tab" data-rt="fin" aria-selected="${tab==='fin'}">Finances (F)</button></div>
- <div class="rbody">${tab==='fin'?finHTML(f):townsHTML(f)}</div><div class="pick" style="margin-top:12px">${st.mode!=='scenario'&&!st.scn?'<button data-k="intro">Your faction<small>The introduction from the start of the campaign</small></button>':''}<button data-k="close">Close</button></div></div>`;
+ <div class="rtabs" role="tablist"><button role="tab" data-rt="towns" aria-selected="${tab==='towns'}">Towns (T)</button><button role="tab" data-rt="fin" aria-selected="${tab==='fin'}">Finances (F)</button><button role="tab" data-rt="hon" aria-selected="${tab==='hon'}">Honours</button></div>
+ <div class="rbody">${tab==='fin'?finHTML(f):tab==='hon'?honHTML():townsHTML(f)}</div><div class="pick" style="margin-top:12px">${st.mode!=='scenario'&&!st.scn?'<button data-k="intro">Your faction<small>The introduction from the start of the campaign</small></button>':''}<button data-k="close">Close</button></div></div>`;
  const close=()=>{ov.hidden=true;ov.innerHTML='';panel()};ov.querySelector('[data-k="close"]').onclick=close;{const ib=ov.querySelector('[data-k="intro"]');if(ib)ib.onclick=()=>factionIntro(f)}
  ov.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>showRealm(b.dataset.rt));
  ov.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const c=b.dataset.ts;townSort=townSort.k===c?{k:c,d:-townSort.d}:{k:c,d:c==='n'||c==='work'||c==='note'?1:-1};showRealm('towns')});
@@ -4405,6 +4423,62 @@ function ptSync(){if(!root)return;const W=root.querySelector('.mapw');if(!W)retu
    if(s==='l'){t.style.left=Math.round(r.right-wr.left)+'px';t.style.right=''}else{t.style.right=Math.round(wr.right-r.left)+'px';t.style.left=''}}}}
 addEventListener('resize',()=>{try{ptSync()}catch(e){}});
 {const iv=setInterval(()=>{if(root&&!root.hidden&&st)try{ptSync()}catch(e){}},900);if(iv&&iv.unref)iv.unref()}/* headless tests must be able to exit */
+/* ---------------- honours and the record of campaigns ----------------
+Honours are earned once and kept in this browser, across every campaign and battle: wins with each kind of power, feats in
+battle, and the historical battles won. The record lists each grand campaign that has come to an end: who you played, from
+when, how it ended and your best general. Both are shown on the Realm screen (Honours tab). */
+const HON=[
+ ['first','First blood','Win your first battle of a campaign.'],
+ ['holdfast','Holdfast','Hold a town or fort against three times your numbers.'],
+ ['giant','Against the odds','Win a battle in the open when outnumbered two to one.'],
+ ['storm','Over the walls','Take a fort by storm.'],
+ ['stone','The great fortress','Take a stone fort or a city by storm.'],
+ ['lakes','Master of the Lakes','Hold the upper hand on every one of the Great Lakes at once.'],
+ ['fleet','A squadron of the line','Have eight warships of your own on one lake.'],
+ ['rank','A general of renown','See one of your generals reach the highest rank.'],
+ ['gold','A full treasury','Have 5,000 gold in the treasury.'],
+ ['rail','The iron road','Lay down the railways.'],
+ ['friends','A web of friendships','Win three new allies outside your own bloc.'],
+ ['union','For the Union','Win a grand campaign as one of the American states.'],
+ ['crown','For the Crown','Win a grand campaign as a British power.'],
+ ['nation','For the people','Win a grand campaign as one of the nations.'],
+ ['late','A new flag','Win a grand campaign as the Confederacy, the Patriotes or the Fenians.'],
+ ['all3','Every banner','Win grand campaigns as an American, a British and an Indigenous power.'],
+ ['century','The long century','Carry a campaign begun in 1800 through to 1900.'],
+ ['history','Rewrite history','Win a historical battle on the side that lost it in history.'],
+ ['fields','Every field','Win all of the historical battles, on either side.']];
+const HONK='gl_hon';
+function honGet(){try{const v=JSON.parse(localStorage.getItem(HONK)||'{}');v.got=v.got||{};v.rec=v.rec||[];v.hist=v.hist||{};return v}catch(e){return{got:{},rec:[],hist:{}}}}
+function honPut(v){try{localStorage.setItem(HONK,JSON.stringify(v))}catch(e){}}
+function honEarn(id,quiet){if(window.CAMP_AUTO&&!window.HON_TEST)return false;const H=honGet();if(H.got[id])return false;const h=HON.find(x=>x[0]===id);if(!h)return false;
+ H.got[id]={d:Date.now(),y:st?st.year:null,f:st?st.player:null};honPut(H);if(!quiet&&st&&root&&!root.hidden)say(`Honour earned: ${h[1]}. ${h[2]}`,st.player);return true}
+/* a historical battle won, from the battle screen: who won, as which side, and whether history went the other way */
+function honHist(id,side,won,histWin){const H=honGet();if(won){H.hist[id]=1;honPut(H);if(side!==histWin)honEarn('history',true);
+ try{if(window.SCEN&&SCEN.list.every(s=>H.hist[s.id]))honEarn('fields',true)}catch(e){}}return honGet()}
+const HSIDE=f=>F[f].troops==='ind'?'nation':/^(csa|pat|fen)$/.test(f)?'late':BLOC(f)==='crown'||F[f].bside==='gb'?'crown':'union';
+/* after each campaign battle: feats of arms (finishBattle calls this before the losses are taken) */
+function honBattle(a,foes,gar,sid,aWin,atTown){const pl=st.player;if(!st||st.scn)return;const pa=a.f===pl,pd=!pa&&(foes.some(b=>b.f===pl)||atTown&&st.own[sid]===pl);if(!pa&&!pd)return;
+ const men=us=>us.reduce((t,u)=>t+MEN(u.t)*(u.s||1),0),mA=men(a.u),mD=foes.reduce((t,b)=>t+men(b.u),0)+gar.reduce((t,u)=>t+MEN(u.t)*(u.s||1),0),won=pa?aWin:!aWin;if(!won)return;
+ honEarn('first');const mine=pa?mA:mD,theirs=pa?mD:mA;
+ if(pd&&atTown&&theirs>=3*mine)honEarn('holdfast');if(!atTown&&theirs>=2*mine)honEarn('giant');
+ if(pa&&atTown&&holdOf(sid)){honEarn('storm');const s=SI[sid];if(s.k==='fort_stone'||s.k==='city')honEarn('stone')}}
+/* at the end of each season: the standing honours, and the record when a campaign ends */
+function honSeason(){if(!st||st.scn)return;const pl=st.player,g=st.fac[pl];if(!g)return;
+ if(g.gold>=5000)honEarn('gold');if(has(pl,'rail'))honEarn('rail');
+ if(st.armies.some(a=>a.f===pl&&(gen(a).rk||0)>=3))honEarn('rank');
+ const lakes=Object.keys(D.L).filter(l=>!D.L[l].river);if(lakes.length&&lakes.every(l=>lakeCtl(l)===pl))honEarn('lakes');if(Object.values(st.fleet||{}).some(fl=>(fl[pl]||0)>=8))honEarn('fleet');
+ if(!st.ally0)st.ally0=st.ally.slice();if(st.ally.filter(p=>p.split('|').includes(pl)&&!st.ally0.includes(p)).map(p=>p.split('|').find(x=>x!==pl)).filter(o=>!BLOC(pl)||BLOC(o)!==BLOC(pl)).length>=3)honEarn('friends');
+ if(st.skey==='1800'&&st.mode==='century'&&st.year>=1900)honEarn('century');
+ if(st.done&&!st.recDone){st.recDone=1;honRecord()}}
+function honRecord(){const pl=st.player,H=honGet(),win=!!(st.done&&st.done.win),S0=D.START[st.skey]||{};
+ const best=st.armies.filter(a=>a.f===pl).map(a=>({n:a.n,w:(gen(a).car||[]).filter(x=>x.w).length})).sort((x,y)=>y.w-x.w)[0];
+ H.rec.unshift({f:pl,n:(st.fn&&st.fn[pl]&&st.fn[pl].name)||F[pl].name,col:F[pl].col,start:S0.n||st.skey,y0:(S0.year||null),y1:st.year,win,how:st.done&&st.done.msg?String(st.done.msg).slice(0,160):'',gen:best&&best.w?`${best.n} (${best.w} victor${best.w>1?'ies':'y'})`:'',d:Date.now()});H.rec=H.rec.slice(0,40);honPut(H);
+ if(win){const k=HSIDE(pl);honEarn(k);const H2=honGet();H2.wins=H2.wins||{};H2.wins[k]=1;honPut(H2);if(H2.wins.union&&H2.wins.crown&&H2.wins.nation)honEarn('all3')}}
+function honHTML(){const H=honGet(),n=Object.keys(H.got).filter(k=>HON.some(h=>h[0]===k)).length;
+ const card=([id,t,d])=>{const g=H.got[id];return`<li class="hon${g?' got':''}"><i aria-hidden="true">${g?'★':'☆'}</i><div><b>${esc(t)}</b><span>${esc(d)}</span>${g?`<em>Earned ${new Date(g.d).toLocaleDateString()}${g.y?`, in ${g.y}`:''}</em>`:''}</div></li>`};
+ const hist=window.SCEN?SCEN.list.length:0,hw=Object.keys(H.hist).length;
+ return`<p class="mut">${n} of ${HON.length} honours earned. Historical battles won: ${hw} of ${hist}. Honours are kept in this browser.</p><ul class="honl">${HON.map(card).join('')}</ul>
+  <h3 style="margin-top:16px">Campaigns played</h3>${H.rec.length?`<div class="twrap"><table class="towns hrec"><thead><tr><th>Power</th><th>Began</th><th>Ended</th><th>Outcome</th><th>Best general</th></tr></thead><tbody>${H.rec.map(r=>`<tr><td><i class="dot" style="background:${r.col}"></i>${esc(r.n)}</td><td>${esc(r.start)}</td><td>${r.y1||''}</td><td>${r.win?'Victory':'Defeat'}${r.how?`<div class="mut" style="font-size:12px">${esc(r.how)}</div>`:''}</td><td>${esc(r.gen||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">None finished yet. A campaign is recorded here when it ends in victory or defeat.</p>'}`}
 
 /* ---------------- drawing ---------------- */
 /* the size of pieces on the map, in map units: past ordinary zoom they grow on screen more slowly than the map does, so zooming in spreads a crowded district apart */
@@ -4553,4 +4627,4 @@ function openSaves(){openFor(()=>{st=null;showSaves(true)})}
 function slotCount(){let n=0;for(let i=1;i<=NSLOT;i++)if(slotInfo(i))n++;return n}
 function startTutorial(){openFor(()=>{st=null;newGame('gb','1812');st.diff=0;tutSetup();save();ov.hidden=true;ov.innerHTML='';dirtyOver=true;focusStart();sel=null;panel()})}
 function savedInfo(){const sv=load();if(!sv||!F[sv.player]||sv.done&&!sv.done.ack)return null;const nm=(sv.fn&&sv.fn[sv.player]&&sv.fn[sv.player].name)||F[sv.player].name0;return{name:nm,when:sv.mode==='war'?`${SEAS[sv.season].toLowerCase()} ${sv.year}`:String(sv.year),turn:sv.turn,two:!!(sv.hot&&sv.hot.length>1)}}
-return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,FOLLOW,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,_test:{battleCtx,tempOf,tempKey,threatOf,aiPacts,showIntro:(f)=>factionIntro(f),aimProg,alive,orderField,undoMove,undoOK,finParts,goodsInc,sickSeed,diseaseTurn,camGet:()=>({x:cam.x,y:cam.y,z:cam.z}),mercsAt,hireMerc,sackDo,sackAsk,goodOf,showGazette,evPic,ask,sallyOut,canSally,hostile,F,CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},fieldNavalX:fieldNaval,freeUp,income0,fortKindOf,holdOf,meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();
+return{resetSides:()=>resetSideNames(),open,close,continueSaved,startTutorial,savedInfo,openSaves,slotCount,customInfo,customFill,customBattle,startScenario,scnSetup,SCN:()=>Object.fromEntries(Object.entries(SCN).map(([k,v])=>[k,{n:v.n,when:v.when,d:v.d,sides:Object.fromEntries(Object.entries(v.sides).map(([f,s])=>[f,{g:s.g,name:s.nm||F[f].name,col:F[f].col}]))}])),encData:()=>({AG:agEnc(),U,UNLORE,TRAITS,FOLLOW,EVLORE,TECH:D.TECH,F:Object.fromEntries(Object.entries(F).filter(([k])=>k!=='free').map(([k,f])=>[k,{n:f.name,short:f.short,col:f.col,troops:f.troops,blurb:f.blurb,bloc:f.bloc,play:f.play,aim:AIMS[k]?{n:AIMS[k].n,d:AIMS[k].d}:null,units:Object.keys(U).filter(t=>unitOK(k,t)),nat:NAT[k]?{n:NAT[k].n,d:NAT[k].d,sig:NAT[k].sig?{n:NAT[k].sig.n,d:NAT[k].sig.d,t:NAT[k].sig.t}:null}:null}])),SI:Object.fromEntries(D.S.map(s=>[s.id,s.n]))}),portrait:(n,f,sz,y)=>portrait(n,f,sz,y),get customLast(){return customLast},CERA:()=>Object.fromEntries(Object.entries(CERA).map(([k,v])=>[k,v.n])),resume,battleResult,autoPending,_events:()=>EVENTS,get active(){return!!pendingBattle},_st:()=>st,honHist:(i,s,w,h)=>honHist(i,s,w,h),honGet:()=>honGet(),_test:{honEarn,honBattle,honSeason,honRecord,honHTML,battleCtx,tempOf,tempKey,threatOf,aiPacts,showIntro:(f)=>factionIntro(f),aimProg,alive,orderField,undoMove,undoOK,finParts,goodsInc,sickSeed,diseaseTurn,camGet:()=>({x:cam.x,y:cam.y,z:cam.z}),mercsAt,hireMerc,sackDo,sackAsk,goodOf,showGazette,evPic,ask,sallyOut,canSally,hostile,F,CANALSX:()=>CANALS,busy:()=>busy,ftProj,ftBuild,fieldSiteAt,setFS:v=>{fieldSite=v},fieldNavalX:fieldNaval,freeUp,income0,fortKindOf,holdOf,meet:meetBattle,ftChoose,fbRecord,fbText,ftLoad,ftDecX:ftDec,anchorAt,fieldRoute,anchorAt,fieldRange:a=>{const r=fieldRange(a);let n=0;for(const d of r.S.dist)if(d<=a.mp)n++;return n},agOrder,selG:g=>{selG=g;sel=null;selS=null;panel()},camTo:(x,y)=>{cam.x=x;cam.y=y;clampCam();need=true},toScreen:(x,y)=>{const r=cv.getBoundingClientRect();return[(x-cam.x)*cam.z+r.left+r.width/2,(y-cam.y)*cam.z+r.top+r.height/2]},pend:()=>myPend().length,checkEnd:()=>checkEnd(),showEnding:(w,m,t)=>showEnding(w,m,t),setAmbush,springAmbush,ambushersOf,canAmbush,camX:z=>{cam.z=z;clampCam();need=true},seasonX:se=>{try{const L=seasonLayer(se);return L?[L.width,L.height,!!provData]:['none',!!provData,st&&st.season]}catch(e){return 'ERR '+e.message}},histRecX:()=>histRec(),sendScouts,spy,intelOn,politicsTurn,approval,ww:f=>ww(f),startRail,startCanal,whyNoRail,whyNoCanal,transInc,peaceTerms,applyTerms,warScore,trades,allyChance,tradeChance,townValX:s=>[Math.round(townIncome(s)*10)/10,s.id,s.k],mpGrowthX:f=>mpGrowth(f),adviceX:()=>advice(),animX:()=>anim.map(a=>({n:a.a.n,dur:a.dur,t0:a.t0,now:performance.now()})),loadStateX:s=>{migrate(JSON.parse(JSON.stringify(s)))},busyX:()=>busy,ptReport,autoResolveX:(A,B,m)=>autoResolve(A,B,m,false,false,1,1),route,paths,march,armyAt:id=>armyAt(id),hostile:(a,b)=>hostile(a,b),garPow,powerA,income,aimProg,checkAims,score,showNation,blockBy,genNaval,newShip,shipsOf,syncFleet,autoNaval,unrestTurn,unr,homeOf,gen,selectA:a=>{sel=a;selS=null;cam.x=POS[a.at][0];cam.y=POS[a.at][1];panel()},genMul,TRAITS,supplyOf,attrition,railOn,edgeCost,trainable,selectS:id=>{selS=id;sel=null;const s=SI[id];cam.x=POS[id][0];cam.y=POS[id][1];panel()},startBuild,startTrain,showDiplomacy,fieldNaval,genNaval,navalBattles,autoNaval,offerSwitch,declare,makePeace,research,newGame,endTurn,route,paths,genScenario,recruit,SI,battle,autoResolve,arrive,march}}})();

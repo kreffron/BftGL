@@ -3,6 +3,12 @@
 function garUnits(sid){const f=st.own[sid],men=st.gar[sid]||0;if(men<20)return[];const s=SI[sid],tr=F[f].troops,out=[];let left=men;
  const pick=i=>tr==='ind'?'war':tr==='gb'?(s.t>=2&&i%2===0?'line':'can'):(s.t>=2&&i%2===0?'reg':'mil');
  for(let i=0;left>40&&i<6;i++){const t=s.k.startsWith('fort')&&i===1&&tr!=='ind'?'art':pick(i),m=Math.min(left,MEN(t));out.push({t,n:i===0?`${s.n} garrison`:`${s.n} garrison (${i+1})`,s:clamp(m/MEN(t),.15,1),v:0,gar:1});left-=m}return out}
+/* the militia turn out: when an enemy comes against one of a nation's own settlements (one it held when the campaign
+   began), the men of the district come in to defend it, once a season, drawing in part on the nation's manpower. Settled
+   country is the harder to take the more people live there, as it was in 1812. */
+function levy(sid,a){const o=st.own[sid],s=SI[sid],g=o&&st.fac[o];if(!g||!st.home||st.home[sid]!==o||!hostile(o,a.f))return 0;st.levy=st.levy||{};if(st.levy[sid]===st.turn)return 0;
+ const n=[60,130,260,420][s.t]||60;st.levy[sid]=st.turn;g.mp=Math.max(0,(g.mp||0)-Math.round(n*.5));/* the men of the district: half of them would have been called up anyway */st.gar[sid]=(st.gar[sid]||0)+n;
+ if(o===st.player)say(`The militia turn out to defend ${s.n}: ${n} men.`,o);else if(a.f===st.player)say(`The militia of ${s.n} turn out against you: ${n} men.`,a.f);return n}
 function raid(a,sid){/* strike, burn, carry off what can be carried, and go */const s=SI[sid],o=st.own[sid],g=st.fac[o];const loot=Math.min(Math.max(0,g?g.gold:0),Math.round((40+townIncome(s)*4)*(hasT(a,'raider')?1.5:1)*(hasT(a,'plunder')?1.25:1)*nat(a.f,'raid',1)));if(Math.random()<.15)addTrait(a,'plunder');if(g)g.gold-=loot;st.fac[a.f].gold+=loot;
  const b=['farm','mkt','bar'].filter(k=>bl(sid,k)>0);if(b.length&&Math.random()<.6)st.bld[sid][b[Math.floor(Math.random()*b.length)]]--;st.gar[sid]=Math.round((st.gar[sid]||0)*.85);for(const u of a.u)u.s=Math.max(.15,u.s*.96);
  addGrudge(o,a.f,1);const back=a.from&&a.from!==sid&&!hostile(a.f,st.own[a.from])&&!armyAt(a.from).some(x=>hostile(x.f,a.f))?a.from:null;if(back){a.at=back;a.mp=0;a.path=[]}
@@ -35,6 +41,7 @@ function autoResolve(A,B,defMul,aAI,bAI,gA=1,gB=1){const k=[.9,1,1.1][dif()],pa=
  const aWin=pa>=pb,r=Math.min(pa,pb)/Math.max(pa,pb,.01);return{aWin,lw:clamp(.12+.3*r,.1,.45),ll:clamp(.5+.25*r,.42,.8)}}
 function applyLoss(units,frac){for(const u of units)u.s=Math.max(0,u.s*(1-frac*rnd(.6,1.3)));return units.filter(u=>u.s>.12)}
 async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defenders = enemy armies here + garrison if the settlement is theirs */
+ if(atTown)levy(sid,a);
  const s=SI[sid],gar=atTown?garUnits(sid):[],D_=foes[0]||null,defF=D_?D_.f:st.own[sid],fort=atTown&&holdOf(sid)?fortKindOf(sid):null;
  const pl=st.player,involved=a.f===pl||defF===pl||foes.some(b=>b.f===pl);
  const defUnits=[...foes.flatMap(b=>b.u.map(u=>({u,b}))),...gar.map(u=>({u,b:null}))];
@@ -67,7 +74,7 @@ async function battle(a,foes,sid,atTown){foes=foes.slice();/* a attacks; defende
  const w7=b=>b.u.map(u=>({t:u.t,s:u.s*.7,v:u.v}));battleOdds=[powerA(a)+reA.reduce((t,b)=>t+powerA(b)*.7,0),(defUnits.reduce((t,x)=>t+powerU(x.u),0)+reD.reduce((t,b)=>t+powerA(b)*.7,0))*defMul];res=autoResolve([...a.u,...reA.flatMap(w7)],[...defUnits.map(x=>x.u),...reD.flatMap(w7)],defMul,involved&&a.f!==pl,involved&&defF!==pl,genMul(a,'att'),foes[0]?genMul(foes[0],'def',null,atTown):1);finishBattle(a,foes,gar,sid,res.aWin,res.aWin?res.lw:res.ll,res.aWin?res.ll:res.lw,atTown,reA,reD);await afterBattle()}
 function oddsTxt(pa,pd,iAtt){const r=iAtt?pa/pd:pd/pa;return r>1.8?'strongly in your favour':r>1.2?'in your favour':r>.85?'about even':r>.55?'against you':'heavily against you'}
 let fieldFin=false,lastHow=null;
-function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){const s=SI[sid];lastFin={aWin};
+function finishBattle(a,foes,gar,sid,aWin,lossA,lossD,atTown,reA=[],reD=[]){const s=SI[sid];lastFin={aWin};try{honBattle(a,foes,gar,sid,aWin,atTown)}catch(e){}
  a.u=applyLoss(a.u,lossA);for(const b of foes)b.u=applyLoss(b.u,lossD);for(const b of reA)b.u=applyLoss(b.u,lossA*.6);for(const b of reD)b.u=applyLoss(b.u,lossD*.6);
  for(const x of[...reA,...reD])if(!x.u.length)st.armies=st.armies.filter(y=>y!==x);if(st.breach)delete st.breach[sid];if(st.swk)delete st.swk[sid];
  {const R=battleRating||rateAuto(aWin,lossA,lossD,...(battleOdds||[1,1]));battleRating=null;battleOdds=null;applyRating(R,aWin?[a,...reA]:foes,aWin?foes:[a],sid)}

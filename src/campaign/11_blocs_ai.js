@@ -101,6 +101,14 @@ const D2on=f=>{const X=window.AIX||{};return!(X.nodef2&&(!X.nd||X.nd.includes(f)
 let AIV=null;const seenA=b=>!AIV||AIV.has(b.at);
 function aiSight(f){const v=new Set(),R=SIGHT*(dif()===2?1.4:1),eyes=[];for(const a of st.armies)if(allied(a.f,f))eyes.push([apos(a),R]);for(const s of D.S)if(allied(st.own[s.id],f)){v.add(s.id);eyes.push([s,R*.55])}
  for(const s of D.S){if(v.has(s.id))continue;for(const[e,r]of eyes)if(Math.hypot(e.x-s.x,e.y-s.y)<r){v.add(s.id);break}}for(const l in D.L)if(Object.keys(st.fleet[l]||{}).some(g=>allied(g,f)&&st.fleet[l][g]>0))for(const p of D.L[l].ports)v.add(p);return v}
+/* how far a power carries the war in the War of 1812, as it did. Britain fought a defensive war in the Canadas: it took the
+   frontier posts across the border (Detroit, Michilimackinac, Fort Niagara, Ogdensburg, the Maine coast) but did not march
+   into the heart of the United States. New England would not invade Canada at all: its governors kept their militia at
+   home. Each still fights anyone who comes into its own country, and the limit is lifted once the war of 1812 is over. */
+const POSTURE={gb:{front:1,also:['detroit','mackinac','prairie','ftniagara','buffalo','oswego','sackets','ogdensburg']},lc:{front:1,also:['plattsburgh','ogdensburg','sackets']},mar:{front:0,also:['castine','eastport']},ne:{front:0,also:[]}};
+function postureOK(f,n){const P=POSTURE[f];if(st.skey!=='1812'||st.year>1815||isHuman(f)||!P)return true;if(P.also.includes(n))return true;const h=st.home||{};
+ if(h[n]===f||BLOC(h[n])&&BLOC(h[n])===BLOC(f))return true;/* its own country, or a friend's, taken by the enemy */
+ return !!P.front&&ADJ[n].some(e=>{const o=h[e.to];return o===f||!!BLOC(o)&&BLOC(o)===BLOC(f)})}
 async function aiTurnNew(f){AIV=fogOn()?aiSight(f):null;try{return await aiTurnNew0(f)}finally{AIV=null}}
 async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  aiBuild(f);aiTransport(f);aiCanalShips(f);aiTrain(f,atw);aiShare(f);brigAI(f);mercAI(f);sickAI(f);
@@ -147,13 +155,16 @@ async function aiTurnNew0(f){const g=st.fac[f],atw=atWar(f);
  for(const a of free){if(used.has(a)||!st.armies.includes(a))continue;if(Object.values(st.siege).some(sg=>sg.by===a.id))continue;
   const P=paths(a),pw=powerA(a);let best=null,bs=0;
   for(const[n,cst]of Object.entries(P.dist)){if(n===a.at)continue;const s=SI[n],foe=armyAt(n).filter(b=>hostile(f,b.f)&&seenA(b)),ht=hostile(f,st.own[n]);if(!foe.length&&!ht)continue;
-   const reachT=cst/Math.max(1,mpOf(a));if(reachT>(ind?1.4:2))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
+   const reachT=cst/Math.max(1,mpOf(a));if(reachT>(ind?1.4:2))continue;if(ht&&!postureOK(f,n))continue;if(ht&&!ADJ[n].some(e=>allied(st.own[e.to],f))&&!(LAKE_OF[n]||[]).some(l=>allied(lakeCtl(l)||'',f)))continue;
    const fort=ht&&holdOf(s.id)&&s.k!=='city',dmul=1.15*(fort?[1,1.35,1.6,1.9][holdOf(s.id)]:ht?1.15:1)*(st.season===3?1.05:1),gr=ht?garUnits(n).reduce((t,u)=>t+powerU(u),0):0;
    const exact=!(window.AIX||{}).oldodds,siege=exact&&fort&&!foe.length,def=exact?(siege?gr*.5:(foe.reduce((t,b)=>t+powerA(b),0)+gr)*dmul/1.25*1.15):foe.reduce((t,b)=>t+powerA(b),0)+(ht?garPow(n):0);
    /* friends already heading there, or close enough to join in */
    const help=st.armies.filter(b=>b!==a&&b.f===f&&b.path&&b.path.length&&b.path[b.path.length-1].to===n).reduce((t,b)=>t+powerA(b),0);
    if(pw+help*.8<def*[1.4,1.25,1.12][dif()])continue;
-   const D2=D2on(f),relief=D2&&aiOpt('relief',f)&&!ht&&foe.length&&allied(st.own[n],f)?(st.siege[n]?6:3)+[0,1,2,4][s.t]:0,lost=D2&&aiOpt('relief',f)&&ht&&(st.skey==='1800'?s.o1800:s.o)===f?2:0;const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0)+relief+lost;const sc=val/(1+reachT)*Math.min(2,(pw+help*.8)/(def+1));if(sc>bs){bs=sc;best=n}}
+   const D2=D2on(f),relief=D2&&aiOpt('relief',f)&&!ht&&foe.length&&allied(st.own[n],f)?(st.siege[n]?6:3)+[0,1,2,4][s.t]:0,lost=D2&&aiOpt('relief',f)&&ht&&(st.skey==='1800'?s.o1800:s.o)===f?2:0;const val=(ht?[0,3,6,10][s.t]+(D.P[PROV_OF[n]].cap===n?3:0):2)+(foe.length?3:0)+relief+lost;/* the nations make war as they did: they fight for their own country, and strike settlers' towns to burn and plunder rather than to hold them */
+   const o0=st.skey==='1800'?s.o1800:s.o,settler=ind&&ht&&st.home&&st.home[n]&&F[st.home[n]]&&F[st.home[n]].troops!=='ind'&&o0!==f&&(F[o0]||{}).troops!=='ind';
+   if(settler&&!scnGoal(f,n)&&!ADJ[n].some(e=>st.own[e.to]===f&&(st.skey==='1800'?SI[e.to].o1800:SI[e.to].o)===f)){if(Math.random()<.85)continue}
+   const sc=val/(1+reachT)*Math.min(2,(pw+help*.8)/(def+1))*(settler?.35:1);if(sc>bs){bs=sc;best=n}}
   if(!best&&ind&&Math.random()<.5){const tgt=ADJ[a.at].map(e=>e.to).filter(n=>hostile(f,st.own[n])&&!armyAt(n).some(b=>hostile(f,b.f))&&st.fac[st.own[n]]);if(tgt.length){used.add(a);a.from=a.at;const n=tgt[Math.floor(Math.random()*tgt.length)],was=a.at;a.at=n;raid(a,n);if(a.at===n)a.at=was;continue}}
   if(!best&&!D2on(f)){const threat=D.S.filter(s=>st.own[s.id]===f&&st.armies.some(b=>hostile(f,b.f)&&ADJ[s.id].some(e=>e.to===b.at)));if(threat.length&&P.dist[threat[0].id]!=null&&threat[0].id!==a.at)best=threat[0].id}
   if(!best)continue;used.add(a);if(window.AISTAT)AISTAT.strike=(AISTAT.strike||0)+1;const r=route(a,best,P);if(!r)continue;a.path=r.steps;const was=a.at;await march(a);need=true;if(root&&!root.hidden&&a.at!==was&&hostile(f,st.player)&&visible(a)&&onScreen(SI[a.at]))await sleep(40)}

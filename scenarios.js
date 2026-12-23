@@ -302,6 +302,147 @@ const champlain={id:'champlain',type:'naval',name:'Lake Champlain',date:'11 Sept
  ['us','schr','Gunboats',1500,1550,null,null,{L:1,piv:1,hull:14,men:35,len:16}],['us','schr','Gunboats',1900,1560,null,null,{L:1,piv:1,hull:14,men:35,len:16}],
  ['us','bat','Crab Island battery',1100,1720,null,null,{L:2,hull:60,men:40}]]};
 
-const all=[detroit,queenston,frenchtown,stoney,beaver,lakeerie,thames,chateauguay,crysler,chippawa,lundy,champlain,stdenis,ridgeway];
+/* ---------------- Tippecanoe, 7 November 1811 ---------------- */
+const tpCreek=y=>560+60*Math.sin(y/330)+22*Math.sin(y/97+1);
+const tpSw=[{x:2650,y:1150,rx:420,ry:620,k:5,p:1},{x:2250,y:1900,rx:260,ry:180,k:4,p:3}];
+const tpKnoll=(x,y)=>Math.exp(-(((x-1500)/520)**2+((y-1150)/360)**2));
+const tippecanoe={id:'tippecanoe',name:'Tippecanoe',date:'7 November 1811',place:'Indiana Territory, near Prophetstown',
+ sides:{gb:{n:"The Prophet's warriors",c:'#9a4a26'},us:{n:"Harrison's army",c:'#2f4f8f'}},
+ blurb:"Governor Harrison's army has camped for the night on a wooded knoll between Burnet's Creek and a wet prairie, a mile from Prophetstown. Tenskwatawa, the Prophet, has promised his warriors that the soldiers' bullets will not hurt them. In the cold dark before dawn they creep up on the camp from every side.",
+ hist:"Historically an American victory, but a costly one. Harrison's men held the camp until daylight and drove the warriors off, and the next day burned the empty Prophetstown. Tecumseh, away in the south, came home to find his confederacy shaken but far from broken.",
+ win:'us',attacker:'gb',defendUntil:1e9,quality:{gb:.85},gmo:{gb:-6},works:{},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'autumn',light:'night',night:1,
+ water:(x,y)=>x<tpCreek(y)&&x>tpCreek(y)-60,
+ height:(x,y)=>{const c=tpCreek(y);if(x<c&&x>c-60)return -4;let h=Math.max(.5,roll(x,y)*.5+5+16*tpKnoll(x,y));const d=Math.min(Math.abs(x-c),Math.abs(x-c+60));if(d<70)h=.5+(h-.5)*d/70;if(x<c-60)h=Math.max(.5,h*.8+6);for(const s of tpSw)if(inSw(s,x,y))h=Math.min(h,-1);return h},
+ swamps:tpSw,
+ woods:[[1500,1150,520],[900,600,260],[1100,1700,240],[2000,600,230],[300,900,260],[250,1700,230],[1800,1850,200],[2900,300,200]],
+ streams:[line(tpCreek,-20,H+20,40,true)],
+ fences:[],fields:[{x:2550,y:350,w:420,h:240,a:.1}],roads:[line(x=>1180+80*Math.sin(x/600),-20,W+20,40)],houses:[[2600,260,0],[2680,300,.3],[2540,330,-.2],[2720,240,.1]],
+ labels:[["Burnet's Creek",470,1950],['Wet prairie',2650,1500],["Harrison's camp",1500,950],['Toward Prophetstown',2550,170]],
+ zones:{gb:[0,0,W,650],us:[1050,850,1950,1450]},
+ units:[
+ ['gb','war',"Kickapoo warriors",900,450,'war',PI/2,{men:80}],['gb','war','Shawnee warriors',1400,420,null,null,{men:80}],['gb','war','Potawatomi warriors',1950,470,null,null,{men:80}],['gb','war','Winnebago warriors',2300,800,null,PI,{men:80}],
+ ['gb','war','Ottawa and Ojibwe warriors',1500,1650,null,-PI/2,{arr:240,men:70}],['gb','sco','Scouts on the creek',650,850],['gb','gen','White Loon and Stone Eater',1450,250,'all'],
+ ['us','reg','4th U.S. Infantry',1500,980,null,-PI/2,{men:350}],['us','mil','Indiana militia',1200,1100,null,PI,{men:170}],['us','mil','Indiana militia',1800,1100,null,0,{men:170}],['us','mil','Indiana militia',1500,1320,null,PI/2,{men:170}],
+ ['us','rif','Kentucky volunteers',1350,1250,null,PI/2,{men:100}],['us','drg','Indiana dragoons',1650,1260,null,null,{men:90}],['us','gen','Harrison and staff',1500,1150,'all']]};
+
+/* ---------------- York, 27 April 1813 ---------------- */
+const yShore=x=>1700+50*Math.sin(x/420)+40*Math.sin(x/170+.4);
+const york={id:'york',name:'York',date:'27 April 1813',place:'Upper Canada, the capital on Lake Ontario',
+ blurb:"Chauncey's squadron has carried General Dearborn's army to York, the little capital of Upper Canada. Brigadier Pike's men are wading ashore west of the town under covering fire from the ships. General Sheaffe has a few hundred regulars, the town militia and some Mississauga and Ojibwe warriors to hold Fort York and the shore.",
+ hist:"Historically an American victory. Sheaffe fell back, and as his men left they fired the fort's grand magazine: the blast killed or wounded more than two hundred Americans, Pike among them. The Americans burned the parliament buildings, and the next year the British burned Washington.",
+ win:'us',attacker:'us',defendUntil:300,holdHouses:1,works:{gb:1},edge:{gb:'e',us:'w'},face:{gb:PI,us:0},season:'spring',light:'afternoon',
+ water:(x,y)=>y>yShore(x),
+ height:(x,y)=>{const s=yShore(x);if(y>s)return -10;let h=Math.max(.5,roll(x,y)*.6+8);const d=s-y;if(d<120)h=.5+(h-.5)*d/120;return h},
+ swamps:[],woods:[[300,1100,300],[700,700,280],[1100,1250,200],[400,400,230],[1300,500,220],[2900,400,200],[2500,700,180]],
+ walls:[[[1590,1330],[1700,1330]],[[1740,1330],[1850,1330]],[[1850,1330],[1850,1560]],[[1590,1330],[1590,1560]]],
+ fences:[],fields:[{x:2200,y:900,w:340,h:200,a:.05},{x:2700,y:1050,w:300,h:200,a:0}],
+ roads:[line(x=>yShore(x)-260+30*Math.sin(x/500),-20,W+20,40),[[1720,1330],[1700,900],[1720,400],[1700,0]]],
+ houses:cluster(16,2200,1180,2900,1500,61),
+ labels:[['Lake Ontario',1400,2050],['Fort York',1720,1270],['York',2600,1120],['The western battery',1150,1580],['Landing place',450,1780]],
+ zones:{gb:[1500,900,3000,1600],us:[150,1350,900,1720]},
+ units:[
+ ['us','rif',"Forsyth's riflemen",420,1580,null,0,{men:150}],['us','reg','15th Infantry',560,1480],['us','reg','16th Infantry',680,1620],['us','reg','6th Infantry',430,1420],['us','reg','21st Infantry',780,1500,null,null,{arr:120}],
+ ['us','art','U.S. artillery',560,1680,null,0,{men:30}],['us','gen','Pike and staff',350,1500,'all'],
+ ['gb','line',"8th (King's) Foot grenadiers",1100,1450,null,PI,{men:110}],['gb','line','Royal Newfoundland Fencibles',1350,1500,null,PI,{men:90}],['gb','lt','Glengarry Light Infantry',1250,1200,null,PI,{men:90}],
+ ['gb','war','Mississauga and Ojibwe warriors',800,1100,'war',PI],['gb','can','York militia',1900,1200,null,PI],['gb','can','York militia',2050,1350,null,PI],
+ ['gb','art','Western battery',1150,1560,null,PI],['gb','art','Fort York guns',1700,1500,null,PI],['gb','gen','Sheaffe and staff',2000,1050,'all']]};
+
+/* ---------------- Fort Meigs, 5 May 1813 ---------------- */
+const fmRiver=x=>1780+60*Math.sin(x/520)+20*Math.sin(x/160);
+const fortmeigs={id:'fortmeigs',name:'Fort Meigs',date:'5 May 1813',place:'Ohio, on the Maumee River',
+ blurb:"Procter's guns have pounded Fort Meigs across the Maumee for five days. Now Colonel Dudley's Kentuckians have come down the river in boats and landed on the north bank, to storm the British batteries and spike the guns. In the woods beyond, Tecumseh's warriors are waiting.",
+ hist:"Historically a British and Indigenous victory on the north bank. Dudley's men took the batteries, then chased the warriors into the woods and were cut off; of some 800 Kentuckians, only about 150 got back to the fort. Across the river a sortie from the fort did better, but Procter's siege had failed by the end of the week.",
+ win:'gb',attacker:'us',defendUntil:180,ambush:'gb',ambushT:420,works:{gb:1},edge:{gb:'n',us:'s'},face:{gb:PI/2,us:-PI/2},season:'spring',light:'afternoon',
+ water:(x,y)=>y>fmRiver(x),
+ height:(x,y)=>{const r=fmRiver(x);if(y>r)return -10;let h=Math.max(.5,roll(x,y)*.6+10+8*sm(1500,1100,y));const d=r-y;if(d<140)h=.5+(h-.5)*d/140;return h},
+ swamps:[{x:500,y:600,rx:260,ry:200,k:4,p:2}],woods:[[600,900,330],[1100,500,300],[2000,450,320],[2700,800,300],[300,300,230],[1600,150,220],[2900,1350,220]],
+ fences:[],fields:[],roads:[line(x=>fmRiver(x)-180+20*Math.sin(x/300),-20,W+20,40)],houses:[],
+ labels:[['Maumee River',800,2050],['Toward Fort Meigs',2400,2050],['British batteries',1700,1430],['Old Fort Miami',2600,1250]],
+ zones:{gb:[300,200,3000,1350],us:[600,1450,2400,1720]},
+ units:[
+ ['us','mil','Kentucky militia',900,1600],['us','mil','Kentucky militia',1200,1620],['us','mil','Kentucky militia',1500,1640],['us','mil','Kentucky militia',1800,1630],['us','rif','Kentucky riflemen',2100,1600,null,null,{men:120}],['us','gen','Dudley and staff',1300,1700,'all'],
+ ['gb','art','Gun battery',1550,1460,null,PI/2],['gb','art','Gun battery',1850,1470,null,PI/2],['gb','can','Essex militia',1700,1330,null,PI/2],
+ ['gb','war',"Tecumseh's warriors",900,950,'war',PI/2],['gb','war','Confederacy warriors',1300,880,null,PI/2],['gb','war','Confederacy warriors',2200,950,null,PI/2],
+ ['gb','line','41st Foot',2600,1100,null,PI,{arr:260,men:240}],['gb','can','Kent militia',2700,1000,null,PI,{arr:280}],['gb','gen','Procter and staff',2500,800,'all']]};
+
+/* ---------------- Sackets Harbor, 29 May 1813 ---------------- */
+const shShore=x=>1500+100*Math.sin(x/700)+30*Math.sin(x/190);
+const sackets={id:'sackets',name:'Sackets Harbor',date:'29 May 1813',place:'New York, at the eastern end of Lake Ontario',
+ blurb:"With Chauncey's squadron away at Niagara, Sir George Prevost has brought the British fleet and some 800 men to Sackets Harbor, the American naval base. They have landed on Horse Island and are pushing inland toward the shipyard, where a new frigate stands on the stocks. General Jacob Brown has a few regulars, dragoons on foot, and a great many nervous militia.",
+ hist:"Historically an American victory. The militia broke at the first volley, but the regulars held the log barracks and Fort Tompkins, and Brown rallied the militia on the British flank. Prevost called off the attack and re-embarked, though a too-hasty officer had already set fire to the naval stores.",
+ win:'us',attacker:'gb',defendUntil:1e9,holdHouses:1,works:{us:1},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'spring',light:'dawn',
+ water:(x,y)=>y>shShore(x)||(x>2300&&y>shShore(x)-380&&x<2900),
+ height:(x,y)=>{const s=shShore(x),bay=x>2300&&x<2900;let top=bay?s-380:s;if(y>top)return -10;let h=Math.max(.5,roll(x,y)*.5+7);const d=top-y;if(d<90)h=.5+(h-.5)*d/90;return h},
+ swamps:[],woods:[[500,600,260],[900,300,230],[1300,700,200],[300,1200,200],[1800,300,200]],
+ walls:[[[2050,880],[2200,880]],[[2200,880],[2200,1020]],[[2050,1020],[2200,1020]]],
+ fences:[[[1500,500],[1500,1200]],[[1700,520],[1700,1150]]],fields:[{x:1200,y:1000,w:280,h:200,a:0}],
+ roads:[line(x=>900+40*Math.sin(x/400),-20,W+20,40)],houses:[...cluster(10,2300,700,2800,1050,71),[1950,800,0],[1950,1100,0],[2010,950,PI/2]],
+ labels:[['Lake Ontario',800,1950],['Horse Island',280,1650],['Fort Tompkins',2120,830],['Log barracks',1960,1200],['Navy yard',2600,1150]],
+ zones:{gb:[150,800,900,1500],us:[1400,500,2900,1250]},
+ units:[
+ ['gb','gre','100th Foot grenadiers',500,1150,null,0,{men:120}],['gb','line','104th (New Brunswick) Foot',650,1300,null,0,{men:180}],['gb','line','8th (King\'s) Foot',420,1350,null,0,{men:200}],
+ ['gb','lt','Glengarry Light Infantry',700,1050,null,0,{men:100}],['gb','war','Mohawk warriors',600,800,'war',0,{men:40}],['gb','art','Royal Artillery',400,1450,null,0,{men:20}],['gb','gen','Prevost and Baynes',300,1250,'all'],
+ ['us','mil','New York militia',1100,1150,null,PI],['us','mil','Albany volunteers',1200,950,null,PI,{men:120}],['us','reg','Regulars',1950,950,null,PI,{men:300}],['us','reg','Dragoons on foot',1850,1150,null,PI,{men:250}],['us','art','Navy yard guns',2450,1000,null,PI],
+ ['us','art','Fort Tompkins guns',2130,950,null,PI],['us','mil','Militia reserve',2400,600,null,PI,{arr:120,men:200}],['us','gen','Brown and staff',2300,900,'all']]};
+
+/* ---------------- Fort Erie, 15 August 1814 ---------------- */
+const feShore=y=>2650+40*Math.sin(y/300);
+const forterie={id:'forterie',name:'Fort Erie',date:'15 August 1814',place:'Upper Canada, where the Niagara leaves Lake Erie',
+ blurb:"After Lundy's Lane the Americans fell back into Fort Erie and dug in: earthworks, batteries and an abatis run from the old fort to Snake Hill by the lake. Before dawn, in rain and darkness, General Drummond sends three columns at once against the works, with flints taken out of many muskets so that they will trust to the bayonet.",
+ hist:"Historically an American victory. The column at Snake Hill was beaten off, and the main assault fought its way into the north-east bastion before a powder magazine under it blew up, killing and wounding hundreds. The British lost over 900 men in a night; the siege dragged on until September.",
+ win:'us',attacker:'gb',defendUntil:1e9,works:{us:3},quality:{gb:.85},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'summer',light:'night',night:1,weather:'rain',
+ water:(x,y)=>x>feShore(y)||y>2050,
+ height:(x,y)=>{if(x>feShore(y)||y>2050)return -10;let h=Math.max(.5,roll(x,y)*.4+6);h+=10*Math.exp(-(((x-2350)/140)**2+((y-1850)/130)**2));const d=Math.min(feShore(y)-x,2050-y);if(d<80)h=.5+(h-.5)*d/80;return h},
+ swamps:[],woods:[[600,600,300],[900,1300,260],[400,1700,240],[1300,300,220],[1100,1900,200]],
+ walls:[[[2300,600],[2450,600]],[[2450,600],[2450,750]],[[2300,600],[2300,1000]],[[2300,1040],[2300,1500]],[[2300,1540],[2300,1800]],[[2300,1800],[2420,1900]]],
+ fences:[],fields:[],roads:[line(y=>feShore(y)-200,-20,2050,40,true)],houses:[[2500,700,0],[2560,760,.2]],
+ labels:[['Lake Erie',1500,2130],['Niagara River',2950,900],['Old Fort Erie',2420,540],['Snake Hill',2350,1750],['The abatis',2150,1250]],
+ zones:{gb:[200,300,1300,1900],us:[2310,550,2700,1950]},
+ units:[
+ ['gb','line','De Watteville\'s Regiment',900,1750,null,0,{men:260}],['gb','lt','8th Foot light companies',800,1550,null,0,{men:120}],
+ ['gb','line','103rd Foot',900,900,null,0,{men:280}],['gb','gre','Grenadiers and flank companies',800,650,null,0,{men:200}],['gb','line','41st and 104th flank companies',1000,500,null,0,{men:180}],
+ ['gb','art','Royal Artillery',600,1100,null,0,{men:24}],['gb','gen','Drummond and staff',400,1100,'all'],
+ ['us','reg','21st Infantry',2380,900,null,PI,{men:320}],['us','reg','9th and 11th Infantry',2380,1300,null,PI,{men:320}],['us','reg','23rd Infantry',2380,1700,null,PI,{men:300}],['us','art','Fanning\'s battery',2380,1100,null,PI],['us','rif','Riflemen',2420,1500,null,PI,{men:120}],
+ ['us','art','Towson\'s battery',2370,1800,null,PI],['us','art','Douglass\'s battery',2400,700,null,PI],['us','mil','Volunteers',2550,1100,null,PI],['us','gen','Gaines and staff',2550,1300,'all']]};
+
+/* ---------------- Mackinac Island, 4 August 1814 ---------------- */
+const mkIsl=(x,y)=>((x-1700)/1350)**2+((y-1050)/880)**2<1;
+const mackinac={id:'mackinac',name:'Mackinac Island',date:'4 August 1814',place:'The straits between Lake Huron and Lake Michigan',
+ blurb:"The Americans have come to take back Fort Mackinac, lost in the first weeks of the war. Colonel Croghan has landed his regulars at Dousman's farm on the north side of the island and is marching south through the woods. Colonel McDouall has placed a breastwork across the clearing, with his few regulars, Michigan Fencibles, voyageurs and Menominee and Ojibwe warriors in the woods on either hand.",
+ hist:"Historically a British and Indigenous victory. The Menominee warriors in the woods cut up the American flanks, Major Holmes was killed, and Croghan withdrew to his ships. Mackinac stayed British until the peace returned it.",
+ win:'gb',attacker:'us',defendUntil:1e9,ambush:'gb',ambushT:300,works:{gb:2},quality:{us:.85},gmo:{us:-6},edge:{gb:'s',us:'n'},face:{gb:-PI/2,us:PI/2},season:'summer',light:'afternoon',
+ water:(x,y)=>!mkIsl(x,y),
+ height:(x,y)=>{if(!mkIsl(x,y))return -10;const r=Math.sqrt(((x-1700)/1350)**2+((y-1050)/880)**2);let h=Math.max(.5,roll(x,y)*.6+8+30*(1-r));if(r>.9)h=.5+(h-.5)*(1-r)/.1;return h},
+ swamps:[],woods:[[1000,700,300],[2400,700,300],[1100,1200,260],[2300,1250,260],[1700,500,200],[800,1000,200],[2650,1000,200]],
+ fences:[[[1450,1250],[1950,1250]]],fields:[{x:1700,y:950,w:420,h:260,a:0}],roads:[[[1700,300],[1700,700],[1710,1100],[1700,1600],[1720,1900]]],
+ houses:[[1600,380,0],[1660,350,.3],[1720,1720,0],[1660,1760,.2],[1780,1760,0]],
+ labels:[["Dousman's farm",1650,280],['Lake Huron',300,250],['Fort Mackinac',1700,1820],['The clearing',1700,820]],
+ zones:{gb:[900,1150,2500,1750],us:[1200,250,2200,650]},
+ units:[
+ ['us','reg','17th and 19th Infantry',1600,450,null,PI/2,{men:210}],['us','reg','24th Infantry',1800,450,null,PI/2,{men:170}],['us','rif','Riflemen',1450,550,null,PI/2,{men:90}],['us','mil','Ohio militia',1950,560,null,PI/2,{men:200}],
+ ['us','art','Light guns',1700,380,null,PI/2,{men:20}],['us','gen','Croghan and Holmes',1700,300,'all'],
+ ['gb','line','Royal Newfoundland Fencibles',1650,1300,null,-PI/2,{men:140}],['gb','can','Michigan Fencibles and voyageurs',1800,1320,null,-PI/2,{men:100}],['gb','art','Field guns',1700,1350,null,-PI/2,{men:20}],
+ ['gb','war','Menominee warriors',1150,1000,'war',0,{men:130}],['gb','war','Ojibwe and Odawa warriors',2250,1000,null,PI,{men:120}],['gb','war','Winnebago and Sauk warriors',1350,1150,null,0,{men:100}],['gb','can','Mackinac militia',1550,1330,null,-PI/2,{men:90}],['gb','gen','McDouall and staff',1700,1550,'all']]};
+
+/* ---------------- The Windmill, 13 November 1838 ---------------- */
+const wmRiver=y=>2500+60*Math.sin(y/400);
+const windmill={id:'windmill',name:'The Windmill',date:'13 November 1838',place:'Upper Canada, on the St. Lawrence below Prescott',
+ sides:{gb:{n:'British and Canadian militia',c:'#b5232b'},us:{n:"Hunters' Lodges",c:'#5a6b3a'}},
+ blurb:"About 200 Hunters, American sympathizers with the failed rebellions, have crossed the St. Lawrence to 'liberate' Upper Canada. Under the Finnish-born Nils von Schoultz they have seized the stone windmill at Newport and the houses around it. Militia are gathering from across eastern Upper Canada, with a few companies of regulars and guns coming up from Kingston.",
+ hist:"Historically a British victory after four days. The first attacks failed against the thick stone walls, but once heavy guns arrived the Hunters surrendered. Von Schoultz, defended at his trial by a young John A. Macdonald, was hanged at Fort Henry.",
+ win:'gb',attacker:'gb',defendUntil:1e9,holdHouses:1,works:{us:2},edge:{gb:'w',us:'e'},face:{gb:0,us:PI},season:'winter',light:'afternoon',
+ water:(x,y)=>x>wmRiver(y),
+ height:(x,y)=>{const r=wmRiver(y);if(x>r)return -10;let h=Math.max(.5,roll(x,y)*.5+7);const d=r-x;if(d<100)h=.5+(h-.5)*d/100;return h},
+ swamps:[],woods:[[500,500,280],[700,1600,260],[1200,300,220],[1100,1900,230],[1600,1500,180]],
+ fences:[[[1500,700],[1500,1500]],[[1800,600],[2200,600]],[[1800,1600],[2200,1600]]],fields:[{x:1200,y:1100,w:400,h:280,a:0},{x:1900,y:1000,w:300,h:240,a:0}],
+ roads:[line(y=>wmRiver(y)-300,-20,H+20,40,true)],houses:[[2300,1050,0],[2200,1150,PI/2],[2250,900,0],[2150,1000,.2],[2300,1250,0],[2100,1300,PI/2]],
+ labels:[['St. Lawrence River',2850,600],['The windmill',2350,950],['Newport',2150,1350],['Toward Prescott',300,1100]],
+ zones:{gb:[150,500,1300,1800],us:[2000,800,2450,1400]},
+ units:[
+ ['us','rif','Hunters',2250,1000,null,PI,{men:75,coat:'#6b5a3e'}],['us','rif','Hunters',2150,1150,null,PI,{men:65,coat:'#5e4e36'}],['us','mil','Hunters',2250,1250,null,PI,{men:75,coat:'#6b5a3e'}],['us','gen','Von Schoultz',2320,1100,'all'],
+ ['gb','line','83rd Foot',900,1000,null,0,{men:180}],['gb','line','Royal Marines',900,1300,null,0,{men:90}],['gb','can','Glengarry militia',700,800,null,0],['gb','can','Dundas militia',700,1500,null,0],['gb','can','Grenville militia',500,1150,null,0],
+ ['gb','art','Field guns',600,1100,null,0,{men:20}],['gb','hart','18-pounders from Kingston',300,1000,null,0,{arr:300}],['gb','hart','18-pounders from Kingston',300,1250,null,0,{arr:330}],['gb','gen','Young and Dundas',400,1000,'all']]};
+
+const all=[tippecanoe,detroit,queenston,frenchtown,york,fortmeigs,sackets,stoney,beaver,lakeerie,thames,chateauguay,crysler,chippawa,lundy,mackinac,forterie,champlain,stdenis,windmill,ridgeway];
 return{list:all,short:['queenston','frenchtown','lakeerie','thames','lundy'],W,H,inSw,swR,sm};
 })();
