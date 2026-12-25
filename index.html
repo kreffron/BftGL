@@ -618,7 +618,7 @@ TH.hk.float=(x,y,t,c)=>{const m=floMode();if(m==='off'){if(t==='Charge!')AU.chee
  /* one label per thing said: the same words close by are not repeated */if(flo.length<(m==='all'?40:16)&&!flo.some(f=>f.t===t&&f.l>1&&Math.abs(f.x-x)<90&&Math.abs(f.y-y)<90))flo.push({x,y,t,c,l:2});if(t==='Charge!')AU.cheer(x,y)};
 TH.hk.decal=(x,y,u)=>G.decal(x,y,u);
 TH.hk.fire=(u,t,big)=>{if(!RP&&(seen(u)||seen(t)))G.fire(u,t,big);AU.shot(u,big)};
-TH.hk.end=w=>setTimeout(()=>showEnd(w),1600);
+TH.hk.end=w=>{const b=S.bid;setTimeout(()=>{if(S.bid===b)showEnd(w)},1600)};/* unless another battle has been started meanwhile */
 TH.hk.event=(k,u)=>{if(k==='gendown'){genFall(u);return}if(k==='sailor'){if(!RP&&G.sailorFall)G.sailorFall(u);return}if(k==='mine'){if(!RP){if(G.breach)G.breach(u.x,u.y);AU.shot(u,2)}return}if(k==='straggler'||k==='wounded'){if(!RP&&G.walker&&seen(u.u))G.walker(k,u);return}if(k==='breach'&&!RP&&G.breach)G.breach(u.x,u.y);if(k==='breach'||k==='retreat')return;if(autoPause&&u.side===S.PS&&S.phase==='battle'&&!paused){setPause(true);TH.hk.msg((k==='rout'?verb(u.n,' are',' is')+' breaking':k==='ambush'?verb(u.n,' are',' is')+' ambushed':verb(u.n,' are',' is')+' being charged')+'. Paused.',u.side)}};
 /* a general falls: the battle slows for a moment, the camera goes to him, a black band names him, a slow call sounds */
 let slowmo=0;function genFall(u){if(RP)return;slowmo=3.2;cam.tx=u.x;cam.tz=u.y;cam.dist=Math.min(cam.dist,560);cam.pitch=Math.min(cam.pitch,.62);clampCam();if(typeof follow!=='undefined'&&follow)follow=null;
@@ -1177,7 +1177,7 @@ function chart(){const tl=S.tl;if(tl.length<2)return'';const T=tl[tl.length-1].t
    with the defender's edge. For the historical battles the base chance is measured instead: the computer
    fought each one against itself ten times, and the result is shrunk toward even. */
 let PTS=null;const ptsOf=t=>{if(!PTS){try{PTS=CAMP.encData().U}catch(e){PTS={}}}return PTS[t]&&PTS[t].p};
-const ODDS_K=4.5,ODDS_D=1.1,ODDS0={detroit:.83,queenston:.75,frenchtown:.92,stoney:.61,beaver:.67,thames:.08,crysler:.83,chippawa:.17,lundy:.45,stdenis:.33,ridgeway:.35,lakeerie:.13,chateauguay:.7,champlain:.2,tippecanoe:.62,york:.36,fortmeigs:.5,sackets:.36,forterie:.36,mackinac:.75,windmill:.88}/* chance the British side wins, AI against AI */;
+const ODDS_K=4.5,ODDS_D=1.1,ODDS0={detroit:.9,queenston:.7,frenchtown:.8,stoney:.5,beaver:.6,thames:.2,crysler:.7,chippawa:.5,lundy:.4,stdenis:.1,ridgeway:.1,lakeerie:.1,chateauguay:.6,champlain:.2,tippecanoe:.58,york:.3,fortmeigs:.7,sackets:.4,forterie:.4,mackinac:.8,windmill:.9}/* chance the British side wins, AI against AI */;
 function fval(u,now,raw){const s=u.s;if(s.gen)return 0;const full=TH.T&&TH.T[u.t]?TH.T[u.t].men:u.max,pt=ptsOf(u.t)||(s.ship?full*.06*(s.fort?1.4:1):full*.08);
  const frac=now?(u.gone||u.surr||u.fled||u.struck?0:(s.ship&&u.hmax?Math.max(.05,u.hull/u.hmax):u.men/full)*(u.state==='rout'?.15:1)):raw?1:u.max/full;
  return pt*frac*(raw?1:(u.dm||1)*(1+.05*(u.vet||0)))}
@@ -1282,10 +1282,10 @@ function unitRows(sd){return S.units.filter(u=>u.side===sd&&!u.s.ship||u.side===
 function showEnd(w){if(mode==='menu'||RP)return;flo=[];const sc=TH.sc,side=S.PS,me=w===side;const R=rateBattle(w);
  const gl_=Math.round(S.loss.gb/S.tot.gb*100),ul=Math.round(S.loss.us/S.tot.us*100);
  if(mode==='cbat'&&!S.cbatDone){S.cbatDone=1;CAMP.battleResult(w,R)}
- /* a historical battle won counts toward the honours (Rewrite history, Every field) */if(mode!=='cbat'&&mode!=='custom'&&side&&w&&!S.honDone&&SCL.includes(sc)&&window.CAMP&&CAMP.honHist){S.honDone=1;try{CAMP.honHist(sc.id,side,w===side,sc.win)}catch(e){}}
+ /* a historical battle won counts toward the honours (Rewrite history, Every field) */if(mode!=='cbat'&&mode!=='custom'&&side&&w&&!S.honDone&&SCL.includes(sc)&&window.CAMP&&CAMP.honHist){S.honDone=1;try{S.honNew=CAMP.honHist(sc.id,side,w===side,sc.win)}catch(e){}}
  if(mode==='camp'&&camp&&side&&!camp.counted){camp.res.push({id:sc.id,w,ml:side==='gb'?gl_:ul,el:side==='gb'?ul:gl_});if(me)camp.vet=Math.min(2,(camp.vet||0)+1);camp.str=me?1:.9;camp.counted=1;saveCamp()}
  const ev=S.ev.filter(e=>/rout|shatter|destroy|surrender|struck|boarded|reserve|rall|flee|garrison/i.test(e.txt)).slice(0,14).map(e=>`<li>${fmt(e.t)}: ${esc(e.txt)}</li>`).join('');
- ov.hidden=false;ov.innerHTML=`<div class="pan endp gzp">${gazette(w,R,side,me)}</div>`;ov.scrollTop=0;if(side&&!S._ban){S._ban=1;const rt=ov.querySelector('.res');vbanner({title:rt?rt.textContent:'',place:sc.name},me,!w)}
+ ov.hidden=false;ov.innerHTML=`<div class="pan endp gzp">${gazette(w,R,side,me)}</div>`;ov.scrollTop=0;if(S.honNew&&S.honNew.length){const rt=ov.querySelector('.res');if(rt)rt.insertAdjacentHTML('afterend',`<p class="honnew" style="text-align:center;margin:6px 0;font-weight:700">★ Honour earned: ${S.honNew.map(esc).join(', ')}</p>`)}if(side&&!S._ban){S._ban=1;const rt=ov.querySelector('.res');vbanner({title:rt?rt.textContent:'',place:sc.name},me,!w)}
  if(AU.battleEnd&&side)AU.battleEnd(me);else AU.play(w||'us')}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.custom){if(d.custom==='again'&&CAMP.customLast)CAMP.customBattle(CAMP.customLast);else{ov.hidden=true;showTitle('custom')}return}
